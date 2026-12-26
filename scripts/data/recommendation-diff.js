@@ -114,7 +114,7 @@ function renderReport(perScenario) {
   }
   L.push(
     `⚠ ${total} sample recommendation(s) changed — a refresh reordered a ranking. ` +
-      "Confirm the new picks are correct before re-baselining the goldens.",
+      "Confirm the new picks are correct before accepting the new goldens.",
     "",
   );
   for (const { file, flips } of perScenario) {

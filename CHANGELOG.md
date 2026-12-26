@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.24.0 | _this commit_ | 2026-12-26 | **Open the 3.24 line.** Branch cut off `main` at `f893e78`. Charter: an ordinary data refresh should need no hand work beyond review. Scope: the refresh workflow re-baselines the goldens; the GCP database pick that favours family over price; the development dependency alerts. The Windows-rate known issue is struck through, closed by 3.23 and the pricing refresh of 2026-12-26. Documentation only. |
+| 3.24.1 | _this commit_ | 2026-12-26 | **The data refresh re-baselines the goldens itself.** A refresh that moved a recommendation opened its pull request with failing tests until someone regenerated the goldens by hand. The workflow now regenerates them after splitting the data and commits them with it; the flip report in the pull request is what to review. A refresh run by hand is unchanged. |
+| 3.24.0 | `ec20e96` | 2026-12-26 | **Open the 3.24 line.** Branch cut off `main` at `f893e78`. Charter: an ordinary data refresh should need no hand work beyond review. Scope: the refresh workflow re-baselines the goldens; the GCP database pick that favours family over price; the development dependency alerts. The Windows-rate known issue is struck through, closed by 3.23 and the pricing refresh of 2026-12-26. Documentation only. |
 
 ### 3.23 — Post-3.x follow-ups (2026-12-26 → 2026-12-26)
 

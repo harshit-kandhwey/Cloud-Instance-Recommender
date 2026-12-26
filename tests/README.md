@@ -127,6 +127,8 @@ The goldens are tied to the committed instance data (see `window.{P}_DATA_DATE` 
 node --max-old-space-size=4096 tests/golden/golden-run.js . tests/golden/goldens
 ```
 
+The scheduled data refresh runs this itself and commits the result in its pull request, whose flip report is what to read; a refresh run by hand does not.
+
 A golden also legitimately shifts when a recommendation-logic bug fix changes what the correct output for some row actually is — plenty of real fixes have (Windows-price ranking, Min Gen misreads, the network-tier tie-break, and others). What matters is not the trigger but the review: attribute the diff before adopting it — regenerate from the pre-fix code in a throwaway worktree and diff base-vs-fixed, so the change is isolated to the exact row/column the fix targets, not an unrelated regression riding along. A diff that touches more than the fix explains is a red flag, not a golden to accept.
 
 ## Conventions

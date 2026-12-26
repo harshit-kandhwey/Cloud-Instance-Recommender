@@ -160,6 +160,20 @@ for (const file of ["ci.yml", "data-refresh.yml"]) {
     `keep step at ${keepAt}`,
   );
 
+  const rebaselineAt = code.indexOf(
+    "node --max-old-space-size=4096 tests/golden/golden-run.js . tests/golden/goldens",
+  );
+  check(
+    "the goldens are regenerated after the split writes the new data",
+    rebaselineAt > code.indexOf("node scripts/data/split-data.js") &&
+      rebaselineAt < code.lastIndexOf("      - name: Open refresh PR"),
+    `re-baseline at ${rebaselineAt}`,
+  );
+  check(
+    "and they are committed with the data",
+    /git add src\/providers\/ tests\/golden\/goldens\/\n/.test(code),
+  );
+
   const uses = code.split("DATA_REFRESH_PAT").length - 1;
   check(
     "the PAT is named exactly once in the workflow",

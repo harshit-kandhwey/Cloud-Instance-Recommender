@@ -1,10 +1,9 @@
 name: Data refresh
 
 # Regenerate the shipped instance data from upstream and open a PR carrying the
-# region diff. NEVER pushes to main directly: a bot commit without a CHANGELOG row
-# + version tag would hole the version map (see ROADMAP's format gate), so this
-# only opens a PR — a human merges it with the row + tag and re-baselines any
-# goldens a price move shifted.
+# region diff. NEVER pushes to main directly: it only opens a PR, which a human
+# reviews and squash-merges (RELEASING.md's generated-data exception). The goldens
+# are re-baselined in the same PR.
 #
 # Decoupled cadences (avoid wasted API calls — on-demand list prices move rarely):
 #   - specs   refresh MONTHLY   (the freshness SLA; the Vantage pull is cheap)
@@ -235,6 +234,13 @@ jobs:
             echo "pruned=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # The goldens record what the engine recommends on the shipped data, so new data
+      # needs new goldens. AFTER split-data, which is what they read. The flip report in
+      # the PR body is where a reviewer sees which picks moved.
+      - name: Re-baseline the goldens
+        if: ${{ steps.diff.outputs.changed == 'true' }}
+        run: node --max-old-space-size=4096 tests/golden/golden-run.js . tests/golden/goldens
+
       # Keep the diff, the reconcile report and the flip report as a
       # downloadable artifact on every non-empty run, not just dry-run. The PR-open
       # step below truncates these same reports to stay under GitHub's PR-body limit,
@@ -270,7 +276,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add src/providers/
+          git add src/providers/ tests/golden/goldens/
           scope="specs"
           [ "$REFRESH_PRICING" = "true" ] && scope="specs + pricing"
           git commit -m "Data refresh ($scope) ${DATE}"
@@ -283,8 +289,8 @@ jobs:
             echo
             echo "> [!IMPORTANT]"
             echo "> No CHANGELOG row or annotated tag needed — squash-merge from the"
-            echo "> button is fine (see RELEASING.md's merge-policy exception). Re-baseline"
-            echo "> any goldens a price move shifted."
+            echo "> button is fine (see RELEASING.md's merge-policy exception). The goldens"
+            echo "> in this PR were regenerated from the new data."
             if [ "$PRUNED" = "true" ]; then
               echo
               echo "> [!WARNING]"
@@ -295,7 +301,7 @@ jobs:
               echo
               echo "> [!CAUTION]"
               echo "> This refresh **flips a recommendation** for the sample inputs. Confirm"
-              echo "> the new picks are correct before re-baselining the goldens — see below."
+              echo "> the new picks are correct before merging; the goldens already carry them."
             fi
             echo
           } > pr-header.md
