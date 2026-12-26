@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 3.25 — Azure tier prices (2026-12-26 → )
+### 3.25 — Azure tier prices (2026-12-26 → 2026-12-26)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.25.2 | _this commit_ | 2026-12-26 | **The official price fetchers stop when two entries share a name.** A type, region and operating system given two different prices now fails the run by name instead of keeping whichever was read last, which is how the last three price bugs got in. A repeat of the same price is ignored. |
+| 3.25.3 | _this commit_ | 2026-12-26 | **Close the 3.25 line.** End date, release notes and roadmap, with the Vantage-only rows that price Windows below Linux recorded as a known issue. Documentation only. |
+| 3.25.2 | `bdc4de8` | 2026-12-26 | **The official price fetchers stop when two entries share a name.** A type, region and operating system given two different prices now fails the run by name instead of keeping whichever was read last, which is how the last three price bugs got in. A repeat of the same price is ignored. |
 | 3.25.1 | `c1eb87b` | 2026-12-26 | **Keep one Azure tier and one operating system per price.** `Basic_A0` to `A4` share a name with the `Standard` sizes and overwrote their prices, so `a1` showed Windows cheaper than Linux; and a product name ending in `Win` was read as Linux. `Basic` meters are now dropped and `Win` is read as Windows. Shipped prices change at the next pricing refresh. |
 | 3.25.0 | `f126913` | 2026-12-26 | **Open the 3.25 line.** Branch cut off `main` at `2f1fbf1`. Charter: the Azure `Basic` tier overwriting `Standard` prices. The Azure `Cloud Services` known issue is struck through, closed by 3.24 and the pricing refresh of 2026-12-26. Documentation only. |
 
@@ -761,6 +762,14 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 3.25 — 2026-12-26 → 2026-12-26
+
+A short line after checking every price source for entries that overwrite each other.
+
+- **Azure A-series prices.** `Basic` and `Standard` sizes share a name and overwrote each other, so a Windows row could see `a1` at less than half its price. `Basic` meters are now dropped, and a product name ending in `Win` is read as Windows. **The shipped prices are corrected by the next refresh that includes pricing, not by this release.**
+- **The fetchers refuse a collision.** Two different prices for one type, region and operating system stop the run and name it.
+- **Not fixed here:** some Azure sizes priced only by the aggregator list Windows below Linux; listed under Known issues.
 
 ### 3.24 — 2026-12-26 → 2026-12-26
 
