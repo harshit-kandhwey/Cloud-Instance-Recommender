@@ -92,13 +92,57 @@ for (const productName of [
   );
 }
 
-// ── Basic tier type mapping ────────────────────────────────────────────────────
+// ── Basic tier meters never reach the Standard size's key ───────────────────────
 {
-  const a0 = byRegion.eastus.a0;
   check(
-    "Basic_A0 → a0, Linux-only",
-    a0 && a0.linuxPrice === 0.02 && !("windowsPrice" in a0),
-    JSON.stringify(a0),
+    "a Basic-only meter in the page yields no record",
+    byRegion.eastus.a0 === undefined,
+    JSON.stringify(byRegion.eastus.a0),
+  );
+  const item = (armSkuName, productName, unitPrice) => ({
+    serviceName: "Virtual Machines",
+    type: "Consumption",
+    unitOfMeasure: "1 Hour",
+    armRegionName: "westeurope",
+    armSkuName,
+    skuName: "A1",
+    productName,
+    unitPrice,
+  });
+  // Basic last, as the feed can list it: a kept meter would overwrite Standard.
+  const a1 = parseAzureItems([
+    item("Standard_A1", "Virtual Machines A Series", 0.06),
+    item("Standard_A1", "Virtual Machines A Series Windows", 0.09),
+    item("Basic_A1", "Virtual Machines A Series Basic", 0.027),
+    item("Basic_A1", "Virtual Machines A Series Basic Windows", 0.036),
+  ]).westeurope.a1;
+  check(
+    "Basic does not overwrite either Standard rate",
+    a1.linuxPrice === 0.06 && a1.windowsPrice === 0.09,
+    JSON.stringify(a1),
+  );
+}
+
+// ── An abbreviated "Win" is Windows ─────────────────────────────────────────────
+{
+  const item = (productName, unitPrice) => ({
+    serviceName: "Virtual Machines",
+    type: "Consumption",
+    unitOfMeasure: "1 Hour",
+    armRegionName: "westeurope",
+    armSkuName: "Standard_NCC40ads_H100_v5",
+    skuName: "NCC40ads H100 v5",
+    productName,
+    unitPrice,
+  });
+  const rec = parseAzureItems([
+    item("Virtual Machines NCCadsv5 Srs", 8.9),
+    item("Virtual Machines NCCadsv5 Srs Win", 10.74),
+  ]).westeurope.ncc40adsh100v5;
+  check(
+    'a "… Win" product sets the Windows rate, not the Linux one',
+    rec.linuxPrice === 8.9 && rec.windowsPrice === 10.74,
+    JSON.stringify(rec),
   );
 }
 

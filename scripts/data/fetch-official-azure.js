@@ -65,6 +65,9 @@ function parseAzureItems(items) {
     // Cloud Services meters share the VM service and SKU names but are priced with
     // Windows included, and their names say neither, so they read as Linux.
     if (/cloud\s?services/i.test(it.productName || "")) continue;
+    // Basic_A0 to A4 share a type key with the Standard sizes, which are the ones
+    // shipped, and would overwrite their prices.
+    if (/^Basic_/i.test(it.armSkuName || "")) continue;
 
     const region = String(it.armRegionName || "").toLowerCase();
     const type = azureTypeKey(it.armSkuName);
@@ -76,7 +79,8 @@ function parseAzureItems(items) {
     const forRegion =
       byRegion[region] || (byRegion[region] = Object.create(null));
     const rec = forRegion[type] || (forRegion[type] = {});
-    if (/windows/i.test(it.productName || "")) rec.windowsPrice = usd;
+    // Some product names abbreviate it: "… Srs Win".
+    if (/\bwin(dows)?\b/i.test(it.productName || "")) rec.windowsPrice = usd;
     else rec.linuxPrice = usd;
   }
   return toPlain(byRegion);
