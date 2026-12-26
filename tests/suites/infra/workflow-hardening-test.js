@@ -29,14 +29,6 @@ check(
   `found ${jobs.length}`,
 );
 
-// The baselines are rendered on one runner image; a floating label would move them.
-const visualJob = jobs.find((j) => j.startsWith("visual:")) || "";
-check(
-  "the visual job runs on a pinned runner image, not a -latest label",
-  /^ {4}runs-on: ubuntu-\d+\.\d+$/m.test(visualJob),
-  (visualJob.match(/^ {4}runs-on: .*$/m) || ["no runs-on found"])[0],
-);
-
 const unbounded = jobs
   .filter((j) => !/^ {4}timeout-minutes: \d+$/m.test(j))
   .map((j) => j.split(":")[0]);
@@ -84,6 +76,29 @@ for (const file of ["ci.yml", "data-refresh.yml"]) {
     `${file}: every action is pinned to a full commit SHA with a version comment`,
     unpinned.length === 0,
     unpinned.join("; "),
+  );
+}
+
+// A floating label moves when GitHub says so: the visual baselines shift, and the
+// pinned Playwright refuses to install on an image it does not know.
+for (const file of ["ci.yml", "data-refresh.yml"]) {
+  const src = fs.readFileSync(
+    path.join(REPO, ".github", "workflows", file),
+    "utf8",
+  );
+  const runners = [...src.matchAll(/^ {4}runs-on: *(.+?)\s*$/gm)].map(
+    (m) => m[1],
+  );
+  check(
+    `${file}: the scan found its runner labels`,
+    runners.length >= 3,
+    `found ${runners.length}`,
+  );
+  const floating = runners.filter((r) => !/^ubuntu-\d+\.\d+$/.test(r));
+  check(
+    `${file}: every job runs on a pinned runner image`,
+    floating.length === 0,
+    floating.join(", "),
   );
 }
 

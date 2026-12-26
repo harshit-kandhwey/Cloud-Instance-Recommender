@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   format:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # @playwright/test is a devDependency now, and its postinstall downloads
     # browser binaries. This job (and typecheck) only needs the JS packages, so
@@ -49,7 +49,7 @@ jobs:
         run: npm run format:check
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -68,7 +68,7 @@ jobs:
         run: node scripts/testing/build-coverage-inventory.js --check
 
   typecheck:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
@@ -86,7 +86,7 @@ jobs:
         run: npm run typecheck
 
   property:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Property-based engine gate. Unlike the `test` job it needs a node_module
     # (fast-check), so it installs deps — but not the Playwright browser, which
@@ -107,7 +107,7 @@ jobs:
         run: npm run test:property
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
