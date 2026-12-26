@@ -749,6 +749,47 @@ paginationChecks()
     check("pagination checks run to completion", false, e && e.message);
   })
   .then(() => {
+    // ── Two SKUs sharing one rate slot stop the run ─────────────────────────────────
+    {
+      const sku = (description, resourceGroup, nanos) => ({
+        description,
+        category: {
+          resourceFamily: "Compute",
+          usageType: "OnDemand",
+          resourceGroup,
+        },
+        serviceRegions: ["us-central1"],
+        pricingInfo: [
+          {
+            pricingExpression: {
+              usageUnit: "GiBy.mo",
+              tieredRates: [{ unitPrice: { units: "0", nanos } }],
+            },
+          },
+        ],
+      });
+      const refused = (fn) => {
+        try {
+          fn();
+          return "";
+        } catch (e) {
+          return String(/** @type {Error} */ (e).message);
+        }
+      };
+      const core = (nanos) =>
+        sku("N2 Instance Core running in Iowa", "CPU", nanos);
+      const two = refused(() => parseCoreRamSkus([core(1000), core(2000)]));
+      check(
+        "two different core rates for one series and region are refused",
+        /n2@us_central1: two different coreHr/.test(two),
+        two,
+      );
+      check(
+        "the same rate listed twice is accepted",
+        refused(() => parseCoreRamSkus([core(1000), core(1000)])) === "",
+      );
+    }
+
     if (state.failures) {
       console.error(`\nfetch-official-gcp: ${state.failures} check(s) FAILED`);
       process.exitCode = 1;

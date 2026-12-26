@@ -566,10 +566,10 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 
 | | Reachable | Private | Total |
 | --- | ---: | ---: | ---: |
-| Covered | 88 | 26 | 114 |
+| Covered | 89 | 26 | 115 |
 | Waived | 1 | 0 | 1 |
 | Uncovered | 0 | 17 | 17 |
-| **Total** | 89 | 43 | 132 |
+| **Total** | 90 | 43 | 133 |
 
 **No reachable tool gaps.** Every tool's main and exports are covered or waived.
 
@@ -680,6 +680,7 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/lib/build-env.js::resolveDataDate` | reachable | covered | infra/build-env-test.js, infra/tool-cli-test.js |
 | `scripts/lib/build-env.js::runFiles` | reachable | covered | infra/data-integrity-test.js, infra/fetch-vantage-test.js, infra/record-schema-test.js, infra/tool-cli-test.js |
 | `scripts/lib/build-env.js::sleep` | private | uncovered | — |
+| `scripts/lib/build-env.js::setPrice` | reachable | covered | infra/fetch-official-aws-test.js, infra/fetch-official-azure-test.js, infra/fetch-official-gcp-test.js |
 | `scripts/lib/build-env.js::toPlain` | reachable | covered | infra/build-pollution-test.js, infra/fetch-official-aws-test.js, infra/fetch-official-azure-test.js, infra/fetch-official-gcp-test.js |
 | `scripts/lib/build-env.js::writeFileAtomic` | reachable | covered | infra/build-env-test.js, infra/split-data-test.js |
 | `scripts/lib/record-schema.js::emitRecordBody` | reachable | covered | infra/data-diff-test.js, infra/fetch-vantage-test.js, infra/record-schema-test.js, infra/split-data-test.js |

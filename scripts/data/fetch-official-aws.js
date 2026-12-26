@@ -23,6 +23,7 @@ const {
   writeFileAtomic,
   fetchJson,
   toPlain,
+  setPrice,
 } = require("../lib/build-env");
 const { round8, readShippedRegionKeys } = require("../lib/record-schema");
 
@@ -117,8 +118,8 @@ function parseAwsRegion(regionJson) {
         vCpus: Number.parseInt(a.vcpu, 10),
         memorySizeInGiB: awsMemoryGiB(a.memory),
       });
-    if (os === "Linux") rec.onDemandLinuxHr = usd;
-    else rec.onDemandWindowsHr = usd;
+    const field = os === "Linux" ? "onDemandLinuxHr" : "onDemandWindowsHr";
+    setPrice(rec, field, usd, `[aws] ${type}`);
   }
 
   return toPlain(byType);

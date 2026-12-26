@@ -41,6 +41,7 @@ const {
   writeFileAtomic,
   fetchJson,
   toPlain,
+  setPrice,
 } = require("../lib/build-env");
 const {
   round8,
@@ -217,8 +218,8 @@ function parseCoreRamSkus(skus) {
       const forSeries =
         rates[hit.series] || (rates[hit.series] = Object.create(null));
       const rec = forSeries[rk] || (forSeries[rk] = {});
-      if (hit.component === "core") rec.coreHr = usd;
-      else rec.ramHr = usd;
+      const field = hit.component === "core" ? "coreHr" : "ramHr";
+      setPrice(rec, field, usd, `[gcp] ${hit.series}@${rk}`);
     }
   }
   return toPlain(rates);
@@ -267,7 +268,8 @@ function parseLocalSsdSkus(skus) {
     if (!Number.isFinite(usd)) continue;
     for (const sr of sku.serviceRegions || []) {
       const rk = regionKeyFromServiceRegion(sr);
-      (rates[name] || (rates[name] = Object.create(null)))[rk] = usd;
+      const byRegion = rates[name] || (rates[name] = Object.create(null));
+      setPrice(byRegion, rk, usd, `[gcp] ${name}`);
     }
   }
   return toPlain(rates);

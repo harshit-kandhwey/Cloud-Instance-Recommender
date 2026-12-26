@@ -146,6 +146,36 @@ for (const productName of [
   );
 }
 
+// ── Two entries sharing one price slot stop the run ──────────────────────────────
+{
+  const item = (unitPrice) => ({
+    serviceName: "Virtual Machines",
+    type: "Consumption",
+    unitOfMeasure: "1 Hour",
+    armRegionName: "eastus",
+    armSkuName: "Standard_D2s_v5",
+    skuName: "D2s v5",
+    productName: "Virtual Machines Dsv5 Series",
+    unitPrice,
+  });
+  let message = "";
+  try {
+    parseAzureItems([item(0.096), item(0.2)]);
+  } catch (e) {
+    message = String(/** @type {Error} */ (e).message);
+  }
+  check(
+    "two different prices for one type, region and OS are refused by name",
+    /d2sv5@eastus: two different linuxPrice/.test(message),
+    message,
+  );
+  check(
+    "the same price listed twice is accepted",
+    parseAzureItems([item(0.096), item(0.096)]).eastus.d2sv5.linuxPrice ===
+      0.096,
+  );
+}
+
 // ── Per-region price ────────────────────────────────────────────────────────────
 {
   check(

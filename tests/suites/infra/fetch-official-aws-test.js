@@ -102,6 +102,44 @@ const types = parseAwsRegion(regionJson);
   );
 }
 
+// ── Two entries sharing one price slot stop the run ──────────────────────────────
+{
+  const sku = (operation) => ({
+    productFamily: "Compute Instance",
+    attributes: {
+      instanceType: "m5.large",
+      operatingSystem: "Linux",
+      operation,
+      tenancy: "Shared",
+      capacitystatus: "Used",
+      preInstalledSw: "NA",
+      vcpu: "2",
+      memory: "8 GiB",
+    },
+  });
+  const term = (usd) => ({
+    t: { priceDimensions: { d: { unit: "Hrs", pricePerUnit: { USD: usd } } } },
+  });
+  const feed = (second) => ({
+    products: { a: sku("RunInstances"), b: sku("RunInstances") },
+    terms: { OnDemand: { a: term("0.096"), b: term(second) } },
+  });
+  const refusal = (second) => {
+    try {
+      parseAwsRegion(feed(second));
+      return "";
+    } catch (e) {
+      return String(/** @type {Error} */ (e).message);
+    }
+  };
+  check(
+    "two different prices for one type and OS are refused by name",
+    /m5\.large: two different onDemandLinuxHr/.test(refusal("0.2")),
+    refusal("0.2"),
+  );
+  check("the same price listed twice is accepted", refusal("0.096") === "");
+}
+
 // ── m5.large full mapping (Linux + Windows merged onto one record) ────────────────
 {
   const m5 = types["m5.large"];

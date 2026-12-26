@@ -22,6 +22,7 @@ const {
   writeFileAtomic,
   fetchJson,
   toPlain,
+  setPrice,
 } = require("../lib/build-env");
 const { round8, readShippedRegionKeys } = require("../lib/record-schema");
 
@@ -80,8 +81,10 @@ function parseAzureItems(items) {
       byRegion[region] || (byRegion[region] = Object.create(null));
     const rec = forRegion[type] || (forRegion[type] = {});
     // Some product names abbreviate it: "… Srs Win".
-    if (/\bwin(dows)?\b/i.test(it.productName || "")) rec.windowsPrice = usd;
-    else rec.linuxPrice = usd;
+    const field = /\bwin(dows)?\b/i.test(it.productName || "")
+      ? "windowsPrice"
+      : "linuxPrice";
+    setPrice(rec, field, usd, `[azure] ${type}@${region}`);
   }
   return toPlain(byRegion);
 }

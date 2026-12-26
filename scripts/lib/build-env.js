@@ -223,8 +223,20 @@ function toPlain(value) {
   );
 }
 
+// A price slot written twice with different figures means two source entries share one
+// key, so whichever was read last would win. Stop the run and name it instead.
+function setPrice(record, field, usd, label) {
+  if (record[field] !== undefined && record[field] !== usd) {
+    throw new Error(
+      `${label}: two different ${field} values (${record[field]} and ${usd}) — two source entries share one key`,
+    );
+  }
+  record[field] = usd;
+}
+
 module.exports = {
   ROOT,
+  setPrice,
   toPlain,
   reportText,
   argValue,

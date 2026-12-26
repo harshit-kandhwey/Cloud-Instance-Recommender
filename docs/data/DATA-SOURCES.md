@@ -33,6 +33,8 @@ Every record carries a Windows price beside the Linux one, and the recommender r
 
 **AWS Windows rates.** The Price List carries a second Windows SKU for many types (operation `RunInstances:0002:box`, "License Included - Infrastructure") at the Linux rate. The official fetcher accepts only `RunInstances` for Linux and `RunInstances:0002` for Windows, and it stops the run if a region yields no price for either OS, which would mean the codes had changed. Vantage's `mswin.ondemand` shows equal Windows and Linux figures for many of the same types, so a type priced only by Vantage can be understated on Windows until a pricing run.
 
+**One price per slot.** Each official fetcher stops the run if a type, region and operating system receive two different prices, since that means two source entries share one name. A repeat of the same price is ignored.
+
 ## Key handling
 
 - **Local:** copy `.env.example` to `.env` (gitignored) and fill in `VANTAGE_API_KEY` and `GCP_BILLING_API_KEY`. Never commit `.env`. The local runner imports only those two names from it; any other line (`NODE_OPTIONS`, `PATH`, and so on) is ignored, because the pipeline's child processes inherit the environment it builds.
