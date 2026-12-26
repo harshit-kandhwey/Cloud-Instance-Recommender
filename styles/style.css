@@ -970,3 +970,19 @@ nav a.active {
   color: var(--amber-strong);
   font-weight: 600;
 }
+
+/* Phones. A storage key may break, but not down to a column a letter wide: the table
+   scrolls inside its wrapper instead. Preview controls get a 24px touch target. */
+@media screen and (max-width: 600px) {
+  #storageManagerPanel th code {
+    display: inline-block;
+    min-width: 16ch;
+  }
+  .inl-56b469dc,
+  .inl-c10f30bd {
+    min-height: 24px;
+  }
+  .inl-c10f30bd {
+    min-width: 24px;
+  }
+}

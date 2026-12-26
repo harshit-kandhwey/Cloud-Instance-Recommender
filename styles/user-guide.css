@@ -580,3 +580,22 @@ p {
     color: #7dd3fc;
   }
 }
+
+/* Phones: a wide table scrolls on its own rather than widening the page, and a step's
+   text flows as text, since in a flex row each bold word becomes its own column. */
+@media screen and (max-width: 600px) {
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+  .steps li {
+    display: block;
+    position: relative;
+    padding-left: 42px;
+    overflow-wrap: anywhere;
+  }
+  .steps li::before {
+    position: absolute;
+    left: 0;
+  }
+}
