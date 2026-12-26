@@ -18,11 +18,17 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
+### 3.25 — Azure tier prices (2026-12-26 → )
+
+| Version | Commit | Date | Change |
+| --- | --- | --- | --- |
+| 3.25.0 | _this commit_ | 2026-12-26 | **Open the 3.25 line.** Branch cut off `main` at `2f1fbf1`. Charter: the Azure `Basic` tier overwriting `Standard` prices. The Azure `Cloud Services` known issue is struck through, closed by 3.24 and the pricing refresh of 2026-12-26. Documentation only. |
+
 ### 3.24 — Hands-off data refresh (2026-12-26 → 2026-12-26)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.24.8 | _this commit_ | 2026-12-26 | **Close the 3.24 line.** End date, release notes and roadmap, with what the audits left short of target recorded as a known issue. Documentation only. |
+| 3.24.8 | `8a360a6` | 2026-12-26 | **Close the 3.24 line.** End date, release notes and roadmap, with what the audits left short of target recorded as a known issue. Documentation only. |
 | 3.24.7 | `7e2e430` | 2026-12-26 | **Hold the header's space and fix the landing page's contrast.** The data date and the default-collapsed Sample CSV section were applied after first paint, pushing the tool pages around: mobile layout shift on the AWS page falls from 0.415 to 0.127, desktop from 0.125 to 0.054. Two landing-page text colours and the nav link height were below the accessibility minimum; its Lighthouse score goes from 91 to 100. |
 | 3.24.6 | `d1c5c66` | 2026-12-26 | **Fix phone layouts and shrink the multi-cloud logo.** The user guide scrolled sideways, because of wide tables and because each bold word in a numbered step became its own column; Browser Storage key names wrapped a letter or two at a time; some preview controls were under 24 px. The logo goes from 331 KB to 61 KB. The style changes apply only at 600 px and narrower. |
 | 3.24.5 | `c2997f5` | 2026-12-26 | **Azure Cloud Services prices no longer replace Linux rates.** Those meters share the VM service and SKU names and are priced with Windows included, and the fetcher read them as Linux, overstating it for about 33 types in each of the two regions checked. Shipped prices change at the next pricing refresh. |
