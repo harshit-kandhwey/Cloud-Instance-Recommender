@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 3.24 — Hands-off data refresh (2026-12-26 → )
+### 3.24 — Hands-off data refresh (2026-12-26 → 2026-12-26)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.24.7 | _this commit_ | 2026-12-26 | **Hold the header's space and fix the landing page's contrast.** The data date and the default-collapsed Sample CSV section were applied after first paint, pushing the tool pages around: mobile layout shift on the AWS page falls from 0.415 to 0.127, desktop from 0.125 to 0.054. Two landing-page text colours and the nav link height were below the accessibility minimum; its Lighthouse score goes from 91 to 100. |
+| 3.24.8 | _this commit_ | 2026-12-26 | **Close the 3.24 line.** End date, release notes and roadmap, with what the audits left short of target recorded as a known issue. Documentation only. |
+| 3.24.7 | `7e2e430` | 2026-12-26 | **Hold the header's space and fix the landing page's contrast.** The data date and the default-collapsed Sample CSV section were applied after first paint, pushing the tool pages around: mobile layout shift on the AWS page falls from 0.415 to 0.127, desktop from 0.125 to 0.054. Two landing-page text colours and the nav link height were below the accessibility minimum; its Lighthouse score goes from 91 to 100. |
 | 3.24.6 | `d1c5c66` | 2026-12-26 | **Fix phone layouts and shrink the multi-cloud logo.** The user guide scrolled sideways, because of wide tables and because each bold word in a numbered step became its own column; Browser Storage key names wrapped a letter or two at a time; some preview controls were under 24 px. The logo goes from 331 KB to 61 KB. The style changes apply only at 600 px and narrower. |
 | 3.24.5 | `c2997f5` | 2026-12-26 | **Azure Cloud Services prices no longer replace Linux rates.** Those meters share the VM service and SKU names and are priced with Windows included, and the fetcher read them as Linux, overstating it for about 33 types in each of the two regions checked. Shipped prices change at the next pricing refresh. |
 | 3.24.4 | `5391afe` | 2026-12-26 | **A refresh run by hand regenerates the goldens too.** `npm run refresh` now ends with the golden run, as the workflow does, so only the flip report is left to check. |
@@ -752,6 +753,17 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 3.24 — 2026-12-26 → 2026-12-26
+
+A short line so that an ordinary data refresh needs no hand work beyond review, with two price bugs and the first phone and load audits.
+
+- **The refresh re-baselines the goldens.** The workflow and `npm run refresh` now regenerate them, and the pull request still lists every changed pick.
+- **Azure Linux prices.** `Cloud Services` meters are priced with Windows included and were read as the Linux rate, overstating it for about 33 types in each of the two regions checked. **The shipped prices are corrected by the next refresh that includes pricing, not by this release.**
+- **GCP database picks are bounded by price.** A database or SQL Server row takes a memory-optimized machine only up to 1.5 times the price of the cheapest one that fits, and says when it did not.
+- **Phones and load.** The user guide, the Browser Storage table and small preview controls are fixed on narrow screens, the tool pages jump far less while loading, the landing page passes its accessibility checks and its largest image is 270 KB lighter.
+- **Development dependency alerts.** The critical and high ones are cleared.
+- **Not fixed here:** mobile speed on the tool pages, listed under Known issues.
 
 ### 3.23 — 2026-12-26 → 2026-12-26
 
