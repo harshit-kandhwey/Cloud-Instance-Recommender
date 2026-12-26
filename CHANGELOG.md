@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.23.7 | _this commit_ | 2026-12-26 | **Close the 3.23 line.** End date, release notes and roadmap, with the two browser audits, the Lighthouse target and the first live refresh carried forward. One stale workflow comment fixed; no behaviour change. |
+| 3.23.8 | _this commit_ | 2026-12-26 | **The manifest format guard runs with nothing installed.** It loaded Prettier, but CI's `test` job installs no packages, so the job failed on the release pull request. The guard now asserts the quoted and unquoted keys itself; the `format` job still runs Prettier over the shipped manifests. |
+| 3.23.7 | `c5d2b76` | 2026-12-26 | **Close the 3.23 line.** End date, release notes and roadmap, with the two browser audits, the Lighthouse target and the first live refresh carried forward. One stale workflow comment fixed; no behaviour change. |
 | 3.23.6 | `b345a30` | 2026-12-26 | **The AWS fetch fails when a region yields no price for either operating system.** The SKU filter matches exact operation codes; if they changed, the reconcile step would keep the vendor's prices without saying so. |
 | 3.23.5 | `7cf8738` | 2026-12-26 | **Regenerate the coverage inventory.** It lists the two functions the specs-only path added. No code changed. |
 | 3.23.4 | `63d1615` | 2026-12-26 | **A specs-only refresh keeps the shipped prices.** It skipped the official price fetch but still wrote the Vantage prices over the reconciled ones. Both the workflow and `npm run refresh -- --specs-only` now restore the shipped prices; a type or region not shipped yet stays on the Vantage price and is named in the report. |
