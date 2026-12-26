@@ -3,8 +3,8 @@
 // Specs for these types live in src/providers/azure/azure-data.js as AZURE_SPECS.compute
 window.brazilsouth = {
   "a0": {
-    linuxPrice: 0.022,
-    windowsPrice: 0.022,
+    linuxPrice: 0.024,
+    windowsPrice: 0.024,
   },
   "a1": {
     linuxPrice: 0.08,

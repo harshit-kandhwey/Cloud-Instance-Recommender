@@ -3,19 +3,19 @@
 // Specs for these types live in src/providers/azure/azure-data.js as AZURE_SPECS.compute
 window.koreacentral = {
   "a0": {
-    linuxPrice: 0.018,
+    linuxPrice: 0.02,
     windowsPrice: 0.02,
   },
   "a1": {
     linuxPrice: 0.066,
-    windowsPrice: 0.041,
+    windowsPrice: 0.11,
   },
   "a1v2": {
     linuxPrice: 0.049,
     windowsPrice: 0.081,
   },
   "a2": {
-    linuxPrice: 0.108,
+    linuxPrice: 0.133,
     windowsPrice: 0.22,
   },
   "a2mv2": {
@@ -28,7 +28,7 @@ window.koreacentral = {
   },
   "a3": {
     linuxPrice: 0.264,
-    windowsPrice: 0.374,
+    windowsPrice: 0.44,
   },
   "a4": {
     linuxPrice: 0.528,

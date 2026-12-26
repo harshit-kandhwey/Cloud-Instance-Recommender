@@ -8,7 +8,7 @@ window.australiacentral2 = {
   },
   "a1": {
     linuxPrice: 0.071,
-    windowsPrice: 0.041,
+    windowsPrice: 0.113,
   },
   "a1v2": {
     linuxPrice: 0.05,
@@ -28,11 +28,11 @@ window.australiacentral2 = {
   },
   "a3": {
     linuxPrice: 0.284,
-    windowsPrice: 0.372,
+    windowsPrice: 0.452,
   },
   "a4": {
-    linuxPrice: 0.464,
-    windowsPrice: 0.744,
+    linuxPrice: 0.568,
+    windowsPrice: 0.904,
   },
   "a4mv2": {
     linuxPrice: 0.276,

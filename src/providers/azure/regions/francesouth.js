@@ -27,12 +27,12 @@ window.francesouth = {
     windowsPrice: 0.2067,
   },
   "a3": {
-    linuxPrice: 0.2912,
+    linuxPrice: 0.3432,
     windowsPrice: 0.5148,
   },
   "a4": {
     linuxPrice: 0.6864,
-    windowsPrice: 0.9269,
+    windowsPrice: 1.0296,
   },
   "a4mv2": {
     linuxPrice: 0.359,

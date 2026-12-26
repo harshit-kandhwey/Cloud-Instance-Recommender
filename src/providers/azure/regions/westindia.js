@@ -4,18 +4,18 @@
 window.westindia = {
   "a0": {
     linuxPrice: 0.02,
-    windowsPrice: 0.018,
+    windowsPrice: 0.02,
   },
   "a1": {
     linuxPrice: 0.066,
-    windowsPrice: 0.039,
+    windowsPrice: 0.098,
   },
   "a1v2": {
     linuxPrice: 0.047,
     windowsPrice: 0.07,
   },
   "a2": {
-    linuxPrice: 0.096,
+    linuxPrice: 0.131,
     windowsPrice: 0.197,
   },
   "a2mv2": {
@@ -27,11 +27,11 @@ window.westindia = {
     windowsPrice: 0.147,
   },
   "a3": {
-    linuxPrice: 0.232,
+    linuxPrice: 0.262,
     windowsPrice: 0.393,
   },
   "a4": {
-    linuxPrice: 0.464,
+    linuxPrice: 0.524,
     windowsPrice: 0.786,
   },
   "a4mv2": {

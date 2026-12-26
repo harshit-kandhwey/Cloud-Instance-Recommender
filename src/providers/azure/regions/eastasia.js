@@ -3,7 +3,7 @@
 // Specs for these types live in src/providers/azure/azure-data.js as AZURE_SPECS.compute
 window.eastasia = {
   "a0": {
-    linuxPrice: 0.018,
+    linuxPrice: 0.02,
     windowsPrice: 0.02,
   },
   "a1": {
@@ -16,7 +16,7 @@ window.eastasia = {
   },
   "a2": {
     linuxPrice: 0.12,
-    windowsPrice: 0.157,
+    windowsPrice: 0.18,
   },
   "a2mv2": {
     linuxPrice: 0.138,
@@ -27,12 +27,12 @@ window.eastasia = {
     windowsPrice: 0.159,
   },
   "a3": {
-    linuxPrice: 0.232,
-    windowsPrice: 0.348,
+    linuxPrice: 0.24,
+    windowsPrice: 0.36,
   },
   "a4": {
-    linuxPrice: 0.464,
-    windowsPrice: 0.696,
+    linuxPrice: 0.48,
+    windowsPrice: 0.72,
   },
   "a4mv2": {
     linuxPrice: 0.276,

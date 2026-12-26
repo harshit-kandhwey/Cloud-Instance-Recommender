@@ -4,19 +4,19 @@
 window.westeurope = {
   "a0": {
     linuxPrice: 0.02,
-    windowsPrice: 0.018,
+    windowsPrice: 0.02,
   },
   "a1": {
     linuxPrice: 0.06,
-    windowsPrice: 0.036,
+    windowsPrice: 0.09,
   },
   "a1v2": {
     linuxPrice: 0.041,
     windowsPrice: 0.062,
   },
   "a2": {
-    linuxPrice: 0.078,
-    windowsPrice: 0.121,
+    linuxPrice: 0.12,
+    windowsPrice: 0.18,
   },
   "a2mv2": {
     linuxPrice: 0.113,
@@ -28,11 +28,11 @@ window.westeurope = {
   },
   "a3": {
     linuxPrice: 0.24,
-    windowsPrice: 0.324,
+    windowsPrice: 0.36,
   },
   "a4": {
-    linuxPrice: 0.408,
-    windowsPrice: 0.648,
+    linuxPrice: 0.48,
+    windowsPrice: 0.72,
   },
   "a4mv2": {
     linuxPrice: 0.226,
@@ -5347,7 +5347,7 @@ window.westeurope = {
     windowsPrice: 23.516,
   },
   "ncc40adsh100v5": {
-    linuxPrice: 10.74,
+    linuxPrice: 8.9,
     windowsPrice: 10.74,
   },
   "nd12s": {

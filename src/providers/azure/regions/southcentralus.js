@@ -8,7 +8,7 @@ window.southcentralus = {
   },
   "a1": {
     linuxPrice: 0.06,
-    windowsPrice: 0.035,
+    windowsPrice: 0.09,
   },
   "a1v2": {
     linuxPrice: 0.043,
@@ -27,12 +27,12 @@ window.southcentralus = {
     windowsPrice: 0.136,
   },
   "a3": {
-    linuxPrice: 0.176,
-    windowsPrice: 0.296,
+    linuxPrice: 0.24,
+    windowsPrice: 0.36,
   },
   "a4": {
     linuxPrice: 0.48,
-    windowsPrice: 0.592,
+    windowsPrice: 0.72,
   },
   "a4mv2": {
     linuxPrice: 0.237,
@@ -5011,7 +5011,7 @@ window.southcentralus = {
     windowsPrice: 22.046,
   },
   "ncc40adsh100v5": {
-    linuxPrice: 9.73,
+    linuxPrice: 7.89,
     windowsPrice: 9.73,
   },
   "nd12s": {

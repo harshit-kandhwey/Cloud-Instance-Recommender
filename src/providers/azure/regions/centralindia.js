@@ -4,11 +4,11 @@
 window.centralindia = {
   "a0": {
     linuxPrice: 0.02,
-    windowsPrice: 0.018,
+    windowsPrice: 0.02,
   },
   "a1": {
     linuxPrice: 0.066,
-    windowsPrice: 0.039,
+    windowsPrice: 0.098,
   },
   "a1v2": {
     linuxPrice: 0.047,
@@ -16,7 +16,7 @@ window.centralindia = {
   },
   "a2": {
     linuxPrice: 0.131,
-    windowsPrice: 0.134,
+    windowsPrice: 0.197,
   },
   "a2mv2": {
     linuxPrice: 0.13,
@@ -28,7 +28,7 @@ window.centralindia = {
   },
   "a3": {
     linuxPrice: 0.262,
-    windowsPrice: 0.348,
+    windowsPrice: 0.393,
   },
   "a4": {
     linuxPrice: 0.524,
