@@ -272,7 +272,7 @@ Opened 2026-12-26. An ordinary data refresh should need no hand work beyond revi
 
 - **The refresh re-baselines the goldens.** Every refresh that moved a pick opened with failing tests until someone regenerated them by hand. The pull request still lists the flips.
 - **GCP database picks.** The workload's family preference chose `m4-hypermem-8` over a much cheaper `e2-standard-8`; decide how far the preference should outweigh price.
-- **Development dependency alerts.** `npm audit` flags build and test tools only; nothing from them ships.
+- **Development dependency alerts.** The critical and high ones are cleared. Four moderate ones remain under Stryker, the manual mutation gate; clearing them needs Stryker 10, which requires Node 22 while CI runs Node 20. Nothing from these tools ships.
 
 ### Open decision — Team collaboration & continuous sync
 
