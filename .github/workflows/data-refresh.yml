@@ -16,7 +16,7 @@ name: Data refresh
 #   fetch (matrix, one job per provider) — ONLY on a pricing run. Each reads the
 #     intact shipped manifest and uploads a tiny {p}-pricing.json artifact.
 #   assemble (one job) — fetch-vantage → reconcile-data → data-diff →
-#     recommendation-diff → split-data → PR.
+#     recommendation-diff → split-data → golden-run → PR.
 # Each step consumes what the one before it produced. Only split-data writes into the
 # shipped src/providers/ tree; everything upstream reads it and writes to .refresh-cache/, so both
 # diffs can read the old data — specs included — while the new data waits beside it.

@@ -24,7 +24,7 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
     "pricing plan is the full ordered pipeline",
     order.join(" -> ") ===
       "fetch-official-aws -> fetch-official-azure -> fetch-official-gcp -> " +
-        "fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data",
+        "fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data -> golden-run",
     order.join(" -> "),
   );
 
@@ -50,12 +50,13 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
   // it, so both must come first — reconcile between vantage and diff so the diff sees
   // reconciled prices; recommendation-diff after data-diff and before split.
   check(
-    "reconcile after fetch-vantage, data-diff after reconcile, recommendation-diff before split-data LAST",
+    "reconcile after fetch-vantage, data-diff after reconcile, recommendation-diff before split-data, goldens LAST",
     vantage < order.indexOf("reconcile-data") &&
       order.indexOf("reconcile-data") < order.indexOf("data-diff") &&
       order.indexOf("data-diff") < order.indexOf("recommendation-diff") &&
       order.indexOf("recommendation-diff") < order.indexOf("split-data") &&
-      order[order.length - 1] === "split-data",
+      order[order.length - 1] === "golden-run" &&
+      order[order.length - 2] === "split-data",
     order.join(" -> "),
   );
 }
@@ -64,9 +65,9 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
 {
   const order = names({ pricing: false, date: "2026-08-26" });
   check(
-    "specs-only plan is fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data",
+    "specs-only plan is fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data -> golden-run",
     order.join(" -> ") ===
-      "fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data",
+      "fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data -> golden-run",
     order.join(" -> "),
   );
   check(
@@ -82,6 +83,30 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
     "a specs-only reconcile keeps the shipped prices; a pricing one does not",
     argsFor(false) === "--keep-shipped-prices" && argsFor(true) === "",
     `${argsFor(false)} | ${argsFor(true)}`,
+  );
+}
+
+// ── The goldens are regenerated only when the data moved ─────────────────────────
+{
+  const golden = /** @type {any} */ (
+    planSteps({ pricing: false, date: "x" }).find(
+      (s) => s.name === "golden-run",
+    )
+  );
+  check(
+    "the golden step is gated on a change and writes the committed goldens",
+    golden.onlyIfChanged === true &&
+      golden.script === "tests/golden/golden-run.js" &&
+      golden.args.join(" ") === ". tests/golden/goldens" &&
+      golden.nodeArgs.join(" ") === "--max-old-space-size=4096" &&
+      fs.existsSync(path.join(REPO, golden.script)),
+    JSON.stringify(golden),
+  );
+  check(
+    "the runner puts the node flags before the script",
+    /\[\.\.\.\(step\.nodeArgs \|\| \[\]\), scriptPath, \.\.\.step\.args\]/.test(
+      fs.readFileSync(path.join(REPO, "scripts/data/refresh-local.js"), "utf8"),
+    ),
   );
 }
 
@@ -199,7 +224,7 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
     const start = lines.findIndex((l) => /fetch-vantage\s*(->|→)/.test(l));
     if (start === -1) return "";
     const end = lines.findIndex(
-      (l, i) => i >= start && l.includes("split-data"),
+      (l, i) => i >= start && l.includes("golden-run"),
     );
     return end === -1 ? "" : lines.slice(start, end + 1).join(" ");
   };

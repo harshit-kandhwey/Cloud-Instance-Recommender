@@ -13,7 +13,7 @@
  * The order is a DATA-FLOW order, not a workaround:
  *
  *   official fetch (aws,azure,gcp) -> fetch-vantage -> reconcile-data -> data-diff
- *     -> recommendation-diff -> split-data
+ *     -> recommendation-diff -> split-data -> golden-run
  *
  * A specs-only run has no official fetch, and reconcile-data keeps the shipped prices.
  *
@@ -92,6 +92,14 @@ function planSteps({ pricing, date }) {
     args: [],
     onlyIfChanged: true,
   });
+  // The goldens record the picks on the shipped data, so they follow the split.
+  steps.push({
+    name: "golden-run",
+    script: "tests/golden/golden-run.js",
+    nodeArgs: ["--max-old-space-size=4096"],
+    args: [".", "tests/golden/goldens"],
+    onlyIfChanged: true,
+  });
   return steps;
 }
 
@@ -154,8 +162,9 @@ function loadDotEnv() {
 
 function runStep(step) {
   const scriptPath = path.join(ROOT, step.script);
+  const argv = [...(step.nodeArgs || []), scriptPath, ...step.args];
   if (step.captureTo) {
-    const out = execFileSync(process.execPath, [scriptPath, ...step.args], {
+    const out = execFileSync(process.execPath, argv, {
       cwd: ROOT,
       env: process.env,
       encoding: "utf8",
@@ -165,7 +174,7 @@ function runStep(step) {
     writeFileAtomic(path.join(ROOT, step.captureTo), out);
     return out;
   }
-  execFileSync(process.execPath, [scriptPath, ...step.args], {
+  execFileSync(process.execPath, argv, {
     cwd: ROOT,
     env: process.env,
     stdio: "inherit",
@@ -219,8 +228,8 @@ function main() {
     "Refresh complete. Reports written under .refresh-cache/ (gitignored).\n" +
       "Next, BY HAND:\n" +
       "  1. Review the diff above (and .refresh-cache/reconcile-report.md on a pricing run).\n" +
-      "  2. Re-baseline any goldens a price move shifted; bump sw.js CACHE if a region was pruned.\n" +
-      "  3. git add src/providers/ and commit WITH a CHANGELOG version-map row + annotated tag.\n" +
+      "  2. Check the flip report against the regenerated goldens; bump sw.js CACHE if a region was pruned.\n" +
+      "  3. git add src/providers/ tests/golden/goldens/ and commit WITH a CHANGELOG version-map row + annotated tag.\n" +
       "  4. Open the PR against main.\n",
   );
 }
