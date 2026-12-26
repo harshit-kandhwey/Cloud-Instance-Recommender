@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.23.5 | _this commit_ | 2026-12-26 | **Regenerate the coverage inventory.** It lists the two functions the specs-only path added. No code changed. |
+| 3.23.6 | _this commit_ | 2026-12-26 | **The AWS fetch fails when a region yields no price for either operating system.** The SKU filter matches exact operation codes; if they changed, the reconcile step would keep the vendor's prices without saying so. |
+| 3.23.5 | `7cf8738` | 2026-12-26 | **Regenerate the coverage inventory.** It lists the two functions the specs-only path added. No code changed. |
 | 3.23.4 | `63d1615` | 2026-12-26 | **A specs-only refresh keeps the shipped prices.** It skipped the official price fetch but still wrote the Vantage prices over the reconciled ones. Both the workflow and `npm run refresh -- --specs-only` now restore the shipped prices; a type or region not shipped yet stays on the Vantage price and is named in the report. |
 | 3.23.3 | `b547e7f` | 2026-12-26 | **The official AWS fetcher prices Windows from the plain on-demand SKU only.** The Price List also carries an infrastructure-only Windows SKU (`RunInstances:0002:box`) at the Linux rate, and whichever was read last won, so hundreds of types showed Windows costing the same as Linux. Shipped prices change at the next pricing refresh. |
 | 3.23.2 | `a947efc` | 2026-12-26 | **Every workflow job runs on `ubuntu-24.04`.** `ubuntu-latest` moved to Ubuntu 26.04, which the pinned Playwright does not support, so the `e2e` job failed. The guard that covered the `visual` job now covers every job in both workflows. |

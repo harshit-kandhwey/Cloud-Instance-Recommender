@@ -124,6 +124,18 @@ function parseAwsRegion(regionJson) {
   return toPlain(byType);
 }
 
+// Every shipped region sells both, so none of one means the SKU filter no longer matches
+// the feed, and reconcile would silently keep the vendor's prices.
+function assertPricedBothOs(code, types) {
+  for (const field of ["onDemandLinuxHr", "onDemandWindowsHr"]) {
+    if (!Object.values(types).some((t) => t[field] > 0)) {
+      throw new Error(
+        `[aws] ${code}: no ${field} in the offer file — check the SKU filter (operation codes)`,
+      );
+    }
+  }
+}
+
 // ── Network ────────────────────────────────────────────────────────────────────
 
 async function getJson(url) {
@@ -165,6 +177,7 @@ async function fetchAwsPricing(shippedKeys) {
     }
     const regionJson = await getJson(url);
     const types = parseAwsRegion(regionJson);
+    assertPricedBothOs(code, types);
     byRegion[regionCodeToKey(code)] = types;
     console.log(
       `[aws] ${code}: ${Object.keys(types).length} priced compute types`,
@@ -219,6 +232,7 @@ async function main() {
 
 module.exports = {
   parseAwsRegion,
+  assertPricedBothOs,
   awsMemoryGiB,
   onDemandUsdHr,
   keyToRegionCode,

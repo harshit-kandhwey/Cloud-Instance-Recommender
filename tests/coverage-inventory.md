@@ -566,10 +566,10 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 
 | | Reachable | Private | Total |
 | --- | ---: | ---: | ---: |
-| Covered | 87 | 26 | 113 |
+| Covered | 88 | 26 | 114 |
 | Waived | 1 | 0 | 1 |
 | Uncovered | 0 | 17 | 17 |
-| **Total** | 88 | 43 | 131 |
+| **Total** | 89 | 43 | 132 |
 
 **No reachable tool gaps.** Every tool's main and exports are covered or waived.
 
@@ -589,6 +589,7 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/data/data-diff.js::renderReport` | reachable | covered | infra/data-diff-test.js |
 | `scripts/data/data-diff.js::renderUnpriced` | reachable | covered | infra/data-diff-test.js, infra/report-text-test.js |
 | `scripts/data/data-diff.js::unpricedCount` | private | covered | infra/data-diff-test.js, infra/report-text-test.js |
+| `scripts/data/fetch-official-aws.js::assertPricedBothOs` | reachable | covered | infra/fetch-official-aws-test.js |
 | `scripts/data/fetch-official-aws.js::awsMemoryGiB` | reachable | covered | infra/build-pollution-test.js, infra/fetch-official-aws-test.js |
 | `scripts/data/fetch-official-aws.js::fetchAwsPricing` | private | uncovered | — |
 | `scripts/data/fetch-official-aws.js::getJson` | private | uncovered | — |

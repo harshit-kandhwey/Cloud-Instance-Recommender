@@ -31,7 +31,7 @@ Every record carries a Windows price beside the Linux one, and the recommender r
 - **Azure** — vendor-published, `pricing[slug].windows.ondemand`. Zero carries the same meaning as on AWS.
 - **GCP** — **composed by us**, not published per type: `hourly + vCPUs × licensing` (`scripts/data/fetch-official-gcp.js`). It is therefore **never zero**, and carries no information about whether a machine can run Windows. GCP's Arm types (`c4a`, `t2a`) get a synthetic Windows price like every other type despite not being able to run Windows at all, which is why the rule engine's Arm exclusion has to stay: for GCP it is the only real signal.
 
-**AWS Windows rates.** The Price List carries a second Windows SKU for many types (operation `RunInstances:0002:box`, "License Included - Infrastructure") at the Linux rate. The official fetcher accepts only `RunInstances` for Linux and `RunInstances:0002` for Windows. Vantage's `mswin.ondemand` shows equal Windows and Linux figures for many of the same types, so a type priced only by Vantage can be understated on Windows until a pricing run.
+**AWS Windows rates.** The Price List carries a second Windows SKU for many types (operation `RunInstances:0002:box`, "License Included - Infrastructure") at the Linux rate. The official fetcher accepts only `RunInstances` for Linux and `RunInstances:0002` for Windows, and it stops the run if a region yields no price for either OS, which would mean the codes had changed. Vantage's `mswin.ondemand` shows equal Windows and Linux figures for many of the same types, so a type priced only by Vantage can be understated on Windows until a pricing run.
 
 ## Key handling
 
