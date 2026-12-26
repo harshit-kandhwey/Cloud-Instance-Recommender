@@ -35,11 +35,11 @@ window.israelcentral = {
     windowsPrice: 0.624,
   },
   "b16alsv2": {
-    linuxPrice: 0.681,
+    linuxPrice: 0.608,
     windowsPrice: 0.681,
   },
   "b16asv2": {
-    linuxPrice: 0.76,
+    linuxPrice: 0.686,
     windowsPrice: 0.76,
   },
   "b16lsv2": {
@@ -71,11 +71,11 @@ window.israelcentral = {
     windowsPrice: 1.04,
   },
   "b2alsv2": {
-    linuxPrice: 0.0521,
+    linuxPrice: 0.0429,
     windowsPrice: 0.0521,
   },
   "b2asv2": {
-    linuxPrice: 0.095,
+    linuxPrice: 0.0858,
     windowsPrice: 0.095,
   },
   "b2atsv2": {
@@ -119,11 +119,11 @@ window.israelcentral = {
     windowsPrice: 1.68,
   },
   "b4alsv2": {
-    linuxPrice: 0.17,
+    linuxPrice: 0.152,
     windowsPrice: 0.17,
   },
   "b4asv2": {
-    linuxPrice: 0.19,
+    linuxPrice: 0.172,
     windowsPrice: 0.19,
   },
   "b4lsv2": {

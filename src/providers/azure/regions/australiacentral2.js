@@ -75,7 +75,7 @@ window.australiacentral2 = {
     windowsPrice: 0.834,
   },
   "b16lsv2": {
-    linuxPrice: 0.822,
+    linuxPrice: 0.748,
     windowsPrice: 0.822,
   },
   "b16ms": {
@@ -83,7 +83,7 @@ window.australiacentral2 = {
     windowsPrice: 0.909,
   },
   "b16sv2": {
-    linuxPrice: 0.918,
+    linuxPrice: 0.845,
     windowsPrice: 0.918,
   },
   "b1ls": {
@@ -111,11 +111,11 @@ window.australiacentral2 = {
     windowsPrice: 0.104,
   },
   "b2atsv2": {
-    linuxPrice: 0.0211,
+    linuxPrice: 0.0119,
     windowsPrice: 0.0211,
   },
   "b2lsv2": {
-    linuxPrice: 0.062,
+    linuxPrice: 0.0528,
     windowsPrice: 0.062,
   },
   "b2ms": {
@@ -135,7 +135,7 @@ window.australiacentral2 = {
     windowsPrice: 0.0224,
   },
   "b32alsv2": {
-    linuxPrice: 1.493,
+    linuxPrice: 1.346,
     windowsPrice: 1.493,
   },
   "b32asv2": {
@@ -147,7 +147,7 @@ window.australiacentral2 = {
     windowsPrice: 1.643,
   },
   "b32sv2": {
-    linuxPrice: 1.837,
+    linuxPrice: 1.69,
     windowsPrice: 1.837,
   },
   "b4alsv2": {
@@ -155,11 +155,11 @@ window.australiacentral2 = {
     windowsPrice: 0.187,
   },
   "b4asv2": {
-    linuxPrice: 0.208,
+    linuxPrice: 0.19,
     windowsPrice: 0.208,
   },
   "b4lsv2": {
-    linuxPrice: 0.206,
+    linuxPrice: 0.187,
     windowsPrice: 0.206,
   },
   "b4ms": {
@@ -167,7 +167,7 @@ window.australiacentral2 = {
     windowsPrice: 0.227,
   },
   "b4sv2": {
-    linuxPrice: 0.23,
+    linuxPrice: 0.211,
     windowsPrice: 0.23,
   },
   "b8alsv2": {
@@ -175,7 +175,7 @@ window.australiacentral2 = {
     windowsPrice: 0.373,
   },
   "b8asv2": {
-    linuxPrice: 0.417,
+    linuxPrice: 0.38,
     windowsPrice: 0.417,
   },
   "b8lsv2": {
@@ -187,7 +187,7 @@ window.australiacentral2 = {
     windowsPrice: 0.454,
   },
   "b8sv2": {
-    linuxPrice: 0.459,
+    linuxPrice: 0.422,
     windowsPrice: 0.459,
   },
   "d11v2": {
@@ -263,7 +263,7 @@ window.australiacentral2 = {
     windowsPrice: 2.954,
   },
   "d16adsv5": {
-    linuxPrice: 1.776,
+    linuxPrice: 1.04,
     windowsPrice: 1.776,
   },
   "d16adsv6": {
@@ -283,7 +283,7 @@ window.australiacentral2 = {
     windowsPrice: 1.696,
   },
   "d16asv5": {
-    linuxPrice: 1.6,
+    linuxPrice: 0.864,
     windowsPrice: 1.6,
   },
   "d16asv6": {
@@ -435,7 +435,7 @@ window.australiacentral2 = {
     windowsPrice: 32.94,
   },
   "d2adsv5": {
-    linuxPrice: 0.222,
+    linuxPrice: 0.13,
     windowsPrice: 0.222,
   },
   "d2adsv6": {
@@ -455,7 +455,7 @@ window.australiacentral2 = {
     windowsPrice: 0.212,
   },
   "d2asv5": {
-    linuxPrice: 0.2,
+    linuxPrice: 0.108,
     windowsPrice: 0.2,
   },
   "d2asv6": {
@@ -707,7 +707,7 @@ window.australiacentral2 = {
     windowsPrice: 0.562,
   },
   "d48adsv5": {
-    linuxPrice: 5.328,
+    linuxPrice: 3.12,
     windowsPrice: 5.328,
   },
   "d48adsv6": {
@@ -971,7 +971,7 @@ window.australiacentral2 = {
     windowsPrice: 2.245,
   },
   "d64adsv5": {
-    linuxPrice: 7.104,
+    linuxPrice: 4.16,
     windowsPrice: 7.104,
   },
   "d64adsv6": {
@@ -1099,7 +1099,7 @@ window.australiacentral2 = {
     windowsPrice: 6.784,
   },
   "d8adsv5": {
-    linuxPrice: 0.888,
+    linuxPrice: 0.52,
     windowsPrice: 0.888,
   },
   "d8adsv6": {
@@ -1119,7 +1119,7 @@ window.australiacentral2 = {
     windowsPrice: 0.848,
   },
   "d8asv5": {
-    linuxPrice: 0.8,
+    linuxPrice: 0.432,
     windowsPrice: 0.8,
   },
   "d8asv6": {
@@ -1227,7 +1227,7 @@ window.australiacentral2 = {
     windowsPrice: 0.848,
   },
   "d96adsv5": {
-    linuxPrice: 10.656,
+    linuxPrice: 6.24,
     windowsPrice: 10.656,
   },
   "d96adsv6": {
@@ -1247,7 +1247,7 @@ window.australiacentral2 = {
     windowsPrice: 10.176,
   },
   "d96asv5": {
-    linuxPrice: 9.6,
+    linuxPrice: 5.184,
     windowsPrice: 9.6,
   },
   "d96asv6": {
@@ -1655,7 +1655,7 @@ window.australiacentral2 = {
     windowsPrice: 2.43,
   },
   "e20asv5": {
-    linuxPrice: 2.28,
+    linuxPrice: 1.36,
     windowsPrice: 2.28,
   },
   "e20asv6": {
@@ -1743,7 +1743,7 @@ window.australiacentral2 = {
     windowsPrice: 0.243,
   },
   "e2asv5": {
-    linuxPrice: 0.228,
+    linuxPrice: 0.136,
     windowsPrice: 0.228,
   },
   "e2asv6": {
@@ -1955,7 +1955,7 @@ window.australiacentral2 = {
     windowsPrice: 0.501,
   },
   "e48adsv5": {
-    linuxPrice: 6.024,
+    linuxPrice: 3.816,
     windowsPrice: 6.024,
   },
   "e48adsv6": {
@@ -2167,7 +2167,7 @@ window.australiacentral2 = {
     windowsPrice: 7.776,
   },
   "e64adsv5": {
-    linuxPrice: 8.032,
+    linuxPrice: 5.088,
     windowsPrice: 8.032,
   },
   "e64adsv6": {
@@ -2403,7 +2403,7 @@ window.australiacentral2 = {
     windowsPrice: 11.664,
   },
   "e96asv5": {
-    linuxPrice: 10.944,
+    linuxPrice: 6.528,
     windowsPrice: 10.944,
   },
   "e96asv6": {

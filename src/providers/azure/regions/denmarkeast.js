@@ -255,7 +255,7 @@ window.denmarkeast = {
     windowsPrice: 3.136,
   },
   "d32asv5": {
-    linuxPrice: 3.136,
+    linuxPrice: 1.664,
     windowsPrice: 3.136,
   },
   "d32asv6": {
@@ -443,7 +443,7 @@ window.denmarkeast = {
     windowsPrice: 4.968,
   },
   "d4adsv5": {
-    linuxPrice: 0.434,
+    linuxPrice: 0.25,
     windowsPrice: 0.434,
   },
   "d4adsv6": {
@@ -463,7 +463,7 @@ window.denmarkeast = {
     windowsPrice: 0.392,
   },
   "d4asv5": {
-    linuxPrice: 0.392,
+    linuxPrice: 0.208,
     windowsPrice: 0.392,
   },
   "d4asv6": {
@@ -567,7 +567,7 @@ window.denmarkeast = {
     windowsPrice: 6.272,
   },
   "d64asv5": {
-    linuxPrice: 6.272,
+    linuxPrice: 3.328,
     windowsPrice: 6.272,
   },
   "d64asv6": {
@@ -891,7 +891,7 @@ window.denmarkeast = {
     windowsPrice: 1.832,
   },
   "e16adsv5": {
-    linuxPrice: 2,
+    linuxPrice: 1.264,
     windowsPrice: 2,
   },
   "e16adsv6": {
@@ -991,7 +991,7 @@ window.denmarkeast = {
     windowsPrice: 29.635,
   },
   "e20adsv5": {
-    linuxPrice: 2.5,
+    linuxPrice: 1.58,
     windowsPrice: 2.5,
   },
   "e20adsv6": {
@@ -1003,7 +1003,7 @@ window.denmarkeast = {
     windowsPrice: 2.29,
   },
   "e20asv5": {
-    linuxPrice: 2.29,
+    linuxPrice: 1.37,
     windowsPrice: 2.29,
   },
   "e20asv6": {
@@ -1055,7 +1055,7 @@ window.denmarkeast = {
     windowsPrice: 2.44,
   },
   "e2adsv5": {
-    linuxPrice: 0.25,
+    linuxPrice: 0.158,
     windowsPrice: 0.25,
   },
   "e2adsv6": {
@@ -1067,7 +1067,7 @@ window.denmarkeast = {
     windowsPrice: 0.229,
   },
   "e2asv5": {
-    linuxPrice: 0.229,
+    linuxPrice: 0.137,
     windowsPrice: 0.229,
   },
   "e2asv6": {
@@ -1159,7 +1159,7 @@ window.denmarkeast = {
     windowsPrice: 3.664,
   },
   "e32asv5": {
-    linuxPrice: 3.664,
+    linuxPrice: 2.192,
     windowsPrice: 3.664,
   },
   "e32asv6": {
@@ -1239,7 +1239,7 @@ window.denmarkeast = {
     windowsPrice: 0.5,
   },
   "e48adsv5": {
-    linuxPrice: 6,
+    linuxPrice: 3.792,
     windowsPrice: 6,
   },
   "e48adsv6": {
@@ -1251,7 +1251,7 @@ window.denmarkeast = {
     windowsPrice: 5.496,
   },
   "e48asv5": {
-    linuxPrice: 5.496,
+    linuxPrice: 3.288,
     windowsPrice: 5.496,
   },
   "e48asv6": {
@@ -1327,7 +1327,7 @@ window.denmarkeast = {
     windowsPrice: 5.856,
   },
   "e4adsv5": {
-    linuxPrice: 0.5,
+    linuxPrice: 0.316,
     windowsPrice: 0.5,
   },
   "e4adsv6": {
@@ -1419,7 +1419,7 @@ window.denmarkeast = {
     windowsPrice: 7.328,
   },
   "e64adsv5": {
-    linuxPrice: 8,
+    linuxPrice: 5.056,
     windowsPrice: 8,
   },
   "e64adsv6": {
@@ -1519,7 +1519,7 @@ window.denmarkeast = {
     windowsPrice: 9.76,
   },
   "e8adsv5": {
-    linuxPrice: 1,
+    linuxPrice: 0.632,
     windowsPrice: 1,
   },
   "e8adsv6": {
@@ -1531,7 +1531,7 @@ window.denmarkeast = {
     windowsPrice: 0.916,
   },
   "e8asv5": {
-    linuxPrice: 0.916,
+    linuxPrice: 0.548,
     windowsPrice: 0.916,
   },
   "e8asv6": {
@@ -1623,7 +1623,7 @@ window.denmarkeast = {
     windowsPrice: 10.992,
   },
   "e96asv5": {
-    linuxPrice: 10.992,
+    linuxPrice: 6.576,
     windowsPrice: 10.992,
   },
   "e96asv6": {

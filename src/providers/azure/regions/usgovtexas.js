@@ -67,11 +67,11 @@ window.usgovtexas = {
     windowsPrice: 0.633,
   },
   "b16alsv2": {
-    linuxPrice: 0.739,
+    linuxPrice: 0.666,
     windowsPrice: 0.739,
   },
   "b16asv2": {
-    linuxPrice: 0.826,
+    linuxPrice: 0.752,
     windowsPrice: 0.826,
   },
   "b16lsv2": {
@@ -115,7 +115,7 @@ window.usgovtexas = {
     windowsPrice: 0.021,
   },
   "b2lsv2": {
-    linuxPrice: 0.0612,
+    linuxPrice: 0.052,
     windowsPrice: 0.0612,
   },
   "b2ms": {
@@ -135,7 +135,7 @@ window.usgovtexas = {
     windowsPrice: 0.0222,
   },
   "b32alsv2": {
-    linuxPrice: 1.479,
+    linuxPrice: 1.332,
     windowsPrice: 1.479,
   },
   "b32asv2": {
@@ -147,11 +147,11 @@ window.usgovtexas = {
     windowsPrice: 1.621,
   },
   "b32sv2": {
-    linuxPrice: 1.811,
+    linuxPrice: 1.664,
     windowsPrice: 1.811,
   },
   "b4alsv2": {
-    linuxPrice: 0.185,
+    linuxPrice: 0.167,
     windowsPrice: 0.185,
   },
   "b4asv2": {
@@ -167,7 +167,7 @@ window.usgovtexas = {
     windowsPrice: 0.228,
   },
   "b4sv2": {
-    linuxPrice: 0.226,
+    linuxPrice: 0.208,
     windowsPrice: 0.226,
   },
   "b8alsv2": {
@@ -179,7 +179,7 @@ window.usgovtexas = {
     windowsPrice: 0.413,
   },
   "b8lsv2": {
-    linuxPrice: 0.405,
+    linuxPrice: 0.368,
     windowsPrice: 0.405,
   },
   "b8ms": {
@@ -491,7 +491,7 @@ window.usgovtexas = {
     windowsPrice: 3.392,
   },
   "d32asv5": {
-    linuxPrice: 3.192,
+    linuxPrice: 1.72,
     windowsPrice: 3.192,
   },
   "d32asv6": {
@@ -579,7 +579,7 @@ window.usgovtexas = {
     windowsPrice: 0.585,
   },
   "d48adsv5": {
-    linuxPrice: 5.298,
+    linuxPrice: 3.09,
     windowsPrice: 5.298,
   },
   "d48adsv6": {
@@ -599,7 +599,7 @@ window.usgovtexas = {
     windowsPrice: 5.088,
   },
   "d48asv5": {
-    linuxPrice: 4.788,
+    linuxPrice: 2.58,
     windowsPrice: 4.788,
   },
   "d48asv6": {
@@ -703,7 +703,7 @@ window.usgovtexas = {
     windowsPrice: 0.424,
   },
   "d4asv5": {
-    linuxPrice: 0.399,
+    linuxPrice: 0.215,
     windowsPrice: 0.399,
   },
   "d4asv6": {
@@ -795,7 +795,7 @@ window.usgovtexas = {
     windowsPrice: 2.34,
   },
   "d64adsv5": {
-    linuxPrice: 7.064,
+    linuxPrice: 4.12,
     windowsPrice: 7.064,
   },
   "d64adsv6": {
@@ -1003,7 +1003,7 @@ window.usgovtexas = {
     windowsPrice: 0.848,
   },
   "d96adsv5": {
-    linuxPrice: 10.596,
+    linuxPrice: 6.18,
     windowsPrice: 10.596,
   },
   "d96adsv6": {
@@ -1023,7 +1023,7 @@ window.usgovtexas = {
     windowsPrice: 10.176,
   },
   "d96asv5": {
-    linuxPrice: 9.576,
+    linuxPrice: 5.16,
     windowsPrice: 9.576,
   },
   "d96asv6": {
@@ -1239,7 +1239,7 @@ window.usgovtexas = {
     windowsPrice: 1.866,
   },
   "e16adsv5": {
-    linuxPrice: 2.046,
+    linuxPrice: 1.31,
     windowsPrice: 2.046,
   },
   "e16adsv6": {
@@ -1323,7 +1323,7 @@ window.usgovtexas = {
     windowsPrice: 30.417,
   },
   "e20adsv5": {
-    linuxPrice: 2.558,
+    linuxPrice: 1.638,
     windowsPrice: 2.558,
   },
   "e20adsv6": {
@@ -1471,7 +1471,7 @@ window.usgovtexas = {
     windowsPrice: 4.352,
   },
   "e32adsv5": {
-    linuxPrice: 4.092,
+    linuxPrice: 2.62,
     windowsPrice: 4.092,
   },
   "e32adsv6": {
@@ -1483,7 +1483,7 @@ window.usgovtexas = {
     windowsPrice: 3.992,
   },
   "e32asv5": {
-    linuxPrice: 3.732,
+    linuxPrice: 2.26,
     windowsPrice: 3.732,
   },
   "e32asv6": {
@@ -1567,7 +1567,7 @@ window.usgovtexas = {
     windowsPrice: 5.988,
   },
   "e48asv5": {
-    linuxPrice: 5.598,
+    linuxPrice: 3.39,
     windowsPrice: 5.598,
   },
   "e48asv6": {
@@ -1635,7 +1635,7 @@ window.usgovtexas = {
     windowsPrice: 5.988,
   },
   "e4adsv5": {
-    linuxPrice: 0.512,
+    linuxPrice: 0.328,
     windowsPrice: 0.512,
   },
   "e4adsv6": {
@@ -1647,7 +1647,7 @@ window.usgovtexas = {
     windowsPrice: 0.499,
   },
   "e4asv5": {
-    linuxPrice: 0.467,
+    linuxPrice: 0.282,
     windowsPrice: 0.466,
   },
   "e4asv6": {
@@ -1731,7 +1731,7 @@ window.usgovtexas = {
     windowsPrice: 7.984,
   },
   "e64asv5": {
-    linuxPrice: 7.464,
+    linuxPrice: 4.52,
     windowsPrice: 7.464,
   },
   "e64asv6": {
@@ -1895,7 +1895,7 @@ window.usgovtexas = {
     windowsPrice: 11.196,
   },
   "e96adsv5": {
-    linuxPrice: 12.276,
+    linuxPrice: 7.86,
     windowsPrice: 12.276,
   },
   "e96adsv6": {
@@ -1907,7 +1907,7 @@ window.usgovtexas = {
     windowsPrice: 11.976,
   },
   "e96asv5": {
-    linuxPrice: 11.196,
+    linuxPrice: 6.78,
     windowsPrice: 11.196,
   },
   "e96asv6": {

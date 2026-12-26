@@ -35,11 +35,11 @@ window.southafricanorth = {
     windowsPrice: 0.699,
   },
   "b16alsv2": {
-    linuxPrice: 0.765,
+    linuxPrice: 0.692,
     windowsPrice: 0.765,
   },
   "b16asv2": {
-    linuxPrice: 0.855,
+    linuxPrice: 0.781,
     windowsPrice: 0.855,
   },
   "b16lsv2": {
@@ -79,11 +79,11 @@ window.southafricanorth = {
     windowsPrice: 0.107,
   },
   "b2atsv2": {
-    linuxPrice: 0.0214,
+    linuxPrice: 0.0122,
     windowsPrice: 0.0214,
   },
   "b2lsv2": {
-    linuxPrice: 0.0635,
+    linuxPrice: 0.0543,
     windowsPrice: 0.0635,
   },
   "b2ms": {
@@ -103,15 +103,15 @@ window.southafricanorth = {
     windowsPrice: 0.0228,
   },
   "b32alsv2": {
-    linuxPrice: 1.531,
+    linuxPrice: 1.384,
     windowsPrice: 1.531,
   },
   "b32asv2": {
-    linuxPrice: 1.71,
+    linuxPrice: 1.562,
     windowsPrice: 1.71,
   },
   "b32lsv2": {
-    linuxPrice: 1.684,
+    linuxPrice: 1.537,
     windowsPrice: 1.684,
   },
   "b32sv2": {
@@ -119,7 +119,7 @@ window.southafricanorth = {
     windowsPrice: 1.883,
   },
   "b4alsv2": {
-    linuxPrice: 0.191,
+    linuxPrice: 0.173,
     windowsPrice: 0.191,
   },
   "b4asv2": {
@@ -127,7 +127,7 @@ window.southafricanorth = {
     windowsPrice: 0.214,
   },
   "b4lsv2": {
-    linuxPrice: 0.211,
+    linuxPrice: 0.192,
     windowsPrice: 0.211,
   },
   "b4ms": {
@@ -139,15 +139,15 @@ window.southafricanorth = {
     windowsPrice: 0.235,
   },
   "b8alsv2": {
-    linuxPrice: 0.383,
+    linuxPrice: 0.346,
     windowsPrice: 0.383,
   },
   "b8asv2": {
-    linuxPrice: 0.427,
+    linuxPrice: 0.391,
     windowsPrice: 0.427,
   },
   "b8lsv2": {
-    linuxPrice: 0.421,
+    linuxPrice: 0.384,
     windowsPrice: 0.421,
   },
   "b8ms": {
@@ -155,7 +155,7 @@ window.southafricanorth = {
     windowsPrice: 0.466,
   },
   "b8sv2": {
-    linuxPrice: 0.471,
+    linuxPrice: 0.434,
     windowsPrice: 0.471,
   },
   "d1": {
@@ -347,7 +347,7 @@ window.southafricanorth = {
     windowsPrice: 1.752,
   },
   "d16asv5": {
-    linuxPrice: 1.652,
+    linuxPrice: 0.916,
     windowsPrice: 1.652,
   },
   "d16asv6": {
@@ -559,7 +559,7 @@ window.southafricanorth = {
     windowsPrice: 31.619,
   },
   "d2adsv5": {
-    linuxPrice: 0.23,
+    linuxPrice: 0.138,
     windowsPrice: 0.23,
   },
   "d2adsv6": {
@@ -591,7 +591,7 @@ window.southafricanorth = {
     windowsPrice: 0.219,
   },
   "d2asv5": {
-    linuxPrice: 0.207,
+    linuxPrice: 0.115,
     windowsPrice: 0.207,
   },
   "d2asv6": {
@@ -779,7 +779,7 @@ window.southafricanorth = {
     windowsPrice: 3.504,
   },
   "d32asv5": {
-    linuxPrice: 3.304,
+    linuxPrice: 1.832,
     windowsPrice: 3.304,
   },
   "d32asv6": {
@@ -975,7 +975,7 @@ window.southafricanorth = {
     windowsPrice: 5.256,
   },
   "d48asv5": {
-    linuxPrice: 4.956,
+    linuxPrice: 2.748,
     windowsPrice: 4.956,
   },
   "d48asv6": {
@@ -1119,7 +1119,7 @@ window.southafricanorth = {
     windowsPrice: 5.256,
   },
   "d4adsv5": {
-    linuxPrice: 0.459,
+    linuxPrice: 0.275,
     windowsPrice: 0.459,
   },
   "d4adsv6": {
@@ -1151,7 +1151,7 @@ window.southafricanorth = {
     windowsPrice: 0.438,
   },
   "d4asv5": {
-    linuxPrice: 0.413,
+    linuxPrice: 0.229,
     windowsPrice: 0.413,
   },
   "d4asv6": {
@@ -1339,7 +1339,7 @@ window.southafricanorth = {
     windowsPrice: 7.008,
   },
   "d64asv5": {
-    linuxPrice: 6.608,
+    linuxPrice: 3.664,
     windowsPrice: 6.608,
   },
   "d64asv6": {
@@ -1691,7 +1691,7 @@ window.southafricanorth = {
     windowsPrice: 10.512,
   },
   "d96asv5": {
-    linuxPrice: 9.912,
+    linuxPrice: 5.496,
     windowsPrice: 9.912,
   },
   "d96asv6": {
@@ -2191,7 +2191,7 @@ window.southafricanorth = {
     windowsPrice: 2.6,
   },
   "e20asv5": {
-    linuxPrice: 2.43,
+    linuxPrice: 1.51,
     windowsPrice: 2.43,
   },
   "e20asv6": {
@@ -2415,7 +2415,7 @@ window.southafricanorth = {
     windowsPrice: 4.16,
   },
   "e32asv5": {
-    linuxPrice: 3.888,
+    linuxPrice: 2.416,
     windowsPrice: 3.888,
   },
   "e32asv6": {
@@ -2555,7 +2555,7 @@ window.southafricanorth = {
     windowsPrice: 6.24,
   },
   "e48asv5": {
-    linuxPrice: 5.832,
+    linuxPrice: 3.624,
     windowsPrice: 5.832,
   },
   "e48asv6": {
@@ -2963,7 +2963,7 @@ window.southafricanorth = {
     windowsPrice: 1.04,
   },
   "e8asv5": {
-    linuxPrice: 0.972,
+    linuxPrice: 0.604,
     windowsPrice: 0.972,
   },
   "e8asv6": {
@@ -3079,7 +3079,7 @@ window.southafricanorth = {
     windowsPrice: 12.862,
   },
   "e96adsv5": {
-    linuxPrice: 12.72,
+    linuxPrice: 8.304,
     windowsPrice: 12.72,
   },
   "e96adsv6": {

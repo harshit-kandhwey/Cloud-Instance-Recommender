@@ -1067,16 +1067,16 @@ window.europe_west3 = {
     windowsHourlyPrice: 2.704672,
   },
   "c4n-highmem-16-lssd": {
-    hourlyPrice: 2.27902816,
-    windowsHourlyPrice: 3.01502816,
+    hourlyPrice: 2.0673045,
+    windowsHourlyPrice: 2.8033045,
   },
   "c4n-highmem-192": {
     hourlyPrice: 23.624064,
     windowsHourlyPrice: 32.456064,
   },
   "c4n-highmem-192-lssd": {
-    hourlyPrice: 28.58976263,
-    windowsHourlyPrice: 37.42176263,
+    hourlyPrice: 25.202184,
+    windowsHourlyPrice: 34.034184,
   },
   "c4n-highmem-2": {
     hourlyPrice: 0.2423664,
@@ -1087,56 +1087,56 @@ window.europe_west3 = {
     windowsHourlyPrice: 4.057008,
   },
   "c4n-highmem-24-lssd": {
-    hourlyPrice: 3.57372033,
-    windowsHourlyPrice: 4.67772033,
+    hourlyPrice: 3.150273,
+    windowsHourlyPrice: 4.254273,
   },
   "c4n-highmem-4": {
     hourlyPrice: 0.492168,
     windowsHourlyPrice: 0.676168,
   },
   "c4n-highmem-4-lssd": {
-    hourlyPrice: 0.64734608,
-    windowsHourlyPrice: 0.83134608,
+    hourlyPrice: 0.54148425,
+    windowsHourlyPrice: 0.72548425,
   },
   "c4n-highmem-48": {
     hourlyPrice: 5.906016,
     windowsHourlyPrice: 8.114016,
   },
   "c4n-highmem-48-lssd": {
-    hourlyPrice: 7.14744066,
-    windowsHourlyPrice: 9.35544066,
+    hourlyPrice: 6.300546,
+    windowsHourlyPrice: 8.508546,
   },
   "c4n-highmem-8": {
     hourlyPrice: 0.984336,
     windowsHourlyPrice: 1.352336,
   },
   "c4n-highmem-8-lssd": {
-    hourlyPrice: 1.13951408,
-    windowsHourlyPrice: 1.50751408,
+    hourlyPrice: 1.03365225,
+    windowsHourlyPrice: 1.40165225,
   },
   "c4n-highmem-96": {
     hourlyPrice: 11.812032,
     windowsHourlyPrice: 16.228032,
   },
   "c4n-highmem-96-lssd": {
-    hourlyPrice: 14.29488132,
-    windowsHourlyPrice: 18.71088132,
+    hourlyPrice: 12.601092,
+    windowsHourlyPrice: 17.017092,
   },
   "c4n-standard-16": {
     hourlyPrice: 1.4928192,
     windowsHourlyPrice: 2.2288192,
   },
   "c4n-standard-16-lssd": {
-    hourlyPrice: 1.80317536,
-    windowsHourlyPrice: 2.53917536,
+    hourlyPrice: 1.5914517,
+    windowsHourlyPrice: 2.3274517,
   },
   "c4n-standard-192": {
     hourlyPrice: 17.9138304,
     windowsHourlyPrice: 26.7458304,
   },
   "c4n-standard-192-lssd": {
-    hourlyPrice: 22.87952903,
-    windowsHourlyPrice: 31.71152903,
+    hourlyPrice: 19.4919504,
+    windowsHourlyPrice: 28.3239504,
   },
   "c4n-standard-2": {
     hourlyPrice: 0.1828848,
@@ -1147,40 +1147,40 @@ window.europe_west3 = {
     windowsHourlyPrice: 3.3432288,
   },
   "c4n-standard-24-lssd": {
-    hourlyPrice: 2.85994113,
-    windowsHourlyPrice: 3.96394113,
+    hourlyPrice: 2.4364938,
+    windowsHourlyPrice: 3.5404938,
   },
   "c4n-standard-4": {
     hourlyPrice: 0.3732048,
     windowsHourlyPrice: 0.5572048,
   },
   "c4n-standard-4-lssd": {
-    hourlyPrice: 0.52838288,
-    windowsHourlyPrice: 0.71238288,
+    hourlyPrice: 0.42252105,
+    windowsHourlyPrice: 0.60652105,
   },
   "c4n-standard-48": {
     hourlyPrice: 4.4784576,
     windowsHourlyPrice: 6.6864576,
   },
   "c4n-standard-48-lssd": {
-    hourlyPrice: 5.71988226,
-    windowsHourlyPrice: 7.92788226,
+    hourlyPrice: 4.8729876,
+    windowsHourlyPrice: 7.0809876,
   },
   "c4n-standard-8": {
     hourlyPrice: 0.7464096,
     windowsHourlyPrice: 1.1144096,
   },
   "c4n-standard-8-lssd": {
-    hourlyPrice: 0.90158768,
-    windowsHourlyPrice: 1.26958768,
+    hourlyPrice: 0.79572585,
+    windowsHourlyPrice: 1.16372585,
   },
   "c4n-standard-96": {
     hourlyPrice: 8.9569152,
     windowsHourlyPrice: 13.3729152,
   },
   "c4n-standard-96-lssd": {
-    hourlyPrice: 11.43976452,
-    windowsHourlyPrice: 15.85576452,
+    hourlyPrice: 9.7459752,
+    windowsHourlyPrice: 14.1619752,
   },
   "e2-highcpu-16": {
     hourlyPrice: 0.50991552,
