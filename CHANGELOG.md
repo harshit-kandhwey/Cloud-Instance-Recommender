@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.23.0 | _this commit_ | 2026-12-26 | **Open the 3.23 line.** Branch cut off `main` at `cfe5adf`. Charter: what 3.22 left open, before 4.0. Scope: the refresh pipeline writes a manifest that passes the format gate; the AWS Windows rates that equal the Linux rate; the initial-load measurement and the phone-width audit; the first live refresh after the 3.22 workflow change. Documentation only. |
+| 3.23.1 | _this commit_ | 2026-12-26 | **The refresh pipeline writes a manifest that passes the format gate.** The splitter quoted every spec key, so Prettier rejected the Azure manifest, whose type names are all plain identifiers, on every data-refresh pull request. A key is now quoted only when it needs to be, decided key by key, and a suite runs Prettier over the manifest the split writes for each provider. Region files and recommendations are unchanged. |
+| 3.23.0 | `7f5f5a5` | 2026-12-26 | **Open the 3.23 line.** Branch cut off `main` at `cfe5adf`. Charter: what 3.22 left open, before 4.0. Scope: the refresh pipeline writes a manifest that passes the format gate; the AWS Windows rates that equal the Linux rate; the initial-load measurement and the phone-width audit; the first live refresh after the 3.22 workflow change. Documentation only. |
 
 ### 3.22 — Closing out 3.x (2026-10-11 → 2026-10-12)
 

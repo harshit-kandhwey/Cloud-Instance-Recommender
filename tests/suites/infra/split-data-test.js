@@ -825,6 +825,54 @@ console.log("[CLI wiring]");
   );
 }
 
+// The manifest is formatted by the same Prettier the format gate runs, so a refresh PR
+// never fails `format` on a file the pipeline wrote. Both quoting styles are driven:
+// identifier-only type names (Azure) and names that need quotes (AWS, GCP).
+async function checkFormatStable() {
+  const prettier = require("prettier");
+  /** @type {[{ name: string, prefix: string }, Record<string, any>][]} */
+  const cases = [
+    [AZURE, { d2s: recFor("azure"), a1v2: recFor("azure") }],
+    [AWS, { "m5.large": rec(), "c6gn.medium": rec() }],
+    [GCP, { "n2-standard-2": recFor("gcp"), e2: recFor("gcp") }],
+  ];
+  for (const [provider, types] of cases) {
+    // Enough regions that the key list cannot collapse onto one line, as the shipped
+    // manifests' never do; a single region would be reflowed by the formatter.
+    const regions = {};
+    for (const r of ["us_east_1", "us_west_2", "eu_west_1", "eu_north_1"]) {
+      regions[`${provider.name}_${r}`] = types;
+    }
+    const root = tempRoot(
+      monolith(regions, { prefix: provider.prefix }),
+      provider.name,
+    );
+    capturingLog(() => splitProvider(provider, root));
+    const file = path.join(
+      root,
+      "src",
+      "providers",
+      provider.name,
+      `${provider.name}-data.js`,
+    );
+    const written = fs.readFileSync(file, "utf8");
+    const formatted = await prettier.format(written, {
+      ...(await prettier.resolveConfig(path.join(__dirname, "x.js"))),
+      filepath: file,
+    });
+    fs.rmSync(root, { recursive: true, force: true });
+    check(
+      `${provider.name}: the manifest the split writes is already formatted`,
+      formatted === written,
+      written.split("\n").slice(4, 9).join(" | "),
+    );
+  }
+}
+
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
-process.exitCode = state.failures ? 1 : 0;
+checkFormatStable()
+  .catch((e) => check("the formatting check ran", false, String(e)))
+  .then(() => {
+    process.exitCode = state.failures ? 1 : 0;
+  });

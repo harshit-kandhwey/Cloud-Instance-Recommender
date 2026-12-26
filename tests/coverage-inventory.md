@@ -566,10 +566,10 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 
 | | Reachable | Private | Total |
 | --- | ---: | ---: | ---: |
-| Covered | 85 | 25 | 110 |
+| Covered | 85 | 26 | 111 |
 | Waived | 1 | 0 | 1 |
 | Uncovered | 0 | 17 | 17 |
-| **Total** | 86 | 42 | 128 |
+| **Total** | 86 | 43 | 129 |
 
 **No reachable tool gaps.** Every tool's main and exports are covered or waived.
 
@@ -665,6 +665,7 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/data/refresh-local.js::skipNotice` | reachable | covered | infra/refresh-local-test.js |
 | `scripts/data/split-data.js::evaluate` | private | covered | infra/split-data-test.js |
 | `scripts/data/split-data.js::main` | reachable | waived | _waived: Splits every provider's monolith into the committed region files under src/providers/, so running it from a suite would rewrite the working tree. The per-provider work (splitProvider, verifyRoundTrip) is covered by infra/split-data-test.js against scratch copies; what is left is the loop and the process.exitCode assignment that lets a piped stdout flush._ |
+| `scripts/data/split-data.js::quoteKey` | private | covered | infra/split-data-test.js |
 | `scripts/data/split-data.js::splitProvider` | reachable | covered | infra/split-data-test.js |
 | `scripts/data/split-data.js::verifyRoundTrip` | reachable | covered | infra/split-data-test.js |
 | `scripts/lib/build-env.js::argValue` | reachable | covered | infra/build-env-test.js, infra/tool-cli-test.js |
