@@ -679,8 +679,8 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/lib/build-env.js::reportText` | reachable | covered | infra/data-diff-test.js, infra/recommendation-diff-test.js, infra/reconcile-data-test.js, infra/report-text-test.js |
 | `scripts/lib/build-env.js::resolveDataDate` | reachable | covered | infra/build-env-test.js, infra/tool-cli-test.js |
 | `scripts/lib/build-env.js::runFiles` | reachable | covered | infra/data-integrity-test.js, infra/fetch-vantage-test.js, infra/record-schema-test.js, infra/tool-cli-test.js |
+| `scripts/lib/build-env.js::setPrice` | reachable | covered | infra/build-pollution-test.js, infra/fetch-official-aws-test.js, infra/fetch-official-azure-test.js, infra/fetch-official-gcp-test.js |
 | `scripts/lib/build-env.js::sleep` | private | uncovered | — |
-| `scripts/lib/build-env.js::setPrice` | reachable | covered | infra/fetch-official-aws-test.js, infra/fetch-official-azure-test.js, infra/fetch-official-gcp-test.js |
 | `scripts/lib/build-env.js::toPlain` | reachable | covered | infra/build-pollution-test.js, infra/fetch-official-aws-test.js, infra/fetch-official-azure-test.js, infra/fetch-official-gcp-test.js |
 | `scripts/lib/build-env.js::writeFileAtomic` | reachable | covered | infra/build-env-test.js, infra/split-data-test.js |
 | `scripts/lib/record-schema.js::emitRecordBody` | reachable | covered | infra/data-diff-test.js, infra/fetch-vantage-test.js, infra/record-schema-test.js, infra/split-data-test.js |

@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.25.3 | _this commit_ | 2026-12-26 | **Close the 3.25 line.** End date, release notes and roadmap, with the Vantage-only rows that price Windows below Linux recorded as a known issue. Documentation only. |
+| 3.25.4 | _this commit_ | 2026-12-26 | **Regenerate the coverage inventory.** The entry for the new collision check had been added by hand and did not match the generator, which failed CI on the release pull request. No code changed. |
+| 3.25.3 | `b36f351` | 2026-12-26 | **Close the 3.25 line.** End date, release notes and roadmap, with the Vantage-only rows that price Windows below Linux recorded as a known issue. Documentation only. |
 | 3.25.2 | `bdc4de8` | 2026-12-26 | **The official price fetchers stop when two entries share a name.** A type, region and operating system given two different prices now fails the run by name instead of keeping whichever was read last, which is how the last three price bugs got in. A repeat of the same price is ignored. |
 | 3.25.1 | `c1eb87b` | 2026-12-26 | **Keep one Azure tier and one operating system per price.** `Basic_A0` to `A4` share a name with the `Standard` sizes and overwrote their prices, so `a1` showed Windows cheaper than Linux; and a product name ending in `Win` was read as Linux. `Basic` meters are now dropped and `Win` is read as Windows. Shipped prices change at the next pricing refresh. |
 | 3.25.0 | `f126913` | 2026-12-26 | **Open the 3.25 line.** Branch cut off `main` at `2f1fbf1`. Charter: the Azure `Basic` tier overwriting `Standard` prices. The Azure `Cloud Services` known issue is struck through, closed by 3.24 and the pricing refresh of 2026-12-26. Documentation only. |
