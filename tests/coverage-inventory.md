@@ -566,10 +566,10 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 
 | | Reachable | Private | Total |
 | --- | ---: | ---: | ---: |
-| Covered | 85 | 26 | 111 |
+| Covered | 87 | 26 | 113 |
 | Waived | 1 | 0 | 1 |
 | Uncovered | 0 | 17 | 17 |
-| **Total** | 86 | 43 | 129 |
+| **Total** | 88 | 43 | 131 |
 
 **No reachable tool gaps.** Every tool's main and exports are covered or waived.
 
@@ -648,11 +648,13 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/data/recommendation-diff.js::runScenario` | private | uncovered | — |
 | `scripts/data/recommendation-diff.js::selectScenarios` | reachable | covered | infra/recommendation-diff-test.js, infra/tool-cli-test.js |
 | `scripts/data/reconcile-data.js::isSpecConflict` | reachable | covered | infra/reconcile-data-test.js |
+| `scripts/data/reconcile-data.js::keepShippedPrices` | reachable | covered | infra/reconcile-data-test.js |
 | `scripts/data/reconcile-data.js::loadMonolith` | private | uncovered | — |
 | `scripts/data/reconcile-data.js::loadOfficial` | private | uncovered | — |
 | `scripts/data/reconcile-data.js::main` | reachable | covered | infra/tool-cli-test.js |
 | `scripts/data/reconcile-data.js::names` | private | covered | infra/reconcile-data-test.js, infra/report-text-test.js |
 | `scripts/data/reconcile-data.js::reconcileProvider` | reachable | covered | infra/reconcile-data-test.js |
+| `scripts/data/reconcile-data.js::renderKeptReport` | reachable | covered | infra/reconcile-data-test.js |
 | `scripts/data/reconcile-data.js::renderProviderReport` | reachable | covered | infra/reconcile-data-test.js, infra/report-text-test.js |
 | `scripts/data/reconcile-data.js::renderReport` | reachable | covered | infra/reconcile-data-test.js |
 | `scripts/data/refresh-local.js::loadDotEnv` | private | uncovered | — |
