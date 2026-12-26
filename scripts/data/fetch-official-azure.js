@@ -62,6 +62,9 @@ function parseAzureItems(items) {
     if (it.type !== "Consumption") continue; // excludes Reservation + DevTestConsumption
     if (it.unitOfMeasure !== "1 Hour") continue;
     if (isSpotOrLowPriority(it.skuName)) continue;
+    // Cloud Services meters share the VM service and SKU names but are priced with
+    // Windows included, and their names say neither, so they read as Linux.
+    if (/cloud\s?services/i.test(it.productName || "")) continue;
 
     const region = String(it.armRegionName || "").toLowerCase();
     const type = azureTypeKey(it.armSkuName);

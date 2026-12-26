@@ -23,6 +23,34 @@ const page = JSON.parse(
 );
 const byRegion = parseAzureItems(page.Items);
 
+// ── Cloud Services meters are not a VM's Linux rate ─────────────────────────────
+for (const productName of [
+  "Bsv2 Series Cloud Services",
+  "Eadsv5 Series CloudServices",
+]) {
+  const item = (name, unitPrice) => ({
+    serviceName: "Virtual Machines",
+    type: "Consumption",
+    unitOfMeasure: "1 Hour",
+    armRegionName: "eastus",
+    armSkuName: "Standard_B2s_v2",
+    skuName: "B2s v2",
+    productName: name,
+    unitPrice,
+  });
+  // Last, as the feed can list it: a kept meter would overwrite the real rate.
+  const rec = parseAzureItems([
+    item("Virtual Machines Bsv2 Series", 0.0832),
+    item("Virtual Machines Bsv2 Series Windows", 0.0924),
+    item(productName, 0.0924),
+  ]).eastus.b2sv2;
+  check(
+    `"${productName}" does not overwrite the Linux rate`,
+    rec.linuxPrice === 0.0832 && rec.windowsPrice === 0.0924,
+    JSON.stringify(rec),
+  );
+}
+
 // ── Region keying ─────────────────────────────────────────────────────────────
 {
   const regions = Object.keys(byRegion).sort();
