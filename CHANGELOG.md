@@ -18,11 +18,17 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
+### 3.23 — Post-3.x follow-ups (2026-12-26 → )
+
+| Version | Commit | Date | Change |
+| --- | --- | --- | --- |
+| 3.23.0 | _this commit_ | 2026-12-26 | **Open the 3.23 line.** Branch cut off `main` at `cfe5adf`. Charter: what 3.22 left open, before 4.0. Scope: the refresh pipeline writes a manifest that passes the format gate; the AWS Windows rates that equal the Linux rate; the initial-load measurement and the phone-width audit; the first live refresh after the 3.22 workflow change. Documentation only. |
+
 ### 3.22 — Closing out 3.x (2026-10-11 → 2026-10-12)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.22.36 | _this commit_ | 2026-10-12 | **Pin the visual job's runner image and commit the baselines the 3.22 line moved.** The four tool pages grew by one block at the bottom: the snapshot panel's corrected storage sentence, the export-and-import explanation and the Import button (92 px on each page, identical above it). The portfolio, region-chip and results-table baselines did not change. The `visual` job now runs on `ubuntu-24.04` instead of `ubuntu-latest`, which GitHub moves to Ubuntu 26 on 2026-10-19, and a workflow guard fails if the job returns to a floating label. |
+| 3.22.36 | `3e8e689` | 2026-10-12 | **Pin the visual job's runner image and commit the baselines the 3.22 line moved.** The four tool pages grew by one block at the bottom: the snapshot panel's corrected storage sentence, the export-and-import explanation and the Import button (92 px on each page, identical above it). The portfolio, region-chip and results-table baselines did not change. The `visual` job now runs on `ubuntu-24.04` instead of `ubuntu-latest`, which GitHub moves to Ubuntu 26 on 2026-10-19, and a workflow guard fails if the job returns to a floating label. |
 | 3.22.35 | `90a7c03` | 2026-10-12 | **Fix what the first CI run of the pushed line found (tests and the coverage ledger only; no behaviour change).** CI type-checks the test files as a second program that a bare `tsc --noEmit` does not cover, and it reported seven errors in six suites: a repeated `buildContext` import, an array carrying `priceSavings`, four `FileReader` stubs with a nullable `onload`, a union result read as an error, and a `FileReader` stub's `onerror`. The snapshot-file end-to-end spec clicked an unscoped "Delete" that also matched the disabled preset Delete button, so it now scopes to the snapshot panel. The coverage ledger now lists the suite that covers the import rename handler. |
 | 3.22.34 | `79a4d5a` | 2026-10-12 | **Close the 3.22 line: end date and release notes (documentation only).** The version-map heading carries the line's end date and the Release notes section gains the 3.22 summary, including the gaps the line leaves open. No code, test or data file changed. |
 | 3.22.33 | `87596ec` | 2026-10-12 | **Fourth review round: the stored-copy wording now says when the copy is actually removed, and the import's pending file and rename offer are cleared together.** The privacy note, README and architecture document said the App Portfolio copy is "removed after a day", but an expired copy is only removed when that page next reads it; they now say so, and the storage-claims test pins the new wording. A finished or refused import, and the choice of another file, now clear the rename offer along with the pending file text, so the two cannot disagree. The snapshot file's size limit is documented as the file's bytes, with the decoded length re-checked after. |
