@@ -7,16 +7,16 @@ window.australiasoutheast = {
     windowsPrice: 0.029,
   },
   "a1": {
-    linuxPrice: 0.032,
-    windowsPrice: 0.041,
+    linuxPrice: 0.071,
+    windowsPrice: 0.113,
   },
   "a1v2": {
     linuxPrice: 0.05,
     windowsPrice: 0.076,
   },
   "a2": {
-    linuxPrice: 0.104,
-    windowsPrice: 0.167,
+    linuxPrice: 0.142,
+    windowsPrice: 0.226,
   },
   "a2mv2": {
     linuxPrice: 0.138,
@@ -27,8 +27,8 @@ window.australiasoutheast = {
     windowsPrice: 0.159,
   },
   "a3": {
-    linuxPrice: 0.232,
-    windowsPrice: 0.372,
+    linuxPrice: 0.284,
+    windowsPrice: 0.452,
   },
   "a4": {
     linuxPrice: 0.568,

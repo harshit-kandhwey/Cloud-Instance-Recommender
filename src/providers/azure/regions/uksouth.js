@@ -7,7 +7,7 @@ window.uksouth = {
     windowsPrice: 0.022,
   },
   "a1": {
-    linuxPrice: 0.026,
+    linuxPrice: 0.066,
     windowsPrice: 0.099,
   },
   "a1v2": {
@@ -15,8 +15,8 @@ window.uksouth = {
     windowsPrice: 0.062,
   },
   "a2": {
-    linuxPrice: 0.078,
-    windowsPrice: 0.121,
+    linuxPrice: 0.132,
+    windowsPrice: 0.198,
   },
   "a2mv2": {
     linuxPrice: 0.124,
@@ -27,7 +27,7 @@ window.uksouth = {
     windowsPrice: 0.13,
   },
   "a3": {
-    linuxPrice: 0.199,
+    linuxPrice: 0.264,
     windowsPrice: 0.396,
   },
   "a4": {

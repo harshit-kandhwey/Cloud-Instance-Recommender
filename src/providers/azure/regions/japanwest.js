@@ -7,7 +7,7 @@ window.japanwest = {
     windowsPrice: 0.021,
   },
   "a1": {
-    linuxPrice: 0.032,
+    linuxPrice: 0.073,
     windowsPrice: 0.095,
   },
   "a1v2": {
@@ -15,8 +15,8 @@ window.japanwest = {
     windowsPrice: 0.081,
   },
   "a2": {
-    linuxPrice: 0.099,
-    windowsPrice: 0.143,
+    linuxPrice: 0.146,
+    windowsPrice: 0.19,
   },
   "a2mv2": {
     linuxPrice: 0.149,
@@ -27,12 +27,12 @@ window.japanwest = {
     windowsPrice: 0.17,
   },
   "a3": {
-    linuxPrice: 0.2196,
-    windowsPrice: 0.3168,
+    linuxPrice: 0.292,
+    windowsPrice: 0.38,
   },
   "a4": {
     linuxPrice: 0.584,
-    windowsPrice: 0.6336,
+    windowsPrice: 0.76,
   },
   "a4mv2": {
     linuxPrice: 0.298,

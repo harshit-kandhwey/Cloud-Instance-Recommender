@@ -4,19 +4,19 @@
 window.australiaeast = {
   "a0": {
     linuxPrice: 0.029,
-    windowsPrice: 0.024,
+    windowsPrice: 0.029,
   },
   "a1": {
     linuxPrice: 0.071,
-    windowsPrice: 0.041,
+    windowsPrice: 0.113,
   },
   "a1v2": {
     linuxPrice: 0.05,
     windowsPrice: 0.076,
   },
   "a2": {
-    linuxPrice: 0.098,
-    windowsPrice: 0.143,
+    linuxPrice: 0.142,
+    windowsPrice: 0.226,
   },
   "a2mv2": {
     linuxPrice: 0.138,
@@ -27,12 +27,12 @@ window.australiaeast = {
     windowsPrice: 0.159,
   },
   "a3": {
-    linuxPrice: 0.232,
+    linuxPrice: 0.284,
     windowsPrice: 0.452,
   },
   "a4": {
     linuxPrice: 0.568,
-    windowsPrice: 0.744,
+    windowsPrice: 0.904,
   },
   "a4mv2": {
     linuxPrice: 0.276,

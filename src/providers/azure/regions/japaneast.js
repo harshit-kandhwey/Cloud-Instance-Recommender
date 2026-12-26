@@ -4,11 +4,11 @@
 window.japaneast = {
   "a0": {
     linuxPrice: 0.024,
-    windowsPrice: 0.022,
+    windowsPrice: 0.024,
   },
   "a1": {
-    linuxPrice: 0.032,
-    windowsPrice: 0.041,
+    linuxPrice: 0.081,
+    windowsPrice: 0.106,
   },
   "a1v2": {
     linuxPrice: 0.054,
@@ -28,11 +28,11 @@ window.japaneast = {
   },
   "a3": {
     linuxPrice: 0.324,
-    windowsPrice: 0.38,
+    windowsPrice: 0.424,
   },
   "a4": {
     linuxPrice: 0.648,
-    windowsPrice: 0.76,
+    windowsPrice: 0.848,
   },
   "a4mv2": {
     linuxPrice: 0.298,

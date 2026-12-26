@@ -27,11 +27,11 @@ window.canadacentral = {
     windowsPrice: 0.136,
   },
   "a3": {
-    linuxPrice: 0.194,
+    linuxPrice: 0.222,
     windowsPrice: 0.374,
   },
   "a4": {
-    linuxPrice: 0.387,
+    linuxPrice: 0.446,
     windowsPrice: 0.749,
   },
   "a4mv2": {

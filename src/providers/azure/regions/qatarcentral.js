@@ -8,7 +8,7 @@ window.qatarcentral = {
   },
   "a1": {
     linuxPrice: 0.066,
-    windowsPrice: 0.0396,
+    windowsPrice: 0.099,
   },
   "a1v2": {
     linuxPrice: 0.0432,
@@ -27,12 +27,12 @@ window.qatarcentral = {
     windowsPrice: 0.183,
   },
   "a3": {
-    linuxPrice: 0.224,
+    linuxPrice: 0.264,
     windowsPrice: 0.396,
   },
   "a4": {
     linuxPrice: 0.528,
-    windowsPrice: 0.713,
+    windowsPrice: 0.792,
   },
   "a4mv2": {
     linuxPrice: 0.25,

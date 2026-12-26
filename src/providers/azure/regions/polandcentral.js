@@ -7,7 +7,7 @@ window.polandcentral = {
     windowsPrice: 0.0679,
   },
   "a1": {
-    linuxPrice: 0.027,
+    linuxPrice: 0.066,
     windowsPrice: 0.112,
   },
   "a1v2": {
@@ -15,8 +15,8 @@ window.polandcentral = {
     windowsPrice: 0.062,
   },
   "a2": {
-    linuxPrice: 0.0923,
-    windowsPrice: 0.184,
+    linuxPrice: 0.132,
+    windowsPrice: 0.224,
   },
   "a2mv2": {
     linuxPrice: 0.113,
@@ -27,11 +27,11 @@ window.polandcentral = {
     windowsPrice: 0.13,
   },
   "a3": {
-    linuxPrice: 0.206,
+    linuxPrice: 0.264,
     windowsPrice: 0.448,
   },
   "a4": {
-    linuxPrice: 0.413,
+    linuxPrice: 0.528,
     windowsPrice: 0.896,
   },
   "a4mv2": {

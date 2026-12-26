@@ -7,7 +7,7 @@ window.eastus2 = {
     windowsPrice: 0.02,
   },
   "a1": {
-    linuxPrice: 0.024,
+    linuxPrice: 0.06,
     windowsPrice: 0.09,
   },
   "a1v2": {
@@ -16,7 +16,7 @@ window.eastus2 = {
   },
   "a2": {
     linuxPrice: 0.12,
-    windowsPrice: 0.11,
+    windowsPrice: 0.18,
   },
   "a2mv2": {
     linuxPrice: 0.119,
@@ -28,11 +28,11 @@ window.eastus2 = {
   },
   "a3": {
     linuxPrice: 0.24,
-    windowsPrice: 0.296,
+    windowsPrice: 0.36,
   },
   "a4": {
-    linuxPrice: 0.352,
-    windowsPrice: 0.592,
+    linuxPrice: 0.48,
+    windowsPrice: 0.72,
   },
   "a4mv2": {
     linuxPrice: 0.237,

@@ -8,7 +8,7 @@ window.usgovtexas = {
   },
   "a1": {
     linuxPrice: 0.055,
-    windowsPrice: 0.0326,
+    windowsPrice: 0.083,
   },
   "a1v2": {
     linuxPrice: 0.048,
@@ -27,12 +27,12 @@ window.usgovtexas = {
     windowsPrice: 0.146,
   },
   "a3": {
-    linuxPrice: 0.16,
-    windowsPrice: 0.268,
+    linuxPrice: 0.22,
+    windowsPrice: 0.332,
   },
   "a4": {
-    linuxPrice: 0.32,
-    windowsPrice: 0.536,
+    linuxPrice: 0.44,
+    windowsPrice: 0.664,
   },
   "a4mv2": {
     linuxPrice: 0.265,

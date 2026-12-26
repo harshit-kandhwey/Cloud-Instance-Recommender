@@ -3,11 +3,11 @@
 // Specs for these types live in src/providers/azure/azure-data.js as AZURE_SPECS.compute
 window.francecentral = {
   "a0": {
-    linuxPrice: 0.02,
-    windowsPrice: 0.02,
+    linuxPrice: 0.022,
+    windowsPrice: 0.022,
   },
   "a1": {
-    linuxPrice: 0.026,
+    linuxPrice: 0.066,
     windowsPrice: 0.099,
   },
   "a1v2": {
@@ -15,7 +15,7 @@ window.francecentral = {
     windowsPrice: 0.076,
   },
   "a2": {
-    linuxPrice: 0.101,
+    linuxPrice: 0.132,
     windowsPrice: 0.198,
   },
   "a2mv2": {
@@ -27,12 +27,12 @@ window.francecentral = {
     windowsPrice: 0.159,
   },
   "a3": {
-    linuxPrice: 0.224,
-    windowsPrice: 0.356,
+    linuxPrice: 0.264,
+    windowsPrice: 0.396,
   },
   "a4": {
     linuxPrice: 0.528,
-    windowsPrice: 0.713,
+    windowsPrice: 0.792,
   },
   "a4mv2": {
     linuxPrice: 0.276,

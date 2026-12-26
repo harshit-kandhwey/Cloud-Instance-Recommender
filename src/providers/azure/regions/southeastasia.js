@@ -4,11 +4,11 @@
 window.southeastasia = {
   "a0": {
     linuxPrice: 0.02,
-    windowsPrice: 0.018,
+    windowsPrice: 0.02,
   },
   "a1": {
     linuxPrice: 0.06,
-    windowsPrice: 0.039,
+    windowsPrice: 0.09,
   },
   "a1v2": {
     linuxPrice: 0.045,
@@ -28,7 +28,7 @@ window.southeastasia = {
   },
   "a3": {
     linuxPrice: 0.24,
-    windowsPrice: 0.348,
+    windowsPrice: 0.36,
   },
   "a4": {
     linuxPrice: 0.48,

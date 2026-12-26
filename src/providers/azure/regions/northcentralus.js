@@ -3,12 +3,12 @@
 // Specs for these types live in src/providers/azure/azure-data.js as AZURE_SPECS.compute
 window.northcentralus = {
   "a0": {
-    linuxPrice: 0.018,
-    windowsPrice: 0.018,
+    linuxPrice: 0.02,
+    windowsPrice: 0.02,
   },
   "a1": {
     linuxPrice: 0.06,
-    windowsPrice: 0.032,
+    windowsPrice: 0.09,
   },
   "a1v2": {
     linuxPrice: 0.043,
@@ -32,7 +32,7 @@ window.northcentralus = {
   },
   "a4": {
     linuxPrice: 0.48,
-    windowsPrice: 0.616,
+    windowsPrice: 0.72,
   },
   "a4mv2": {
     linuxPrice: 0.237,

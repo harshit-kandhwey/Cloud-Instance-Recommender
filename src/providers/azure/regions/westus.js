@@ -4,10 +4,10 @@
 window.westus = {
   "a0": {
     linuxPrice: 0.02,
-    windowsPrice: 0.018,
+    windowsPrice: 0.02,
   },
   "a1": {
-    linuxPrice: 0.031,
+    linuxPrice: 0.06,
     windowsPrice: 0.09,
   },
   "a1v2": {
@@ -15,7 +15,7 @@ window.westus = {
     windowsPrice: 0.065,
   },
   "a2": {
-    linuxPrice: 0.081,
+    linuxPrice: 0.12,
     windowsPrice: 0.18,
   },
   "a2mv2": {
@@ -28,7 +28,7 @@ window.westus = {
   },
   "a3": {
     linuxPrice: 0.24,
-    windowsPrice: 0.308,
+    windowsPrice: 0.36,
   },
   "a4": {
     linuxPrice: 0.48,
