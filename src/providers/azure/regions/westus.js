@@ -71,11 +71,11 @@ window.westus = {
     windowsPrice: 0.705,
   },
   "b16asv2": {
-    linuxPrice: 0.787,
+    linuxPrice: 0.714,
     windowsPrice: 0.787,
   },
   "b16lsv2": {
-    linuxPrice: 0.776,
+    linuxPrice: 0.703,
     windowsPrice: 0.776,
   },
   "b16ms": {
@@ -83,11 +83,11 @@ window.westus = {
     windowsPrice: 0.858,
   },
   "b16plsv2": {
-    linuxPrice: 0.64,
+    linuxPrice: 0.567,
     windowsPrice: 0.64,
   },
   "b16psv2": {
-    linuxPrice: 0.714,
+    linuxPrice: 0.64,
     windowsPrice: 0.714,
   },
   "b16sv2": {
@@ -111,7 +111,7 @@ window.westus = {
     windowsPrice: 1.072,
   },
   "b2alsv2": {
-    linuxPrice: 0.0538,
+    linuxPrice: 0.0446,
     windowsPrice: 0.0538,
   },
   "b2asv2": {
@@ -131,11 +131,11 @@ window.westus = {
     windowsPrice: 0.107,
   },
   "b2plsv2": {
-    linuxPrice: 0.0492,
+    linuxPrice: 0.04,
     windowsPrice: 0.0492,
   },
   "b2psv2": {
-    linuxPrice: 0.0892,
+    linuxPrice: 0.08,
     windowsPrice: 0.0892,
   },
   "b2ptsv2": {
@@ -151,15 +151,15 @@ window.westus = {
     windowsPrice: 0.108,
   },
   "b2tsv2": {
-    linuxPrice: 0.0216,
+    linuxPrice: 0.0124,
     windowsPrice: 0.0216,
   },
   "b32alsv2": {
-    linuxPrice: 1.411,
+    linuxPrice: 1.264,
     windowsPrice: 1.411,
   },
   "b32asv2": {
-    linuxPrice: 1.574,
+    linuxPrice: 1.427,
     windowsPrice: 1.574,
   },
   "b32lsv2": {
@@ -175,7 +175,7 @@ window.westus = {
     windowsPrice: 0.176,
   },
   "b4asv2": {
-    linuxPrice: 0.197,
+    linuxPrice: 0.178,
     windowsPrice: 0.197,
   },
   "b4lsv2": {
@@ -191,7 +191,7 @@ window.westus = {
     windowsPrice: 0.16,
   },
   "b4psv2": {
-    linuxPrice: 0.178,
+    linuxPrice: 0.16,
     windowsPrice: 0.178,
   },
   "b4sv2": {
@@ -203,11 +203,11 @@ window.westus = {
     windowsPrice: 0.353,
   },
   "b8asv2": {
-    linuxPrice: 0.394,
+    linuxPrice: 0.357,
     windowsPrice: 0.394,
   },
   "b8lsv2": {
-    linuxPrice: 0.388,
+    linuxPrice: 0.351,
     windowsPrice: 0.388,
   },
   "b8ms": {
@@ -223,7 +223,7 @@ window.westus = {
     windowsPrice: 0.357,
   },
   "b8sv2": {
-    linuxPrice: 0.434,
+    linuxPrice: 0.397,
     windowsPrice: 0.434,
   },
   "d1": {
@@ -383,7 +383,7 @@ window.westus = {
     windowsPrice: 15.888,
   },
   "d16adsv5": {
-    linuxPrice: 1.712,
+    linuxPrice: 0.976,
     windowsPrice: 1.712,
   },
   "d16adsv6": {
@@ -415,7 +415,7 @@ window.westus = {
     windowsPrice: 1.632,
   },
   "d16asv5": {
-    linuxPrice: 1.544,
+    linuxPrice: 0.808,
     windowsPrice: 1.544,
   },
   "d16asv6": {
@@ -643,7 +643,7 @@ window.westus = {
     windowsPrice: 32.8,
   },
   "d2adsv5": {
-    linuxPrice: 0.214,
+    linuxPrice: 0.122,
     windowsPrice: 0.214,
   },
   "d2adsv6": {
@@ -847,7 +847,7 @@ window.westus = {
     windowsPrice: 0.56,
   },
   "d32adsv5": {
-    linuxPrice: 3.424,
+    linuxPrice: 1.952,
     windowsPrice: 3.424,
   },
   "d32adsv6": {
@@ -879,7 +879,7 @@ window.westus = {
     windowsPrice: 3.264,
   },
   "d32asv5": {
-    linuxPrice: 3.088,
+    linuxPrice: 1.616,
     windowsPrice: 3.088,
   },
   "d32asv6": {
@@ -1091,7 +1091,7 @@ window.westus = {
     windowsPrice: 4.896,
   },
   "d48asv5": {
-    linuxPrice: 4.632,
+    linuxPrice: 2.424,
     windowsPrice: 4.632,
   },
   "d48asv6": {
@@ -1251,7 +1251,7 @@ window.westus = {
     windowsPrice: 4.896,
   },
   "d4adsv5": {
-    linuxPrice: 0.428,
+    linuxPrice: 0.244,
     windowsPrice: 0.428,
   },
   "d4adsv6": {
@@ -1283,7 +1283,7 @@ window.westus = {
     windowsPrice: 0.408,
   },
   "d4asv5": {
-    linuxPrice: 0.386,
+    linuxPrice: 0.202,
     windowsPrice: 0.386,
   },
   "d4asv6": {
@@ -1487,7 +1487,7 @@ window.westus = {
     windowsPrice: 6.528,
   },
   "d64asv5": {
-    linuxPrice: 6.176,
+    linuxPrice: 3.232,
     windowsPrice: 6.176,
   },
   "d64asv6": {
@@ -1679,7 +1679,7 @@ window.westus = {
     windowsPrice: 0.816,
   },
   "d8asv5": {
-    linuxPrice: 0.772,
+    linuxPrice: 0.404,
     windowsPrice: 0.772,
   },
   "d8asv6": {
@@ -1839,7 +1839,7 @@ window.westus = {
     windowsPrice: 0.816,
   },
   "d96adsv5": {
-    linuxPrice: 10.272,
+    linuxPrice: 5.856,
     windowsPrice: 10.272,
   },
   "d96adsv6": {
@@ -2419,7 +2419,7 @@ window.westus = {
     windowsPrice: 18.56,
   },
   "e16adsv5": {
-    linuxPrice: 1.92,
+    linuxPrice: 1.184,
     windowsPrice: 1.92,
   },
   "e16adsv6": {
@@ -2435,7 +2435,7 @@ window.westus = {
     windowsPrice: 1.856,
   },
   "e16asv5": {
-    linuxPrice: 1.744,
+    linuxPrice: 1.008,
     windowsPrice: 1.744,
   },
   "e16asv6": {
@@ -2583,7 +2583,7 @@ window.westus = {
     windowsPrice: 0.129,
   },
   "e20adsv5": {
-    linuxPrice: 2.4,
+    linuxPrice: 1.48,
     windowsPrice: 2.4,
   },
   "e20adsv6": {
@@ -2595,7 +2595,7 @@ window.westus = {
     windowsPrice: 2.32,
   },
   "e20asv5": {
-    linuxPrice: 2.18,
+    linuxPrice: 1.26,
     windowsPrice: 2.18,
   },
   "e20asv6": {
@@ -2679,7 +2679,7 @@ window.westus = {
     windowsPrice: 39.488,
   },
   "e2adsv5": {
-    linuxPrice: 0.24,
+    linuxPrice: 0.148,
     windowsPrice: 0.24,
   },
   "e2adsv6": {
@@ -2695,7 +2695,7 @@ window.westus = {
     windowsPrice: 0.232,
   },
   "e2asv5": {
-    linuxPrice: 0.218,
+    linuxPrice: 0.126,
     windowsPrice: 0.218,
   },
   "e2asv6": {
@@ -2819,7 +2819,7 @@ window.westus = {
     windowsPrice: 3.824,
   },
   "e32adsv5": {
-    linuxPrice: 3.84,
+    linuxPrice: 2.368,
     windowsPrice: 3.84,
   },
   "e32adsv6": {
@@ -2835,7 +2835,7 @@ window.westus = {
     windowsPrice: 3.712,
   },
   "e32asv5": {
-    linuxPrice: 3.488,
+    linuxPrice: 2.016,
     windowsPrice: 3.488,
   },
   "e32asv6": {
@@ -2967,7 +2967,7 @@ window.westus = {
     windowsPrice: 0.478,
   },
   "e48adsv5": {
-    linuxPrice: 5.76,
+    linuxPrice: 3.552,
     windowsPrice: 5.76,
   },
   "e48adsv6": {
@@ -2983,7 +2983,7 @@ window.westus = {
     windowsPrice: 5.568,
   },
   "e48asv5": {
-    linuxPrice: 5.232,
+    linuxPrice: 3.024,
     windowsPrice: 5.232,
   },
   "e48asv6": {
@@ -3095,7 +3095,7 @@ window.westus = {
     windowsPrice: 5.568,
   },
   "e4adsv5": {
-    linuxPrice: 0.48,
+    linuxPrice: 0.296,
     windowsPrice: 0.48,
   },
   "e4adsv6": {
@@ -3251,7 +3251,7 @@ window.westus = {
     windowsPrice: 7.424,
   },
   "e64asv5": {
-    linuxPrice: 6.976,
+    linuxPrice: 4.032,
     windowsPrice: 6.976,
   },
   "e64asv6": {
@@ -3523,7 +3523,7 @@ window.westus = {
     windowsPrice: 13.137,
   },
   "e96adsv5": {
-    linuxPrice: 11.52,
+    linuxPrice: 7.104,
     windowsPrice: 11.52,
   },
   "e96adsv6": {

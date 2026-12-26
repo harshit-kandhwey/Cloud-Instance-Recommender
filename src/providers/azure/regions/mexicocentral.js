@@ -271,7 +271,7 @@ window.mexicocentral = {
     windowsPrice: 15.344,
   },
   "d16adsv5": {
-    linuxPrice: 1.642,
+    linuxPrice: 0.906,
     windowsPrice: 1.642,
   },
   "d16adsv6": {
@@ -727,7 +727,7 @@ window.mexicocentral = {
     windowsPrice: 3.162,
   },
   "d32asv5": {
-    linuxPrice: 2.986,
+    linuxPrice: 1.514,
     windowsPrice: 2.986,
   },
   "d32asv6": {
@@ -1059,7 +1059,7 @@ window.mexicocentral = {
     windowsPrice: 4.742,
   },
   "d4adsv5": {
-    linuxPrice: 0.411,
+    linuxPrice: 0.227,
     windowsPrice: 0.411,
   },
   "d4adsv6": {
@@ -1091,7 +1091,7 @@ window.mexicocentral = {
     windowsPrice: 0.395,
   },
   "d4asv5": {
-    linuxPrice: 0.373,
+    linuxPrice: 0.189,
     windowsPrice: 0.373,
   },
   "d4asv6": {
@@ -1275,7 +1275,7 @@ window.mexicocentral = {
     windowsPrice: 6.323,
   },
   "d64asv5": {
-    linuxPrice: 5.971,
+    linuxPrice: 3.027,
     windowsPrice: 5.971,
   },
   "d64asv6": {
@@ -1415,7 +1415,7 @@ window.mexicocentral = {
     windowsPrice: 6.323,
   },
   "d8adsv5": {
-    linuxPrice: 0.821,
+    linuxPrice: 0.453,
     windowsPrice: 0.821,
   },
   "d8adsv6": {
@@ -1587,7 +1587,7 @@ window.mexicocentral = {
     windowsPrice: 0.79,
   },
   "d96adsv5": {
-    linuxPrice: 9.854,
+    linuxPrice: 5.438,
     windowsPrice: 9.854,
   },
   "d96adsv6": {
@@ -1619,7 +1619,7 @@ window.mexicocentral = {
     windowsPrice: 9.485,
   },
   "d96asv5": {
-    linuxPrice: 8.957,
+    linuxPrice: 4.541,
     windowsPrice: 8.957,
   },
   "d96asv6": {
@@ -1979,7 +1979,7 @@ window.mexicocentral = {
     windowsPrice: 17.856,
   },
   "e16adsv5": {
-    linuxPrice: 1.889,
+    linuxPrice: 1.153,
     windowsPrice: 1.889,
   },
   "e16adsv6": {
@@ -1995,7 +1995,7 @@ window.mexicocentral = {
     windowsPrice: 1.845,
   },
   "e16asv5": {
-    linuxPrice: 1.73,
+    linuxPrice: 0.994,
     windowsPrice: 1.73,
   },
   "e16asv6": {
@@ -2147,7 +2147,7 @@ window.mexicocentral = {
     windowsPrice: 2.306,
   },
   "e20asv5": {
-    linuxPrice: 2.163,
+    linuxPrice: 1.243,
     windowsPrice: 2.163,
   },
   "e20asv6": {
@@ -2371,7 +2371,7 @@ window.mexicocentral = {
     windowsPrice: 3.69,
   },
   "e32asv5": {
-    linuxPrice: 3.461,
+    linuxPrice: 1.989,
     windowsPrice: 3.461,
   },
   "e32asv6": {
@@ -2639,7 +2639,7 @@ window.mexicocentral = {
     windowsPrice: 0.461,
   },
   "e4asv5": {
-    linuxPrice: 0.433,
+    linuxPrice: 0.249,
     windowsPrice: 0.433,
   },
   "e4asv6": {
@@ -2919,7 +2919,7 @@ window.mexicocentral = {
     windowsPrice: 0.922,
   },
   "e8asv5": {
-    linuxPrice: 0.865,
+    linuxPrice: 0.497,
     windowsPrice: 0.865,
   },
   "e8asv6": {
@@ -3051,7 +3051,7 @@ window.mexicocentral = {
     windowsPrice: 11.069,
   },
   "e96asv5": {
-    linuxPrice: 10.382,
+    linuxPrice: 5.966,
     windowsPrice: 10.382,
   },
   "e96asv6": {

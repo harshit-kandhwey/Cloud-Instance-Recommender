@@ -147,7 +147,7 @@ window.chilecentral = {
     windowsPrice: 14.654,
   },
   "d16adsv5": {
-    linuxPrice: 1.875,
+    linuxPrice: 1.139,
     windowsPrice: 1.875,
   },
   "d16adsv6": {
@@ -427,7 +427,7 @@ window.chilecentral = {
     windowsPrice: 3.622,
   },
   "d48adsv5": {
-    linuxPrice: 5.625,
+    linuxPrice: 3.417,
     windowsPrice: 5.625,
   },
   "d48adsv6": {
@@ -447,7 +447,7 @@ window.chilecentral = {
     windowsPrice: 5.111,
   },
   "d48asv5": {
-    linuxPrice: 5.111,
+    linuxPrice: 2.903,
     windowsPrice: 5.111,
   },
   "d48asv6": {
@@ -515,7 +515,7 @@ window.chilecentral = {
     windowsPrice: 5.434,
   },
   "d4adsv5": {
-    linuxPrice: 0.469,
+    linuxPrice: 0.285,
     windowsPrice: 0.469,
   },
   "d4adsv6": {
@@ -603,7 +603,7 @@ window.chilecentral = {
     windowsPrice: 0.453,
   },
   "d64adsv5": {
-    linuxPrice: 7.5,
+    linuxPrice: 4.556,
     windowsPrice: 7.5,
   },
   "d64adsv6": {
@@ -711,7 +711,7 @@ window.chilecentral = {
     windowsPrice: 0.852,
   },
   "d8asv5": {
-    linuxPrice: 0.852,
+    linuxPrice: 0.484,
     windowsPrice: 0.852,
   },
   "d8asv6": {
@@ -779,7 +779,7 @@ window.chilecentral = {
     windowsPrice: 0.906,
   },
   "d96adsv5": {
-    linuxPrice: 11.25,
+    linuxPrice: 6.834,
     windowsPrice: 11.25,
   },
   "d96adsv6": {
@@ -1183,7 +1183,7 @@ window.chilecentral = {
     windowsPrice: 4.003,
   },
   "e32asv5": {
-    linuxPrice: 4.003,
+    linuxPrice: 2.531,
     windowsPrice: 4.003,
   },
   "e32asv6": {
@@ -1263,7 +1263,7 @@ window.chilecentral = {
     windowsPrice: 0.547,
   },
   "e48adsv5": {
-    linuxPrice: 6.563,
+    linuxPrice: 4.355,
     windowsPrice: 6.563,
   },
   "e48adsv6": {
@@ -1275,7 +1275,7 @@ window.chilecentral = {
     windowsPrice: 6.005,
   },
   "e48asv5": {
-    linuxPrice: 6.005,
+    linuxPrice: 3.797,
     windowsPrice: 6.005,
   },
   "e48asv6": {
@@ -1351,7 +1351,7 @@ window.chilecentral = {
     windowsPrice: 6.442,
   },
   "e4adsv5": {
-    linuxPrice: 0.547,
+    linuxPrice: 0.363,
     windowsPrice: 0.547,
   },
   "e4adsv6": {
@@ -1443,7 +1443,7 @@ window.chilecentral = {
     windowsPrice: 8.589,
   },
   "e64adsv5": {
-    linuxPrice: 8.75,
+    linuxPrice: 5.806,
     windowsPrice: 8.75,
   },
   "e64adsv6": {
@@ -1455,7 +1455,7 @@ window.chilecentral = {
     windowsPrice: 8.006,
   },
   "e64asv5": {
-    linuxPrice: 8.006,
+    linuxPrice: 5.062,
     windowsPrice: 8.006,
   },
   "e64asv6": {
@@ -1635,7 +1635,7 @@ window.chilecentral = {
     windowsPrice: 13.307,
   },
   "e96adsv5": {
-    linuxPrice: 13.125,
+    linuxPrice: 8.709,
     windowsPrice: 13.125,
   },
   "e96adsv6": {

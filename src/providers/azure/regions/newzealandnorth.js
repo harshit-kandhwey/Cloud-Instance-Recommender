@@ -39,7 +39,7 @@ window.newzealandnorth = {
     windowsPrice: 0.78,
   },
   "b16asv2": {
-    linuxPrice: 0.872,
+    linuxPrice: 0.798,
     windowsPrice: 0.872,
   },
   "b16lsv2": {
@@ -79,7 +79,7 @@ window.newzealandnorth = {
     windowsPrice: 0.109,
   },
   "b2atsv2": {
-    linuxPrice: 0.0217,
+    linuxPrice: 0.0125,
     windowsPrice: 0.0217,
   },
   "b2lsv2": {
@@ -95,35 +95,35 @@ window.newzealandnorth = {
     windowsPrice: 0.0634,
   },
   "b2sv2": {
-    linuxPrice: 0.12,
+    linuxPrice: 0.111,
     windowsPrice: 0.12,
   },
   "b2tsv2": {
-    linuxPrice: 0.0231,
+    linuxPrice: 0.0139,
     windowsPrice: 0.0231,
   },
   "b32alsv2": {
-    linuxPrice: 1.561,
+    linuxPrice: 1.413,
     windowsPrice: 1.561,
   },
   "b32asv2": {
-    linuxPrice: 1.743,
+    linuxPrice: 1.596,
     windowsPrice: 1.743,
   },
   "b32lsv2": {
-    linuxPrice: 1.718,
+    linuxPrice: 1.571,
     windowsPrice: 1.718,
   },
   "b32sv2": {
-    linuxPrice: 1.921,
+    linuxPrice: 1.774,
     windowsPrice: 1.921,
   },
   "b4alsv2": {
-    linuxPrice: 0.195,
+    linuxPrice: 0.177,
     windowsPrice: 0.195,
   },
   "b4asv2": {
-    linuxPrice: 0.218,
+    linuxPrice: 0.2,
     windowsPrice: 0.218,
   },
   "b4lsv2": {
@@ -135,7 +135,7 @@ window.newzealandnorth = {
     windowsPrice: 0.238,
   },
   "b4sv2": {
-    linuxPrice: 0.24,
+    linuxPrice: 0.222,
     windowsPrice: 0.24,
   },
   "b8alsv2": {
@@ -147,7 +147,7 @@ window.newzealandnorth = {
     windowsPrice: 0.436,
   },
   "b8lsv2": {
-    linuxPrice: 0.43,
+    linuxPrice: 0.393,
     windowsPrice: 0.43,
   },
   "b8ms": {

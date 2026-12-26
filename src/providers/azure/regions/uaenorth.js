@@ -35,15 +35,15 @@ window.uaenorth = {
     windowsPrice: 0.647,
   },
   "b16alsv2": {
-    linuxPrice: 0.713,
+    linuxPrice: 0.639,
     windowsPrice: 0.713,
   },
   "b16asv2": {
-    linuxPrice: 0.796,
+    linuxPrice: 0.722,
     windowsPrice: 0.796,
   },
   "b16lsv2": {
-    linuxPrice: 0.784,
+    linuxPrice: 0.711,
     windowsPrice: 0.784,
   },
   "b16ms": {
@@ -71,11 +71,11 @@ window.uaenorth = {
     windowsPrice: 1.078,
   },
   "b2alsv2": {
-    linuxPrice: 0.0543,
+    linuxPrice: 0.0451,
     windowsPrice: 0.0543,
   },
   "b2asv2": {
-    linuxPrice: 0.0995,
+    linuxPrice: 0.0903,
     windowsPrice: 0.0995,
   },
   "b2atsv2": {
@@ -95,7 +95,7 @@ window.uaenorth = {
     windowsPrice: 0.0579,
   },
   "b2sv2": {
-    linuxPrice: 0.11,
+    linuxPrice: 0.1,
     windowsPrice: 0.11,
   },
   "b2tsv2": {
@@ -115,7 +115,7 @@ window.uaenorth = {
     windowsPrice: 1.568,
   },
   "b32sv2": {
-    linuxPrice: 1.752,
+    linuxPrice: 1.605,
     windowsPrice: 1.752,
   },
   "b4alsv2": {
@@ -123,11 +123,11 @@ window.uaenorth = {
     windowsPrice: 0.178,
   },
   "b4asv2": {
-    linuxPrice: 0.199,
+    linuxPrice: 0.181,
     windowsPrice: 0.199,
   },
   "b4lsv2": {
-    linuxPrice: 0.196,
+    linuxPrice: 0.178,
     windowsPrice: 0.196,
   },
   "b4ms": {
@@ -135,7 +135,7 @@ window.uaenorth = {
     windowsPrice: 0.216,
   },
   "b4sv2": {
-    linuxPrice: 0.219,
+    linuxPrice: 0.201,
     windowsPrice: 0.219,
   },
   "b8alsv2": {
@@ -143,7 +143,7 @@ window.uaenorth = {
     windowsPrice: 0.357,
   },
   "b8asv2": {
-    linuxPrice: 0.398,
+    linuxPrice: 0.361,
     windowsPrice: 0.398,
   },
   "b8lsv2": {
@@ -347,7 +347,7 @@ window.uaenorth = {
     windowsPrice: 1.678,
   },
   "d16asv5": {
-    linuxPrice: 1.584,
+    linuxPrice: 0.848,
     windowsPrice: 1.584,
   },
   "d16asv6": {
@@ -559,7 +559,7 @@ window.uaenorth = {
     windowsPrice: 31.522,
   },
   "d2adsv5": {
-    linuxPrice: 0.219,
+    linuxPrice: 0.127,
     windowsPrice: 0.219,
   },
   "d2adsv6": {
@@ -591,7 +591,7 @@ window.uaenorth = {
     windowsPrice: 0.21,
   },
   "d2asv5": {
-    linuxPrice: 0.198,
+    linuxPrice: 0.106,
     windowsPrice: 0.198,
   },
   "d2asv6": {
@@ -743,7 +743,7 @@ window.uaenorth = {
     windowsPrice: 0.506,
   },
   "d32adsv5": {
-    linuxPrice: 3.502,
+    linuxPrice: 2.03,
     windowsPrice: 3.502,
   },
   "d32adsv6": {
@@ -939,7 +939,7 @@ window.uaenorth = {
     windowsPrice: 1.011,
   },
   "d48adsv5": {
-    linuxPrice: 5.254,
+    linuxPrice: 3.046,
     windowsPrice: 5.254,
   },
   "d48adsv6": {
@@ -971,7 +971,7 @@ window.uaenorth = {
     windowsPrice: 5.033,
   },
   "d48asv5": {
-    linuxPrice: 4.752,
+    linuxPrice: 2.544,
     windowsPrice: 4.752,
   },
   "d48asv6": {
@@ -1147,7 +1147,7 @@ window.uaenorth = {
     windowsPrice: 0.419,
   },
   "d4asv5": {
-    linuxPrice: 0.396,
+    linuxPrice: 0.212,
     windowsPrice: 0.396,
   },
   "d4asv6": {
@@ -1335,7 +1335,7 @@ window.uaenorth = {
     windowsPrice: 6.71,
   },
   "d64asv5": {
-    linuxPrice: 6.336,
+    linuxPrice: 3.392,
     windowsPrice: 6.336,
   },
   "d64asv6": {
@@ -1511,7 +1511,7 @@ window.uaenorth = {
     windowsPrice: 0.839,
   },
   "d8asv5": {
-    linuxPrice: 0.792,
+    linuxPrice: 0.424,
     windowsPrice: 0.792,
   },
   "d8asv6": {
@@ -1687,7 +1687,7 @@ window.uaenorth = {
     windowsPrice: 10.066,
   },
   "d96asv5": {
-    linuxPrice: 9.504,
+    linuxPrice: 5.088,
     windowsPrice: 9.504,
   },
   "d96asv6": {
@@ -2147,7 +2147,7 @@ window.uaenorth = {
     windowsPrice: 19.12,
   },
   "e16adsv5": {
-    linuxPrice: 2.023,
+    linuxPrice: 1.287,
     windowsPrice: 2.023,
   },
   "e16adsv6": {
@@ -2163,7 +2163,7 @@ window.uaenorth = {
     windowsPrice: 1.977,
   },
   "e16asv5": {
-    linuxPrice: 1.856,
+    linuxPrice: 1.12,
     windowsPrice: 1.856,
   },
   "e16asv6": {
@@ -2315,7 +2315,7 @@ window.uaenorth = {
     windowsPrice: 2.471,
   },
   "e20asv5": {
-    linuxPrice: 2.32,
+    linuxPrice: 1.4,
     windowsPrice: 2.32,
   },
   "e20asv6": {
@@ -2915,7 +2915,7 @@ window.uaenorth = {
     windowsPrice: 7.907,
   },
   "e64adsv5": {
-    linuxPrice: 8.093,
+    linuxPrice: 5.149,
     windowsPrice: 8.093,
   },
   "e64adsv6": {
@@ -2931,7 +2931,7 @@ window.uaenorth = {
     windowsPrice: 7.907,
   },
   "e64asv5": {
-    linuxPrice: 7.424,
+    linuxPrice: 4.48,
     windowsPrice: 7.424,
   },
   "e64asv6": {

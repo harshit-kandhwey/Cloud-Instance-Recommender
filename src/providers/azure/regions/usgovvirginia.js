@@ -83,7 +83,7 @@ window.usgovvirginia = {
     windowsPrice: 0.844,
   },
   "b16sv2": {
-    linuxPrice: 0.854,
+    linuxPrice: 0.781,
     windowsPrice: 0.854,
   },
   "b1ls": {
@@ -111,7 +111,7 @@ window.usgovvirginia = {
     windowsPrice: 0.097,
   },
   "b2atsv2": {
-    linuxPrice: 0.0202,
+    linuxPrice: 0.011,
     windowsPrice: 0.0202,
   },
   "b2lsv2": {
@@ -131,11 +131,11 @@ window.usgovvirginia = {
     windowsPrice: 0.107,
   },
   "b2tsv2": {
-    linuxPrice: 0.0214,
+    linuxPrice: 0.0122,
     windowsPrice: 0.0214,
   },
   "b32alsv2": {
-    linuxPrice: 1.391,
+    linuxPrice: 1.244,
     windowsPrice: 1.391,
   },
   "b32asv2": {
@@ -155,7 +155,7 @@ window.usgovvirginia = {
     windowsPrice: 0.174,
   },
   "b4asv2": {
-    linuxPrice: 0.194,
+    linuxPrice: 0.176,
     windowsPrice: 0.194,
   },
   "b4lsv2": {
@@ -167,11 +167,11 @@ window.usgovvirginia = {
     windowsPrice: 0.228,
   },
   "b4sv2": {
-    linuxPrice: 0.214,
+    linuxPrice: 0.195,
     windowsPrice: 0.214,
   },
   "b8alsv2": {
-    linuxPrice: 0.348,
+    linuxPrice: 0.311,
     windowsPrice: 0.348,
   },
   "b8asv2": {
@@ -179,7 +179,7 @@ window.usgovvirginia = {
     windowsPrice: 0.388,
   },
   "b8lsv2": {
-    linuxPrice: 0.383,
+    linuxPrice: 0.346,
     windowsPrice: 0.383,
   },
   "b8ms": {
@@ -619,7 +619,7 @@ window.usgovvirginia = {
     windowsPrice: 0.6138,
   },
   "d32adsv5": {
-    linuxPrice: 3.568,
+    linuxPrice: 2.096,
     windowsPrice: 3.568,
   },
   "d32adsv6": {
@@ -651,7 +651,7 @@ window.usgovvirginia = {
     windowsPrice: 3.408,
   },
   "d32asv5": {
-    linuxPrice: 3.216,
+    linuxPrice: 1.744,
     windowsPrice: 3.216,
   },
   "d32asv6": {
@@ -903,7 +903,7 @@ window.usgovvirginia = {
     windowsPrice: 5.112,
   },
   "d4adsv5": {
-    linuxPrice: 0.446,
+    linuxPrice: 0.262,
     windowsPrice: 0.446,
   },
   "d4adsv6": {
@@ -1187,7 +1187,7 @@ window.usgovvirginia = {
     windowsPrice: 6.816,
   },
   "d8adsv5": {
-    linuxPrice: 0.892,
+    linuxPrice: 0.524,
     windowsPrice: 0.892,
   },
   "d8adsv6": {
@@ -1219,7 +1219,7 @@ window.usgovvirginia = {
     windowsPrice: 0.852,
   },
   "d8asv5": {
-    linuxPrice: 0.804,
+    linuxPrice: 0.436,
     windowsPrice: 0.804,
   },
   "d8asv6": {
@@ -1323,7 +1323,7 @@ window.usgovvirginia = {
     windowsPrice: 0.852,
   },
   "d96adsv5": {
-    linuxPrice: 10.704,
+    linuxPrice: 6.288,
     windowsPrice: 10.704,
   },
   "d96adsv6": {
@@ -1627,7 +1627,7 @@ window.usgovvirginia = {
     windowsPrice: 19.456,
   },
   "e16adsv5": {
-    linuxPrice: 2,
+    linuxPrice: 1.264,
     windowsPrice: 2,
   },
   "e16adsv6": {
@@ -1643,7 +1643,7 @@ window.usgovvirginia = {
     windowsPrice: 1.944,
   },
   "e16asv5": {
-    linuxPrice: 1.824,
+    linuxPrice: 1.088,
     windowsPrice: 1.824,
   },
   "e16asv6": {
@@ -1791,7 +1791,7 @@ window.usgovvirginia = {
     windowsPrice: 2.43,
   },
   "e2adsv5": {
-    linuxPrice: 0.25,
+    linuxPrice: 0.158,
     windowsPrice: 0.25,
   },
   "e2adsv6": {
@@ -1907,7 +1907,7 @@ window.usgovvirginia = {
     windowsPrice: 3.888,
   },
   "e32asv5": {
-    linuxPrice: 3.648,
+    linuxPrice: 2.176,
     windowsPrice: 3.648,
   },
   "e32asv6": {
@@ -1991,7 +1991,7 @@ window.usgovvirginia = {
     windowsPrice: 0.501,
   },
   "e48adsv5": {
-    linuxPrice: 6,
+    linuxPrice: 3.792,
     windowsPrice: 6,
   },
   "e48adsv6": {
@@ -2007,7 +2007,7 @@ window.usgovvirginia = {
     windowsPrice: 5.832,
   },
   "e48asv5": {
-    linuxPrice: 5.472,
+    linuxPrice: 3.264,
     windowsPrice: 5.472,
   },
   "e48asv6": {
@@ -2103,7 +2103,7 @@ window.usgovvirginia = {
     windowsPrice: 0.486,
   },
   "e4asv5": {
-    linuxPrice: 0.456,
+    linuxPrice: 0.272,
     windowsPrice: 0.456,
   },
   "e4asv6": {
@@ -2187,7 +2187,7 @@ window.usgovvirginia = {
     windowsPrice: 7.296,
   },
   "e64adsv5": {
-    linuxPrice: 8,
+    linuxPrice: 5.056,
     windowsPrice: 8,
   },
   "e64adsv6": {
@@ -2203,7 +2203,7 @@ window.usgovvirginia = {
     windowsPrice: 7.776,
   },
   "e64asv5": {
-    linuxPrice: 7.296,
+    linuxPrice: 4.352,
     windowsPrice: 7.296,
   },
   "e64asv6": {
@@ -2303,7 +2303,7 @@ window.usgovvirginia = {
     windowsPrice: 9.72,
   },
   "e8adsv5": {
-    linuxPrice: 1,
+    linuxPrice: 0.632,
     windowsPrice: 1,
   },
   "e8adsv6": {
@@ -2403,7 +2403,7 @@ window.usgovvirginia = {
     windowsPrice: 11.674,
   },
   "e96adsv5": {
-    linuxPrice: 12,
+    linuxPrice: 7.584,
     windowsPrice: 12,
   },
   "e96adsv6": {
@@ -2419,7 +2419,7 @@ window.usgovvirginia = {
     windowsPrice: 11.664,
   },
   "e96asv5": {
-    linuxPrice: 10.944,
+    linuxPrice: 6.528,
     windowsPrice: 10.944,
   },
   "e96asv6": {
