@@ -50,7 +50,7 @@ Never throws on a malformed VALUE within `options`: an unrecognised ENV/OS/Workl
 
 ### `isWorkloadFit(instance, reqCpu, reqMemory)`
 
-`(Instance, number, number) => boolean`. True when `instance` is close enough in size to `reqCpu`/`reqMemory` that honoring a workload preference for it would not amount to gross over-provisioning (bounded at 2× vCPUs / 4× memory — see the source file's `WORKLOAD_MAX_CPU_FACTOR`/`WORKLOAD_MAX_MEM_FACTOR`). With both bounds `0`/falsy, always true (no requirement to bound against).
+`(Instance, number, number) => boolean`. True when `instance` is close enough in size to `reqCpu`/`reqMemory` that honoring a workload preference for it would not amount to gross over-provisioning (bounded at 2× vCPUs / 4× memory; on GCP a database or SQL Server preference is also bounded at 1.5× the cheapest non-burstable candidate's price, applied by the sort rather than by this function — see the source file's `WORKLOAD_MAX_CPU_FACTOR`/`WORKLOAD_MAX_MEM_FACTOR`). With both bounds `0`/falsy, always true (no requirement to bound against).
 
 ## Internal surface (exposed, not yet a stability contract)
 

@@ -251,6 +251,80 @@ console.log("[no requirement → preference applies as before]");
   );
 }
 
+// ── A database preference is bounded by price as well as size ──────────────────
+console.log(
+  "[a database preference never costs more than 1.5x the cheapest fit]",
+);
+{
+  const box = (instanceType, family, price) => ({
+    instanceType,
+    family,
+    familyName: "",
+    vCpus: 8,
+    memory: 32,
+    price,
+  });
+  const pick = (workload, list) => {
+    ctx.priced = list;
+    return run(
+      `RuleEngine.apply(priced, { rowWorkload: '${workload}', reqCpu: 8, reqMemory: 32 }, 'gcp')`,
+    );
+  };
+  const cheap = box("e2-standard-8", "e2", 1);
+  for (const workload of ["database", "sql server"]) {
+    const dear = pick(workload, [cheap, box("m4-x", "m4", 1.51)]);
+    check(
+      `${workload}: a preferred box over 1.5x is passed over, and the row says why`,
+      top(dear).instanceType === "e2-standard-8" &&
+        rules(dear).some((r) => /not applied \(over 1\.5/.test(r)),
+      `${top(dear).instanceType} | ${JSON.stringify(rules(dear))}`,
+    );
+  }
+  check(
+    "at exactly 1.5x it is still preferred",
+    top(pick("database", [cheap, box("m4-x", "m4", 1.5)])).instanceType ===
+      "m4-x",
+  );
+  const mixed = pick("database", [
+    cheap,
+    box("m1-ok", "m1", 1.4),
+    box("m4-x", "m4", 3),
+  ]);
+  check(
+    "a dear family member does not block an affordable one",
+    top(mixed).instanceType === "m1-ok",
+    String(top(mixed).instanceType),
+  );
+  check(
+    "a burstable box does not set the price the preference is measured against",
+    top(
+      pick("database", [
+        box("g1-small", "g1", 0.1),
+        cheap,
+        box("m4-x", "m4", 1.4),
+      ]),
+    ).instanceType === "m4-x",
+  );
+  check(
+    "other workloads are not capped by price",
+    top(pick("cache", [cheap, box("m3-x", "m3", 3)])).instanceType === "m3-x",
+  );
+  for (const [provider, family] of [
+    ["aws", "r"],
+    ["azure", "e"],
+  ]) {
+    ctx.priced = [box("d-x", "d", 1), box(`${family}-x`, family, 3)];
+    const res = run(
+      `RuleEngine.apply(priced, { rowWorkload: 'database', reqCpu: 8, reqMemory: 32 }, '${provider}')`,
+    );
+    check(
+      `${provider}: the database preference is not capped by price`,
+      top(res).instanceType === `${family}-x`,
+      String(top(res).instanceType),
+    );
+  }
+}
+
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
 if (failures) {

@@ -271,7 +271,7 @@ Opened and closed 2026-12-26, for what was found or left open as [3.22](#322--cl
 Opened 2026-12-26. An ordinary data refresh should need no hand work beyond reviewing its pull request.
 
 - **The refresh re-baselines the goldens.** Every refresh that moved a pick opened with failing tests until someone regenerated them by hand. The pull request still lists the flips.
-- **GCP database picks.** The workload's family preference chose `m4-hypermem-8` over a much cheaper `e2-standard-8`; decide how far the preference should outweigh price.
+- **GCP database picks.** The family preference chose `m4-hypermem-8` over a much cheaper `e2-standard-8`. On GCP a database or SQL Server preference now counts only up to 1.5 times the cheapest non-burstable fit. The threshold is a judgement, not a measurement.
 - **Development dependency alerts.** The critical and high ones are cleared. Four moderate ones remain under Stryker, the manual mutation gate; clearing them needs Stryker 10, which requires Node 22 while CI runs Node 20. Nothing from these tools ships.
 
 ### Open decision — Team collaboration & continuous sync

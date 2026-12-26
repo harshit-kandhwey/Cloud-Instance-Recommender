@@ -1041,7 +1041,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <div class="rule-card-body">
             Sorts recommended families to the top before cheapest-selection
             runs. Falls back to cheapest overall if no preferred family has
-            matching instances.
+            matching instances. On GCP, for Database and SQL Server, a preferred
+            machine costing more than 1.5 times the cheapest non-burstable fit
+            does not count as a match.
           </div>
         </div>
       </div>

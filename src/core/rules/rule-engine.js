@@ -849,6 +849,25 @@ const RuleEngine = (() => {
   const WORKLOAD_MAX_CPU_FACTOR = 2;
   const WORKLOAD_MAX_MEM_FACTOR = 4;
 
+  // GCP's database preference is also bounded by cost: its m-series has no cheap small
+  // member, so a close fit can be several times the cheapest one. AWS and Azure are not
+  // capped, since their memory-optimized families normally cost more than this. Burstables
+  // are left out of the reference price, or a cheap one would cancel it on a Dev row.
+  const DATABASE_MAX_PRICE_FACTOR = 1.5;
+
+  function preferencePriceCeiling(instances, workload, provider) {
+    const wl = (workload || "").toLowerCase().trim();
+    if (provider !== "gcp") return Infinity;
+    if (wl !== "database" && !SQL_WORKLOADS.includes(wl)) return Infinity;
+    const priced = instances.filter((i) => i.price > 0);
+    const steady = priced.filter((i) => !isBurstable(i, provider));
+    const reference = steady.length ? steady : priced;
+    if (!reference.length) return Infinity;
+    return (
+      Math.min(...reference.map((i) => i.price)) * DATABASE_MAX_PRICE_FACTOR
+    );
+  }
+
   // Is this instance a close-enough like-to-like fit to be worth preferring? With no
   // requirement to bound against, everything is eligible (preserves prior behaviour).
   function isWorkloadFit(instance, reqCpu, reqMemory) {
@@ -864,11 +883,14 @@ const RuleEngine = (() => {
   function hasPreferredFit(instances, workload, provider, reqCpu, reqMemory) {
     const preferred = getPreferredFamilies(workload, provider);
     if (!preferred.length) return false;
+    const ceiling = preferencePriceCeiling(instances, workload, provider);
     return instances.some(
       (inst) =>
         preferred.some((f) =>
           (inst.family || "").toLowerCase().startsWith(f),
-        ) && isWorkloadFit(inst, reqCpu, reqMemory),
+        ) &&
+        isWorkloadFit(inst, reqCpu, reqMemory) &&
+        !(inst.price > ceiling),
     );
   }
 
@@ -885,9 +907,11 @@ const RuleEngine = (() => {
   function sortByWorkload(instances, workload, provider, reqCpu, reqMemory) {
     const preferred = getPreferredFamilies(workload, provider);
     if (!preferred.length) return instances;
+    const ceiling = preferencePriceCeiling(instances, workload, provider);
     const isPreferred = (inst) =>
       preferred.some((f) => (inst.family || "").toLowerCase().startsWith(f)) &&
-      isWorkloadFit(inst, reqCpu, reqMemory);
+      isWorkloadFit(inst, reqCpu, reqMemory) &&
+      !(inst.price > ceiling);
     return [...instances].sort((a, b) => {
       const as = isPreferred(a) ? 0 : 1;
       const bs = isPreferred(b) ? 0 : 1;
@@ -1262,9 +1286,16 @@ const RuleEngine = (() => {
           );
           rules.push(`Workload: ${workload} preference`);
         } else {
-          rules.push(
-            `Workload: ${workload} preference not applied (no close-size match)`,
+          const closeSize = filtered.some(
+            (i) =>
+              preferred.some((f) =>
+                (i.family || "").toLowerCase().startsWith(f),
+              ) && isWorkloadFit(i, reqCpu, reqMemory),
           );
+          const why = closeSize
+            ? `over ${DATABASE_MAX_PRICE_FACTOR}× the cheapest fit`
+            : "no close-size match";
+          rules.push(`Workload: ${workload} preference not applied (${why})`);
         }
       }
     }

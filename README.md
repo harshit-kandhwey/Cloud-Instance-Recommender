@@ -35,7 +35,7 @@ Five interactive dropdowns set global defaults for the entire batch without edit
 | --- | --- |
 | **ENV** | Production / Staging / Dev / Test — tightens generation and burstable rules; Dev/Test at low utilization _prefers_ burstable |
 | **OS** | Linux / Windows / macOS — selects the price the row is ranked on; Windows excludes machines the provider does not sell with Windows, Arm/Graviton included |
-| **Workload** | General / Database / **SQL Server** / Web Server / Cache / ML/AI (GPU) / Batch / HPC / **SAP** — sorts preferred families first; **ML/AI requires an accelerator, every other workload excludes one; SQL Server enforces a 4-vCPU licence floor** |
+| **Workload** | General / Database / **SQL Server** / Web Server / Cache / ML/AI (GPU) / Batch / HPC / **SAP** — sorts preferred families first (on GCP, for Database and SQL Server, only up to 1.5× the price of the cheapest fit); **ML/AI requires an accelerator, every other workload excludes one; SQL Server enforces a 4-vCPU licence floor** |
 | **Compliance** | PCI / HIPAA / SOC2 / FIPS — enforces current-gen; Nitro Enclaves required for PCI/HIPAA (AWS) |
 | **Min Gen** | Minimum generation number/family, native to each cloud — excludes older instance generations |
 
