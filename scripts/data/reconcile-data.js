@@ -6,6 +6,10 @@
  * monolith for scripts/data/split-data.js.
  *
  *   node scripts/data/reconcile-data.js [--provider aws|azure|gcp]
+ *   node scripts/data/reconcile-data.js --keep-shipped-prices   (specs-only run)
+ *
+ * A specs-only run fetches no official price, so Vantage's would replace the shipped,
+ * reconciled ones. --keep-shipped-prices puts the shipped prices back.
  *
  * Run AFTER scripts/data/fetch-vantage.js writes .refresh-cache/{p}-monolith.js and the
  * official fetchers write .refresh-cache/{p}-pricing.json, and BEFORE
@@ -40,7 +44,7 @@ const {
   monolithPath,
   reportText,
 } = require("../lib/build-env");
-const { priceFields } = require("../lib/record-schema");
+const { priceFields, loadCommittedRegions } = require("../lib/record-schema");
 
 // Vendor-derived names and values are placed in a pull-request body.
 const names = (list) => list.map((x) => reportText(x)).join(", ");
@@ -184,6 +188,58 @@ function reconcileProvider(name, byRegion, official) {
   return { byRegion, report };
 }
 
+/**
+ * Overwrite each price in `byRegion` with the shipped one. A type×region that is not
+ * shipped yet has nothing to keep, so it stays on the vendor price and is named.
+ * @param {"aws"|"azure"|"gcp"} name
+ * @param {Object<string,Object<string,object>>} byRegion  { regionKey: { type: record } }
+ * @param {Object<string,Object<string,object>>} shipped   the same shape, as committed
+ */
+function keepShippedPrices(name, byRegion, shipped) {
+  const report = {
+    provider: name,
+    kept: 0,
+    vendorPriced: /** @type {string[]} */ ([]), // "type@region"
+  };
+  for (const [rk, types] of Object.entries(byRegion)) {
+    const old = shipped[rk] || {};
+    for (const [type, rec] of Object.entries(types)) {
+      if (!Object.prototype.hasOwnProperty.call(old, type)) {
+        report.vendorPriced.push(`${type}@${rk}`);
+        continue;
+      }
+      report.kept++;
+      for (const f of priceFields(name)) {
+        if (old[type][f] !== undefined) rec[f] = old[type][f];
+      }
+    }
+  }
+  report.vendorPriced.sort();
+  return { byRegion, report };
+}
+
+function renderKeptReport(reports) {
+  const L = [
+    "<!-- reconcile: CLEAN -->",
+    "## Shipped prices kept (specs-only run)",
+    "",
+  ];
+  for (const r of reports) {
+    L.push(`### ${LABEL[r.provider]}`);
+    L.push(`- ${r.kept} type×region kept the shipped price.`);
+    const n = r.vendorPriced.length;
+    if (n)
+      L.push(
+        `- ${n} new type×region on the Vantage price, UNVERIFIED until a pricing run` +
+          (n > 8
+            ? ` — e.g. ${names(r.vendorPriced.slice(0, 8))}, …`
+            : `: ${names(r.vendorPriced)}`),
+      );
+    L.push("");
+  }
+  return L.join("\n").trimEnd() + "\n";
+}
+
 // ── Report ─────────────────────────────────────────────────────────────────────
 
 const LABEL = { aws: "AWS", azure: "Azure", gcp: "GCP" };
@@ -297,12 +353,36 @@ function main() {
   const targets = PROVIDERS.filter((p) => !only || p.name === only);
   if (!targets.length) throw new Error(`unknown --provider ${only}`);
 
+  const keep = process.argv.includes("--keep-shipped-prices");
   const reports = [];
   for (const { name, prefix, source } of targets) {
     const mono = loadMonolith(name, prefix);
     if (!mono) {
       process.stderr.write(
         `[${name}] no .refresh-cache/${name}-monolith.js — run fetch-vantage first; skipping\n`,
+      );
+      continue;
+    }
+    if (keep) {
+      const { byRegion, report } = keepShippedPrices(
+        name,
+        mono.byRegion,
+        /** @type {Record<string, Record<string, any>>} */ (
+          loadCommittedRegions(name)
+        ),
+      );
+      const { monolith } = serializeMonolith({
+        name,
+        prefix,
+        source: "instances.vantage.sh specs + shipped prices",
+        dataDate: mono.dataDate,
+        byRegion,
+      });
+      writeFileAtomic(monolithPath(name), monolith);
+      reports.push(report);
+      process.stderr.write(
+        `[${name}] kept ${report.kept} shipped price(s), ` +
+          `${report.vendorPriced.length} new on the vendor price\n`,
       );
       continue;
     }
@@ -339,11 +419,15 @@ function main() {
       "no provider could be reconciled — run scripts/data/fetch-vantage.js and the official fetchers first",
     );
   }
-  process.stdout.write(renderReport(reports));
+  process.stdout.write(
+    keep ? renderKeptReport(reports) : renderReport(reports),
+  );
 }
 
 module.exports = {
   reconcileProvider,
+  keepShippedPrices,
+  renderKeptReport,
   isSpecConflict,
   renderReport,
   renderProviderReport,

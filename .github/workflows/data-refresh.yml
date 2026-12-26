@@ -116,8 +116,8 @@ jobs:
           retention-days: 7
 
   # Assemble stage — single job (the diff → PR flow is inherently serial). Runs on
-  # every refresh; on a specs-only run the fetch matrix is skipped and reconcile is
-  # skipped with it. The data-flow order is enforced by step order here.
+  # every refresh; on a specs-only run the fetch matrix is skipped and reconcile keeps
+  # the shipped prices. The data-flow order is enforced by step order here.
   assemble:
     needs: [scope, fetch]
     # fetch is skipped on a specs-only run — still assemble. But if fetch RAN and
@@ -170,6 +170,14 @@ jobs:
         if: ${{ needs.scope.outputs.refresh_pricing == 'true' }}
         run: |
           node scripts/data/reconcile-data.js > reconcile-report.md
+          cat reconcile-report.md
+
+      # Specs-only run: without this the Vantage prices would replace the shipped,
+      # officially reconciled ones.
+      - name: Keep shipped prices
+        if: ${{ needs.scope.outputs.refresh_pricing != 'true' }}
+        run: |
+          node scripts/data/reconcile-data.js --keep-shipped-prices > reconcile-report.md
           cat reconcile-report.md
 
       # Diff the committed data (src/providers/{p}/ — region prices plus the manifest's specs)
@@ -293,7 +301,7 @@ jobs:
           } > pr-header.md
 
           {
-            if [ "$REFRESH_PRICING" = "true" ] && [ -f reconcile-report.md ]; then
+            if [ -f reconcile-report.md ]; then
               cat reconcile-report.md
               echo
             fi

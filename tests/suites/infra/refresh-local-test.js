@@ -64,17 +64,24 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
 {
   const order = names({ pricing: false, date: "2026-08-26" });
   check(
-    "specs-only plan is fetch-vantage -> data-diff -> recommendation-diff -> split-data",
+    "specs-only plan is fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data",
     order.join(" -> ") ===
-      "fetch-vantage -> data-diff -> recommendation-diff -> split-data",
+      "fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data",
     order.join(" -> "),
   );
   check(
-    "specs-only plan drops every official fetch + reconcile",
-    !order.some(
-      (n) => n.startsWith("fetch-official-") || n === "reconcile-data",
-    ),
+    "specs-only plan drops every official fetch",
+    !order.some((n) => n.startsWith("fetch-official-")),
     order.join(" -> "),
+  );
+  const argsFor = (pricing) =>
+    /** @type {any} */ (
+      planSteps({ pricing, date: "x" }).find((s) => s.name === "reconcile-data")
+    ).args.join(" ");
+  check(
+    "a specs-only reconcile keeps the shipped prices; a pricing one does not",
+    argsFor(false) === "--keep-shipped-prices" && argsFor(true) === "",
+    `${argsFor(false)} | ${argsFor(true)}`,
   );
 }
 

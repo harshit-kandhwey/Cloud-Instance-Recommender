@@ -151,6 +151,15 @@ for (const file of ["ci.yml", "data-refresh.yml"]) {
     checkouts.every((m) => !/^ {10}token:/m.test(m[1])),
   );
 
+  const keepAt = code.indexOf("reconcile-data.js --keep-shipped-prices");
+  check(
+    "a specs-only run keeps the shipped prices before the diff reads them",
+    /if: \$\{\{ needs\.scope\.outputs\.refresh_pricing != 'true' \}\}\n {8}run: \|\n {10}node scripts\/data\/reconcile-data\.js --keep-shipped-prices/.test(
+      code,
+    ) && keepAt < code.indexOf("node scripts/data/data-diff.js"),
+    `keep step at ${keepAt}`,
+  );
+
   const uses = code.split("DATA_REFRESH_PAT").length - 1;
   check(
     "the PAT is named exactly once in the workflow",
