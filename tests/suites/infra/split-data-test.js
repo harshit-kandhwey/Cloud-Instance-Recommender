@@ -825,6 +825,53 @@ console.log("[CLI wiring]");
   );
 }
 
+// The manifest must quote a spec key only where Prettier keeps the quotes, or the
+// format gate fails a refresh PR. Asserted on the text: these suites run with nothing
+// installed, so Prettier itself is not available here.
+{
+  /** @type {[{ name: string, prefix: string }, Record<string, any>, string[]][]} */
+  const cases = [
+    [AZURE, { d2s: recFor("azure"), a1v2: recFor("azure") }, ["a1v2", "d2s"]],
+    [
+      AWS,
+      { "m5.large": rec(), "c6gn.medium": rec() },
+      ['"c6gn.medium"', '"m5.large"'],
+    ],
+    [
+      GCP,
+      { "n2-standard-2": recFor("gcp"), e2: recFor("gcp") },
+      ["e2", '"n2-standard-2"'],
+    ],
+  ];
+  for (const [provider, types, expected] of cases) {
+    const root = tempRoot(
+      monolith(
+        { [`${provider.name}_us_east_1`]: types },
+        { prefix: provider.prefix },
+      ),
+      provider.name,
+    );
+    capturingLog(() => splitProvider(provider, root));
+    const written = fs.readFileSync(
+      path.join(
+        root,
+        "src",
+        "providers",
+        provider.name,
+        `${provider.name}-data.js`,
+      ),
+      "utf8",
+    );
+    fs.rmSync(root, { recursive: true, force: true });
+    const keys = [...written.matchAll(/^ {4}(\S+): \{$/gm)].map((m) => m[1]);
+    check(
+      `${provider.name}: the manifest quotes only the keys that need it`,
+      keys.sort().join(",") === [...expected].sort().join(","),
+      keys.join(","),
+    );
+  }
+}
+
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
 process.exitCode = state.failures ? 1 : 0;

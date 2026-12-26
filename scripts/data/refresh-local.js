@@ -7,13 +7,15 @@
  * runbook" model).
  *
  *   npm run refresh                  # specs + pricing (the full cross-verify)
- *   npm run refresh -- --specs-only  # specs only (skip the official fetch + reconcile)
+ *   npm run refresh -- --specs-only  # specs only (no official fetch; shipped prices are kept)
  *   npm run refresh -- --date 2026-08-26
  *
  * The order is a DATA-FLOW order, not a workaround:
  *
  *   official fetch (aws,azure,gcp) -> fetch-vantage -> reconcile-data -> data-diff
  *     -> recommendation-diff -> split-data
+ *
+ * A specs-only run has no official fetch, and reconcile-data keeps the shipped prices.
  *
  * Each step consumes what the one before it produced. Only split-data writes into the
  * shipped src/providers/ tree; everything upstream reads it and writes to .refresh-cache/. That
@@ -43,7 +45,7 @@ const CACHE = path.join(ROOT, ".refresh-cache");
 
 // The ordered pipeline for a run. Split is last: it is the only step that writes the
 // shipped src/providers/ tree, which both diffs read as the OLD side, so the diffs must precede
-// it. Reconcile and the official fetch only exist on a pricing run. Pure so the order
+// it. The official fetch only exists on a pricing run. Pure so the order
 // — the whole point of this tool — is unit-testable without spawning anything.
 function planSteps({ pricing, date }) {
   const steps = [];
@@ -61,14 +63,12 @@ function planSteps({ pricing, date }) {
     script: "scripts/data/fetch-vantage.js",
     args: ["--date", date],
   });
-  if (pricing) {
-    steps.push({
-      name: "reconcile-data",
-      script: "scripts/data/reconcile-data.js",
-      args: [],
-      captureTo: path.join(".refresh-cache", "reconcile-report.md"),
-    });
-  }
+  steps.push({
+    name: "reconcile-data",
+    script: "scripts/data/reconcile-data.js",
+    args: pricing ? [] : ["--keep-shipped-prices"],
+    captureTo: path.join(".refresh-cache", "reconcile-report.md"),
+  });
   steps.push({
     name: "data-diff",
     script: "scripts/data/data-diff.js",

@@ -10,6 +10,8 @@ const {
   reconcileProvider,
   isSpecConflict,
   renderReport,
+  keepShippedPrices,
+  renderKeptReport,
 } = require("../../../scripts/data/reconcile-data");
 
 const { check, state } = makeChecker();
@@ -303,6 +305,51 @@ const { check, state } = makeChecker();
     "and names no shipped {p}-data.js path of its own",
     !code.includes("-data.js"),
     code.includes("-data.js") ? "still references a -data.js path" : "clean",
+  );
+}
+
+// ── Specs-only run: shipped prices survive the vendor's ──────────────────────────
+{
+  const fresh = {
+    us_east1: {
+      "m5.large": { vCpus: 2, onDemandLinuxHr: 0.5, onDemandWindowsHr: 0.5 },
+      "m9.new": { vCpus: 2, onDemandLinuxHr: 0.2, onDemandWindowsHr: 0.3 },
+    },
+    xx_new1: {
+      "m5.large": { vCpus: 2, onDemandLinuxHr: 0.7, onDemandWindowsHr: 0.8 },
+    },
+  };
+  const shipped = {
+    us_east1: {
+      "m5.large": { vCpus: 4, onDemandLinuxHr: 0.096, onDemandWindowsHr: 0 },
+    },
+  };
+  const { byRegion, report } = keepShippedPrices("aws", fresh, shipped);
+  const kept = byRegion.us_east1["m5.large"];
+  check(
+    "a shipped type keeps both shipped prices, a shipped 0 included",
+    kept.onDemandLinuxHr === 0.096 && kept.onDemandWindowsHr === 0,
+    JSON.stringify(kept),
+  );
+  check(
+    "only prices are kept: the spec stays the fresh one",
+    kept.vCpus === 2,
+    String(kept.vCpus),
+  );
+  check(
+    "a new type and a new region stay on the vendor price and are named",
+    byRegion.us_east1["m9.new"].onDemandLinuxHr === 0.2 &&
+      report.vendorPriced.join(",") === "m5.large@xx_new1,m9.new@us_east1" &&
+      report.kept === 1,
+    JSON.stringify(report),
+  );
+  const md = renderKeptReport([report]);
+  check(
+    "the kept-price report leads with the sentinel and counts both groups",
+    md.startsWith("<!-- reconcile: CLEAN -->") &&
+      md.includes("1 type×region kept the shipped price") &&
+      md.includes("2 new type×region on the Vantage price"),
+    md,
   );
 }
 

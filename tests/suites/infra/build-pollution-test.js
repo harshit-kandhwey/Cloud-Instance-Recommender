@@ -30,7 +30,7 @@ const probe = (code) =>
           productFamily: "Compute Instance",
           attributes: {
             tenancy: "Shared", capacitystatus: "Used", preInstalledSw: "NA",
-            operatingSystem: "Linux", instanceType: type, vcpu: "2", memory: "8 GiB",
+            operatingSystem: "Linux", operation: "RunInstances", instanceType: type, vcpu: "2", memory: "8 GiB",
           },
         },
       },

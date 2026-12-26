@@ -7,6 +7,7 @@ const path = require("path");
 const { REPO, makeChecker } = require("../harness");
 const {
   parseAwsRegion,
+  assertPricedBothOs,
   awsMemoryGiB,
   onDemandUsdHr,
   keyToRegionCode,
@@ -46,6 +47,11 @@ const types = parseAwsRegion(regionJson);
     String(types["m5.large"].onDemandWindowsHr),
   );
   check(
+    "infrastructure-only Windows SKU dropped (the later Linux-rate :box price did not overwrite 0.188)",
+    types["m5.large"].onDemandWindowsHr === 0.188,
+    String(types["m5.large"].onDemandWindowsHr),
+  );
+  check(
     "SQL-bundled Windows type r5.large dropped",
     types["r5.large"] === undefined,
   );
@@ -58,6 +64,41 @@ const types = parseAwsRegion(regionJson);
   check(
     "compute type with no Hrs on-demand rate dropped (t3.micro)",
     types["t3.micro"] === undefined,
+  );
+}
+
+// ── A filter that stops matching must fail the fetch ─────────────────────────────
+{
+  const refusal = (region) => {
+    try {
+      assertPricedBothOs("us-east-1", region);
+      return "";
+    } catch (e) {
+      return String(/** @type {Error} */ (e).message);
+    }
+  };
+  check("a region priced for both OSes passes", refusal(types) === "");
+  check(
+    "no Windows price at all is refused, naming the region and the field",
+    /us-east-1: no onDemandWindowsHr/.test(
+      refusal({ a: { onDemandLinuxHr: 1 } }),
+    ),
+    refusal({ a: { onDemandLinuxHr: 1 } }),
+  );
+  check(
+    "an empty parse is refused",
+    /no onDemandLinuxHr/.test(refusal({})),
+    refusal({}),
+  );
+  const src = fs.readFileSync(
+    path.join(REPO, "scripts", "data", "fetch-official-aws.js"),
+    "utf8",
+  );
+  check(
+    "the fetch loop runs the check on every parsed region",
+    /const types = parseAwsRegion\(regionJson\);\s+assertPricedBothOs\(code, types\);/.test(
+      src,
+    ),
   );
 }
 

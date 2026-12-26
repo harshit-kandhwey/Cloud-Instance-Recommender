@@ -18,11 +18,25 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
+### 3.23 — Post-3.x follow-ups (2026-12-26 → 2026-12-26)
+
+| Version | Commit | Date | Change |
+| --- | --- | --- | --- |
+| 3.23.8 | _this commit_ | 2026-12-26 | **The manifest format guard runs with nothing installed.** It loaded Prettier, but CI's `test` job installs no packages, so the job failed on the release pull request. The guard now asserts the quoted and unquoted keys itself; the `format` job still runs Prettier over the shipped manifests. |
+| 3.23.7 | `c5d2b76` | 2026-12-26 | **Close the 3.23 line.** End date, release notes and roadmap, with the two browser audits, the Lighthouse target and the first live refresh carried forward. One stale workflow comment fixed; no behaviour change. |
+| 3.23.6 | `b345a30` | 2026-12-26 | **The AWS fetch fails when a region yields no price for either operating system.** The SKU filter matches exact operation codes; if they changed, the reconcile step would keep the vendor's prices without saying so. |
+| 3.23.5 | `7cf8738` | 2026-12-26 | **Regenerate the coverage inventory.** It lists the two functions the specs-only path added. No code changed. |
+| 3.23.4 | `63d1615` | 2026-12-26 | **A specs-only refresh keeps the shipped prices.** It skipped the official price fetch but still wrote the Vantage prices over the reconciled ones. Both the workflow and `npm run refresh -- --specs-only` now restore the shipped prices; a type or region not shipped yet stays on the Vantage price and is named in the report. |
+| 3.23.3 | `b547e7f` | 2026-12-26 | **The official AWS fetcher prices Windows from the plain on-demand SKU only.** The Price List also carries an infrastructure-only Windows SKU (`RunInstances:0002:box`) at the Linux rate, and whichever was read last won, so hundreds of types showed Windows costing the same as Linux. Shipped prices change at the next pricing refresh. |
+| 3.23.2 | `a947efc` | 2026-12-26 | **Every workflow job runs on `ubuntu-24.04`.** `ubuntu-latest` moved to Ubuntu 26.04, which the pinned Playwright does not support, so the `e2e` job failed. The guard that covered the `visual` job now covers every job in both workflows. |
+| 3.23.1 | `27eee66` | 2026-12-26 | **The refresh pipeline writes a manifest that passes the format gate.** The splitter quoted every spec key, so Prettier rejected the Azure manifest, whose type names are all plain identifiers, on every data-refresh pull request. A key is now quoted only when it needs to be, decided key by key, and a suite runs Prettier over the manifest the split writes for each provider. Region files and recommendations are unchanged. |
+| 3.23.0 | `7f5f5a5` | 2026-12-26 | **Open the 3.23 line.** Branch cut off `main` at `cfe5adf`. Charter: what 3.22 left open, before 4.0. Scope: the refresh pipeline writes a manifest that passes the format gate; the AWS Windows rates that equal the Linux rate; the initial-load measurement and the phone-width audit; the first live refresh after the 3.22 workflow change. Documentation only. |
+
 ### 3.22 — Closing out 3.x (2026-10-11 → 2026-10-12)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.22.36 | _this commit_ | 2026-10-12 | **Pin the visual job's runner image and commit the baselines the 3.22 line moved.** The four tool pages grew by one block at the bottom: the snapshot panel's corrected storage sentence, the export-and-import explanation and the Import button (92 px on each page, identical above it). The portfolio, region-chip and results-table baselines did not change. The `visual` job now runs on `ubuntu-24.04` instead of `ubuntu-latest`, which GitHub moves to Ubuntu 26 on 2026-10-19, and a workflow guard fails if the job returns to a floating label. |
+| 3.22.36 | `3e8e689` | 2026-10-12 | **Pin the visual job's runner image and commit the baselines the 3.22 line moved.** The four tool pages grew by one block at the bottom: the snapshot panel's corrected storage sentence, the export-and-import explanation and the Import button (92 px on each page, identical above it). The portfolio, region-chip and results-table baselines did not change. The `visual` job now runs on `ubuntu-24.04` instead of `ubuntu-latest`, which GitHub moves to Ubuntu 26 on 2026-10-19, and a workflow guard fails if the job returns to a floating label. |
 | 3.22.35 | `90a7c03` | 2026-10-12 | **Fix what the first CI run of the pushed line found (tests and the coverage ledger only; no behaviour change).** CI type-checks the test files as a second program that a bare `tsc --noEmit` does not cover, and it reported seven errors in six suites: a repeated `buildContext` import, an array carrying `priceSavings`, four `FileReader` stubs with a nullable `onload`, a union result read as an error, and a `FileReader` stub's `onerror`. The snapshot-file end-to-end spec clicked an unscoped "Delete" that also matched the disabled preset Delete button, so it now scopes to the snapshot panel. The coverage ledger now lists the suite that covers the import rename handler. |
 | 3.22.34 | `79a4d5a` | 2026-10-12 | **Close the 3.22 line: end date and release notes (documentation only).** The version-map heading carries the line's end date and the Release notes section gains the 3.22 summary, including the gaps the line leaves open. No code, test or data file changed. |
 | 3.22.33 | `87596ec` | 2026-10-12 | **Fourth review round: the stored-copy wording now says when the copy is actually removed, and the import's pending file and rename offer are cleared together.** The privacy note, README and architecture document said the App Portfolio copy is "removed after a day", but an expired copy is only removed when that page next reads it; they now say so, and the storage-claims test pins the new wording. A finished or refused import, and the choice of another file, now clear the rename offer along with the pending file text, so the two cannot disagree. The snapshot file's size limit is documented as the file's bytes, with the decoded length re-checked after. |
@@ -725,6 +739,15 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 3.23 — 2026-12-26 → 2026-12-26
+
+A short line that repairs the data refresh, whose pull requests had been failing, and stops it writing wrong prices.
+
+- **AWS Windows prices.** The official price list carries a second Windows entry at the Linux rate for many types, and the fetcher kept whichever it read last. It now accepts only the plain on-demand entry, and stops the run if a region yields no price for either operating system. **The shipped prices are corrected by the next refresh that includes pricing, not by this release.**
+- **Specs-only refreshes keep prices.** The monthly run wrote the aggregator's prices over the officially reconciled ones. It now restores the shipped prices and names the new types still on an unverified price. The "data updated" date still advances on such a run, although its prices are those of the last pricing run.
+- **The refresh pull request passes its checks.** The split manifest is written the way the formatter expects, and every workflow job runs on a pinned runner image.
+- **Carried forward:** the initial-load measurement, the phone-width audit, a Lighthouse performance target and proof of the refresh workflow by a live run.
 
 ### 3.22 — 2026-10-11 → 2026-10-12
 

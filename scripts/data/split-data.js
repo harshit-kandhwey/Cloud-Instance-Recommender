@@ -49,6 +49,11 @@ const PROVIDERS = [
   { name: "gcp", prefix: "GCP" },
 ];
 
+// The formatter drops the quotes from any key that is a plain identifier, so the
+// manifest must quote the same way or the format gate fails on a file nobody edited.
+const IDENTIFIER_KEY = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+const quoteKey = (k) => (IDENTIFIER_KEY.test(k) ? k : JSON.stringify(k));
+
 // Run one artifact's source in a fresh window-like sandbox and return the globals.
 function evaluate(source, filename) {
   const sandbox = {};
@@ -227,7 +232,7 @@ function splitProvider({ name, prefix }, root = ROOT) {
     specTypes
       .map(
         (t) =>
-          `    ${JSON.stringify(t)}: {\n` +
+          `    ${quoteKey(t)}: {\n` +
           `${emitRecordBody(specNames, specs[t], "      ")}\n` +
           `    },`,
       )

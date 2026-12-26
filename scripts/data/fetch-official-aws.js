@@ -49,6 +49,11 @@ function awsMemoryGiB(raw) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+const ON_DEMAND_OPERATION = {
+  Linux: "RunInstances",
+  Windows: "RunInstances:0002",
+};
+
 // The on-demand USD/hour for a SKU: the single OnDemand term's Hrs price dimension.
 // Returns NaN when the SKU has no on-demand hourly rate.
 function onDemandUsdHr(terms, sku) {
@@ -94,7 +99,10 @@ function parseAwsRegion(regionJson) {
     if (a.preInstalledSw !== "NA") continue;
     if (/bring your own license/i.test(a.licenseModel || "")) continue;
     const os = a.operatingSystem;
-    if (os !== "Linux" && os !== "Windows") continue;
+    // AWS also lists infrastructure-only Windows SKUs ("…:box") at the Linux rate,
+    // so only the plain operation code is a price a VM pays.
+    if (!(os === "Linux" || os === "Windows")) continue;
+    if (a.operation !== ON_DEMAND_OPERATION[os]) continue;
 
     const type = a.instanceType;
     if (!type) continue;
@@ -114,6 +122,18 @@ function parseAwsRegion(regionJson) {
   }
 
   return toPlain(byType);
+}
+
+// Every shipped region sells both, so none of one means the SKU filter no longer matches
+// the feed, and reconcile would silently keep the vendor's prices.
+function assertPricedBothOs(code, types) {
+  for (const field of ["onDemandLinuxHr", "onDemandWindowsHr"]) {
+    if (!Object.values(types).some((t) => t[field] > 0)) {
+      throw new Error(
+        `[aws] ${code}: no ${field} in the offer file — check the SKU filter (operation codes)`,
+      );
+    }
+  }
 }
 
 // ── Network ────────────────────────────────────────────────────────────────────
@@ -157,6 +177,7 @@ async function fetchAwsPricing(shippedKeys) {
     }
     const regionJson = await getJson(url);
     const types = parseAwsRegion(regionJson);
+    assertPricedBothOs(code, types);
     byRegion[regionCodeToKey(code)] = types;
     console.log(
       `[aws] ${code}: ${Object.keys(types).length} priced compute types`,
@@ -211,6 +232,7 @@ async function main() {
 
 module.exports = {
   parseAwsRegion,
+  assertPricedBothOs,
   awsMemoryGiB,
   onDemandUsdHr,
   keyToRegionCode,

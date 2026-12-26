@@ -29,14 +29,6 @@ check(
   `found ${jobs.length}`,
 );
 
-// The baselines are rendered on one runner image; a floating label would move them.
-const visualJob = jobs.find((j) => j.startsWith("visual:")) || "";
-check(
-  "the visual job runs on a pinned runner image, not a -latest label",
-  /^ {4}runs-on: ubuntu-\d+\.\d+$/m.test(visualJob),
-  (visualJob.match(/^ {4}runs-on: .*$/m) || ["no runs-on found"])[0],
-);
-
 const unbounded = jobs
   .filter((j) => !/^ {4}timeout-minutes: \d+$/m.test(j))
   .map((j) => j.split(":")[0]);
@@ -87,6 +79,29 @@ for (const file of ["ci.yml", "data-refresh.yml"]) {
   );
 }
 
+// A floating label moves when GitHub says so: the visual baselines shift, and the
+// pinned Playwright refuses to install on an image it does not know.
+for (const file of ["ci.yml", "data-refresh.yml"]) {
+  const src = fs.readFileSync(
+    path.join(REPO, ".github", "workflows", file),
+    "utf8",
+  );
+  const runners = [...src.matchAll(/^ {4}runs-on: *(.+?)\s*$/gm)].map(
+    (m) => m[1],
+  );
+  check(
+    `${file}: the scan found its runner labels`,
+    runners.length >= 3,
+    `found ${runners.length}`,
+  );
+  const floating = runners.filter((r) => !/^ubuntu-\d+\.\d+$/.test(r));
+  check(
+    `${file}: every job runs on a pinned runner image`,
+    floating.length === 0,
+    floating.join(", "),
+  );
+}
+
 // ── data-refresh.yml: no write credential reaches a step that evaluates feed data ──
 // The workflow fetches vendor data, evaluates it (the monolith is run through vm), and
 // opens a pull request. A write-scoped token, or a PAT persisted by checkout into
@@ -134,6 +149,15 @@ for (const file of ["ci.yml", "data-refresh.yml"]) {
   check(
     "no checkout is given a token",
     checkouts.every((m) => !/^ {10}token:/m.test(m[1])),
+  );
+
+  const keepAt = code.indexOf("reconcile-data.js --keep-shipped-prices");
+  check(
+    "a specs-only run keeps the shipped prices before the diff reads them",
+    /if: \$\{\{ needs\.scope\.outputs\.refresh_pricing != 'true' \}\}\n {8}run: \|\n {10}node scripts\/data\/reconcile-data\.js --keep-shipped-prices/.test(
+      code,
+    ) && keepAt < code.indexOf("node scripts/data/data-diff.js"),
+    `keep step at ${keepAt}`,
   );
 
   const uses = code.split("DATA_REFRESH_PAT").length - 1;

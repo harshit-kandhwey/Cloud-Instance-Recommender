@@ -55,7 +55,7 @@ jobs:
   # monthly cron turns it on only on a quarter start (Jan/Apr/Jul/Oct). Emitted as
   # job outputs the fetch matrix and the assemble job both read.
   scope:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       refresh_pricing: ${{ steps.scope.outputs.refresh_pricing }}
       date: ${{ steps.scope.outputs.date }}
@@ -85,7 +85,7 @@ jobs:
   fetch:
     needs: scope
     if: ${{ needs.scope.outputs.refresh_pricing == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -116,14 +116,14 @@ jobs:
           retention-days: 7
 
   # Assemble stage — single job (the diff → PR flow is inherently serial). Runs on
-  # every refresh; on a specs-only run the fetch matrix is skipped and reconcile is
-  # skipped with it. The data-flow order is enforced by step order here.
+  # every refresh; on a specs-only run the fetch matrix is skipped and reconcile keeps
+  # the shipped prices. The data-flow order is enforced by step order here.
   assemble:
     needs: [scope, fetch]
     # fetch is skipped on a specs-only run — still assemble. But if fetch RAN and
     # failed, do not assemble a half-reconciled dataset.
     if: ${{ always() && needs.scope.result == 'success' && (needs.fetch.result == 'success' || needs.fetch.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -170,6 +170,14 @@ jobs:
         if: ${{ needs.scope.outputs.refresh_pricing == 'true' }}
         run: |
           node scripts/data/reconcile-data.js > reconcile-report.md
+          cat reconcile-report.md
+
+      # Specs-only run: without this the Vantage prices would replace the shipped,
+      # officially reconciled ones.
+      - name: Keep shipped prices
+        if: ${{ needs.scope.outputs.refresh_pricing != 'true' }}
+        run: |
+          node scripts/data/reconcile-data.js --keep-shipped-prices > reconcile-report.md
           cat reconcile-report.md
 
       # Diff the committed data (src/providers/{p}/ — region prices plus the manifest's specs)
@@ -227,7 +235,7 @@ jobs:
             echo "pruned=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Keep the diff, the reconcile report (pricing run) and the flip report as a
+      # Keep the diff, the reconcile report and the flip report as a
       # downloadable artifact on every non-empty run, not just dry-run. The PR-open
       # step below truncates these same reports to stay under GitHub's PR-body limit,
       # so this artifact is where a reviewer reads the full report once truncated.
@@ -293,7 +301,7 @@ jobs:
           } > pr-header.md
 
           {
-            if [ "$REFRESH_PRICING" = "true" ] && [ -f reconcile-report.md ]; then
+            if [ -f reconcile-report.md ]; then
               cat reconcile-report.md
               echo
             fi

@@ -566,10 +566,10 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 
 | | Reachable | Private | Total |
 | --- | ---: | ---: | ---: |
-| Covered | 85 | 25 | 110 |
+| Covered | 88 | 26 | 114 |
 | Waived | 1 | 0 | 1 |
 | Uncovered | 0 | 17 | 17 |
-| **Total** | 86 | 42 | 128 |
+| **Total** | 89 | 43 | 132 |
 
 **No reachable tool gaps.** Every tool's main and exports are covered or waived.
 
@@ -589,6 +589,7 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/data/data-diff.js::renderReport` | reachable | covered | infra/data-diff-test.js |
 | `scripts/data/data-diff.js::renderUnpriced` | reachable | covered | infra/data-diff-test.js, infra/report-text-test.js |
 | `scripts/data/data-diff.js::unpricedCount` | private | covered | infra/data-diff-test.js, infra/report-text-test.js |
+| `scripts/data/fetch-official-aws.js::assertPricedBothOs` | reachable | covered | infra/fetch-official-aws-test.js |
 | `scripts/data/fetch-official-aws.js::awsMemoryGiB` | reachable | covered | infra/build-pollution-test.js, infra/fetch-official-aws-test.js |
 | `scripts/data/fetch-official-aws.js::fetchAwsPricing` | private | uncovered | — |
 | `scripts/data/fetch-official-aws.js::getJson` | private | uncovered | — |
@@ -648,11 +649,13 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/data/recommendation-diff.js::runScenario` | private | uncovered | — |
 | `scripts/data/recommendation-diff.js::selectScenarios` | reachable | covered | infra/recommendation-diff-test.js, infra/tool-cli-test.js |
 | `scripts/data/reconcile-data.js::isSpecConflict` | reachable | covered | infra/reconcile-data-test.js |
+| `scripts/data/reconcile-data.js::keepShippedPrices` | reachable | covered | infra/reconcile-data-test.js |
 | `scripts/data/reconcile-data.js::loadMonolith` | private | uncovered | — |
 | `scripts/data/reconcile-data.js::loadOfficial` | private | uncovered | — |
 | `scripts/data/reconcile-data.js::main` | reachable | covered | infra/tool-cli-test.js |
 | `scripts/data/reconcile-data.js::names` | private | covered | infra/reconcile-data-test.js, infra/report-text-test.js |
 | `scripts/data/reconcile-data.js::reconcileProvider` | reachable | covered | infra/reconcile-data-test.js |
+| `scripts/data/reconcile-data.js::renderKeptReport` | reachable | covered | infra/reconcile-data-test.js |
 | `scripts/data/reconcile-data.js::renderProviderReport` | reachable | covered | infra/reconcile-data-test.js, infra/report-text-test.js |
 | `scripts/data/reconcile-data.js::renderReport` | reachable | covered | infra/reconcile-data-test.js |
 | `scripts/data/refresh-local.js::loadDotEnv` | private | uncovered | — |
@@ -665,6 +668,7 @@ record. Waivers are keyed `path::name` in `tests/coverage-waivers.json`.
 | `scripts/data/refresh-local.js::skipNotice` | reachable | covered | infra/refresh-local-test.js |
 | `scripts/data/split-data.js::evaluate` | private | covered | infra/split-data-test.js |
 | `scripts/data/split-data.js::main` | reachable | waived | _waived: Splits every provider's monolith into the committed region files under src/providers/, so running it from a suite would rewrite the working tree. The per-provider work (splitProvider, verifyRoundTrip) is covered by infra/split-data-test.js against scratch copies; what is left is the loop and the process.exitCode assignment that lets a piped stdout flush._ |
+| `scripts/data/split-data.js::quoteKey` | private | covered | infra/split-data-test.js |
 | `scripts/data/split-data.js::splitProvider` | reachable | covered | infra/split-data-test.js |
 | `scripts/data/split-data.js::verifyRoundTrip` | reachable | covered | infra/split-data-test.js |
 | `scripts/lib/build-env.js::argValue` | reachable | covered | infra/build-env-test.js, infra/tool-cli-test.js |
