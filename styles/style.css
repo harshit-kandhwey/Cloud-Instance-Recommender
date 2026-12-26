@@ -53,8 +53,15 @@ body {
   border-radius: 999px;
 }
 
+/* Script fills the date in after first paint. The empty badge keeps its room, with text of
+   the same length, so the navigation below does not jump. */
 .data-freshness[hidden] {
-  display: none;
+  display: inline-block;
+  visibility: hidden;
+}
+
+.data-freshness[hidden]::before {
+  content: "📅 Instance data updated 0000-00-00";
 }
 
 .main-content {
