@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.23.2 | _this commit_ | 2026-12-26 | **Every workflow job runs on `ubuntu-24.04`.** `ubuntu-latest` moved to Ubuntu 26.04, which the pinned Playwright does not support, so the `e2e` job failed. The guard that covered the `visual` job now covers every job in both workflows. |
+| 3.23.3 | _this commit_ | 2026-12-26 | **The official AWS fetcher prices Windows from the plain on-demand SKU only.** The Price List also carries an infrastructure-only Windows SKU (`RunInstances:0002:box`) at the Linux rate, and whichever was read last won, so hundreds of types showed Windows costing the same as Linux. Shipped prices change at the next pricing refresh. |
+| 3.23.2 | `a947efc` | 2026-12-26 | **Every workflow job runs on `ubuntu-24.04`.** `ubuntu-latest` moved to Ubuntu 26.04, which the pinned Playwright does not support, so the `e2e` job failed. The guard that covered the `visual` job now covers every job in both workflows. |
 | 3.23.1 | `27eee66` | 2026-12-26 | **The refresh pipeline writes a manifest that passes the format gate.** The splitter quoted every spec key, so Prettier rejected the Azure manifest, whose type names are all plain identifiers, on every data-refresh pull request. A key is now quoted only when it needs to be, decided key by key, and a suite runs Prettier over the manifest the split writes for each provider. Region files and recommendations are unchanged. |
 | 3.23.0 | `7f5f5a5` | 2026-12-26 | **Open the 3.23 line.** Branch cut off `main` at `cfe5adf`. Charter: what 3.22 left open, before 4.0. Scope: the refresh pipeline writes a manifest that passes the format gate; the AWS Windows rates that equal the Linux rate; the initial-load measurement and the phone-width audit; the first live refresh after the 3.22 workflow change. Documentation only. |
 

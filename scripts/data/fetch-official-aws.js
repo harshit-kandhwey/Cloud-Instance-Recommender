@@ -49,6 +49,11 @@ function awsMemoryGiB(raw) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+const ON_DEMAND_OPERATION = {
+  Linux: "RunInstances",
+  Windows: "RunInstances:0002",
+};
+
 // The on-demand USD/hour for a SKU: the single OnDemand term's Hrs price dimension.
 // Returns NaN when the SKU has no on-demand hourly rate.
 function onDemandUsdHr(terms, sku) {
@@ -94,7 +99,10 @@ function parseAwsRegion(regionJson) {
     if (a.preInstalledSw !== "NA") continue;
     if (/bring your own license/i.test(a.licenseModel || "")) continue;
     const os = a.operatingSystem;
-    if (os !== "Linux" && os !== "Windows") continue;
+    // AWS also lists infrastructure-only Windows SKUs ("…:box") at the Linux rate,
+    // so only the plain operation code is a price a VM pays.
+    if (!(os === "Linux" || os === "Windows")) continue;
+    if (a.operation !== ON_DEMAND_OPERATION[os]) continue;
 
     const type = a.instanceType;
     if (!type) continue;

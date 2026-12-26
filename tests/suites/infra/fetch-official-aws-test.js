@@ -46,6 +46,11 @@ const types = parseAwsRegion(regionJson);
     String(types["m5.large"].onDemandWindowsHr),
   );
   check(
+    "infrastructure-only Windows SKU dropped (the later Linux-rate :box price did not overwrite 0.188)",
+    types["m5.large"].onDemandWindowsHr === 0.188,
+    String(types["m5.large"].onDemandWindowsHr),
+  );
+  check(
     "SQL-bundled Windows type r5.large dropped",
     types["r5.large"] === undefined,
   );

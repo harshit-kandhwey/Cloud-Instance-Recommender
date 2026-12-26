@@ -13,6 +13,7 @@
         "vcpu": "2",
         "memory": "8 GiB",
         "operatingSystem": "Linux",
+        "operation": "RunInstances",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
@@ -29,10 +30,28 @@
         "vcpu": "2",
         "memory": "8 GiB",
         "operatingSystem": "Windows",
+        "operation": "RunInstances:0002",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
         "licenseModel": "License included",
+        "regionCode": "us-east-1"
+      }
+    },
+    "SKU_M5_WIN_BOX": {
+      "sku": "SKU_M5_WIN_BOX",
+      "productFamily": "Compute Instance",
+      "attributes": {
+        "instanceType": "m5.large",
+        "instanceFamily": "General purpose",
+        "vcpu": "2",
+        "memory": "8 GiB",
+        "operatingSystem": "Windows",
+        "operation": "RunInstances:0002:box",
+        "tenancy": "Shared",
+        "capacitystatus": "Used",
+        "preInstalledSw": "NA",
+        "licenseModel": "License Included - Infrastructure",
         "regionCode": "us-east-1"
       }
     },
@@ -45,6 +64,7 @@
         "vcpu": "1",
         "memory": "2 GiB",
         "operatingSystem": "Linux",
+        "operation": "RunInstances",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
@@ -61,6 +81,7 @@
         "vcpu": "8",
         "memory": "1,024 GiB",
         "operatingSystem": "Linux",
+        "operation": "RunInstances",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
@@ -77,6 +98,7 @@
         "vcpu": "2",
         "memory": "8 GiB",
         "operatingSystem": "Linux",
+        "operation": "RunInstances",
         "tenancy": "Dedicated",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
@@ -93,6 +115,7 @@
         "vcpu": "2",
         "memory": "8 GiB",
         "operatingSystem": "Windows",
+        "operation": "RunInstances:0002",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
@@ -109,6 +132,7 @@
         "vcpu": "2",
         "memory": "16 GiB",
         "operatingSystem": "Windows",
+        "operation": "RunInstances:0002",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "SQL Std",
@@ -125,6 +149,7 @@
         "vcpu": "2",
         "memory": "8 GiB",
         "operatingSystem": "Linux",
+        "operation": "RunInstances",
         "tenancy": "Shared",
         "capacitystatus": "AllocatedCapacityReservation",
         "preInstalledSw": "NA",
@@ -149,6 +174,7 @@
         "vcpu": "2",
         "memory": "1 GiB",
         "operatingSystem": "Linux",
+        "operation": "RunInstances",
         "tenancy": "Shared",
         "capacitystatus": "Used",
         "preInstalledSw": "NA",
@@ -175,6 +201,16 @@
             "SKU_M5_WIN.JRTCKXETXF.6YS6EN2CT7": {
               "unit": "Hrs",
               "pricePerUnit": { "USD": "0.1880000000" }
+            }
+          }
+        }
+      },
+      "SKU_M5_WIN_BOX": {
+        "SKU_M5_WIN_BOX.JRTCKXETXF": {
+          "priceDimensions": {
+            "SKU_M5_WIN_BOX.JRTCKXETXF.6YS6EN2CT7": {
+              "unit": "Hrs",
+              "pricePerUnit": { "USD": "0.0960000000" }
             }
           }
         }
