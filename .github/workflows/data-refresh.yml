@@ -235,7 +235,7 @@ jobs:
             echo "pruned=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Keep the diff, the reconcile report (pricing run) and the flip report as a
+      # Keep the diff, the reconcile report and the flip report as a
       # downloadable artifact on every non-empty run, not just dry-run. The PR-open
       # step below truncates these same reports to stay under GitHub's PR-body limit,
       # so this artifact is where a reviewer reads the full report once truncated.

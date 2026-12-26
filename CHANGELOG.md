@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 3.23 — Post-3.x follow-ups (2026-12-26 → )
+### 3.23 — Post-3.x follow-ups (2026-12-26 → 2026-12-26)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.23.6 | _this commit_ | 2026-12-26 | **The AWS fetch fails when a region yields no price for either operating system.** The SKU filter matches exact operation codes; if they changed, the reconcile step would keep the vendor's prices without saying so. |
+| 3.23.7 | _this commit_ | 2026-12-26 | **Close the 3.23 line.** End date, release notes and roadmap, with the two browser audits, the Lighthouse target and the first live refresh carried forward. One stale workflow comment fixed; no behaviour change. |
+| 3.23.6 | `b345a30` | 2026-12-26 | **The AWS fetch fails when a region yields no price for either operating system.** The SKU filter matches exact operation codes; if they changed, the reconcile step would keep the vendor's prices without saying so. |
 | 3.23.5 | `7cf8738` | 2026-12-26 | **Regenerate the coverage inventory.** It lists the two functions the specs-only path added. No code changed. |
 | 3.23.4 | `63d1615` | 2026-12-26 | **A specs-only refresh keeps the shipped prices.** It skipped the official price fetch but still wrote the Vantage prices over the reconciled ones. Both the workflow and `npm run refresh -- --specs-only` now restore the shipped prices; a type or region not shipped yet stays on the Vantage price and is named in the report. |
 | 3.23.3 | `b547e7f` | 2026-12-26 | **The official AWS fetcher prices Windows from the plain on-demand SKU only.** The Price List also carries an infrastructure-only Windows SKU (`RunInstances:0002:box`) at the Linux rate, and whichever was read last won, so hundreds of types showed Windows costing the same as Linux. Shipped prices change at the next pricing refresh. |
@@ -737,6 +738,15 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 3.23 — 2026-12-26 → 2026-12-26
+
+A short line that repairs the data refresh, whose pull requests had been failing, and stops it writing wrong prices.
+
+- **AWS Windows prices.** The official price list carries a second Windows entry at the Linux rate for many types, and the fetcher kept whichever it read last. It now accepts only the plain on-demand entry, and stops the run if a region yields no price for either operating system. **The shipped prices are corrected by the next refresh that includes pricing, not by this release.**
+- **Specs-only refreshes keep prices.** The monthly run wrote the aggregator's prices over the officially reconciled ones. It now restores the shipped prices and names the new types still on an unverified price. The "data updated" date still advances on such a run, although its prices are those of the last pricing run.
+- **The refresh pull request passes its checks.** The split manifest is written the way the formatter expects, and every workflow job runs on a pinned runner image.
+- **Carried forward:** the initial-load measurement, the phone-width audit, a Lighthouse performance target and proof of the refresh workflow by a live run.
 
 ### 3.22 — 2026-10-11 → 2026-10-12
 
