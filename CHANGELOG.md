@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 3.27 — Closing 3.x (2026-12-27 → 2026-12-27)
+### 3.27 — Closing 3.x (2026-12-27 → 2026-12-28)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.8 | _this commit_ | 2026-12-28 | **Label five more Azure families as AMD.** `laosv5`, `lasv5`, `nccadsh100v5`, `ndamsrv4` and `ngadsv620` shipped as Intel, although Microsoft's size pages name AMD processors. Their shipped specs are relabelled, so a processor filter now treats them correctly. |
+| 3.27.9 | _this commit_ | 2026-12-28 | **Drop Windows prices Azure does not list.** Eight sizes listed with a Linux price only still carried a Windows figure from the secondary feed, one of them a different size's price. The refresh now zeroes it and names it in the report. The shipped prices change at the next pricing refresh, not with this commit. |
+| 3.27.8 | `528f120` | 2026-12-28 | **Label five more Azure families as AMD.** `laosv5`, `lasv5`, `nccadsh100v5`, `ndamsrv4` and `ngadsv620` shipped as Intel, although Microsoft's size pages name AMD processors. Their shipped specs are relabelled, so a processor filter now treats them correctly. |
 | 3.27.7 | `47538cd` | 2026-12-27 | **Let the freshness test run on refreshed data.** Its data-date cases assumed the price date matched the data date, so it failed on the first refresh that wrote price dates. Test only; nothing that ships changed. |
 | 3.27.6 | `59f1518` | 2026-12-27 | **Close the 3.27 line, and 3.x.** End date, release notes and roadmap, with the documentation brought up to date across the board. 3.22 is listed as shipped. |
 | 3.27.5 | `db51b4d` | 2026-12-27 | **Stop recommending the mixed Azure short names now.** The pipeline had dropped them, but the shipped files still held them until a data refresh. The engine skips them as well, so this release does not wait for one. Golden recommendations are unchanged. |
@@ -792,7 +793,7 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
 
-### 3.27 — 2026-12-27 → 2026-12-27
+### 3.27 — 2026-12-27 → 2026-12-28
 
 The last 3.x release, clearing what was left before 4.0.
 
@@ -800,6 +801,8 @@ The last 3.x release, clearing what was left before 4.0.
 - **Mixed Azure short names are skipped.** `e4`, `fx16`, `m176` and the like no longer appear, without waiting for a data refresh.
 - **Dependency alerts cleared** in the development tools.
 - **Documentation brought up to date.**
+- **Five more Azure families are labelled AMD,** not Intel.
+- **Unlisted Azure Windows prices are dropped** from the next pricing refresh on.
 - **Kept on purpose:** a few families with no vendor retirement notice are still recommended; see [Data sources](docs/data/DATA-SOURCES.md#retired-sizes).
 
 ### 3.26 — 2026-12-27 → 2026-12-27

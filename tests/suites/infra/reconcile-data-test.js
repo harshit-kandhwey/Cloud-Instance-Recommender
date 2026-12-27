@@ -213,6 +213,39 @@ const { check, state } = makeChecker();
   );
 }
 
+// ── An Azure price the official list does not carry ─────────────────────────────
+{
+  const { byRegion: out, report } = reconcileProvider(
+    "azure",
+    {
+      westus3: {
+        m128: { linuxPrice: 13, windowsPrice: 14 },
+        d2: { linuxPrice: 1, windowsPrice: 2 },
+        m16: { linuxPrice: 4, windowsPrice: 5 },
+      },
+    },
+    { westus3: { m128: { linuxPrice: 13 }, d2: { windowsPrice: 2 } } },
+  );
+  check(
+    "azure: a Windows price is dropped when the type is listed without one",
+    out.westus3.m128.windowsPrice === 0 &&
+      out.westus3.m128.linuxPrice === 13 &&
+      report.droppedPrices.join(",") === "m128@westus3.windowsPrice",
+    JSON.stringify(report.droppedPrices),
+  );
+  check(
+    "azure: a missing Linux price and an unlisted type keep their values",
+    out.westus3.d2.linuxPrice === 1 &&
+      out.westus3.d2.windowsPrice === 2 &&
+      out.westus3.m16.windowsPrice === 5,
+    JSON.stringify(out.westus3),
+  );
+  check(
+    "the report names each dropped price",
+    renderReport([report]).includes("m128@westus3.windowsPrice"),
+  );
+}
+
 // ── renderReport sentinel ────────────────────────────────────────────────────────
 {
   const clean = renderReport([

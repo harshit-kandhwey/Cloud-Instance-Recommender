@@ -18,7 +18,9 @@
  *
  * Precedence (design B0): the official API wins field by field.
  *   - Pricing — always the official value where the official fetch carries it. A type
- *     with no official entry keeps its Vantage price and is reported UNVERIFIED.
+ *     with no official entry keeps its Vantage price and is reported UNVERIFIED. An
+ *     Azure type that is listed with no Windows price is not sold with Windows there,
+ *     so a Vantage Windows price is dropped.
  *   - Specs — only AWS's official source (Price List) carries vCPU/memory/family; it
  *     wins, and a disagreement beyond tolerance is recorded as a CONFLICT (both values,
  *     official taken). Azure Retail and GCP Catalog are pricing-only, so their specs
@@ -90,7 +92,12 @@ const OFFICIAL_FIELDS = {
     price: priceFields("aws"),
     spec: ["instanceFamily", "instanceFamilyName", "vCpus", "memorySizeInGiB"],
   },
-  azure: { price: priceFields("azure"), spec: [] },
+  azure: {
+    price: priceFields("azure"),
+    spec: [],
+    // Zeroed when the official entry has other prices but not this one.
+    zeroWhenUnlisted: ["windowsPrice"],
+  },
   gcp: { price: priceFields("gcp"), spec: [] },
 };
 
@@ -133,6 +140,7 @@ function reconcileProvider(name, byRegion, official) {
     typesVerified: 0, // type×region that had an official price entry
     priceFieldsUpdated: 0, // official price fields that differed and were taken
     specFieldsUpdated: 0, // official spec fields that differed and were taken
+    droppedPrices: /** @type {string[]} */ ([]), // "type@region.field" — not sold, zeroed
     unverifiedPrices: /** @type {string[]} */ ([]), // "type@region" with no official price at all
     specConflicts:
       /** @type {{ type: string, region: string, field: string, vantage: any, official: any }[]} */ ([]),
@@ -151,9 +159,13 @@ function reconcileProvider(name, byRegion, official) {
       report.typesVerified++;
 
       for (const f of cfg.price) {
-        if (Number.isFinite(o[f]) && o[f] !== rec[f]) {
+        if (Number.isFinite(o[f])) {
+          if (o[f] === rec[f]) continue;
           rec[f] = o[f];
           report.priceFieldsUpdated++;
+        } else if (cfg.zeroWhenUnlisted?.includes(f) && rec[f] > 0) {
+          rec[f] = 0;
+          report.droppedPrices.push(`${type}@${rk}.${f}`);
         }
       }
       for (const f of cfg.spec) {
@@ -183,6 +195,7 @@ function reconcileProvider(name, byRegion, official) {
   }
 
   report.unverifiedPrices.sort();
+  report.droppedPrices.sort();
   report.nonFiniteOfficialSpecs.sort();
   report.specConflicts.sort(
     (a, b) =>
@@ -270,6 +283,12 @@ function renderProviderReport(r) {
       L.push(
         `  - ${reportText(c.type)} ${reportText(c.field)}: Vantage ${reportText(c.vantage)} → official ${reportText(c.official)}`,
       );
+  }
+  if (r.droppedPrices?.length) {
+    L.push(
+      `- ${r.droppedPrices.length} price(s) dropped, not in the official list: ` +
+        names(r.droppedPrices),
+    );
   }
   if (r.unverifiedPrices.length) {
     const n = r.unverifiedPrices.length;

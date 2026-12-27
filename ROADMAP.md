@@ -295,7 +295,7 @@ Opened and closed 2026-12-27.
 
 ### 3.27 — Closing 3.x
 
-Opened and closed 2026-12-27.
+Opened 2026-12-27, closed 2026-12-28.
 
 - **Retired sizes.** Stop recommending sizes the vendor has retired.
 - **Dependency alerts.** Clear what is open against the development tools.
