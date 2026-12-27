@@ -28,7 +28,7 @@
 - [ ] I have tested the affected HTML page(s) end-to-end
 - [ ] I have not introduced external dependencies (no CDN links, no npm packages)
 - [ ] Sample CSV templates (if changed) include all rule-engine columns: ENV, OS, Workload, Compliance, Min Gen
-- [ ] Pricing is NOT included in any output CSV or UI display
+- [ ] No dollar figure, per-row price column or price export field is added
 
 ## Screenshots (if UI change)
 

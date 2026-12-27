@@ -27,7 +27,7 @@ So every commit gets a version, a changelog row, and an annotated tag.
 
 Every commit on the branch follows the same loop:
 
-1. **Verify.** All four must be clean. `npm ci` first on a fresh checkout — Prettier and TypeScript are dev dependencies, so the two `npm run` steps fail without it (the two `node` steps need nothing installed):
+1. **Verify.** All five must be clean. `npm ci` first on a fresh checkout — Prettier and TypeScript are dev dependencies, so the `npm run` steps fail without it (the two `node` steps need nothing installed):
 
    ```bash
    npm ci                  # once per checkout, or after package.json changes
@@ -35,6 +35,7 @@ Every commit on the branch follows the same loop:
    node tests/syntax-check.js
    node tests/run-all.js   # suites + golden byte-compare
    npm run typecheck
+   npm run coverage:check
    ```
 
    If the change touched a guard or a test, plant the bug it exists to catch and watch it go red before trusting it — a green test proves nothing until it has been watched fail.

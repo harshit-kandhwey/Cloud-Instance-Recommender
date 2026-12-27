@@ -16,7 +16,7 @@
 //       AWS/GCP real fields, Azure family-prefix proxy — no better signal exists)
 //   1b  Generation + Compliance — Production, or Compliance names Current-Generation Hardware:
 //       current-gen only. AWS Nitro Enclaves (AWS): Nitro required. Confidential Computing:
-//       AWS Nitro reused, Azure dc*/ec* family match, GCP no signal (not applied). Azure Trusted
+//       AWS Nitro reused, Azure dc*/ec* family match, GCP C2D/N2D/C3D/C4D/C3. Azure Trusted
 //       Launch (Azure): the real trusted_launch field required.
 //   1c  Size floor — Production/Staging: no nano/micro (AWS), ≥2 vCPUs (Azure/GCP)
 //   1d  Network preference — Production + DB/Web: prefer instances with a higher

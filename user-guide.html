@@ -63,7 +63,7 @@
         <span class="badge badge-mc">☁ Multi-Cloud</span>
       </div>
       <div class="cover-meta">
-        <span>📅 October 2026</span>
+        <span>📅 December 2026</span>
         <span>👥 IT Professionals · Cloud Architects · DevOps Engineers</span>
       </div>
     </div>
@@ -182,7 +182,8 @@
         </li>
         <li>
           <strong>Faster loading</strong> — instance data loads per region on
-          demand; pages open with a few KB of data instead of ~25 MB.
+          demand; pages open with only the provider manifests (roughly 140–600
+          KB each, uncompressed) instead of ~25 MB.
         </li>
         <li>
           <strong>Real progress, no freezing</strong> — generation runs in a
@@ -442,8 +443,12 @@
           <tr>
             <td><span class="chip chip-gcp">GCP Compute</span></td>
             <td>46 regions</td>
-            <td>E2, N2, N4, C2, C3, C4, M1–M4, A2, A3, G2, T2A, H3, Z3…</td>
-            <td>T2A ARM, shared-core detection, zone normalisation</td>
+            <td>
+              E2, N2, N4, C2, C3, C4, M1–M4, A2, A3, G2, T2A, C4A, N4A, H3, Z3…
+            </td>
+            <td>
+              Arm (T2A, C4A, N4A), shared-core detection, zone normalisation
+            </td>
           </tr>
         </tbody>
       </table>
@@ -744,11 +749,10 @@
       <div id="optional-cols">
         <h3>⚙ Optional Columns</h3>
         <p>
-          These five columns activate the <strong>Rule Engine</strong>. All are
-          optional — blank cells use the safe defaults shown below. They can
-          also be set globally via the Rule Engine UI dropdowns in the Advanced
-          Filtering section (CSV per-row values always override the UI
-          defaults).
+          These columns drive the <strong>Rule Engine</strong>. All are optional
+          — blank cells use the safe defaults shown below. They can also be set
+          globally via the Rule Engine UI dropdowns in the Advanced Filtering
+          section (CSV per-row values always override the UI defaults).
         </p>
 
         <table class="tbl-rule avoid-break">
@@ -842,6 +846,26 @@
                 family name (<code>n2</code>, <code>n2d</code>, <code>n4</code>)
                 is valid instead. Rules Applied says when a value wasn't
                 applied.
+              </td>
+            </tr>
+            <tr>
+              <td><span class="col-pill col-pill-new">Exclude</span></td>
+              <td>
+                Comma-separated types, families or categories (e.g.
+                <code>Burstable,GPU</code>)
+              </td>
+              <td>Nothing excluded</td>
+              <td>Removes matching instances for this row only</td>
+            </tr>
+            <tr>
+              <td><span class="col-pill col-pill-new">Include Only</span></td>
+              <td>
+                Comma-separated, same vocabulary as Exclude (e.g.
+                <code>r5,r6</code>)
+              </td>
+              <td>No restriction</td>
+              <td>
+                Allow-list: only matching instances are considered for this row
               </td>
             </tr>
           </tbody>
@@ -992,9 +1016,10 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             PCI/HIPAA also expand to this) on
             <span class="chip chip-aws">AWS</span>:<br />
             Nitro Enclaves support required. "Confidential Computing" reuses
-            this same check on AWS, plus a
-            <span class="chip chip-azure">Azure</span> dc*/ec* family match; no
-            signal exists on GCP. "Azure Trusted Launch" requires the real
+            this same check on AWS, plus an
+            <span class="chip chip-azure">Azure</span> dc*/ec* family match and
+            a <span class="chip chip-gcp">GCP</span> C2D, N2D, C3D, C4D or C3
+            series match. "Azure Trusted Launch" requires the real
             trusted_launch field on
             <span class="chip chip-azure">Azure</span> only.<br /><br />
             Rationale: prev-gen lacks modern security features; the rest are
@@ -1009,8 +1034,10 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             <strong>Effect:</strong> Excludes undersized instances<br /><br />
             <span class="chip chip-aws">AWS</span> Excludes nano and micro
             sizes<br />
-            <span class="chip chip-azure">Azure</span> ≥ 2 vCPUs (Production)<br />
-            <span class="chip chip-gcp">GCP</span> ≥ 2 vCPUs (Production)<br /><br />
+            <span class="chip chip-azure">Azure</span> ≥ 2 vCPUs (Production and
+            Staging)<br />
+            <span class="chip chip-gcp">GCP</span> ≥ 2 vCPUs (Production and
+            Staging)<br /><br />
             Rationale: Headroom for monitoring agents and traffic spikes
           </div>
         </div>
@@ -1030,7 +1057,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <div class="rule-card-body">
             <strong>OS = Windows / Windows Server:</strong><br />
             Excludes all ARM/Graviton instances (t4g, m6g, c6g, r6g on AWS;
-            Dpdsv5, Bpsv2 on Azure; T2A on GCP)<br /><br />
+            Dpdsv5, Bpsv2 on Azure; T2A, C4A, N4A on GCP)<br /><br />
             <strong>OS = macOS</strong>
             <span class="chip chip-aws">AWS only</span>:<br />
             Limits to mac1 and mac2 families
@@ -1161,6 +1188,54 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             <td>HB, HC series</td>
             <td>H3, C2</td>
           </tr>
+          <tr>
+            <td>SAP</td>
+            <td>x1, x2, r, u-</td>
+            <td>Mv2, Msv2, M-series</td>
+            <td>M1, M2, M3, M4</td>
+          </tr>
+          <tr>
+            <td>Analytics</td>
+            <td>r, i</td>
+            <td>L-series</td>
+            <td>Z3, N2</td>
+          </tr>
+          <tr>
+            <td>File Server</td>
+            <td>d, i</td>
+            <td>L-series</td>
+            <td>Z3</td>
+          </tr>
+          <tr>
+            <td>NoSQL</td>
+            <td>i, r</td>
+            <td>L-series, E-series</td>
+            <td>Z3, M1, M2, M3, M4</td>
+          </tr>
+          <tr>
+            <td>Application Server</td>
+            <td>m, c</td>
+            <td>D-series, F-series</td>
+            <td>N2, E2, N4</td>
+          </tr>
+          <tr>
+            <td>Container Host</td>
+            <td>m, c</td>
+            <td>D-series, F-series</td>
+            <td>N2, E2</td>
+          </tr>
+          <tr>
+            <td>Build Farm</td>
+            <td>c</td>
+            <td>F-series</td>
+            <td>C2, C2D, C3, C3D</td>
+          </tr>
+          <tr>
+            <td>Domain Controller</td>
+            <td>t, m</td>
+            <td>B-series, D-series</td>
+            <td>E2, N2</td>
+          </tr>
         </tbody>
       </table>
 
@@ -1201,10 +1276,11 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </tr>
           <tr>
             <td>1b-Confidential</td>
+            <td>Compliance = Confidential Computing (AWS, Azure or GCP)</td>
             <td>
-              Compliance = Confidential Computing + AWS/Azure (no signal on GCP)
+              AWS: Nitro reused. Azure: dc*/ec* family match. GCP: C2D, N2D,
+              C3D, C4D, C3 series
             </td>
-            <td>AWS: Nitro reused. Azure: dc*/ec* family match</td>
             <td>
               <code>1b: Confidential computing required (Compliance)</code>
             </td>
@@ -1772,6 +1848,60 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               filter group(s) excluded it (no-match rows only)
             </td>
             <td>m7i.large (2 vCPU / 8 GB) — relax: current-generation only</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="col-pill col-pill-new">AWS Most Cost Optimized</span>
+              <span class="col-pill col-pill-new">AWS Workload Based</span>
+              <span class="col-pill col-pill-new">AWS Newest Generation</span>
+              <span class="col-pill col-pill-new">AWS Best Network</span>
+            </td>
+            <td>
+              Alternative picks for the same row, each optimizing for something
+              different; blank when none qualifies
+            </td>
+            <td>m6a.xlarge (4/16)</td>
+          </tr>
+          <tr>
+            <td><span class="col-pill col-pill-new">Sized On</span></td>
+            <td>
+              Optimized runs: the utilization statistic that sized the row
+            </td>
+            <td>p95</td>
+          </tr>
+          <tr>
+            <td><span class="col-pill col-pill-new">Review Flag</span></td>
+            <td>
+              Per-row policy runs: why the safety veto held a downsize;
+              otherwise blank
+            </td>
+            <td>CPU downsize held for review: Peak 97% reaches 95%</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="col-pill col-pill-new">Family Equivalence</span>
+            </td>
+            <td>
+              Multi-cloud runs: whether the clouds landed on the same family
+              class
+            </td>
+            <td>General purpose on AWS, AZURE, GCP</td>
+          </tr>
+          <tr>
+            <td><span class="col-pill col-pill-new">Sized From</span></td>
+            <td>
+              Cloud-to-cloud runs: the current instance type the row's size was
+              read from
+            </td>
+            <td>m5.xlarge</td>
+          </tr>
+          <tr>
+            <td><span class="col-pill col-pill-new">GCP Custom Fit</span></td>
+            <td>
+              GCP runs: a tighter custom machine type when the standard pick
+              over-provisions
+            </td>
+            <td>n2-custom-6-20480</td>
           </tr>
         </tbody>
       </table>
@@ -2435,8 +2565,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <tr>
             <td>Machine Families</td>
             <td>
-              E2, N1, N2, N4, C2, C2D, C3, C3D, C4, M1, M2, M3, M4, A2, A3, G2,
-              T2D, T2A, H3, Z3
+              E2, N1, N2, N2D, N4, N4D, N4A, T2D, T2A, C2, C2D, C3, C3D, C4,
+              C4A, C4D, C4N, M1, M2, M3, M4, M4N, A2, A3, G2, H3, H4D, Z3
             </td>
           </tr>
           <tr>
@@ -2445,13 +2575,14 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </tr>
           <tr>
             <td>Machine Type Prefix</td>
-            <td>Filter by standard, highmem, highcpu, ultramem</td>
+            <td>Filter by standard, highmem, highcpu, shared-core</td>
           </tr>
           <tr>
             <td>Exclude Types</td>
             <td>
-              Exclude ARM (T2A), GPU, shared-core families, or Bare Metal
-              (backed by the machine type's own "-metal" name, no field needed)
+              Exclude ARM (T2A, C4A, N4A), GPU, shared-core families, or Bare
+              Metal (backed by the machine type's own "-metal" name, no field
+              needed)
             </td>
           </tr>
         </tbody>
@@ -2952,9 +3083,8 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
         <li>
           Add <code>Confidential Computing</code> for memory-encrypted instances
           — AWS reuses the Nitro Enclaves signal above; Azure requires its
-          dc*/ec* confidential-VM families; GCP has no per-instance-type signal
-          for this at all (a genuine gap in that feed, not an oversight), so the
-          option has no effect there.
+          dc*/ec* confidential-VM families; GCP requires a C2D, N2D, C3D, C4D or
+          C3 series machine.
         </li>
         <li>
           Add <code>Azure Trusted Launch</code> for Secure Boot + vTPM instances
@@ -2984,8 +3114,9 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
       <p>
         <strong>Q: Is my data secure?</strong><br />
         A: Yes. All processing happens in your browser — your VM inventory never
-        leaves your machine. The tool loads a static instance catalogue at
-        start-up; there is no backend server receiving your data.
+        leaves your machine. The tool loads a static manifest of instance
+        specifications at start-up and each region's data on demand; there is no
+        backend server receiving your data.
       </p>
 
       <p>
@@ -3173,8 +3304,9 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
         ><br />
         A: Check the Rules Applied column — the rule engine reports exactly what
         happened. If "1a: Burstable excluded" is not listed, verify that the ENV
-        column value is exactly <code>Production</code> (no extra spaces or
-        different capitalisation).
+        column value is <code>Production</code>, <code>Prod</code>,
+        <code>Staging</code> or <code>Stage</code> (capitalisation and
+        surrounding spaces don't matter).
       </p>
 
       <p>
@@ -3285,7 +3417,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
 
       <div class="doc-footer">
         <span>Cloud Instance Recommender — User Guide</span>
-        <span>October 2026</span>
+        <span>December 2026</span>
         <span
           >Target: IT Professionals · Cloud Architects · DevOps Engineers</span
         >

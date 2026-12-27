@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 3.27 — Closing 3.x (2026-12-27 → )
+### 3.27 — Closing 3.x (2026-12-27 → 2026-12-27)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.5 | _this commit_ | 2026-12-27 | **Stop recommending the mixed Azure short names now.** The pipeline had dropped them, but the shipped files still held them until a data refresh. The engine skips them as well, so this release does not wait for one. Golden recommendations are unchanged. |
+| 3.27.6 | _this commit_ | 2026-12-27 | **Close the 3.27 line, and 3.x.** End date, release notes and roadmap, with the documentation brought up to date across the board. 3.22 is listed as shipped. |
+| 3.27.5 | `db51b4d` | 2026-12-27 | **Stop recommending the mixed Azure short names now.** The pipeline had dropped them, but the shipped files still held them until a data refresh. The engine skips them as well, so this release does not wait for one. Golden recommendations are unchanged. |
 | 3.27.4 | `6ed4bf5` | 2026-12-27 | **Regenerate the coverage inventory.** It now lists the retired-sizes test. No code changed. |
 | 3.27.3 | `8c50e77` | 2026-12-27 | **Clear the open dependency alerts.** Two of the mutation tool's own dependencies, `minimatch` and `semver`, are overridden to fixed versions; `npm audit` goes from 4 moderate alerts to none. Development tools only, nothing that ships. |
 | 3.27.2 | `05d09ae` | 2026-12-27 | **Drop `e64iv3` and `e64isv3`, and settle the unclear cases.** Microsoft's isolation page marks them deprecated. Families with no vendor notice either way are recorded as an accepted limitation in place of a known issue. |
@@ -788,6 +789,16 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 3.27 — 2026-12-27 → 2026-12-27
+
+The last 3.x release, clearing what was left before 4.0.
+
+- **Retired sizes are never recommended.** Azure's Av1, HB, DCsv2, `e64i` and older GPU series and AWS's largest U sizes were still offered. A row can still be sized from one.
+- **Mixed Azure short names are skipped.** `e4`, `fx16`, `m176` and the like no longer appear, without waiting for a data refresh.
+- **Dependency alerts cleared** in the development tools.
+- **Documentation brought up to date.**
+- **Kept on purpose:** a few families with no vendor retirement notice are still recommended; see [Data sources](docs/data/DATA-SOURCES.md#retired-sizes).
 
 ### 3.26 — 2026-12-27 → 2026-12-27
 

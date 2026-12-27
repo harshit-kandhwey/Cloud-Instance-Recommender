@@ -17,8 +17,8 @@ A client-side, auditable rule-evaluation engine for cloud infrastructure decisio
 ### 📊 Multi-Cloud Support
 
 - **AWS** — EC2 instance recommendations with Graviton (ARM) support
-- **Azure** — Virtual Machine sizing with ARM (Ampere Altra) instances
-- **GCP** — Compute Engine optimization with T2A (ARM) instances
+- **Azure** — Virtual Machine sizing with ARM instances (Ampere Altra, plus the v6 and v7 Arm families)
+- **GCP** — Compute Engine optimization with T2A, C4A and N4A (ARM) instances
 - **Multi-Cloud** — Side-by-side comparison across all three providers in one run
 
 ### 🎯 Recommendation Types
@@ -29,14 +29,14 @@ A client-side, auditable rule-evaluation engine for cloud infrastructure decisio
 
 ### 🧠 Rule Engine
 
-Five interactive dropdowns set global defaults for the entire batch without editing your CSV:
+Four dropdowns and a set of Compliance checkboxes set global defaults for the entire batch without editing your CSV:
 
-| Dropdown | Purpose |
+| Control | Purpose |
 | --- | --- |
 | **ENV** | Production / Staging / Dev / Test — tightens generation and burstable rules; Dev/Test at low utilization _prefers_ burstable |
 | **OS** | Linux / Windows / macOS — selects the price the row is ranked on; Windows excludes machines the provider does not sell with Windows, Arm/Graviton included |
-| **Workload** | General / Database / **SQL Server** / Web Server / Cache / ML/AI (GPU) / Batch / HPC / **SAP** — sorts preferred families first (on GCP, for Database and SQL Server, only up to 1.5× the price of the cheapest fit); **ML/AI requires an accelerator, every other workload excludes one; SQL Server enforces a 4-vCPU licence floor** |
-| **Compliance** | PCI / HIPAA / SOC2 / FIPS — enforces current-gen; Nitro Enclaves required for PCI/HIPAA (AWS) |
+| **Workload** | General / Database / **SQL Server** / Web Server / Cache / ML/AI (GPU) / Batch / HPC / **SAP** / Analytics / File Server / NoSQL / Application Server / Container Host / Build Farm / Domain Controller — sorts preferred families first (on GCP, for Database and SQL Server, only up to 1.5× the price of the cheapest fit); **ML/AI requires an accelerator, every other workload excludes one; SQL Server enforces a 4-vCPU licence floor** |
+| **Compliance** | Any of Current-Generation Hardware / AWS Nitro Enclaves / Confidential Computing / Azure Trusted Launch. The old PCI / HIPAA / SOC2 / FIPS values still work as aliases; none of these certifies compliance |
 | **Min Gen** | Minimum generation number/family, native to each cloud — excludes older instance generations |
 
 Per-row CSV column values always override these global defaults.
@@ -67,7 +67,7 @@ AWS-only export that generates a CSV matching the EC2 Instances worksheet for th
 
 ### ⚡ Lazy Per-Region Data Loading
 
-Instance data is split into one file per region (141 files across the three providers). A page load fetches only a tiny manifest per provider; the region files your CSV actually references are fetched in the background right after upload, and anything still missing is loaded on demand during generation. Initial data download dropped from ~25 MB to a few KB. If Generate is clicked before data is ready, the request is queued and fires automatically.
+Instance data is split into one file per region (141 files across the three providers). A page load fetches only a tiny manifest per provider; the region files your CSV actually references are fetched in the background right after upload, and anything still missing is loaded on demand during generation. A manifest holds every type's specifications (roughly 140–600 KB uncompressed per provider, about 1.2 MB on Multi-Cloud), against ~25 MB for the whole dataset up front. If Generate is clicked before data is ready, the request is queued and fires automatically.
 
 ### 🧵 Web Worker Processing with Real Progress
 
@@ -132,6 +132,10 @@ Save the current filter configuration — recommendation type, optimization thre
 - **Browser Storage and fleet snapshots** — a Browser Storage section on every tool page lists what the tool keeps in your browser, with sizes, and clears it. Save the last run as a named snapshot and compare it with a later run of the same estate: changed VMs and cells are shown, and a different estate is refused rather than paired. Snapshots stay in your browser. A snapshot can also be exported as a JSON file and imported back (nothing is sent anywhere; the file holds the per-VM results, which include the columns you uploaded; an import is validated first and never replaces an existing snapshot). See [user-guide.html](user-guide.html#browser-storage).
 
 Sizes the vendor has retired are never recommended. A row can still be sized from one in cloud-to-cloud mode.
+
+### 🔀 Cloud-to-cloud sizing and GCP custom shapes
+
+Turn on **Cloud-to-cloud sizing** and a row with no `CPU Count` or `Memory (GB)` is sized from its `Current Instance Type`, even if that type belongs to a cloud you are not targeting; a **`Sized From`** column names it. On GCP runs, when the standard pick over-provisions by 25% or more, a **`GCP Custom Fit`** column suggests a tighter custom machine type where the family offers one.
 
 ### 🧩 User-Defined Rules
 
@@ -366,12 +370,13 @@ Download the sample CSV from any provider page and fill in your VM inventory. `.
 | `Disk (GB)` | Number (MB/MiB headers convert automatically) | Optional provisioned disk; carried through to the outputs after any MB/MiB→GB conversion, and rounded up to a whole GB for the AWS bulk template. Does not affect sizing |
 | `ENV` | Production / Staging / Dev / Test | Tightens burstable and generation rules |
 | `OS` | Linux / Windows / macOS | Selects which price the row is ranked on, and excludes machines the provider does not sell with that OS (ARM/Graviton included) |
-| `Workload` | General / Database / SQL Server / Web Server / Cache / ML/AI / Batch / HPC / SAP | Sorts preferred families first; `ML/AI` (or `GPU`) requires an accelerator, every other value excludes one; `SQL Server` enforces a 4-vCPU licence floor |
+| `Workload` | General / Database / SQL Server / Web Server / Cache / ML/AI / Batch / HPC / SAP / Analytics / File Server / NoSQL / Application Server / Container Host / Build Farm / Domain Controller | Sorts preferred families first; `ML/AI` (or `GPU`) requires an accelerator, every other value excludes one; `SQL Server` enforces a 4-vCPU licence floor |
 | `Criticality` | Critical / High / Medium / Low | How costly an outage of this VM is. Checked at upload and shown in the preview. It changes a recommendation only when **Size against** is set to the per-row policy, which reads it together with ENV and Workload |
-| `Compliance` | PCI / HIPAA / SOC2 / FIPS | Enforces current-gen; Nitro Enclaves for PCI/HIPAA (AWS) |
+| `Compliance` | Comma-separated: Current-Generation Hardware / AWS Nitro Enclaves / Confidential Computing / Azure Trusted Launch (PCI / HIPAA / SOC2 / FIPS still work as aliases) | Narrows to instances carrying each requirement's signal; does not certify compliance |
 | `Min Gen` | AWS: 5/6/7 · Azure: 3/4/5 · GCP: n2/n2d/n4 | Minimum instance generation to include (single-provider pages) |
 | `AWS Min Gen` `Azure Min Gen` `GCP Min Gen` | as above, per cloud | Multi-cloud sheets: one column per provider, each in that cloud's own scale |
 | `Exclude` | Comma-separated type names (e.g. `Burstable,GPU`) | Exclude specific instance types for this row only |
+| `Include Only` | Comma-separated families or types (e.g. `r5,r6` or `burstable`) | Allow-list for this row: only matching instances are considered |
 
 **`Current Instance Type`** (optional, not a rule column) — if your VMs already run in a cloud, this carries what they run on today (`m5.xlarge`, `Standard_D4s_v3`, `n2-standard-4`) through the preview and every export untouched, sitting immediately left of the recommendations so each one can be read against what it replaces. Also recognised as `Instance Type`, `VM Size`, `Machine Type` or `Current Size`. **It does not affect sizing** — CPU Count and Memory (GB) still drive that.
 
@@ -408,12 +413,15 @@ The results CSV contains your original columns plus per-provider recommendation 
 | `AWS Optimized Instance` | Optimized EC2 type (if selected) |
 | `AWS Optimized Family` | Family category of the optimized instance |
 | `AWS Rules Applied` | Which ENV/OS/Workload/Compliance/MinGen rules fired |
+| `AWS Most Cost Optimized` `AWS Workload Based` `AWS Newest Generation` `AWS Best Network` | Alternative picks for the same row |
 | `AWS No Match Reason` | Explains why no instance was found (when applicable) |
 | `AWS Nearest Miss` | On no-match rows: closest instance that met CPU/memory, and which filters to relax |
 | _(Azure and GCP columns follow the same pattern)_ |  |
 | `Review Flag` | _Per-row policy runs only:_ blank unless the safety veto held a downsize because the VM's own Peak or p95 says it is saturating, then says which (`CPU downsize held for review: Peak 97% reaches 95%`) |
 | `Sized On` | _Optimized runs:_ which utilization statistic sized the row — `Average`, `p95`, `Peak`, `… (fallback)`, or split per axis (`CPU: …, Mem: …`) |
 | `Family Equivalence` | _Multi-cloud runs:_ whether the clouds landed on the same family class — `General purpose on AWS, AZURE, GCP`, or `Differs — AWS …, GCP …` |
+| `Sized From` | _Cloud-to-cloud runs:_ the current instance type the row's size was read from |
+| `GCP Custom Fit` | _GCP runs:_ a tighter custom machine type when the standard pick over-provisions |
 
 The in-browser **results preview** table includes sortable columns, a live search filter, a per-row copy button, vCPU diff highlighting (green = smaller / amber = larger vs Like-to-Like), a **fit/headroom flag** (a ▲% beside a like-for-like match, showing how far the chosen instance over-provisions its worst axis versus the requested size — the discrete-sizing and ratio-mismatch waste), and a stats bar showing match rate, rules fired, a relative cost figure when both recommendation types were generated, and data freshness date. Rows that got no recommendation from any provider can be exported separately via the **CSV ▾** menu's **No-Match Rows** item for fix-and-re-upload remediation. The grid downloads primarily as a styled Excel workbook (**📊 Download Results (Excel)**, with a sheet per alternative strategy) — with the flat CSVs behind the **CSV ▾** checklist — and any two runs can be pinned and diffed with **Scenario comparison** to see exactly what a filter change did — including a one-click **Export comparison CSV** that writes the configuration changes and the changed recommendation rows to a single file. A **🖨️ Print Report** button opens a print-ready one-page executive summary (headline stats plus the match-rate, family, relative cost, and before → after charts) to print or save as PDF.
 
