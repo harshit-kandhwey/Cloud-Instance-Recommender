@@ -221,6 +221,83 @@ function resolvePolicyStatistic(row, policy) {
   return { cpu, memory, reason };
 }
 
+// ─── The record of the policy a run used ────────────────────────────────────
+// Three states: a policy (the run sized on it), null (the run sized without one) and
+// undefined (not recorded: made before recording, or unreadable). Reading never
+// supplies a default: a cell the record lacks must not read as the shipped value.
+function readSizingPolicyRecord(raw) {
+  if (raw === null) return null;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const exactly = (obj, keys) =>
+    Boolean(obj) &&
+    Object.keys(obj).length === keys.length &&
+    keys.every((k) => _hasOwn(obj, k));
+  const complete =
+    exactly(raw, Object.keys(new Policy(DEFAULT_SIZING_POLICY))) &&
+    exactly(raw.veto, SIZING_VETO_KEYS);
+  return complete && normalizeSizingPolicy(raw).ok
+    ? new Policy(raw)
+    : undefined;
+}
+
+// Each setting two recorded policies disagree on, as "label a → b".
+function sizingPolicyDifferences(a, b) {
+  const cells = (p) => {
+    /** @type {Map<string, string | number>} */
+    const out = new Map();
+    for (const [label, map] of [
+      ["Criticality ", p.criticality],
+      ["Workload ", p.workload],
+      ["ENV cap ", p.envCeiling],
+    ]) {
+      for (const [k, v] of Object.entries(map)) out.set(label + k, v);
+    }
+    out.set("Memory cap", p.memoryCeiling);
+    out.set("Veto Peak at or above", p.veto.peakMin);
+    out.set("Veto p95 above", p.veto.p95Max);
+    return out;
+  };
+  const before = cells(a);
+  const after = cells(b);
+  return [...new Set([...before.keys(), ...after.keys()])]
+    .filter((k) => before.get(k) !== after.get(k))
+    .map((k) => `${k} ${before.get(k) ?? "none"} → ${after.get(k) ?? "none"}`);
+}
+
+// What a comparison says about two runs' policies: { differs, text }, or null when
+// neither run used one and there is nothing to say.
+function compareSizingPolicies(rawA, rawB, nameA, nameB) {
+  const a = readSizingPolicyRecord(rawA);
+  const b = readSizingPolicyRecord(rawB);
+  if (a === undefined || b === undefined) {
+    const missing = [a === undefined && nameA, b === undefined && nameB]
+      .filter(Boolean)
+      .join(" or ");
+    return {
+      differs: false,
+      text: `Sizing policy: not recorded for ${missing}, so it cannot be compared.`,
+    };
+  }
+  if (a === null && b === null) return null;
+  if (a === null || b === null) {
+    const [without, withOne] = a === null ? [nameA, nameB] : [nameB, nameA];
+    return {
+      differs: true,
+      text: `Sizing policy differs: ${without} did not use one, ${withOne} did.`,
+    };
+  }
+  const changes = sizingPolicyDifferences(a, b);
+  return changes.length
+    ? {
+        differs: true,
+        text: `Sizing policy differs (${nameA} → ${nameB}): ${changes.join("; ")}.`,
+      }
+    : {
+        differs: false,
+        text: `Sizing policy: the same in ${nameA} and ${nameB}.`,
+      };
+}
+
 // ─── Storage (page-only; never called in the worker) ────────────────────────
 // Scoped per page for the same reason user rules and presets are: the tool pages
 // differ in what they offer. One entry per page, versioned, dropped if it is not.

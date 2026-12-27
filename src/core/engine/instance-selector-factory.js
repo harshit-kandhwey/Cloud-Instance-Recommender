@@ -159,7 +159,7 @@ window.getInstanceRecommendationWithSelector = async function (
       : null;
 
   // Process each row with all providers
-  /** @type {any[] & { priceSavings?: any }} */
+  /** @type {any[] & { priceSavings?: any, sizingPolicy?: any }} */
   const results = [];
   // Aggregate-only relative price comparison (the no-pricing rule, narrowed 2026-09-14
   // — see ROADMAP.md's 3.17). Summed per provider from the same rows
@@ -627,6 +627,10 @@ window.getInstanceRecommendationWithSelector = async function (
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
   }
+
+  // The policy this run sized on, null when it sized without one. Array-level like
+  // priceSavings, so it reaches no row or export; a structured clone keeps it.
+  results.sizingPolicy = options.generateOptimized ? sizingPolicyForRun : null;
 
   // Finished here, once, rather than left as raw totals for a caller to divide —
   // one definition of the percentage (CANONICAL-SOURCES.md), not a formula

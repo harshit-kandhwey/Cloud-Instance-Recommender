@@ -216,6 +216,32 @@ function diffScenariosN(scenarios) {
   };
 }
 
+// ─── Sizing policy ─────────────────────────────────────────────────────────────
+
+// The policy sentences for a comparison, each run held against the first. Empty when
+// no run used a policy.
+function scenarioPolicyNotes(list) {
+  const name = (s, i) =>
+    list.length === 2 ? `run ${"AB"[i]}` : `run "${s.label}"`;
+  return list
+    .slice(1)
+    .map((s, i) =>
+      compareSizingPolicies(
+        list[0].sizingPolicy,
+        s.sizingPolicy,
+        name(list[0], 0),
+        name(s, i + 1),
+      ),
+    )
+    .filter((note) => note !== null);
+}
+
+function scenarioPolicyHtml(notes) {
+  return notes
+    .map((n) => `<div class="scenario-note">${sEsc(n.text)}</div>`)
+    .join("");
+}
+
 // ─── Pure config diff ──────────────────────────────────────────────────────────
 
 // Friendly names for the flat controls captured by capturePresetConfig()
@@ -370,6 +396,7 @@ function buildScenarioComparisonCsv(a, b) {
     out.push(line(["Setting", "A", "B"]));
     cfg.forEach((r) => out.push(line([r.setting, r.a || "—", r.b || "—"])));
   }
+  scenarioPolicyNotes([a, b]).forEach((n) => out.push(line([n.text])));
   out.push("");
 
   const d = diffScenarios(a, b);
@@ -419,6 +446,7 @@ function buildScenarioComparisonCsvN(list) {
 
   out.push(line(["Scenario comparison"]));
   list.forEach((s, i) => out.push(line([`S${i + 1}`, `${s.label} · ${s.at}`])));
+  scenarioPolicyNotes(list).forEach((n) => out.push(line([n.text])));
   out.push("");
 
   const d = /** @type {NonNullable<ReturnType<typeof diffScenariosN>>} */ (
@@ -485,6 +513,8 @@ function makeScenario(name) {
       typeof selectedProviders !== "undefined" ? selectedProviders.slice() : [],
     // Reference is safe — processedResults is replaced (not mutated) each run.
     results: processedResults,
+    // From the run itself, never from storage: the stored policy may have moved since.
+    sizingPolicy: processedResults.sizingPolicy,
     // Config snapshot (best-effort; presets.js provides capturePresetConfig).
     config:
       typeof capturePresetConfig === "function" ? capturePresetConfig() : null,
@@ -698,12 +728,14 @@ function renderPairwiseComparison(result, A, B) {
       <thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  const policyNotes = scenarioPolicyNotes([A, B]);
+
   result.innerHTML = `
     <div class="scenario-result">
       <div class="scenario-legend">Comparing <b>A: ${sEsc(A.label)}</b> ↔ <b>B: ${sEsc(B.label)}</b> — showing only changed rows.
         <button type="button" class="btn btn-secondary inl-6170d94c"${actionAttrs("click", "downloadScenarioComparison")}>⬇ Export comparison CSV</button>
       </div>
-      ${configBlock}${summary}${note}${body}
+      ${configBlock}${scenarioPolicyHtml(policyNotes)}${summary}${note}${body}
     </div>`;
 
   const cfgPart =
@@ -712,7 +744,8 @@ function renderPairwiseComparison(result, A, B) {
       : `; ${configDiff.length} configuration setting${configDiff.length === 1 ? "" : "s"} changed`;
   setScenarioLiveStatus(
     `Scenario comparison ready: ${d.summary.changedRows} of ${d.pairedRows} VMs changed; ` +
-      `match rate ${d.summary.matchRateA}% to ${d.summary.matchRateB}%${cfgPart}.`,
+      `match rate ${d.summary.matchRateA}% to ${d.summary.matchRateB}%${cfgPart}.` +
+      (policyNotes.some((n) => n.differs) ? " Sizing policy differs." : ""),
   );
 }
 
@@ -791,16 +824,18 @@ function renderNWayComparison(result, list) {
       <thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
   }
 
+  const policyNotes = scenarioPolicyNotes(list);
   const runList = list.map((s) => sEsc(s.label)).join(", ");
   result.innerHTML = `
     <div class="scenario-result">
       <div class="scenario-legend">Comparing <b>${list.length} runs</b> (${runList}) — showing only rows that differ across them.
         <button type="button" class="btn btn-secondary inl-6170d94c"${actionAttrs("click", "downloadScenarioComparison")}>⬇ Export comparison CSV</button>
       </div>
-      ${summary}${note}${body}
+      ${scenarioPolicyHtml(policyNotes)}${summary}${note}${body}
     </div>`;
 
   setScenarioLiveStatus(
-    `Scenario comparison ready across ${list.length} runs: ${d.changedRows.length} of ${d.pairedRows} VMs differ.`,
+    `Scenario comparison ready across ${list.length} runs: ${d.changedRows.length} of ${d.pairedRows} VMs differ.` +
+      (policyNotes.some((n) => n.differs) ? " Sizing policy differs." : ""),
   );
 }

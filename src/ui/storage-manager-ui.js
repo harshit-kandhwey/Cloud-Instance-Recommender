@@ -114,6 +114,12 @@ function applyStorageClear(target) {
 
 let fleetPendingDelete = null;
 
+function snapshotPolicyLabel(entry) {
+  const policy = readSizingPolicyRecord(entry.sizingPolicy);
+  if (policy === undefined) return "not recorded";
+  return policy === null ? "not used" : "recorded";
+}
+
 function renderFleetSnapshotRows(entries) {
   return entries
     .map((e) => {
@@ -122,6 +128,7 @@ function renderFleetSnapshotRows(entries) {
       return `<li>
           <strong>${escapeHtml(e.name)}</strong>
           <span>${escapeHtml(String(e.rows.length))} VMs, saved ${escapeHtml(e.takenAt)}</span>
+          <span>Sizing policy: ${snapshotPolicyLabel(e)}</span>
           <button type="button" class="btn btn-secondary" data-snapshot-compare="${id}">Compare with last run</button>
           <button type="button" class="btn btn-secondary" data-snapshot-export="${id}">Export file</button>
           <button type="button" class="btn btn-secondary" data-snapshot-delete="${id}">${armed ? "Confirm delete" : "Delete"}</button>
@@ -167,6 +174,7 @@ function handleFleetSnapshotSubmit(event) {
     rows: processedResults,
     providers: window._resultsProviders || [],
     rules: typeof loadUserRules === "function" ? loadUserRules() : [],
+    sizingPolicy: processedResults.sizingPolicy,
   });
   if (!built.ok) {
     const why = {
@@ -214,6 +222,8 @@ const IMPORT_REFUSALS = {
   "bad-providers":
     "That snapshot file lists providers this tool will not read.",
   "bad-rules": "That snapshot file has rules this tool will not read.",
+  "bad-policy":
+    "That snapshot file has a sizing policy this tool will not read.",
   "bad-date": "That snapshot file has no valid date.",
   empty: "That snapshot file has no name.",
   "too-long": "The snapshot name is longer than 60 characters.",
@@ -399,8 +409,15 @@ function handleFleetSnapshotCompare(event) {
     return true;
   }
   const identity = FleetSnapshots.compareFleet(entry, processedResults);
+  const policy = compareSizingPolicies(
+    entry.sizingPolicy,
+    processedResults.sizingPolicy,
+    "the snapshot",
+    "the last run",
+  );
   const detail = identity.ok
-    ? renderSnapshotDiffHtml(
+    ? (policy ? `<p>${escapeHtml(policy.text)}</p>` : "") +
+      renderSnapshotDiffHtml(
         diffScenarios(
           { results: entry.rows, providers: entry.providers, config: null },
           {

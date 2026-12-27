@@ -429,6 +429,18 @@ vm.runInContext(
     !!polRow && /policy: dev \+ critical → p99/.test(polRow["Sized On"] || ""),
     polRow && polRow["Sized On"],
   );
+  // structuredClone stands in for postMessage, which the fake above does not do.
+  const sent = polResult && structuredClone(polResult.results);
+  check(
+    "the policy the worker sized on comes back on the results array",
+    sent?.sizingPolicy?.envCeiling?.dev === "p99" &&
+      sent.sizingPolicy.memoryCeiling === "p95",
+    JSON.stringify(sent?.sizingPolicy),
+  );
+  check(
+    "a run that did not ask for the policy records that none was used",
+    !!urResult && structuredClone(urResult.results).sizingPolicy === null,
+  );
   check(
     "the user rule steered the worker pick to its allow-list family",
     !!urRow && /^r5/.test(urRow["AWS Like-to-Like Instance"] || ""),

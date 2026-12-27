@@ -37,3 +37,42 @@ test("a snapshot of the last run compares as the same estate with no changes", a
     "0 VMs changed",
   );
 });
+
+test("a snapshot records the sizing policy, and a comparison says when it differs", async ({
+  page,
+}) => {
+  await page.goto("/aws.html");
+  await page.waitForFunction(() => window.AWS_DATA_READY === true);
+  await page.setInputFiles("#csvFile", FIXTURE);
+  await page.selectOption("#utilizationStatistic", "policy");
+  await page.click("button.generate-btn");
+  await expect(page.locator("#downloadSection")).toBeVisible({
+    timeout: 15000,
+  });
+
+  await page.getByLabel("Snapshot name", { exact: true }).fill("Policy");
+  await page
+    .getByRole("button", { name: "Save snapshot", exact: true })
+    .click();
+  const panel = page.locator("#fleetSnapshotsPanel");
+  await expect(panel).toContainText("Sizing policy: recorded");
+
+  await page
+    .getByRole("button", { name: "Compare with last run", exact: true })
+    .click();
+  await expect(panel).toContainText(
+    "Sizing policy: the same in the snapshot and the last run.",
+  );
+
+  await page.selectOption("#utilizationStatistic", "avg");
+  await page.click("button.generate-btn");
+  await expect
+    .poll(() => page.evaluate("processedResults.sizingPolicy"))
+    .toBeNull();
+  await page
+    .getByRole("button", { name: "Compare with last run", exact: true })
+    .click();
+  await expect(panel).toContainText(
+    "Sizing policy differs: the last run did not use one, the snapshot did.",
+  );
+});

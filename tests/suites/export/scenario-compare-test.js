@@ -34,6 +34,8 @@ const run = (expr) =>
 
 load("src/shared/storage-keys.js");
 load("src/shared/app-core.js");
+load("src/core/rules/rule-engine.js");
+load("src/core/rules/sizing-policy.js");
 load("src/features/scenario-compare.js");
 
 let failures = 0;

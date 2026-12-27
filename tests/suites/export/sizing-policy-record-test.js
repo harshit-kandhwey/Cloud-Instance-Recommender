@@ -1,0 +1,266 @@
+// The record of the sizing policy a run used (4.0): taken from the run itself, kept on
+// snapshots and pinned scenarios, read back strictly, and worded in comparisons. An
+// entry without a record is "not recorded", never the shipped default.
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const {
+  REPO,
+  buildContext,
+  makeChecker,
+  fakeLocalStorage,
+} = require("../harness");
+
+const { check, state } = makeChecker();
+const { ctx } = buildContext();
+for (const rel of [
+  "src/shared/storage-manager.js",
+  "src/features/scenario-compare.js",
+  "src/features/fleet-snapshots.js",
+  "src/ui/storage-manager-ui.js",
+]) {
+  vm.runInContext(fs.readFileSync(path.join(REPO, rel), "utf8"), ctx, {
+    filename: rel,
+  });
+}
+const run = (expr) => vm.runInContext(expr, ctx, { filename: "policy-record" });
+// Values cross the vm realm, so compare their JSON.
+const json = (expr) => run(`JSON.stringify(${expr})`);
+
+const BASE = {
+  generateLikeToLike: false,
+  generateOptimized: true,
+  cpuBased: true,
+  memoryBased: true,
+  cpuDownsizeMax: 40,
+  memoryDownsizeMax: 40,
+  cpuUpsizeMin: 80,
+  memoryUpsizeMin: 80,
+};
+const ROW = {
+  "VM Name": "web-01",
+  "CPU Count": "8",
+  "Memory (GB)": "32",
+  "AWS Region": "us-east-1",
+  "CPU Utilization": "20",
+  "Memory Utilization": "20",
+};
+
+async function sized(options) {
+  ctx.__rows = [{ ...ROW }];
+  ctx.__opts = { ...BASE, ...options };
+  return run("getInstanceRecommendationWithSelector(__rows, ['aws'], __opts)");
+}
+const withPolicy = (change) =>
+  `(() => { const p = new Policy(DEFAULT_SIZING_POLICY); ${change}; return p; })()`;
+
+(async () => {
+  try {
+    console.log("[the run records what it sized on]");
+    const used = await sized({
+      utilizationStatistic: "policy",
+      sizingPolicy: { v: 1, criticality: { critical: "p95" } },
+    });
+    check(
+      "a policy run records the validated policy on the results array",
+      used.sizingPolicy?.criticality.critical === "p95" &&
+        used.sizingPolicy.memoryCeiling === "p95",
+      JSON.stringify(used.sizingPolicy),
+    );
+    check(
+      "no row carries it",
+      used.every((r) => !JSON.stringify(r).includes("envCeiling")),
+    );
+    const avg = await sized({ utilizationStatistic: "avg" });
+    check(
+      "an average run records that none was used",
+      avg.sizingPolicy === null,
+    );
+    const l2l = await sized({
+      utilizationStatistic: "policy",
+      generateLikeToLike: true,
+      generateOptimized: false,
+    });
+    check(
+      "a like-to-like-only run sized nothing on the policy",
+      l2l.sizingPolicy === null,
+    );
+
+    console.log("[reading a record]");
+    const read = (expr) => run(`readSizingPolicyRecord(${expr})`);
+    check("absent is not recorded", read("undefined") === undefined);
+    check("null is kept as not used", read("null") === null);
+    check(
+      "a whole policy reads back",
+      read(withPolicy("p.memoryCeiling = 'p90'"))?.memoryCeiling === "p90",
+    );
+    for (const [name, expr] of [
+      ["a version-only object", "({ v: 1 })"],
+      ["another version", withPolicy("p.v = 2")],
+      ["a missing field", withPolicy("delete p.memoryCeiling")],
+      ["a missing veto threshold", withPolicy("delete p.veto.p95Max")],
+      ["an extra field", withPolicy("p.extra = 1")],
+      ["a bad statistic", withPolicy("p.envCeiling.dev = '<img>'")],
+      ["text", "'p95'"],
+    ]) {
+      check(`${name} is not recorded, not defaulted`, read(expr) === undefined);
+    }
+
+    console.log("[snapshots]");
+    ctx.localStorage = fakeLocalStorage();
+    ctx.__used = used;
+    ctx.__avg = avg;
+    run(
+      "FleetSnapshots.save(FleetSnapshots.build({ name: 'used', rows: __used, sizingPolicy: __used.sizingPolicy }).entry)",
+    );
+    run(
+      "FleetSnapshots.save(FleetSnapshots.build({ name: 'avg', rows: __avg, sizingPolicy: __avg.sizingPolicy }).entry)",
+    );
+    run(
+      "FleetSnapshots.save(FleetSnapshots.build({ name: 'old', rows: __avg }).entry)",
+    );
+    check(
+      "a snapshot stores the policy, null, or nothing",
+      json(
+        "FleetSnapshots.list().map((e) => 'sizingPolicy' in e ? e.sizingPolicy && e.sizingPolicy.criticality.critical : 'absent')",
+      ) === '["p95",null,"absent"]',
+      json("FleetSnapshots.list().map((e) => e.sizingPolicy)"),
+    );
+    check(
+      "the list words the three states",
+      json("FleetSnapshots.list().map(snapshotPolicyLabel)") ===
+        '["recorded","not used","not recorded"]',
+    );
+    run(`
+      var __file = (name) => FleetSnapshots.exportEntry(
+        FleetSnapshots.list().find((e) => e.name === name).id).text;
+      var __reimport = (name) => FleetSnapshots.importText(__file(name), { name: name + " again" }).entry;
+    `);
+    check(
+      "a file round trip keeps the policy",
+      run("__reimport('used').sizingPolicy.criticality.critical") === "p95",
+    );
+    check(
+      "a file round trip keeps not used",
+      run("__reimport('avg').sizingPolicy") === null,
+    );
+    check(
+      "a file without a record stays without one",
+      run("'sizingPolicy' in __reimport('old')") === false,
+    );
+    const tampered = (value) =>
+      run(
+        `FleetSnapshots.parseImport(JSON.stringify({ ...JSON.parse(__file('used')), sizingPolicy: ${value} })).reason`,
+      );
+    check(
+      "a partial policy in a file is refused",
+      tampered("{ v: 1 }") === "bad-policy",
+    );
+    check(
+      "a prototype key in a file's policy is refused",
+      tampered(
+        `JSON.parse(JSON.stringify(${withPolicy("")}).replace('"critical"', '"__proto__"'))`,
+      ) === "bad-policy",
+    );
+
+    console.log("[comparison wording]");
+    const compare = (a, b) =>
+      run(`compareSizingPolicies(${a}, ${b}, "the snapshot", "the last run")`);
+    const base = withPolicy("");
+    check(
+      "nothing to say when neither used one",
+      compare("null", "null") === null,
+    );
+    check(
+      "an older entry reads not recorded",
+      compare("undefined", base).text ===
+        "Sizing policy: not recorded for the snapshot, so it cannot be compared.",
+    );
+    check(
+      "used against not used",
+      compare("null", base).text ===
+        "Sizing policy differs: the snapshot did not use one, the last run did.",
+    );
+    check(
+      "equal policies",
+      compare(base, base).text ===
+        "Sizing policy: the same in the snapshot and the last run.",
+    );
+    check(
+      "changed settings are named",
+      compare(
+        base,
+        withPolicy("p.criticality.critical = 'p95'; p.veto.peakMin = 90"),
+      ).text ===
+        "Sizing policy differs (the snapshot → the last run): Criticality critical p99 → p95; Veto Peak at or above 95 → 90.",
+    );
+
+    console.log("[pinned scenarios and the comparison file]");
+    ctx.__used = used;
+    ctx.__avg = avg;
+    run("processedResults = __used; var __a = makeScenario('one');");
+    run("processedResults = __avg; var __b = makeScenario('two');");
+    check(
+      "a pin takes the policy from its run",
+      run("__a.sizingPolicy.criticality.critical") === "p95" &&
+        run("__b.sizingPolicy") === null,
+    );
+    const sentence = "Sizing policy differs: run B did not use one, run A did.";
+    check(
+      "the two-run CSV says the policy differs",
+      run("buildScenarioComparisonCsv(__a, __b)").includes(sentence),
+    );
+    check(
+      "the N-way CSV names each run held against the first",
+      run("buildScenarioComparisonCsvN([__a, __a, __b])").includes(
+        'run ""two"" did not use one',
+      ),
+    );
+
+    const shown = (list) => {
+      run(`scenarios = ${list}; renderScenarioComparison();`);
+      const at = (id) => ctx.document.getElementById(id);
+      return [
+        at("scenarioCompareResult").innerHTML,
+        at("scenarioLiveStatus").textContent,
+      ];
+    };
+    for (const [name, list] of [
+      ["two-run", "[__a, __b]"],
+      ["N-way", "[__a, __a, __b]"],
+    ]) {
+      const [html, status] = shown(list);
+      check(
+        `the ${name} view shows the difference and announces it`,
+        html.includes("did not use one") &&
+          status.endsWith("Sizing policy differs."),
+        status,
+      );
+    }
+
+    console.log("[the page's own run]");
+    run("saveSizingPolicy({ v: 1, criticality: { critical: 'p90' } })");
+    const els = {
+      utilizationStatistic: { value: "policy" },
+    };
+    const byId = ctx.document.getElementById;
+    ctx.document.getElementById = (id) => els[id] || byId(id);
+    ctx.document.querySelector = (selector) =>
+      selector.includes("recommendationType") ? { value: "optimized" } : null;
+    run("csvData = [__rows[0]]; selectedProviders = ['aws'];");
+    const pending = run("processRecommendations()");
+    // The stored policy moves while the run is in flight.
+    run("saveSizingPolicy({ v: 1, criticality: { critical: 'avg' } })");
+    await pending;
+    check(
+      "the results carry the policy the run started with",
+      run("processedResults?.sizingPolicy?.criticality.critical") === "p90",
+      json("processedResults?.sizingPolicy"),
+    );
+  } catch (e) {
+    check("the suite ran to completion", false, e.stack || String(e));
+  }
+  if (state.failures) process.exit(1);
+  console.log("sizing-policy-record-test: all checks passed");
+  process.exit(0);
+})();

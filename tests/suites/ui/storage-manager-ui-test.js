@@ -10,6 +10,8 @@ const ctx = buildEngineContext({
     "src/shared/storage-keys.js",
     "src/shared/storage-manager.js",
     "src/shared/app-core.js",
+    "src/core/rules/rule-engine.js",
+    "src/core/rules/sizing-policy.js",
   ],
   label: "storage-manager-ui",
 });

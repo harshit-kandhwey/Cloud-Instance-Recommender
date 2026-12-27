@@ -1,5 +1,6 @@
 // Named snapshots of a generation run's per-VM outputs. A snapshot
-// holds the result rows, the providers the run used and the user rules it applied.
+// holds the result rows, the providers the run used, the user rules it applied and
+// the sizing policy it sized on (absent in entries saved before it was recorded).
 // Each result row carries the input columns of its VM as well as the recommendation,
 // so a snapshot and its exported file hold the uploaded columns too.
 // priceSavings is attached to the results array, not to a row,
@@ -87,10 +88,10 @@ const FleetSnapshots = (() => {
   }
 
   /**
-   * @param {{ name: string, rows: any[], providers?: string[], rules?: any[], takenAt?: string, id?: string }} input
+   * @param {{ name: string, rows: any[], providers?: string[], rules?: any[], sizingPolicy?: unknown, takenAt?: string, id?: string }} input
    * @returns {{ ok: true, entry: any } | { ok: false, reason: string }}
    */
-  function build({ name, rows, providers, rules, takenAt, id }) {
+  function build({ name, rows, providers, rules, sizingPolicy, takenAt, id }) {
     const checked = normaliseName(name);
     if (checked.error) return { ok: false, reason: checked.error };
     if (!Array.isArray(rows)) return { ok: false, reason: "no-rows" };
@@ -105,6 +106,8 @@ const FleetSnapshots = (() => {
       rules: Array.isArray(rules) ? JSON.parse(JSON.stringify(rules)) : [],
       rows: JSON.parse(JSON.stringify(rows)),
     };
+    const policy = readSizingPolicyRecord(sizingPolicy);
+    if (policy !== undefined) entry.sizingPolicy = policy;
     return { ok: true, entry };
   }
 
@@ -189,6 +192,7 @@ const FleetSnapshots = (() => {
       takenAt: entry.takenAt,
       providers: entry.providers,
       rules: entry.rules,
+      sizingPolicy: readSizingPolicyRecord(entry.sizingPolicy),
       rows: entry.rows,
     });
     return {
@@ -224,7 +228,7 @@ const FleetSnapshots = (() => {
    * Validates a snapshot file's text without touching storage. Anything that is not
    * exactly the shape this build writes is refused with a reason; nothing is repaired.
    * @param {unknown} text
-   * @returns {{ ok: true, name: string, takenAt: string, providers: string[], rules: any[], rows: any[] } | { ok: false, reason: string }}
+   * @returns {{ ok: true, name: string, takenAt: string, providers: string[], rules: any[], sizingPolicy: any, rows: any[] } | { ok: false, reason: string }}
    */
   function parseImport(text) {
     if (typeof text !== "string") return { ok: false, reason: "not-json" };
@@ -283,6 +287,11 @@ const FleetSnapshots = (() => {
     ) {
       return { ok: false, reason: "bad-rules" };
     }
+    // Absent is a file written before the policy was recorded; present must be whole.
+    const sizingPolicy = readSizingPolicyRecord(doc.sizingPolicy);
+    if (doc.sizingPolicy !== undefined && sizingPolicy === undefined) {
+      return { ok: false, reason: "bad-policy" };
+    }
     if (
       typeof doc.takenAt !== "string" ||
       Number.isNaN(Date.parse(doc.takenAt))
@@ -297,6 +306,7 @@ const FleetSnapshots = (() => {
       takenAt: doc.takenAt,
       providers,
       rules,
+      sizingPolicy,
       rows: doc.rows,
     };
   }
@@ -332,6 +342,7 @@ const FleetSnapshots = (() => {
       rows: parsed.rows,
       providers: parsed.providers,
       rules: parsed.rules,
+      sizingPolicy: parsed.sizingPolicy,
       takenAt: parsed.takenAt,
     });
     if (!built.ok) return built;

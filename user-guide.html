@@ -2309,7 +2309,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           the same input file for both runs. Up to six runs can be pinned and
           named in place; with three or more, <strong>Compare all</strong>
           shows an N-way matrix. Scenarios are held in memory and clear when the
-          page reloads.
+          page reloads. If a run sized on the sizing policy, the comparison (and
+          its CSV) also says whether the policy differs between the runs, and
+          which settings changed.
         </p>
       </div>
 
@@ -2721,6 +2723,12 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           table of each changed cell (up to 50 rows). For a different estate the
           comparison is refused, and the message lists the VMs that were added
           and removed, so you can save the new run as its own snapshot instead.
+        </p>
+        <p>
+          A snapshot also records the sizing policy its run used, and the list
+          says <em>recorded</em>, <em>not used</em> or <em>not recorded</em>
+          (a snapshot saved before this was tracked). A comparison says when the
+          policy differs.
         </p>
         <p>
           Your browser sets how much it will store for this site, usually about
