@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.2 | _this commit_ | 2026-12-27 | **Drop `e64iv3` and `e64isv3`, and settle the unclear cases.** Microsoft's isolation page marks them deprecated. Families with no vendor notice either way are recorded as an accepted limitation in place of a known issue. |
+| 3.27.3 | _this commit_ | 2026-12-27 | **Clear the open dependency alerts.** Two of the mutation tool's own dependencies, `minimatch` and `semver`, are overridden to fixed versions; `npm audit` goes from 4 moderate alerts to none. Development tools only, nothing that ships. |
+| 3.27.2 | `05d09ae` | 2026-12-27 | **Drop `e64iv3` and `e64isv3`, and settle the unclear cases.** Microsoft's isolation page marks them deprecated. Families with no vendor notice either way are recorded as an accepted limitation in place of a known issue. |
 | 3.27.1 | `f9d4c0f` | 2026-12-27 | **Never recommend a retired size.** Azure's Av1, HB, DCsv2 and older GPU series and AWS's U-9tb1 to U-24tb1 were still offered. They are left out of every candidate list; a row can still be sized from one. Golden recommendations are unchanged; only the counts in the rule notes move. |
 | 3.27.0 | `5a91192` | 2026-12-27 | **Open the 3.27 line.** Branch cut off `main` at `d18d9a7`. Charter: what is left before 4.0, led by sizes the vendors have retired and the recommender can still pick, then dependency alerts and the price sources not yet checked. Documentation only. |
 

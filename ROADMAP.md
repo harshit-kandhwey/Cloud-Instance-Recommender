@@ -272,7 +272,7 @@ Opened and closed 2026-12-26. An ordinary data refresh should need no hand work 
 
 - **The refresh re-baselines the goldens.** Every refresh that moved a pick opened with failing tests until someone regenerated them by hand. The pull request still lists the flips.
 - **GCP database picks.** The family preference chose `m4-hypermem-8` over a much cheaper `e2-standard-8`. On GCP a database or SQL Server preference now counts only up to 1.5 times the cheapest non-burstable fit. The threshold is a judgement, not a measurement.
-- **Development dependency alerts.** The critical and high ones are cleared. Four moderate ones remain under Stryker, the manual mutation gate; clearing them needs Stryker 10, which requires Node 22 while CI runs Node 20. Nothing from these tools ships.
+- **Development dependency alerts.** The critical and high ones are cleared. Four moderate ones remain under Stryker, the manual mutation gate; clearing them needs Stryker 10, which requires Node 22 while CI runs Node 20. Nothing from these tools ships. _Cleared in [3.27](#327--closing-3x) without the upgrade, by overriding two of Stryker's own dependencies; recheck the overrides when Stryker is next updated._
 - **A refresh run by hand regenerates the goldens** as the workflow does.
 - **Azure `Cloud Services` prices** no longer replace Linux rates; shipped rates change at the next pricing refresh.
 - **Phone and load audits.** Emulated at 360 and 390 px, with Lighthouse against a local server without compression. The layout, layout-shift and accessibility fixes shipped here; mobile speed is under Known issues.
