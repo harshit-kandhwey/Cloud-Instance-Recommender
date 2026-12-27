@@ -149,6 +149,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   renderSampleGallery();
 
+  renderCalculatorLinks();
+
   // Initialize range inputs
   updateCpuRanges();
   updateMemoryRanges();

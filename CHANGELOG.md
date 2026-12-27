@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.6 | _this commit_ | 2026-12-28 | **Record the sizing policy a run used.** Fleet snapshots and pinned scenarios keep it, comparisons say when it differs, and snapshots saved earlier read "not recorded". |
+| 4.0.7 | _this commit_ | 2026-12-28 | **Link to the providers' pricing calculators.** Each tool page has a link beside the downloads, all three on Multi-Cloud. The link carries nothing from the inventory. |
+| 4.0.6 | `f4812b2` | 2026-12-28 | **Record the sizing policy a run used.** Fleet snapshots and pinned scenarios keep it, comparisons say when it differs, and snapshots saved earlier read "not recorded". |
 | 4.0.5 | `e17cf17` | 2026-12-28 | **Ask about percentile readings that run backwards.** The upload check now names rows where a lower percentile reads higher than a higher one or the Peak, for CPU and memory separately. Nothing is corrected, a missing reading is not treated as zero, and recommendations are unchanged. |
 | 4.0.4 | `11980e6` | 2026-12-28 | **Add a database store for fleet snapshots.** An IndexedDB store that reports every failure to its caller and never overwrites an entry. No page uses it yet, so saved snapshots stay where they are. |
 | 4.0.3 | `8dd4776` | 2026-12-28 | **Put everything left into 4.0.** The roadmap listed eight releases, one per phase; it now lists one release built in those phases. Documentation only. |

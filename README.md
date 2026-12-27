@@ -65,6 +65,8 @@ The Rule Engine highlights contradicting filter combinations in red and explains
 
 AWS-only export that generates a CSV matching the EC2 Instances worksheet for the AWS Pricing Calculator Bulk Import. When both recommendation types are generated, **two separate files** are produced (Like-to-Like and Optimized) to prevent double-counting.
 
+Beside the exports, every tool page links to its provider's official pricing calculator (all three on Multi-Cloud). The link opens a new tab and carries nothing from your inventory.
+
 ### ⚡ Lazy Per-Region Data Loading
 
 Instance data is split into one file per region (141 files across the three providers). A page load fetches only a tiny manifest per provider; the region files your CSV actually references are fetched in the background right after upload, and anything still missing is loaded on demand during generation. A manifest holds every type's specifications (roughly 140–600 KB uncompressed per provider, about 1.2 MB on Multi-Cloud), against ~25 MB for the whole dataset up front. If Generate is clicked before data is ready, the request is queued and fires automatically.

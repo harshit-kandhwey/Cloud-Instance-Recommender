@@ -406,6 +406,28 @@ function updateAppPortfolioButton(results) {
   updateAnalysisGroupVisibility();
 }
 
+// Public calculators, linked bare: no query string, so nothing from the
+// inventory travels with the visit.
+const CALCULATOR_LINKS = {
+  aws: ["AWS", "https://calculator.aws/#/"],
+  azure: ["Azure", "https://azure.microsoft.com/pricing/calculator/"],
+  gcp: ["Google Cloud", "https://cloud.google.com/products/calculator"],
+};
+
+// A single-provider page names itself on <body>; multicloud names none, so it
+// offers all three.
+function renderCalculatorLinks() {
+  const el = document.getElementById("calculatorLinks");
+  if (!el) return;
+  const own = document.body.getAttribute("data-provider");
+  el.innerHTML = (own ? [own] : Object.keys(CALCULATOR_LINKS))
+    .map((provider) => {
+      const [name, url] = CALCULATOR_LINKS[provider];
+      return `<a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener noreferrer">Open ${name} calculator ↗</a>`;
+    })
+    .join("");
+}
+
 // AWS Pricing Calculator Bulk Template download
 // Generates a CSV matching the EC2 Instances BulkUpload Template format.
 // type = 'l2l' | 'optimized' — always one type per file to avoid double-counting.

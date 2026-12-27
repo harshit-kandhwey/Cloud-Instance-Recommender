@@ -7,6 +7,7 @@ declare global {
     AWS_DATA_READY?: boolean;
     AZURE_DATA_READY?: boolean;
     GCP_DATA_READY?: boolean;
+    updateDownloadButtons(results: Record<string, string>[]): void;
   }
   const FleetSnapshots: any;
   const SnapshotDB: any;
