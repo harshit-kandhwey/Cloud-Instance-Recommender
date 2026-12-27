@@ -490,6 +490,7 @@ function buildPortfolioModel(payload) {
       providers,
       generatedAt: (payload && payload.generatedAt) || "",
       dataDates: (payload && payload.dataDates) || {},
+      priceDates: (payload && payload.priceDates) || {},
       hasOptimized,
       hasLikeToLike,
       columnHeaders: (payload && payload.columnHeaders) || [],
@@ -1466,6 +1467,8 @@ function buildAboutSheet(meta, providers) {
   ["AWS", "AZURE", "GCP"].forEach((P) => {
     if (meta.dataDates && meta.dataDates[P])
       kv(`${P} data date`, meta.dataDates[P]);
+    const priced = meta.priceDates && meta.priceDates[P];
+    if (priced && priced !== meta.dataDates?.[P]) kv(`${P} price date`, priced);
   });
   kv("Pricing", "Intentionally excluded from this tool's outputs.");
   rows.push([]);

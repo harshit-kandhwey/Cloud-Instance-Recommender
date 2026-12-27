@@ -98,8 +98,10 @@ for (const { name, prefix } of PROVIDERS) {
   // The manifest should define ONLY its four declared globals — an extra
   // `window.X =` here would be an accidental leak from a bad edit.
   check(
-    `[${label}] manifest defines exactly its four globals (no stray leak)`,
-    manGlobals.length === 4 &&
+    `[${label}] manifest defines only its declared globals (no stray leak)`,
+    // PRICE_DATE arrives with the first refresh that writes it.
+    manGlobals.length ===
+      (manGlobals.includes(`${prefix}_PRICE_DATE`) ? 5 : 4) &&
       manGlobals.includes(`${prefix}_DATA_DATE`) &&
       manGlobals.includes(`${prefix}_SPECS`) &&
       manGlobals.includes(`${prefix}_REGION_KEYS`) &&

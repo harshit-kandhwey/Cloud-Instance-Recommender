@@ -26,6 +26,9 @@ declare global {
     AWS_DATA_DATE?: string;
     AZURE_DATA_DATE?: string;
     GCP_DATA_DATE?: string;
+    AWS_PRICE_DATE?: string;
+    AZURE_PRICE_DATE?: string;
+    GCP_PRICE_DATE?: string;
     AWS_REGION_KEYS?: string[];
     AZURE_REGION_KEYS?: string[];
     GCP_REGION_KEYS?: string[];

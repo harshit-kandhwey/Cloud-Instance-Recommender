@@ -149,6 +149,14 @@ console.log("[the report is dated and stamped with the data vintage]");
     /Data as of /.test(html),
     html.match(/Generated[^<]*/)?.[0],
   );
+  check("no price date while it matches", !/prices as of/.test(html));
+  ctx.AWS_PRICE_DATE = "2026-01-02";
+  ctx.renderExecutiveReport([rich("a")]);
+  check(
+    "older prices are dated beside the data",
+    report(elements).includes("· prices as of 2026-01-02"),
+    report(elements).match(/Generated[^<]*/)?.[0],
+  );
 }
 
 console.log("[family names in the report are escaped, never injected]");

@@ -353,6 +353,47 @@ const { check, state } = makeChecker();
   );
 }
 
+// ── Specs-only run: the shipped price date is carried forward ────────────────────
+{
+  const fs = require("fs");
+  const os = require("os");
+  const path = require("path");
+  const {
+    readShippedPriceDate,
+  } = require("../../../scripts/lib/record-schema");
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cir-price-date-"));
+  const dir = path.join(root, "src", "providers", "aws");
+  fs.mkdirSync(dir, { recursive: true });
+  const read = () => readShippedPriceDate("aws", "AWS", root);
+  const ship = (body) =>
+    fs.writeFileSync(path.join(dir, "aws-data.js"), body, "utf8");
+
+  check("no manifest, no price date", read() === undefined, String(read()));
+  ship('window.AWS_DATA_DATE = "2026-09-01";\n');
+  check(
+    "a manifest with only a data date was priced on it",
+    read() === "2026-09-01",
+    String(read()),
+  );
+  ship(
+    'window.AWS_DATA_DATE = "2026-09-01";\nwindow.AWS_PRICE_DATE = "2026-06-01";\n',
+  );
+  check("a price date wins", read() === "2026-06-01", String(read()));
+  fs.rmSync(root, { recursive: true, force: true });
+
+  const tool = fs.readFileSync(
+    path.join(__dirname, "../../../scripts/data/reconcile-data.js"),
+    "utf8",
+  );
+  check(
+    "only the specs-only path carries the shipped price date",
+    tool.split("priceDate: readShippedPriceDate(name, prefix),").length === 2 &&
+      tool.indexOf("priceDate: readShippedPriceDate") <
+        tool.indexOf("const official = loadOfficial(name);"),
+  );
+}
+
 if (state.failures) {
   console.error(`\nreconcile-data: ${state.failures} check(s) FAILED`);
   process.exitCode = 1;

@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, buildContext } = require("../harness");
 
 const els = {};
 function fakeEl(id) {
@@ -293,5 +293,44 @@ check(
     `(function(){var s=__rb.Sheets["About"];return Object.keys(s).some(function(k){return k[0]!=="!"&&/Intentionally excluded/.test(String(s[k].v||""));});})()`,
   ),
 );
+
+// A price date is its own row only where it differs from the data date.
+check(
+  "the About sheet names a price date that differs, and only that one",
+  run(
+    `JSON.stringify(buildAboutSheet({ dataDates: { AWS: "2026-09-01", AZURE: "2026-09-01" }, priceDates: { AWS: "2026-06-01", AZURE: "2026-09-01" } }, ["aws", "azure"]).rows.filter(function (r) { return r[0] && / price date$/.test(r[0].v); }).map(function (r) { return r[0].v + "=" + r[1]; }))`,
+  ) === JSON.stringify(["AWS price date=2026-06-01"]),
+);
+
+check(
+  "price dates travel from the handoff into the model",
+  run(
+    `buildPortfolioModel({ providers: ["aws"], results: [], priceDates: { AWS: "2026-06-01" } }).meta.priceDates.AWS`,
+  ) === "2026-06-01",
+);
+
+// The stats bar and the handoff payload read the loaded manifests' dates.
+{
+  const { ctx: page, run: inPage } = buildContext({
+    dataScript: "src/providers/aws/aws-data.js",
+  });
+  page.location = { pathname: "/aws.html" };
+  inPage(
+    'window.AWS_DATA_DATE = "2026-09-01"; window.AWS_PRICE_DATE = "2026-06-01"',
+  );
+  const bar = page._buildStatsHtml([
+    { "AWS Like-to-Like Instance": "t3.small" },
+  ]);
+  check(
+    "the stats bar dates older prices beside the data",
+    bar.includes("Data as of 2026-09-01 · prices as of 2026-06-01"),
+    bar.match(/Data as of[^<]*/)?.[0],
+  );
+  inPage('processedResults = [{ "AWS Like-to-Like Instance": "t3.small" }]');
+  check(
+    "the handoff payload carries the price date",
+    inPage("buildPortfolioPayload().priceDates.AWS") === "2026-06-01",
+  );
+}
 
 process.exitCode = failures ? 1 : 0;

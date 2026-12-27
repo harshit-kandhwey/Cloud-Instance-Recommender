@@ -111,6 +111,15 @@ function readShippedRegionKeys(name, prefix, root = ROOT) {
   return keys;
 }
 
+// When the shipped prices were fetched. A manifest written before the price date
+// existed carries only the data date; no manifest at all has neither.
+function readShippedPriceDate(name, prefix, root = ROOT) {
+  const rel = `src/providers/${name}/${name}-data.js`;
+  if (!fs.existsSync(path.join(root, rel))) return undefined;
+  const g = loadGlobals(rel, root);
+  return g[`${prefix}_PRICE_DATE`] || g[`${prefix}_DATA_DATE`];
+}
+
 // ── The shipped record shape ─────────────────────────────────────────────────
 // One declared field order per provider, and the partition of it into the two
 // halves the data is stored as: SPECS, which every region offering a type repeats
@@ -288,4 +297,5 @@ module.exports = {
   loadCommittedRegions,
   readShippedSpecs,
   readShippedRegionKeys,
+  readShippedPriceDate,
 };

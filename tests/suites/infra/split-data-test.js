@@ -276,6 +276,24 @@ console.log("[split: the two-part format]");
       g.AWS_DATA_DATE === "2026-08-30",
     `${g.AWS_REGION_KEYS} / ${g.AWS_DATA_DATE}`,
   );
+  check(
+    "a monolith with no price date was priced on its data date",
+    g.AWS_PRICE_DATE === "2026-08-30",
+    String(g.AWS_PRICE_DATE),
+  );
+  const carried = tempRoot(
+    source.replace(
+      "function make",
+      'window.AWS_PRICE_DATE = "2026-06-01";\nfunction make',
+    ),
+  );
+  splitProvider(AWS, carried);
+  check(
+    "a carried price date reaches the manifest",
+    loadEmitted(carried, ["us_east_1", "eu_west_1"]).AWS_PRICE_DATE ===
+      "2026-06-01",
+  );
+  fs.rmSync(carried, { recursive: true, force: true });
 
   // The load-order property the manifest's field order exists to guarantee: a
   // consumer that waits on AWS_DATA_READY must never see it true while the specs

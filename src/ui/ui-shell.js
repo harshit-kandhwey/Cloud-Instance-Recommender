@@ -95,9 +95,10 @@ function renderDataFreshness() {
     dates.length === 1
       ? dates[0]
       : loaded.map(([name, date]) => `${name} ${date}`).join(" · ");
-  el.textContent = `📅 Instance data updated ${label}`;
+  const prices = priceDateLabel();
+  el.textContent = `📅 Instance data updated ${label}${prices ? ` · prices ${prices}` : ""}`;
   el.title =
-    "Snapshot date of the instance specs this tool ranks on, refreshed by the data pipeline.";
+    "Snapshot date of the instance specs this tool ranks on, refreshed by the data pipeline. A price date appears when the prices are older.";
   el.hidden = false;
 }
 

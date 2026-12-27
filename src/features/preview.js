@@ -189,7 +189,7 @@ function _buildStatsHtml(results) {
     .filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i);
   const freshnessNote = dates.length
-    ? `<span class="inl-0fe8a2e1">· Data as of ${escapeHtml(dates.join(" / "))}</span>`
+    ? `<span class="inl-0fe8a2e1">· Data as of ${escapeHtml(dates.join(" / "))}${priceDateLabel() ? ` · prices as of ${escapeHtml(priceDateLabel())}` : ""}</span>`
     : "";
 
   const html = `

@@ -364,8 +364,9 @@ function buildExecutiveReport(results) {
   ]
     .filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i);
+  const prices = priceDateLabel();
   const asOf = dates.length
-    ? ` · Data as of ${escapeHtml(dates.join(" / "))}`
+    ? ` · Data as of ${escapeHtml(dates.join(" / "))}${prices ? ` · prices as of ${escapeHtml(prices)}` : ""}`
     : "";
   const generated = new Date().toLocaleDateString(undefined, {
     year: "numeric",

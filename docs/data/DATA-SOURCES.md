@@ -17,6 +17,8 @@ Pricing is used **internally for ranking only**: no dollar figure is printed in 
 
 **Cadence:** specs monthly; pricing on a longer (~quarterly) cadence, since provider list prices change rarely. An empty diff opens no pull request.
 
+**Two dates.** Each manifest carries `{P}_DATA_DATE`, the date of the last refresh, and `{P}_PRICE_DATE`, the date of the last pricing run. A specs-only run advances the first and carries the second forward. The app names the price date only when the two differ; a manifest without one was priced on its data date.
+
 **GCP series coverage.** GCP pricing is composed per machine type from the catalogue's series SKUs (`scripts/data/fetch-official-gcp.js`): vCPU × core-hour + memory-GiB × RAM-hour (`SERIES_SKU_NAME`), plus attached local SSD × GiB-month ÷ 730 (`LOCAL_SSD_SKU_NAME`), supported since 3.15.7. **Currently dormant**, not active: the shipped manifest carries no `localSsdGiB` for any type until a refresh actually writes it, so every type composes with a 0 SSD contribution today, same as before 3.15.7 — first real exercise is the next scheduled data refresh. Local SSD is quoted per gibibyte-**month** while cores and RAM are per hour, which is why the conversion is explicit.
 
 Which SKU a series uses is a **table, not a rule**. Some series have a per-series local-SSD SKU (`c4`, `c4a`, `h4d`); others have none and are priced from the generic "SSD backed Local Storage" SKU (`a2`, `a3`, `c3`, `c3d`). `z3` is the reason the distinction is a table: it _has_ a per-series SKU that does **not** reproduce its published price, so it is deliberately mapped to the generic one. A new series must be verified against published prices before it is added, never inferred from the naming pattern.

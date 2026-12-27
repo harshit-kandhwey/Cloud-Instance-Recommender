@@ -1249,3 +1249,19 @@ function computeRelaxSuggestion(results) {
 // localStorage key for the App Portfolio handoff copy (written by
 // downloads.js#openAppPortfolio, read by portfolio.js).
 const PORTFOLIO_STORAGE_KEY = STORAGE_KEYS.portfolioData;
+
+// ─── Price date ───────────────────────────────────────────────────────────────
+// A specs-only refresh advances the data date and keeps the prices. "" while the
+// two agree, so the price date is mentioned only when it says something new.
+function priceDateLabel() {
+  const loaded = [
+    ["AWS", window.AWS_DATA_DATE, window.AWS_PRICE_DATE],
+    ["Azure", window.AZURE_DATA_DATE, window.AZURE_PRICE_DATE],
+    ["GCP", window.GCP_DATA_DATE, window.GCP_PRICE_DATE],
+  ].filter(([, data]) => data);
+  if (loaded.every(([, data, price]) => !price || price === data)) return "";
+  const dates = loaded.map(([name, data, price]) => [name, price || data]);
+  return new Set(dates.map(([, date]) => date)).size === 1
+    ? dates[0][1]
+    : dates.map(([name, date]) => `${name} ${date}`).join(" · ");
+}

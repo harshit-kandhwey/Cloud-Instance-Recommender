@@ -73,6 +73,43 @@ const { check, state } = makeChecker();
     );
   }
 
+  // ── Price date: named only when it differs from the data date ────────────────
+  {
+    const { ctx, run } = buildContext({
+      dataScripts: [
+        "src/providers/aws/aws-data.js",
+        "src/providers/gcp/gcp-data.js",
+      ],
+    });
+    run(
+      `window.AWS_DATA_DATE = window.GCP_DATA_DATE = "2026-09-01";
+       window.AWS_PRICE_DATE = window.GCP_PRICE_DATE = "2026-09-01";`,
+    );
+    const el = ctx.document.getElementById("dataFreshness");
+    ctx.renderDataFreshness();
+    check(
+      "[price-same] no price date while it matches",
+      el.textContent === "📅 Instance data updated 2026-09-01",
+      el.textContent,
+    );
+    run(`window.AWS_PRICE_DATE = window.GCP_PRICE_DATE = "2026-06-01"`);
+    ctx.renderDataFreshness();
+    check(
+      "[price-older] the price date is named",
+      el.textContent ===
+        "📅 Instance data updated 2026-09-01 · prices 2026-06-01",
+      el.textContent,
+    );
+    run(`delete window.GCP_PRICE_DATE`);
+    ctx.renderDataFreshness();
+    check(
+      "[price-mixed] a provider with no price date is priced on its data date",
+      el.textContent ===
+        "📅 Instance data updated 2026-09-01 · prices AWS 2026-06-01 · GCP 2026-09-01",
+      el.textContent,
+    );
+  }
+
   // ── No date loaded → hidden, empty ───────────────────────────────────────────
   {
     const { ctx, run } = buildContext({

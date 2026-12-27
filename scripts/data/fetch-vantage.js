@@ -531,10 +531,18 @@ function buildMonolith({
  * @param {"AWS"|"AZURE"|"GCP"} o.prefix  window-global prefix
  * @param {string} o.source  header-comment source label
  * @param {string} o.dataDate  YYYY-MM-DD
+ * @param {string} [o.priceDate]  date of the last pricing run, when known
  * @param {Object<string,Object<string,object>>} o.byRegion  { regionKey: { type: record } }
  * @returns {{ monolith:string, regionKeys:string[], instanceCount:number }}
  */
-function serializeMonolith({ name, prefix, source, dataDate, byRegion }) {
+function serializeMonolith({
+  name,
+  prefix,
+  source,
+  dataDate,
+  priceDate,
+  byRegion,
+}) {
   const fieldOrder = FIELD_ORDER[name];
   if (!fieldOrder) throw new Error(`unknown provider ${name}`);
   const regionKeys = Object.keys(byRegion).sort();
@@ -544,6 +552,8 @@ function serializeMonolith({ name, prefix, source, dataDate, byRegion }) {
   parts.push(`// ${label} Instance Data - Auto-generated from ${source}`);
   parts.push(`// Updated: ${dataDate} | Includes Linux + Windows pricing`);
   parts.push(`window.${prefix}_DATA_DATE = ${JSON.stringify(dataDate)};`);
+  if (priceDate)
+    parts.push(`window.${prefix}_PRICE_DATE = ${JSON.stringify(priceDate)};`);
   // Self-contained assign helper; split-data.js reads the region list from the call.
   parts.push(`function make${prefix}RegionsGlobal(regions) {`);
   parts.push(`  for (const k in regions) window[k] = regions[k];`);

@@ -291,6 +291,7 @@ Opened 2026-12-27.
 
 - **Mobile load speed.** Bring the tool pages closer to the Lighthouse target, and the layout shift under 0.1.
 - **Azure short names.** Names only the aggregator lists, whose two rates come from different sizes, are no longer shipped.
+- **A price date.** A specs-only refresh advances the data date while keeping the prices, so the date of the last pricing run is shown beside it when they differ.
 
 ### Open decision — Team collaboration & continuous sync
 

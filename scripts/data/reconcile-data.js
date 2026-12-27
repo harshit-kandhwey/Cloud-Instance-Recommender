@@ -44,7 +44,11 @@ const {
   monolithPath,
   reportText,
 } = require("../lib/build-env");
-const { priceFields, loadCommittedRegions } = require("../lib/record-schema");
+const {
+  priceFields,
+  loadCommittedRegions,
+  readShippedPriceDate,
+} = require("../lib/record-schema");
 
 // Vendor-derived names and values are placed in a pull-request body.
 const names = (list) => list.map((x) => reportText(x)).join(", ");
@@ -376,6 +380,7 @@ function main() {
         prefix,
         source: "instances.vantage.sh specs + shipped prices",
         dataDate: mono.dataDate,
+        priceDate: readShippedPriceDate(name, prefix),
         byRegion,
       });
       writeFileAtomic(monolithPath(name), monolith);

@@ -310,8 +310,10 @@ function buildPortfolioPayload() {
   if (!processedResults || !processedResults.length) return null;
   const keys = Object.keys(processedResults[0]);
   const dataDates = {};
+  const priceDates = {};
   ["AWS", "AZURE", "GCP"].forEach((p) => {
     if (window[`${p}_DATA_DATE`]) dataDates[p] = window[`${p}_DATA_DATE`];
+    if (window[`${p}_PRICE_DATE`]) priceDates[p] = window[`${p}_PRICE_DATE`];
   });
   return {
     version: 1,
@@ -320,6 +322,7 @@ function buildPortfolioPayload() {
     providers: selectedProviders.slice(),
     columnHeaders: columnHeaders.slice(),
     dataDates,
+    priceDates,
     hasOptimized: keys.some((k) => k.includes("Optimized Instance")),
     hasLikeToLike: keys.some((k) => k.includes("Like-to-Like Instance")),
     // Copied to a plain top-level field, not left as `results.priceSavings`:
