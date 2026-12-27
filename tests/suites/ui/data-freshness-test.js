@@ -7,6 +7,12 @@ const { buildContext, makeChecker } = require("../harness");
 
 const { check, state } = makeChecker();
 
+// Shipped data and price dates differ after a specs-only refresh, so a case about
+// data dates alone drops the price dates.
+const DROP_PRICE_DATES = `delete window.AWS_PRICE_DATE;
+  delete window.AZURE_PRICE_DATE;
+  delete window.GCP_PRICE_DATE;`;
+
 (async () => {
   // ── Single provider ──────────────────────────────────────────────────────────
   {
@@ -14,6 +20,7 @@ const { check, state } = makeChecker();
       dataScript: "src/providers/aws/aws-data.js",
     });
     const awsDate = run("window.AWS_DATA_DATE");
+    run(DROP_PRICE_DATES);
     ctx.renderDataFreshness();
     const el = ctx.document.getElementById("dataFreshness");
     check(
@@ -37,6 +44,7 @@ const { check, state } = makeChecker();
     // A refresh stamps every provider with the same snapshot date, so the three
     // loaded globals agree and the badge dedupes to that one date.
     const awsDate = run("window.AWS_DATA_DATE");
+    run(DROP_PRICE_DATES);
     ctx.renderDataFreshness();
     const el = ctx.document.getElementById("dataFreshness");
     check(
@@ -63,6 +71,7 @@ const { check, state } = makeChecker();
     // what date the shipped data currently carries.
     const azureDate = awsDate === "2026-07-01" ? "2026-07-02" : "2026-07-01";
     run(`window.AZURE_DATA_DATE = ${JSON.stringify(azureDate)}`);
+    run(DROP_PRICE_DATES);
     ctx.renderDataFreshness();
     const el = ctx.document.getElementById("dataFreshness");
     check(

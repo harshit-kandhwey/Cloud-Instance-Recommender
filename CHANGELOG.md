@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.6 | _this commit_ | 2026-12-27 | **Close the 3.27 line, and 3.x.** End date, release notes and roadmap, with the documentation brought up to date across the board. 3.22 is listed as shipped. |
+| 3.27.7 | _this commit_ | 2026-12-27 | **Let the freshness test run on refreshed data.** Its data-date cases assumed the price date matched the data date, so it failed on the first refresh that wrote price dates. Test only; nothing that ships changed. |
+| 3.27.6 | `59f1518` | 2026-12-27 | **Close the 3.27 line, and 3.x.** End date, release notes and roadmap, with the documentation brought up to date across the board. 3.22 is listed as shipped. |
 | 3.27.5 | `db51b4d` | 2026-12-27 | **Stop recommending the mixed Azure short names now.** The pipeline had dropped them, but the shipped files still held them until a data refresh. The engine skips them as well, so this release does not wait for one. Golden recommendations are unchanged. |
 | 3.27.4 | `6ed4bf5` | 2026-12-27 | **Regenerate the coverage inventory.** It now lists the retired-sizes test. No code changed. |
 | 3.27.3 | `8c50e77` | 2026-12-27 | **Clear the open dependency alerts.** Two of the mutation tool's own dependencies, `minimatch` and `semver`, are overridden to fixed versions; `npm audit` goes from 4 moderate alerts to none. Development tools only, nothing that ships. |
