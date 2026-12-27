@@ -6,6 +6,28 @@
 // match SERVICE in tools/lib/record-schema.js, which is what writes the blob this reads.
 const SPECS_SERVICE = "compute";
 
+// Sizes the vendor says can no longer be deployed, so never recommended. Price
+// feeds still list some of them. Add a name only from a vendor page; sources are
+// in docs/data/DATA-SOURCES.md. Regional extensions are for existing machines and
+// are ignored.
+/** @type {Record<string, Set<string>>} */
+const RETIRED_SIZES = {
+  AWS: new Set([9, 12, 18, 24].map((n) => `u-${n}tb1.112xlarge`)),
+  Azure: new Set(
+    [
+      "a0 a1 a2 a3 a4 a5 a6 a7", // Av1
+      "hb60 hb60rs",
+      "dc1sv2 dc2sv2 dc4sv2 dc8sv2",
+      "nc6 nc12 nc24 nc24r",
+      "nc6sv2 nc12sv2 nc24sv2 nc24rsv2",
+      "nc6sv3 nc12sv3 nc24sv3 nc24rsv3",
+      "nd6s nd12s nd24s nd24rs",
+      "nv6 nv12 nv24",
+      "nv12sv3 nv24sv3 nv48sv3",
+    ].flatMap((group) => group.split(" ")),
+  ),
+};
+
 class BaseInstanceSelector {
   constructor() {
     this.instanceData = {};
@@ -411,8 +433,13 @@ class BaseInstanceSelector {
   // RuleEngine to test price/OS logic in isolation — the fallback below is
   // the exact same prefix test, kept only for that context, never meant to
   // drift from the canonical one.
-  _poolForOS(pool, os) {
+  _poolForOS(rows, os) {
     const byPrice = (list) => list.sort((a, b) => a.price - b.price);
+    // Dropped here, not at parse: a row may still be sized FROM a retired machine.
+    const retired = RETIRED_SIZES[this.getProviderName()];
+    const pool = retired
+      ? rows.filter((i) => !retired.has(String(i.instanceType).toLowerCase()))
+      : rows;
     const isWindows =
       typeof RuleEngine !== "undefined"
         ? RuleEngine.isWindowsOS(os)

@@ -131,6 +131,8 @@ Save the current filter configuration — recommendation type, optimization thre
 
 - **Browser Storage and fleet snapshots** — a Browser Storage section on every tool page lists what the tool keeps in your browser, with sizes, and clears it. Save the last run as a named snapshot and compare it with a later run of the same estate: changed VMs and cells are shown, and a different estate is refused rather than paired. Snapshots stay in your browser. A snapshot can also be exported as a JSON file and imported back (nothing is sent anywhere; the file holds the per-VM results, which include the columns you uploaded; an import is validated first and never replaces an existing snapshot). See [user-guide.html](user-guide.html#browser-storage).
 
+Sizes the vendor has retired are never recommended. A row can still be sized from one in cloud-to-cloud mode.
+
 ### 🧩 User-Defined Rules
 
 Its own top-level Custom Rules section, first on every tool page and closed until you open it, lets you author your own conditional filters without touching the CSV: pick a dimension (**ENV / OS / Workload / Compliance**), a value to match (e.g. `database`), an action (**Exclude** or **Include Only**), and the families or types it applies (e.g. `r5, r6` or `burstable`). Every row whose value on that dimension matches gets the rule's tokens folded into its Exclude / Include Only — the same per-row mechanism the CSV's own `Exclude` column feeds, so a custom rule and a CSV cell can never disagree about how a token is interpreted. Rules are listed with a delete button, stored per page (like presets), and picked up automatically on the next Generate — no re-upload needed.

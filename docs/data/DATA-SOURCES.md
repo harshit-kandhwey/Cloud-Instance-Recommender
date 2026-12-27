@@ -39,6 +39,20 @@ Every record carries a Windows price beside the Linux one, and the recommender r
 
 **Azure short names.** Vantage lists `e4`, `e8`, `e16`, `e32`, `e64`, `e96`, `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176`, which Azure's own feed never prices. Their rows take the Linux rate from one size and the Windows rate from another, so `fetch-vantage.js` drops them; the full sizes beside them still ship. Other names the feed never prices, such as `m8` or `d2s`, match a single official size and are kept.
 
+## Retired sizes
+
+A price feed is no proof a size can be deployed: Azure's still prices some retired series. The engine keeps its own list, `RETIRED_SIZES` in `src/core/engine/base-instance-selector.js`, and never recommends a name on it. The data stays, so cloud-to-cloud sizing can still read a retired machine's specs. Checked 2026-12-27:
+
+| Sizes | Source |
+| --- | --- |
+| Azure Av1 (`a0` to `a7`) | [Av1 retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/retirement/av1-series-retirement) |
+| Azure HB (`hb60`, `hb60rs`) | [End of support in 2024](https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024) |
+| Azure DCsv2 | [DCsv2 retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirement/dcsv2-series-retirement) |
+| Azure NC, NCv2, NCv3, ND, NV, NVv3 | [Retirements and capacity restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions) and the per-series pages it links |
+| AWS U-9tb1 to U-24tb1 | [EC2 instance types document history](https://docs.aws.amazon.com/ec2/latest/instancetypes/doc-history.html) |
+
+Add a name only when a vendor page says it is retired or closed to new launches. A missing price, or removal from a size list, is not enough.
+
 ## Key handling
 
 - **Local:** copy `.env.example` to `.env` (gitignored) and fill in `VANTAGE_API_KEY` and `GCP_BILLING_API_KEY`. Never commit `.env`. The local runner imports only those two names from it; any other line (`NODE_OPTIONS`, `PATH`, and so on) is ignored, because the pipeline's child processes inherit the environment it builds.
