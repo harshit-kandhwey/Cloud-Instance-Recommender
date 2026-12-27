@@ -53,7 +53,10 @@ function sizingFieldHtml(field, policy) {
     return `<div class="policy-field">${label}<input type="number" id="${field.id}" class="form-control" min="1" max="100" step="any" value="${escapeHtml(String(policy.veto[field.key]))}"${edited} /></div>`;
   }
   // A workload the policy does not list raises nothing, which is what the lowest
-  // statistic does too.
+  // statistic does too. A SQL Server name instead follows Database, so it needs a
+  // choice of its own that means "unlisted".
+  const followsDatabase =
+    field.group === "workload" && RuleEngine.SQL_WORKLOADS.includes(field.key);
   let current = policy.memoryCeiling;
   if (field.group !== "memoryCeiling") {
     current = Object.prototype.hasOwnProperty.call(
@@ -61,13 +64,18 @@ function sizingFieldHtml(field, policy) {
       field.key,
     )
       ? policy[field.group][field.key]
-      : SIZING_STATISTIC_LADDER[0];
+      : followsDatabase
+        ? ""
+        : SIZING_STATISTIC_LADDER[0];
   }
+  const inherit = followsDatabase
+    ? `<option value=""${current === "" ? " selected" : ""}>Same as Database</option>`
+    : "";
   const options = SIZING_STATISTIC_LADDER.map(
     (s) =>
       `<option value="${s}"${s === current ? " selected" : ""}>${escapeHtml(sizingStatisticLabel(s))}</option>`,
   ).join("");
-  return `<div class="policy-field">${label}<select id="${field.id}" class="form-control"${edited}>${options}</select></div>`;
+  return `<div class="policy-field">${label}<select id="${field.id}" class="form-control"${edited}>${inherit}${options}</select></div>`;
 }
 
 // What the values on screen are, in words. Anything stored but not used is named.
@@ -167,7 +175,9 @@ function readSizingPolicyForm() {
       policy.veto[key] = value.trim() === "" ? value : Number(value);
     } else if (
       group !== "workload" ||
-      value !== SIZING_STATISTIC_LADDER[0] ||
+      (value !== "" && RuleEngine.SQL_WORKLOADS.includes(key)) ||
+      (value !== SIZING_STATISTIC_LADDER[0] &&
+        !RuleEngine.SQL_WORKLOADS.includes(key)) ||
       // A shipped minimum is restored on load unless it is overridden explicitly.
       Object.prototype.hasOwnProperty.call(DEFAULT_SIZING_POLICY.workload, key)
     ) {

@@ -1354,6 +1354,8 @@ const RuleEngine = (() => {
     // Exposed for the alternative-strategy picks (base-instance-selector):
     isWorkloadFit,
     generationRank,
+    // The Workload names that mean SQL Server, for the sizing policy:
+    SQL_WORKLOADS,
     // Recognised rule-value vocabularies, for the upload-time hygiene check:
     RECOGNIZED,
     // Exposed so a test can assert the three providers' workload vocabularies

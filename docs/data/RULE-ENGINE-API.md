@@ -56,7 +56,7 @@ Never throws on a malformed VALUE within `options`: an unrecognised ENV/OS/Workl
 
 These are real exported functions — every one of them is called from elsewhere in this codebase — but their signatures track internal callers' needs first. They may gain parameters or change return shape across a patch release without a changelog entry here; a consumer that needs one of these classifications as a stable contract should ask for it to be promoted to the stable surface above, not depend on it as-is.
 
-`isAccelerator`, `isBurstable`, `isCurrentGen`, `isARM`, `isFlagTrue`, `isWindowsOS`, `hasNetworkTier`, `burstBandwidthGbps`, `physicalCores` — each is documented in-line in `rule-engine.js` next to its definition; that inline documentation is authoritative for behavior, this list exists only so `tests/suites/infra/rule-engine-api-spec-test.js` can confirm every exported key on `window.RuleEngine` is accounted for somewhere in this document (stable or internal), so an export added or removed here is never silently undocumented.
+`SQL_WORKLOADS`, `isAccelerator`, `isBurstable`, `isCurrentGen`, `isARM`, `isFlagTrue`, `isWindowsOS`, `hasNetworkTier`, `burstBandwidthGbps`, `physicalCores` — each is documented in-line in `rule-engine.js` next to its definition; that inline documentation is authoritative for behavior, this list exists only so `tests/suites/infra/rule-engine-api-spec-test.js` can confirm every exported key on `window.RuleEngine` is accounted for somewhere in this document (stable or internal), so an export added or removed here is never silently undocumented.
 
 ## Data shapes
 

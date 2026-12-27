@@ -124,6 +124,28 @@ console.log("[a changed policy changes the answer]");
     at({ env: "Production", criticality: "Critical" }).memory === "p99",
   );
 }
+console.log("[SQL Server names are database workloads]");
+{
+  const low = (workload, policy) =>
+    resolve({ env: "production", criticality: "low", workload }, policy).cpu;
+  check(
+    "each SQL Server name is raised like Database",
+    ["sql", "mssql", "sqlserver", "SQL Server", "database"].every(
+      (w) => low(w) === "p95",
+    ),
+  );
+  check("another database kind is not", low("nosql") === "p90");
+  const own = normalize({
+    v: 1,
+    workload: { database: "p99", mssql: "avg" },
+  }).value;
+  check(
+    "a SQL name with its own entry keeps it, the rest follow Database",
+    low("mssql", own) === "p90" && low("sql", own) === "p99",
+    `${low("mssql", own)} ${low("sql", own)}`,
+  );
+}
+
 console.log("[validation never reinterprets a bad cell]");
 {
   check(

@@ -277,4 +277,25 @@ console.log("[an unsaved edit is said]");
   check("a page without the panel is left alone", !threw);
 }
 
+console.log("[a SQL Server name follows Database unless given its own]");
+{
+  const t = setup();
+  check(
+    "it starts as Same as Database",
+    field(t, "workload", "mssql").value === "" &&
+      html(t).includes('<option value="" selected>Same as Database</option>'),
+  );
+  field(t, "workload", "mssql").value = "avg";
+  field(t, "workload", "sql").value = "peak";
+  t.ctx.saveSizingPolicyFromForm();
+  const p = t.ctx.loadSizingPolicy();
+  check(
+    "a choice is stored, Average included, and the others stay unlisted",
+    p.workload.mssql === "avg" &&
+      p.workload.sql === "peak" &&
+      !("sqlserver" in p.workload),
+    plain(p.workload),
+  );
+}
+
 process.exitCode = state.failures ? 1 : 0;

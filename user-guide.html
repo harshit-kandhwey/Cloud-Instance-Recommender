@@ -718,16 +718,17 @@
           one statistic for the whole file. Criticality and Workload each name a
           statistic and the higher one wins; the row's ENV then caps it, so a
           Dev VM is never sized on the figure a Production VM is. The defaults:
-          Production Critical p99, High p95, Medium and Low p90; a Database
-          takes at least p95 and a Batch VM Peak; Production may reach Peak,
-          Staging p95, and Dev, Test and QA stay on the average; memory is held
-          at p95 or below, since memory is rarely bursty. A blank or
-          unrecognised ENV is treated like Production and a blank Criticality
-          like Medium, because when it is unclear the higher figure is the safe
-          one; the <span class="col-pill">Sized On</span> cell says when it
-          assumed. If a row lacks the statistic its policy asks for, it falls
-          back exactly as above. A policy that is not valid stops the run with
-          the problem named rather than guessing.
+          Production Critical p99, High p95, Medium and Low p90; a Database (or
+          SQL Server, unless you set it its own) takes at least p95 and a Batch
+          VM Peak; Production may reach Peak, Staging p95, and Dev, Test and QA
+          stay on the average; memory is held at p95 or below, since memory is
+          rarely bursty. A blank or unrecognised ENV is treated like Production
+          and a blank Criticality like Medium, because when it is unclear the
+          higher figure is the safe one; the
+          <span class="col-pill">Sized On</span> cell says when it assumed. If a
+          row lacks the statistic its policy asks for, it falls back exactly as
+          above. A policy that is not valid stops the run with the problem named
+          rather than guessing.
         </p>
 
         <p>

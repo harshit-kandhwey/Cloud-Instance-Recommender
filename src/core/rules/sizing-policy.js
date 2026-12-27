@@ -206,7 +206,12 @@ function resolvePolicyStatistic(row, policy) {
   const wlKey = String((row && row.workload) || "")
     .trim()
     .toLowerCase();
-  const wlStat = _hasOwn(p.workload, wlKey) ? p.workload[wlKey] : null;
+  // A SQL Server name the policy says nothing about is a database.
+  const wlListed =
+    !_hasOwn(p.workload, wlKey) && RuleEngine.SQL_WORKLOADS.includes(wlKey)
+      ? "database"
+      : wlKey;
+  const wlStat = _hasOwn(p.workload, wlListed) ? p.workload[wlListed] : null;
 
   const wanted = wlStat ? higherSizingStatistic(critStat, wlStat) : critStat;
   const cpu = lowerSizingStatistic(wanted, p.envCeiling[envUsed]);
