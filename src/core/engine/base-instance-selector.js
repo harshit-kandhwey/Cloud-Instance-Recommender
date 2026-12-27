@@ -432,6 +432,7 @@ class BaseInstanceSelector {
       processor: instanceDetails[mapping.processor] || "Intel",
       generation: parseFloat(instanceDetails[mapping.generation]) || 0,
       isGraviton: parseFloat(instanceDetails[mapping.isGraviton]) || 0,
+      architectureFlag: instanceDetails[mapping.isGraviton],
       originalData: instanceDetails,
     });
   }
@@ -613,10 +614,12 @@ class BaseInstanceSelector {
           inst.vCpus > 0 &&
           inst.memory > 0
         ) {
+          const architecture = this.architectureOf(inst);
           return {
             instanceType: inst.instanceType,
             vCpus: inst.vCpus,
             memory: inst.memory,
+            ...(architecture && { architecture }),
           };
         }
       }
@@ -1239,6 +1242,18 @@ class BaseInstanceSelector {
     });
   }
 
+  // "x86", "ARM", or "" when the record does not say. Reads the record itself:
+  // the Candidate's own flag defaults to 0, which would pass a missing one off as x86.
+  architectureOf(instance) {
+    const flag =
+      "architectureFlag" in instance
+        ? instance.architectureFlag
+        : instance.isGraviton;
+    if ([1, "1", "1.0", true].includes(flag)) return "ARM";
+    if ([0, "0", "0.0", false].includes(flag)) return "x86";
+    return "";
+  }
+
   // Create instance result
   createInstanceResult(instance, currentCpu, currentMemory) {
     return new Recommendation({
@@ -1250,6 +1265,7 @@ class BaseInstanceSelector {
       processor: instance.processor,
       familyName: instance.familyName,
       generation: instance.generation,
+      architecture: this.architectureOf(instance),
       reason: `Selected based on >=${currentCpu}vCPU and >=${currentMemory}GB - cheapest match`,
     });
   }

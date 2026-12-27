@@ -386,6 +386,8 @@ Download the sample CSV from any provider page and fill in your VM inventory. `.
 
 **`Current Instance Type`** (optional, not a rule column) — if your VMs already run in a cloud, this carries what they run on today (`m5.xlarge`, `Standard_D4s_v3`, `n2-standard-4`) through the preview and every export untouched, sitting immediately left of the recommendations so each one can be read against what it replaces. Also recognised as `Instance Type`, `VM Size`, `Machine Type` or `Current Size`. **It does not affect sizing** — CPU Count and Memory (GB) still drive that.
 
+**`CPU Architecture`** (optional, not a rule column) — what the source machine runs: `x86` (also `x86_64`, `x64`, `amd64`) or `ARM` (also `arm64`, `aarch64`). Also recognised as `CPU Arch` or `Processor Architecture`. It does not change any pick; it is read by the architecture columns below.
+
 **Example (multi-cloud):**
 
 ```csv
@@ -416,6 +418,7 @@ The results CSV contains your original columns plus per-provider recommendation 
 | `AWS Like-to-Like Family` | Family category of that instance — `General purpose`, `Compute optimized`, … |
 | `AWS Like-to-Like vCPUs` | vCPU count of recommended instance |
 | `AWS Like-to-Like Memory (GiB)` | Memory of recommended instance |
+| `AWS Like-to-Like Architecture` `AWS Optimized Architecture` | Whether that pick's CPU architecture (x86 or ARM) is the source's: `Same architecture (x86)`, `Different architecture: …`, or `Unknown: …` with the reason. The source is read from `CPU Architecture`, or from a `Current Instance Type` the catalogue knows; never from the OS or a name. A matching architecture does not prove the workload will run. Alternative picks and GCP Custom Fit are not checked |
 | `AWS Optimized Instance` | Optimized EC2 type (if selected) |
 | `AWS Optimized Family` | Family category of the optimized instance |
 | `AWS Rules Applied` | Which ENV/OS/Workload/Compliance/MinGen rules fired |

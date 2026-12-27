@@ -71,6 +71,9 @@ const COLUMN_MAPPINGS = {
   // through untouched; nothing derived from it by default. In cloud-to-cloud
   // mode a row with no CPU/Memory derives its specs from this column.
   currentInstance: "Current Instance Type",
+  // What the source machine runs (x86 or ARM). Read only by the architecture
+  // columns; nothing sizes or filters on it.
+  cpuArchitecture: "CPU Architecture",
   awsRegion: "AWS Region",
   azureRegion: "Azure Region",
   gcpRegion: "GCP Region",
@@ -329,6 +332,8 @@ const COLUMN_SYNONYMS = {
     "service",
     "servicename",
   ],
+  // Qualified forms only: a bare "Architecture" often names an application's design.
+  "CPU Architecture": ["cpuarch", "processorarchitecture"],
   // Deliberately narrow: a bare "Size"/"Type"/"SKU" means too many things in an
   // inventory export to claim as the current instance; map those by hand.
   "Current Instance Type": [

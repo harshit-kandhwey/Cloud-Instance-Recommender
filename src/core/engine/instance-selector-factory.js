@@ -92,6 +92,52 @@ function inferInstanceTypeProvider(type) {
 }
 window.inferInstanceTypeProvider = inferInstanceTypeProvider;
 
+/** @type {[RegExp, string][]} */
+const STATED_ARCHITECTURES = [
+  [/^(x86|x86[_-]64|x64|amd64)$/i, "x86"],
+  [/^(arm|arm64|aarch64)$/i, "ARM"],
+];
+
+// What the source machine runs, from the row's CPU Architecture cell or its Current
+// Instance Type's catalogue record. Returns { arch } or { why }; nothing is inferred
+// from an OS or a name, and two sources that disagree are unknown rather than ranked.
+function resolveSourceArchitecture(row, typeArchitectures) {
+  const stated = String(row["CPU Architecture"] || "").trim();
+  const type = String(row["Current Instance Type"] || "").trim();
+  const fromType =
+    (type && safeMapGet(typeArchitectures, type.toLowerCase())) || "";
+  if (stated) {
+    const match = STATED_ARCHITECTURES.find(([re]) => re.test(stated));
+    if (!match) return { why: "CPU Architecture value not recognised" };
+    if (fromType && fromType !== match[1]) {
+      return { why: "CPU Architecture and Current Instance Type disagree" };
+    }
+    return { arch: match[1] };
+  }
+  if (fromType) return { arch: fromType };
+  return {
+    why: type
+      ? "Current Instance Type not resolved"
+      : "source architecture not stated",
+  };
+}
+
+// The architecture cell for one pick. It compares architectures only, so it never
+// says "compatible": a matching architecture does not prove the workload will run.
+function describeArchitecture(source, pick) {
+  if (!pick || pick.instanceType === "No data available") return "N/A";
+  const target = pick.architecture || "";
+  if (!source.arch) {
+    const picked = target
+      ? `pick is ${target}`
+      : "pick architecture not in data";
+    return `Unknown: ${source.why} (${picked})`;
+  }
+  if (!target) return "Unknown: pick architecture not in data";
+  if (source.arch === target) return `Same architecture (${target})`;
+  return `Different architecture: source ${source.arch}, pick ${target}; ${source.arch} builds will not run natively`;
+}
+
 // Enhanced integration function with multi-provider support.
 // Optional hooks = { onProgress(done, total), yieldEvery } — when provided,
 // the row loop reports progress and yields to the event loop every
@@ -262,6 +308,11 @@ window.getInstanceRecommendationWithSelector = async function (
       }
     }
 
+    const sourceArchitecture = resolveSourceArchitecture(
+      row,
+      options.sourceArchitectures,
+    );
+
     selectedProviders.forEach((provider) => {
       const selector = selectors[provider];
       if (!selector) {
@@ -408,6 +459,7 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Like-to-Like Family`] = "N/A";
           result[`${providerUpper} Like-to-Like vCPUs`] = "N/A";
           result[`${providerUpper} Like-to-Like Memory (GiB)`] = "N/A";
+          result[`${providerUpper} Like-to-Like Architecture`] = "N/A";
         }
 
         if (generateOptimized) {
@@ -415,6 +467,7 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Optimized Family`] = "N/A";
           result[`${providerUpper} Optimized vCPUs`] = "N/A";
           result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
+          result[`${providerUpper} Optimized Architecture`] = "N/A";
         }
         // Alternative-strategy columns carry the same shape on every row.
         result[`${providerUpper} Most Cost Optimized`] = "";
@@ -454,6 +507,8 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Like-to-Like vCPUs`] = likeToLike.vCpus;
           result[`${providerUpper} Like-to-Like Memory (GiB)`] =
             likeToLike.memory;
+          result[`${providerUpper} Like-to-Like Architecture`] =
+            describeArchitecture(sourceArchitecture, likeToLike);
           result[`${providerUpper} Rules Applied`] =
             likeToLike.rulesApplied || "";
           if (
@@ -484,6 +539,8 @@ window.getInstanceRecommendationWithSelector = async function (
             result[`${providerUpper} Optimized vCPUs`] = optimized.vCpus;
             result[`${providerUpper} Optimized Memory (GiB)`] =
               optimized.memory;
+            result[`${providerUpper} Optimized Architecture`] =
+              describeArchitecture(sourceArchitecture, optimized);
 
             // Aggregate-only relative price comparison — same pairing rule as
             // computeSizingSavings (app-core.js): only rows where BOTH passes
@@ -528,6 +585,7 @@ window.getInstanceRecommendationWithSelector = async function (
             result[`${providerUpper} Optimized Family`] = "N/A";
             result[`${providerUpper} Optimized vCPUs`] = "N/A";
             result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
+            result[`${providerUpper} Optimized Architecture`] = "N/A";
             if (!generateLikeToLike) {
               result[`${providerUpper} No Match Reason`] =
                 "No CPU/Memory utilization data in CSV";
@@ -583,6 +641,7 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Like-to-Like Family`] = "Error";
           result[`${providerUpper} Like-to-Like vCPUs`] = "Error";
           result[`${providerUpper} Like-to-Like Memory (GiB)`] = "Error";
+          result[`${providerUpper} Like-to-Like Architecture`] = "Error";
         }
 
         if (generateOptimized) {
@@ -590,6 +649,7 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Optimized Family`] = "Error";
           result[`${providerUpper} Optimized vCPUs`] = "Error";
           result[`${providerUpper} Optimized Memory (GiB)`] = "Error";
+          result[`${providerUpper} Optimized Architecture`] = "Error";
         }
         result[`${providerUpper} Most Cost Optimized`] = "Error";
         result[`${providerUpper} Workload Based`] = "Error";
@@ -906,10 +966,12 @@ const ENGINE_COLUMN_SUFFIXES = [
   "Like-to-Like Family",
   "Like-to-Like vCPUs",
   "Like-to-Like Memory (GiB)",
+  "Like-to-Like Architecture",
   "Optimized Instance",
   "Optimized Family",
   "Optimized vCPUs",
   "Optimized Memory (GiB)",
+  "Optimized Architecture",
   "Rules Applied",
   "No Match Reason",
   "Nearest Miss",

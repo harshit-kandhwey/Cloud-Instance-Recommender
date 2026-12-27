@@ -287,6 +287,7 @@ async function processRecommendations() {
     if (options.cloudToCloud) {
       options.derivedSpecs = await buildDerivedSpecs(rowsForRun);
     }
+    options.sourceArchitectures = await buildSourceArchitectures(rowsForRun);
 
     // Use the modular instance selector system (worker when possible)
     processedResults = await runRecommendationBatch(
@@ -423,6 +424,40 @@ async function buildDerivedSpecs(csvData) {
     );
   }
   return specs;
+}
+
+// { typeLower: "x86" | "ARM" } for the Current Instance Types the catalogue knows. A
+// fresh selector per provider, so an ordinary run's shared selectors gain no region a
+// fuzzy region match could then pick from. A provider this page cannot load is left
+// out, and its rows read as not resolved.
+async function buildSourceArchitectures(csvData) {
+  const needed = new Map();
+  for (const row of csvData || []) {
+    const type = String((row && row["Current Instance Type"]) || "").trim();
+    const provider = type ? inferInstanceTypeProvider(type) : "";
+    if (!provider) continue;
+    if (!needed.has(provider)) needed.set(provider, new Set());
+    needed.get(provider).add(type);
+  }
+
+  const found = [];
+  for (const [provider, types] of needed) {
+    try {
+      const selector = InstanceSelectorFactory.createSelector(provider);
+      await selector.initialize(
+        [],
+        [InstanceSelectorFactory.getProviderDefaultRegion(provider)],
+      );
+      for (const type of types) {
+        const architecture =
+          selector.getSpecsForInstanceType(type)?.architecture;
+        if (architecture) found.push([type.toLowerCase(), architecture]);
+      }
+    } catch (e) {
+      console.warn(`[Architecture] could not load ${provider} data:`, e);
+    }
+  }
+  return Object.fromEntries(found);
 }
 
 async function collectRegionDataForWorker(providers, rows) {

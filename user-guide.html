@@ -250,6 +250,7 @@
               >Optional Columns (ENV, OS, Workload, Compliance, Min Gen)</a
             >
             <a href="#current-instance-col">Current Instance Type (optional)</a>
+            <a href="#cpu-architecture-col">CPU Architecture (optional)</a>
             <a href="#sample-csv">Sample CSV Structure</a>
             <a href="#data-tips">Data Collection Tips</a>
           </div>
@@ -901,6 +902,19 @@
           today. The exception is cloud-to-cloud mode, where a row that omits
           CPU Count and Memory (GB) is sized from its Current Instance Type
           instead.
+        </p>
+      </div>
+
+      <div id="cpu-architecture-col">
+        <h3>🧩 CPU Architecture (optional)</h3>
+        <p>
+          A <span class="col-pill">CPU Architecture</span> column says what each
+          source machine runs: <code>x86</code> (also <code>x86_64</code>,
+          <code>x64</code>, <code>amd64</code>) or <code>ARM</code> (also
+          <code>arm64</code>, <code>aarch64</code>). It changes no
+          recommendation. Each pick gets an architecture cell saying whether it
+          matches. Without the column, the answer comes from a Current Instance
+          Type the catalogue knows; otherwise it reads <code>Unknown</code>.
         </p>
       </div>
 
@@ -1861,6 +1875,22 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               different; blank when none qualifies
             </td>
             <td>m6a.xlarge (4/16)</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="col-pill col-pill-new"
+                >AWS Like-to-Like Architecture</span
+              >
+              <span class="col-pill col-pill-new"
+                >AWS Optimized Architecture</span
+              >
+            </td>
+            <td>
+              Whether the pick's CPU architecture is the source's: the same,
+              different, or unknown with the reason. A match does not prove the
+              workload will run
+            </td>
+            <td>Unknown: source architecture not stated (pick is ARM)</td>
           </tr>
           <tr>
             <td><span class="col-pill col-pill-new">Sized On</span></td>

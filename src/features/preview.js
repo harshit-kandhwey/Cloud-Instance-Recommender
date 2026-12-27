@@ -270,6 +270,8 @@ function showResultsPreview(results) {
     const memCol = instCol.replace("Instance", "Memory (GiB)");
     if (allKeys.includes(vCpuCol)) displayCols.push(vCpuCol);
     if (allKeys.includes(memCol)) displayCols.push(memCol);
+    const archCol = instCol.replace("Instance", "Architecture");
+    if (allKeys.includes(archCol)) displayCols.push(archCol);
   });
   // Alternative-strategy columns (Top-N alternatives), grouped per provider.
   // Present only on runs that produced them; users can hide them like any column.
