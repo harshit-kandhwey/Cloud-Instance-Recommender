@@ -240,6 +240,9 @@ Cloud-Instance-Recommender/
 │   │   ├── data-diff.js                       # Old vs new data, as a refresh-PR report
 │   │   ├── recommendation-diff.js             # Recommendation flips across the golden scenarios
 │   │   └── split-data.js                      # Monolith to manifest + per-region files
+│   ├── pages/
+│   │   ├── page-modules.js                    # Which modules the pages load, in order (add one here)
+│   │   └── sync-page-modules.js               # Writes that list into the pages and both workers
 │   ├── testing/
 │   │   ├── build-coverage-inventory.js        # npm run coverage:check gate
 │   │   ├── make-template.js                   # Builds the validated Excel template (dropdowns); zero-dep

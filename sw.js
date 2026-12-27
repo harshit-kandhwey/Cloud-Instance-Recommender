@@ -32,33 +32,23 @@ const CACHE = "cir-cache-v12";
 // Kept small and stable — anything missed here is still runtime-cached on first
 // online visit. cache.add is per-file so one bad path can't abort the precache.
 //
-// PRECACHE_SCRIPTS is the union of every <script src="src/...">  multicloud.html
-// loads (every provider + every shared module) plus portfolio.js (only
-// app-portfolio.html loads it) — a superset of what ANY tool page needs, so a
-// genuinely first-ever offline navigation (before any online visit populated
-// the runtime cache) still has a full application runtime to run, not just a
-// cached page shell with nothing to execute. Confirmed a superset via a
-// one-off script-tag diff against aws/azure/gcp/app-portfolio/index/user-guide;
-// re-check if a new page or module is added.
+// PRECACHE_SCRIPTS holds every module any page loads, so a first-ever offline
+// navigation (before any online visit filled the runtime cache) has a full
+// application to run, not just a cached page shell.
 const PRECACHE_SCRIPTS = [
+  // page-modules:start (generated; edit scripts/pages/page-modules.js)
   "src/shared/storage-keys.js",
   "src/shared/theme-init.js",
   "src/shared/provider-init.js",
   "src/ui/multicloud-page.js",
+  "src/providers/aws/aws-data.js",
   "src/core/rules/rule-engine.js",
   "src/core/rules/user-rules.js",
   "src/core/rules/sizing-policy.js",
   "src/core/engine/base-instance-selector.js",
-  "src/providers/aws/aws-data.js",
-  "src/providers/azure/azure-data.js",
-  "src/providers/gcp/gcp-data.js",
   "src/providers/aws/aws-instance-selector.js",
-  "src/providers/azure/azure-instance-selector.js",
-  "src/providers/gcp/gcp-instance-selector.js",
-  "src/providers/aws/aws-specific.js",
-  "src/providers/azure/azure-specific.js",
-  "src/providers/gcp/gcp-specific.js",
   "src/core/engine/instance-selector-factory.js",
+  "src/providers/aws/aws-specific.js",
   "src/shared/app-core.js",
   "src/ui/ui-shell.js",
   "src/features/ingest.js",
@@ -76,7 +66,14 @@ const PRECACHE_SCRIPTS = [
   "src/features/fleet-snapshots.js",
   "src/ui/storage-manager-ui.js",
   "src/shared/page-actions.js",
+  "src/providers/azure/azure-data.js",
+  "src/providers/azure/azure-instance-selector.js",
+  "src/providers/azure/azure-specific.js",
+  "src/providers/gcp/gcp-data.js",
+  "src/providers/gcp/gcp-instance-selector.js",
+  "src/providers/gcp/gcp-specific.js",
   "src/features/portfolio.js",
+  // page-modules:end
 ];
 
 const PRECACHE = [

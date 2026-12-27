@@ -34,6 +34,8 @@ npm run typecheck
 
 The module map, load order, worker protocol and stored-data schema are in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
+**Adding a module:** add its path to `scripts/pages/page-modules.js` and run `node scripts/pages/sync-page-modules.js`. The script tags, the service worker precache and the recommendation worker's imports are generated from that list.
+
 ```
 ├── index.html              # Landing page
 ├── aws.html                # AWS recommender
@@ -79,6 +81,9 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 │   │   ├── data-diff.js                       # Old vs new data, as a refresh-PR report
 │   │   ├── recommendation-diff.js             # Recommendation flips across the golden scenarios
 │   │   └── split-data.js                      # Monolith to manifest + per-region files
+│   ├── pages/
+│   │   ├── page-modules.js                    # Which modules the pages load, in order (add one here)
+│   │   └── sync-page-modules.js               # Writes that list into the pages and both workers
 │   ├── testing/
 │   │   ├── build-coverage-inventory.js        # npm run coverage:check gate
 │   │   ├── make-template.js                   # Builds the validated Excel template (dropdowns); zero-dep

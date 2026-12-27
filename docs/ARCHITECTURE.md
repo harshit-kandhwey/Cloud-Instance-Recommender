@@ -38,6 +38,8 @@ Provider-independent modules live under `src/` and are loaded by every tool page
 
 ## Load order
 
+The module lists are declared once, in `scripts/pages/page-modules.js`. `node scripts/pages/sync-page-modules.js` writes them into the marked `page-modules` blocks of the four tool pages, `sw.js` and the recommendation worker; the output is committed, so serving the site still needs no build step. To add a module, add its path to `ENGINE` (a selector or the worker needs it) or `APP`, then run the tool. Do not edit inside the markers: `page-modules-test` fails on any drift, and on a module tag written outside them.
+
 Scripts run in the order the page lists them. Most are deferred; `src/shared/storage-keys.js`, `theme-init.js`, `provider-init.js` and `multicloud-page.js` are blocking head scripts, because they must run before the deferred modules (the theme before first paint, the keys before any module reads one, and the multicloud getters before the modules that would overwrite them). Two rules follow:
 
 - `src/shared/storage-keys.js` loads before any module that reads a key at top level. `user-rules.js`, `presets.js`, `app-core.js`, `ui-shell.js`, `downloads.js`, `ingest.js`, and `manual-entry.js` all read `STORAGE_KEYS` when they load.
@@ -47,7 +49,7 @@ Scripts run in the order the page lists them. Most are deferred; `src/shared/sto
 
 ## The recommendation worker
 
-`src/core/engine/recommendation-worker.js` runs generation off the main thread. It imports the rule and selector modules with `importScripts`, so its list must match the dependencies of those modules: it loads `storage-keys.js` first, because `user-rules.js` reads the registry at load time.
+`src/core/engine/recommendation-worker.js` runs generation off the main thread. It imports the rule and selector modules with `importScripts` (the generated `ENGINE` list above): it loads `storage-keys.js` first, because `user-rules.js` reads the registry at load time.
 
 Messages from the page:
 

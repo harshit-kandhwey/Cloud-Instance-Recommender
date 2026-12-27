@@ -38,29 +38,20 @@
     <link rel="stylesheet" href="styles/theme.css" />
     <link rel="stylesheet" href="styles/style.css" />
     <link rel="stylesheet" href="styles/inline-utilities.css" />
-    <!-- JavaScript Files in Correct Order -->
-
+    <!-- page-modules:start (generated; edit scripts/pages/page-modules.js) -->
     <script defer src="src/core/rules/rule-engine.js"></script>
     <script defer src="src/core/rules/user-rules.js"></script>
     <script defer src="src/core/rules/sizing-policy.js"></script>
     <script defer src="src/core/engine/base-instance-selector.js"></script>
-
-    <!-- 2. PROVIDER DATA FILES (Instance data and configurations) -->
     <script defer src="src/providers/aws/aws-data.js"></script>
     <script defer src="src/providers/azure/azure-data.js"></script>
     <script defer src="src/providers/gcp/gcp-data.js"></script>
-
-    <!-- 3. PROVIDER SELECTOR FILES (Provider-specific logic) -->
     <script defer src="src/providers/aws/aws-instance-selector.js"></script>
     <script defer src="src/providers/azure/azure-instance-selector.js"></script>
     <script defer src="src/providers/gcp/gcp-instance-selector.js"></script>
-
-    <!-- 4. PROVIDER-SPECIFIC UI FILES (UI controls and filtering) -->
     <script defer src="src/providers/aws/aws-specific.js"></script>
     <script defer src="src/providers/azure/azure-specific.js"></script>
     <script defer src="src/providers/gcp/gcp-specific.js"></script>
-
-    <!-- 5. MAIN SCRIPT LAST (Orchestrates everything) -->
     <script defer src="src/core/engine/instance-selector-factory.js"></script>
     <script defer src="src/shared/app-core.js"></script>
     <script defer src="src/ui/ui-shell.js"></script>
@@ -79,6 +70,7 @@
     <script defer src="src/features/fleet-snapshots.js"></script>
     <script defer src="src/ui/storage-manager-ui.js"></script>
     <script defer src="src/shared/page-actions.js"></script>
+    <!-- page-modules:end -->
   </head>
 
   <body>

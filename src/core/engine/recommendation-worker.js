@@ -14,9 +14,9 @@ self.window = self;
 
 // importScripts paths are relative to THIS file's own location (a worker
 // import, unlike a page <script> tag, resolves against the worker's URL, not
-// the page's) — kept in sync by hand with wherever core/rules and
-// providers/* actually live after the 3.16-tail js/ -> src/ move.
+// the page's).
 importScripts(
+  // page-modules:start (generated; edit scripts/pages/page-modules.js)
   "../../shared/storage-keys.js",
   "../rules/rule-engine.js",
   "../rules/user-rules.js",
@@ -26,6 +26,7 @@ importScripts(
   "../../providers/azure/azure-instance-selector.js",
   "../../providers/gcp/gcp-instance-selector.js",
   "instance-selector-factory.js",
+  // page-modules:end
 );
 
 self.onmessage = async function (event) {

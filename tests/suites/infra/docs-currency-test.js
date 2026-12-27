@@ -92,10 +92,10 @@ const section = (rel, heading) => {
 const arrowChain = (text) =>
   expandBraces((text.match(/`[\w{},.-]+`(?:\s*→\s*`[\w{},.-]+`)+/) || [""])[0]);
 
-// scripts/'s three sibling subdirectories, each checked as its own block —
-// none of the three is an implicit default the way tools/'s direct children
+// scripts/'s sibling subdirectories, each checked as its own block —
+// none of them is an implicit default the way tools/'s direct children
 // were under flat tools/, so there is no single combined "shipped" list anymore.
-const SCRIPT_DIRS = ["data", "testing", "lib"];
+const SCRIPT_DIRS = ["data", "pages", "testing", "lib"];
 const shippedByDir = Object.fromEntries(
   SCRIPT_DIRS.map((d) => [
     d,

@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.1 | _this commit_ | 2026-12-28 | **Name the engine's internal objects.** Candidate machine, recommendation, sizing policy and validation result are now classes, as a base for the 4.x policy and explanation features. Recommendations and exports are unchanged. |
+| 4.0.2 | _this commit_ | 2026-12-28 | **One module list for the four tool pages.** The pages' script tags, the offline precache and the recommendation worker's imports are now generated from one list, so a new module is added in one place and a test fails if any copy differs. The pages load the same scripts in the same order as before. |
+| 4.0.1 | `ab6f811` | 2026-12-28 | **Name the engine's internal objects.** Candidate machine, recommendation, sizing policy and validation result are now classes, as a base for the 4.x policy and explanation features. Recommendations and exports are unchanged. |
 | 4.0.0 | `404f922` | 2026-12-28 | **Open the 4.0 line.** Branch cut off `main` at `606263b`. The roadmap now lists what is left as eight releases, 4.0 to 4.7, one per phase. Documentation only. |
 
 ### 3.27 — Closing 3.x (2026-12-27 → 2026-12-28)

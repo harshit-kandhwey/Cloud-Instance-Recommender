@@ -11,18 +11,14 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
+const { engineScripts } = require("../../scripts/pages/page-modules.js");
+
 const REPO = path.resolve(__dirname, "..", "..");
 
+// The engine comes from the pages' own manifest; the UI modules are the subset
+// the suites drive.
 const APP_SCRIPTS = [
-  "src/shared/storage-keys.js",
-  "src/core/rules/rule-engine.js",
-  "src/core/rules/user-rules.js",
-  "src/core/rules/sizing-policy.js",
-  "src/core/engine/base-instance-selector.js",
-  "src/providers/aws/aws-instance-selector.js",
-  "src/providers/azure/azure-instance-selector.js",
-  "src/providers/gcp/gcp-instance-selector.js",
-  "src/core/engine/instance-selector-factory.js",
+  ...engineScripts(),
   "src/shared/app-core.js",
   "src/ui/ui-shell.js",
   "src/features/ingest.js",
