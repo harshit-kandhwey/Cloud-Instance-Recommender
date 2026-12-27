@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.10 | _this commit_ | 2026-12-28 | **Size SQL Server workloads as databases in the policy.** `sql`, `mssql`, `sqlserver` and `sql server` got no minimum statistic, unlike `database`. They now follow it unless given their own in the policy editor, so a policy run can recommend a larger size for them than before. |
+| 4.0.11 | _this commit_ | 2026-12-28 | **Keep fleet snapshots in the browser's database.** Saved snapshots are copied from local storage, read back and compared before the old copy is removed; any that cannot be copied stay where they are and stay listed. A browser without a database keeps using local storage, a database that cannot be read says so, and clearing app data clears it too. |
+| 4.0.10 | `df5b2f3` | 2026-12-28 | **Size SQL Server workloads as databases in the policy.** `sql`, `mssql`, `sqlserver` and `sql server` got no minimum statistic, unlike `database`. They now follow it unless given their own in the policy editor, so a policy run can recommend a larger size for them than before. |
 | 4.0.9 | `308adba` | 2026-12-28 | **Add a sizing policy editor.** Each tool page has a collapsed Sizing Policy section to edit which statistic each Criticality, Workload and ENV selects, the memory cap and the veto thresholds, saved per page, with a two-step reset. |
 | 4.0.8 | `2ad258d` | 2026-12-28 | **Say whether a pick matches the source machine's CPU architecture.** A new optional CPU Architecture column, or a recognised Current Instance Type, states the source; anything not stated reads Unknown. No recommendation changed. |
 | 4.0.7 | `f165a16` | 2026-12-28 | **Link to the providers' pricing calculators.** Each tool page has a link beside the downloads, all three on Multi-Cloud. The link carries nothing from the inventory. |

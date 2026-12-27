@@ -110,47 +110,52 @@ const withPolicy = (change) =>
     ctx.localStorage = fakeLocalStorage();
     ctx.__used = used;
     ctx.__avg = avg;
-    run(
+    await run(
       "FleetSnapshots.save(FleetSnapshots.build({ name: 'used', rows: __used, sizingPolicy: __used.sizingPolicy }).entry)",
     );
-    run(
+    await run(
       "FleetSnapshots.save(FleetSnapshots.build({ name: 'avg', rows: __avg, sizingPolicy: __avg.sizingPolicy }).entry)",
     );
-    run(
+    await run(
       "FleetSnapshots.save(FleetSnapshots.build({ name: 'old', rows: __avg }).entry)",
     );
+    ctx.__listed = (await run("FleetSnapshots.list()")).entries;
     check(
       "a snapshot stores the policy, null, or nothing",
       json(
-        "FleetSnapshots.list().map((e) => 'sizingPolicy' in e ? e.sizingPolicy && e.sizingPolicy.criticality.critical : 'absent')",
+        "__listed.map((e) => 'sizingPolicy' in e ? e.sizingPolicy && e.sizingPolicy.criticality.critical : 'absent')",
       ) === '["p95",null,"absent"]',
-      json("FleetSnapshots.list().map((e) => e.sizingPolicy)"),
+      json("__listed.map((e) => e.sizingPolicy)"),
     );
     check(
       "the list words the three states",
-      json("FleetSnapshots.list().map(snapshotPolicyLabel)") ===
+      json("__listed.map(snapshotPolicyLabel)") ===
         '["recorded","not used","not recorded"]',
     );
     run(`
-      var __file = (name) => FleetSnapshots.exportEntry(
-        FleetSnapshots.list().find((e) => e.name === name).id).text;
-      var __reimport = (name) => FleetSnapshots.importText(__file(name), { name: name + " again" }).entry;
+      var __file = async (name) => (await FleetSnapshots.exportEntry(
+        (await FleetSnapshots.list()).entries.find((e) => e.name === name).id)).text;
+      var __reimport = async (name) =>
+        (await FleetSnapshots.importText(await __file(name), { name: name + " again" })).entry;
     `);
+    const usedFile = await run("__file('used')");
+    ctx.__usedFile = usedFile;
     check(
       "a file round trip keeps the policy",
-      run("__reimport('used').sizingPolicy.criticality.critical") === "p95",
+      (await run("__reimport('used')")).sizingPolicy.criticality.critical ===
+        "p95",
     );
     check(
       "a file round trip keeps not used",
-      run("__reimport('avg').sizingPolicy") === null,
+      (await run("__reimport('avg')")).sizingPolicy === null,
     );
     check(
       "a file without a record stays without one",
-      run("'sizingPolicy' in __reimport('old')") === false,
+      !("sizingPolicy" in (await run("__reimport('old')"))),
     );
     const tampered = (value) =>
       run(
-        `FleetSnapshots.parseImport(JSON.stringify({ ...JSON.parse(__file('used')), sizingPolicy: ${value} })).reason`,
+        `FleetSnapshots.parseImport(JSON.stringify({ ...JSON.parse(__usedFile), sizingPolicy: ${value} })).reason`,
       );
     check(
       "a partial policy in a file is refused",

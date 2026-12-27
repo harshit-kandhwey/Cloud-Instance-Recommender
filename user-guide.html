@@ -496,12 +496,13 @@
               </td>
             </tr>
             <tr>
-              <td>Local storage</td>
+              <td>Browser storage</td>
               <td>
                 Used for what you set or ask for: preferences, saved column
-                mappings, filter presets, custom rules, manual VMs and, if you
-                save them, fleet snapshots, which include the columns you
-                uploaded. The uploaded file itself is never stored
+                mappings, filter presets, custom rules, manual VMs (in local
+                storage) and, if you save them, fleet snapshots (in IndexedDB),
+                which include the columns you uploaded. The uploaded file itself
+                is never stored
               </td>
             </tr>
           </tbody>
@@ -2778,10 +2779,26 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           policy differs.
         </p>
         <p>
-          Your browser sets how much it will store for this site, usually about
-          5 MB. If that is full, a save is refused with a message, and nothing
-          already stored is lost. Delete a snapshot or clear some data, then try
-          again.
+          Snapshots are kept in your browser's database (IndexedDB). Snapshots
+          saved by an earlier version were kept in local storage; the first time
+          a tool page lists them they are copied to the database, read back and
+          compared, and only then removed from local storage. Any that cannot be
+          copied stay where they are, are still listed, and the panel says so.
+          If the browser has no database, snapshots stay in local storage and
+          the panel says so. If the database cannot be read, the panel says
+          <em>Storage unavailable</em>: your snapshots have not been deleted.
+          Reload the page, and close other tabs of this tool if it persists.
+        </p>
+        <p>
+          The table of stored keys does not yet measure the database.
+          <strong>Clear</strong> on the fleet snapshots row, or
+          <strong>Clear all app data</strong>, removes the snapshots in it too,
+          and says if it could not.
+        </p>
+        <p>
+          Your browser sets how much it will store for this site. If there is no
+          room, a save is refused with a message, and nothing already stored is
+          lost. Delete a snapshot or clear some data, then try again.
         </p>
       </div>
 

@@ -305,7 +305,7 @@ Cloud-Instance-Recommender/
     │   ├── xlsx-export.js                  # Styled results .xlsx export
     │   ├── downloads.js                    # CSV exports, bulk template, portfolio handoff
     │   ├── fleet-snapshots.js              # Named, versioned snapshots of a run's per-VM results; export/import as a file
-    │   ├── snapshot-db.js                  # IndexedDB adapter for snapshots; not yet loaded by any page
+    │   ├── snapshot-db.js                  # Where snapshots are kept: the browser's IndexedDB database
     │   ├── scenario-compare.js             # Pin + diff two generation runs
     │   ├── manual-entry.js                 # Form-based VM entry
     │   └── presets.js                      # Filter presets (save/apply, localStorage)
@@ -500,7 +500,7 @@ const results = await getInstanceRecommendationWithSelector(
 - **Client-Side Only** — All processing runs in your browser
 - **No Data Transmission** — CSV files never leave your machine
 - **No Authentication** — No login, fully anonymous
-- **Local Storage** — Only what you set or ask for is stored locally: preferences and usage statistics, theme choice, confirmed column mappings, saved filter presets, custom rules, sizing policy and manual VM entries. Fleet snapshots you save and the copy of your last results that the App Portfolio page reads (removed the next time that page is opened after it is a day old) also hold the columns you uploaded. The uploaded CSV/xlsx file itself is never stored
+- **Local Storage** — Only what you set or ask for is stored in the browser: preferences and usage statistics, theme choice, confirmed column mappings, saved filter presets, custom rules, sizing policy and manual VM entries (in local storage). Fleet snapshots you save (in IndexedDB; in local storage where the browser has no database) and the copy of your last results that the App Portfolio page reads (removed the next time that page is opened after it is a day old) also hold the columns you uploaded. The uploaded CSV/xlsx file itself is never stored
 - **Offline Cache** — The service worker caches the app's own static files (pages, scripts, instance data) for offline use; your uploads and results are never cached
 
 ---

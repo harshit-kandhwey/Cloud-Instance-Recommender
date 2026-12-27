@@ -7,6 +7,9 @@
 // so copying rows cannot carry it, and nothing here reads that array property
 // (CLAUDE rule 7). Entries are versioned: an unknown version is ignored on read,
 // not migrated (CLAUDE rule 6), and left in storage untouched by a save or delete.
+// Entries are kept in the database (snapshot-db.js), or under the localStorage key
+// where the browser has none. Entries found under the key are moved across, and the
+// key is removed only when every one of them has been read back identical.
 // A snapshot file is read back through the same build and save as a captured
 // run, after the checks in parseImport: nothing reaches storage by another route.
 const FleetSnapshots = (() => {
@@ -21,20 +24,18 @@ const FleetSnapshots = (() => {
     }
   }
 
-  function parseStored(raw) {
+  // null: the text is there but is not a list, so nothing about it may be assumed.
+  function asList(raw) {
     if (raw === null) return [];
-    let parsed;
     try {
-      parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : null;
     } catch {
-      return [];
+      return null;
     }
-    return Array.isArray(parsed) ? parsed : [];
   }
 
-  function readStored() {
-    return parseStored(readRaw());
-  }
+  const parseStored = (raw) => asList(raw) || [];
 
   const isCurrent = (e) =>
     e !== null &&
@@ -52,10 +53,6 @@ const FleetSnapshots = (() => {
     e.v !== undefined &&
     e.v !== SCHEMA_VERSION;
 
-  function readEntries() {
-    return readStored().filter(isCurrent);
-  }
-
   // What a write keeps: the readable entries and the other-version ones, in stored order.
   // Anything else is malformed and is dropped.
   function keptEntries(stored) {
@@ -68,7 +65,7 @@ const FleetSnapshots = (() => {
   function writeFrom(build) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const raw = readRaw();
-      const built = build(parseStored(raw));
+      const built = build(asList(raw));
       if (!built.ok) return built;
       if (readRaw() !== raw) continue;
       const result = AppStorage.write(
@@ -111,23 +108,205 @@ const FleetSnapshots = (() => {
     return { ok: true, entry };
   }
 
-  function list() {
-    return readEntries();
+  // ── Where snapshots live ───────────────────────────────────────────────
+  const LOCK_NAME = "cir-fleet-snapshots";
+  let queue = Promise.resolve();
+
+  // One storage operation at a time, across tabs where the browser has Web Locks, so
+  // a move cannot copy an entry back after a delete or a clear.
+  function exclusive(work) {
+    const locks =
+      typeof navigator === "undefined" ? undefined : navigator.locks;
+    const done = queue.then(() =>
+      locks ? locks.request(LOCK_NAME, work) : work(),
+    );
+    queue = done.then(
+      () => {},
+      () => {},
+    );
+    return done;
   }
 
-  function save(entry) {
-    return writeFrom((stored) =>
-      stored.filter(isCurrent).some((e) => e.name === entry.name)
-        ? { ok: false, reason: "duplicate" }
-        : { ok: true, list: [...keptEntries(stored), entry] },
+  const guarded = (work, onThrow = {}) =>
+    exclusive(work).catch(() => ({ ok: false, reason: "failed", ...onThrow }));
+
+  function usesDatabase() {
+    try {
+      return typeof indexedDB !== "undefined" && indexedDB !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  // What the localStorage key holds: the readable entries, and how much else is there.
+  function readLocal() {
+    let raw;
+    try {
+      raw = localStorage.getItem(STORAGE_KEYS.fleetSnapshots);
+    } catch {
+      return { failed: true, entries: [], unread: 0 };
+    }
+    const stored = asList(raw);
+    if (stored === null) return { failed: false, entries: [], unread: 1 };
+    const entries = stored.filter(isCurrent);
+    return { failed: false, entries, unread: stored.length - entries.length };
+  }
+
+  function sameData(a, b) {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    if (typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return (
+      keys.length === Object.keys(b).length &&
+      keys.every(
+        (k) =>
+          Object.prototype.hasOwnProperty.call(b, k) && sameData(a[k], b[k]),
+      )
     );
   }
 
-  function remove(id) {
-    return writeFrom((stored) => ({
+  // True only once the database has handed back exactly this entry. An identical one
+  // already there is an interrupted move's work and counts as done.
+  async function isCopied(entry) {
+    if (!isCurrent(entry)) return false;
+    let found = await SnapshotDB.get(entry.id);
+    if (!found.ok) {
+      if (found.reason !== "missing") return false;
+      if (!(await SnapshotDB.save(entry)).ok) return false;
+      found = await SnapshotDB.get(entry.id);
+    }
+    return found.ok && sameData(found.entry, entry);
+  }
+
+  async function move() {
+    const raw = readRaw();
+    const stored = raw === null ? null : asList(raw);
+    if (stored === null) return;
+    let all = true;
+    for (const entry of stored) {
+      if (!(await isCopied(entry))) all = false;
+    }
+    // Text that changed meanwhile holds something that was not checked.
+    if (all && readRaw() === raw) AppStorage.clear("fleetSnapshots");
+  }
+
+  async function collect() {
+    if (!usesDatabase()) {
+      const { failed, entries, unread } = readLocal();
+      return failed
+        ? { ok: false, reason: "unreadable", entries, unread }
+        : { ok: true, store: "local", entries, unread, kept: 0 };
+    }
+    let listed = await SnapshotDB.list();
+    if (listed.ok && readRaw() !== null) {
+      await move();
+      listed = await SnapshotDB.list();
+    }
+    const { entries, unread } = readLocal();
+    if (!listed.ok) {
+      return { ok: false, reason: listed.reason, entries, unread };
+    }
+    // What the move could not confirm stays under the key and stays on show.
+    const kept = entries.filter(
+      (e) => !listed.entries.some((d) => sameData(d, e)),
+    );
+    return {
       ok: true,
-      list: keptEntries(stored).filter((e) => !(isCurrent(e) && e.id === id)),
-    }));
+      store: "database",
+      entries: [...listed.entries, ...kept],
+      unread,
+      kept: kept.length,
+    };
+  }
+
+  /**
+   * A failed result still carries whatever localStorage holds, which is not the
+   * whole list, so an empty one does not mean there are no snapshots.
+   * @returns {Promise<any>}
+   */
+  function list() {
+    return guarded(collect, { entries: [], unread: 0 });
+  }
+
+  function saveLocal(entry) {
+    return writeFrom((stored) => {
+      // Text that is not a list may be damaged snapshots: it is not written over.
+      if (stored === null) return { ok: false, reason: "unreadable" };
+      return stored.filter(isCurrent).some((e) => e.name === entry.name)
+        ? { ok: false, reason: "duplicate" }
+        : { ok: true, list: [...keptEntries(stored), entry] };
+    });
+  }
+
+  /** @returns {Promise<any>} */
+  function save(entry) {
+    // Copied before the first await.
+    const copy = JSON.parse(JSON.stringify(entry));
+    return guarded(async () => {
+      if (!usesDatabase()) return saveLocal(copy);
+      const held = await collect();
+      if (held.entries.some((e) => e.name === copy.name)) {
+        return { ok: false, reason: "duplicate" };
+      }
+      const saved = held.ok ? await SnapshotDB.save(copy) : held;
+      if (saved.ok) return { ok: true };
+      // Only a database that cannot be opened sends a save to localStorage; the next
+      // move brings it across.
+      if (saved.reason !== "unavailable") {
+        return { ok: false, reason: saved.reason };
+      }
+      const local = saveLocal(copy);
+      return local.ok ? { ok: true, fallback: true } : local;
+    });
+  }
+
+  // Rewrites the key only when it holds a matching entry.
+  function removeLocal(id, matches) {
+    const hit = (e) => isCurrent(e) && e.id === id && matches(e);
+    // Everything but the match is written back, unreadable elements included.
+    const written = writeFrom((stored) =>
+      stored !== null && stored.some(hit)
+        ? { ok: true, list: stored.filter((e) => !hit(e)) }
+        : { ok: false, reason: "absent" },
+    );
+    return written.reason === "absent" ? { ok: true } : written;
+  }
+
+  /** @returns {Promise<any>} */
+  function remove(id) {
+    return guarded(async () => {
+      const any = () => true;
+      if (!usesDatabase()) return removeLocal(id, any);
+      const found = await SnapshotDB.get(id);
+      if (found.ok) {
+        // The key's copy goes first, or the next move would bring the entry back. A
+        // different entry under the same id stays: one press deletes one snapshot.
+        const local = removeLocal(id, (e) => sameData(e, found.entry));
+        if (!local.ok) return local;
+        const removed = await SnapshotDB.remove(id);
+        return removed.ok ? { ok: true } : removed;
+      }
+      if (parseStored(readRaw()).some((e) => isCurrent(e) && e.id === id)) {
+        return removeLocal(id, any);
+      }
+      return found.reason === "missing" ? { ok: true } : found;
+    });
+  }
+
+  /**
+   * Clears the database and hands the outcome to the caller, which clears the
+   * localStorage keys in the same turn so no move can run in between.
+   * @param {(databaseCleared: boolean) => void} clearLocal
+   * @returns {Promise<any>}
+   */
+  function clear(clearLocal) {
+    return exclusive(async () => {
+      const cleared = usesDatabase() ? await SnapshotDB.clear() : { ok: true };
+      clearLocal(cleared.ok);
+      return cleared;
+    });
   }
 
   // Same fleet means the same VM names. Below this share of the larger side, the two
@@ -179,11 +358,14 @@ const FleetSnapshots = (() => {
    * The text and file name for one stored snapshot. The id is not exported: an import
    * is a new snapshot and gets its own.
    * @param {string} id
-   * @returns {{ ok: true, text: string, filename: string } | { ok: false, reason: string }}
+   * @returns {Promise<any>}
    */
-  function exportEntry(id) {
-    const entry = readEntries().find((e) => e.id === id);
-    if (!entry) return { ok: false, reason: "missing" };
+  async function exportEntry(id) {
+    const held = await list();
+    const entry = held.entries.find((e) => e.id === id);
+    if (!entry) {
+      return { ok: false, reason: held.ok ? "missing" : "unavailable" };
+    }
     const text = JSON.stringify({
       format: FILE_FORMAT,
       v: SCHEMA_VERSION,
@@ -313,8 +495,8 @@ const FleetSnapshots = (() => {
 
   // The first free "name (2)", "name (3)", ... within the name length limit.
   /** @param {string} name */
-  function suggestName(name) {
-    const taken = new Set(readEntries().map((e) => e.name));
+  async function suggestName(name) {
+    const taken = new Set((await list()).entries.map((e) => e.name));
     for (let n = 2; n < 1000; n++) {
       const suffix = ` (${n})`;
       const candidate =
@@ -330,9 +512,9 @@ const FleetSnapshots = (() => {
    * rename; it is never an overwrite.
    * @param {string} text
    * @param {{ name?: string }} [options] a rename chosen by the user
-   * @returns {{ ok: true, entry: any } | { ok: false, reason: string, name?: string, suggestion?: string }}
+   * @returns {Promise<any>} { ok, entry, fallback } or { ok: false, reason, name, suggestion }
    */
-  function importText(text, options = {}) {
+  async function importText(text, options = {}) {
     const parsed = parseImport(text);
     if (!parsed.ok) return parsed;
     const name =
@@ -346,18 +528,18 @@ const FleetSnapshots = (() => {
       takenAt: parsed.takenAt,
     });
     if (!built.ok) return built;
-    const saved = save(built.entry);
+    const saved = await save(built.entry);
     if (!saved.ok) {
       return saved.reason === "duplicate"
         ? {
             ok: false,
             reason: "duplicate",
             name: built.entry.name,
-            suggestion: suggestName(built.entry.name),
+            suggestion: await suggestName(built.entry.name),
           }
         : saved;
     }
-    return { ok: true, entry: built.entry };
+    return { ok: true, entry: built.entry, fallback: saved.fallback };
   }
 
   return Object.freeze({
@@ -368,9 +550,11 @@ const FleetSnapshots = (() => {
     isCurrent,
     normaliseName,
     build,
+    usesDatabase,
     list,
     save,
     remove,
+    clear,
     compareFleet,
     exportEntry,
     parseImport,

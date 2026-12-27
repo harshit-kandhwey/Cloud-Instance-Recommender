@@ -65,6 +65,7 @@ const PRECACHE_SCRIPTS = [
   "src/features/scenario-compare.js",
   "src/shared/storage-manager.js",
   "src/features/fleet-snapshots.js",
+  "src/features/snapshot-db.js",
   "src/ui/storage-manager-ui.js",
   "src/shared/page-actions.js",
   "src/providers/azure/azure-data.js",

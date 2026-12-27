@@ -5,10 +5,6 @@ const { test, expect } = require("@playwright/test");
 
 async function loadAdapter(page) {
   await page.goto("/aws.html");
-  // Injected only while no page lists the module itself.
-  if (await page.evaluate(() => typeof SnapshotDB === "undefined")) {
-    await page.addScriptTag({ url: "/src/features/snapshot-db.js" });
-  }
   await page.evaluate(() => {
     /** @type {any} */ (window).makeEntry = (name, id, extra) => ({
       ...FleetSnapshots.build({

@@ -89,7 +89,7 @@ Every key the app owns is listed in `src/shared/storage-keys.js` and nowhere els
 | `appMap` | `cloudInstanceRecommenderAppMap` | `ingest.js` | Application to workload assignments |
 | `columnMaps` | `cloudInstanceRecommenderColumnMaps` | `ingest.js` | Saved column mappings, versioned |
 | `filterPresets` | `cloudInstanceRecommenderFilterPresets` | `presets.js` | Named filter presets |
-| `fleetSnapshots` | `cloudInstanceRecommenderFleetSnapshots` | `fleet-snapshots.js` | Named snapshots of a run (below) |
+| `fleetSnapshots` | `cloudInstanceRecommenderFleetSnapshots` | `fleet-snapshots.js` | Named snapshots of a run, only where there is no database or a move is incomplete (below) |
 | `manualVMs` | `cloudInstanceRecommenderManualVMs` | `manual-entry.js` | VMs entered by hand |
 | `portfolioData` | `cloudInstanceRecommenderPortfolioData` | `app-core.js`, `downloads.js` | The portfolio copy of the last run; ignored and removed on read once its `generatedAt` is more than 24 hours old or unreadable (`portfolioCopyIsFresh`), or when the stored text is not valid JSON |
 | `sections` | `cloudInstanceRecommenderSections` | `ui-shell.js` | Which sections are collapsed |
@@ -110,7 +110,7 @@ The storage quota is set by the browser, typically about 5 MB per site. The app 
 
 ### Fleet snapshot, schema version 1
 
-`FleetSnapshots` (`src/features/fleet-snapshots.js`) stores one JSON array under the `fleetSnapshots` key. Each entry:
+`FleetSnapshots` (`src/features/fleet-snapshots.js`) owns the entries and decides where they are kept (see Snapshot database below); under the `fleetSnapshots` key they are one JSON array. Each entry:
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -133,9 +133,19 @@ Drift comparison (`FleetSnapshots.compareFleet`) treats two runs as the same est
 
 ### Snapshot database (IndexedDB)
 
-`SnapshotDB` (`src/features/snapshot-db.js`) stores the same version 1 entries in IndexedDB: database `cir-fleet-snapshots`, version 1, object store `snapshots` with generated keys (so entries list in save order), a unique index on `id` and an index on `name`. **No page loads it yet**, so snapshots are still kept under the `fleetSnapshots` key and this database is never created.
+`SnapshotDB` (`src/features/snapshot-db.js`) stores the same version 1 entries in IndexedDB: database `cir-fleet-snapshots`, version 1, object store `snapshots` with generated keys (so entries list in save order), a unique index on `id` and an index on `name`. The tool pages load it, and it is the store for snapshots; callers reach it only through `FleetSnapshots`, whose `list`, `save`, `remove`, `exportEntry`, `importText` and `clear` are asynchronous.
 
 `list`, `get`, `save`, `remove` and `clear` are asynchronous and never reject. Each resolves to `{ ok: true, ... }` or `{ ok: false, reason, detail }`, and a failed `list` carries no `entries`. The reasons are `unavailable` (no IndexedDB, a refused open, or one that does not answer within 10 seconds), `blocked`, `newer-version` (a later build wrote the database), `quota`, `invalid`, `duplicate`, `duplicate-id`, `missing` and `failed`. A write is reported only after its transaction commits, `save` never overwrites, and an entry of another version is left in place by `save` and `remove`.
+
+**One operation at a time.** `FleetSnapshots` queues every storage operation, and holds a Web Lock of the same name where the browser has them, so a move in one tab cannot copy an entry back after a delete or clear in another.
+
+**Moving old snapshots.** Before a list, any array under the key is moved: each element is read by id; a missing one is saved and read back; it counts only if what the database returns is identical to it. The key is removed only when every element counts and the stored text has not changed since it was read. Otherwise the whole key stays and the move is tried again on the next list. A refused element (another version, a name the adapter will not take, a name or id already held by a different entry, no room) and text that is not a list are therefore never removed. Elements that are readable but not in the database are listed after the database's own, and `remove` deletes the key's identical copy before the database's, so a move cannot bring a deleted snapshot back.
+
+**When the database is not there.** Without IndexedDB the key is used as before and the panel says so. If it exists but cannot be opened, the list is reported as failed (the panel says storage is unavailable and shows only what the key holds), and a save goes to the key, to be moved later. Any other database failure refuses the save with its reason. A failed list is never shown as "No snapshots saved".
+
+**Clearing.** The Browser Storage section's clear of the snapshot row, and of everything, calls `SnapshotDB.clear()` in the same queued step as the key removal and reports a failure. Clearing the snapshot row keeps the key when the database could not be cleared.
+
+An older build of the app reads only the key, so after a rollback the moved snapshots are still in the database but it does not list them.
 
 ## Sizing policy
 

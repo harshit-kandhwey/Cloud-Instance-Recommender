@@ -127,7 +127,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   ├── xlsx-export.js       # Styled results .xlsx export
     │   ├── downloads.js         # + App Portfolio handoff
     │   ├── fleet-snapshots.js   # Named, versioned snapshots of a run's per-VM results; export/import as a file
-    │   ├── snapshot-db.js       # IndexedDB adapter for snapshots; not yet loaded by any page
+    │   ├── snapshot-db.js       # IndexedDB adapter: where snapshots are kept
     │   ├── scenario-compare.js  # Pin + diff two generation runs
     │   ├── manual-entry.js
     │   └── presets.js           # Filter presets (save/apply, localStorage)

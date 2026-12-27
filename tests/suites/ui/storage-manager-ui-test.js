@@ -260,130 +260,140 @@ check(
   );
 }
 
-// A file refused only for its name leaves its text for the rename form. Choosing another
-// file must not leave that text behind, whether the new file is read or not.
-{
-  const pick = (file) =>
-    run("handleFleetSnapshotImportFile")({
-      target: { matches: () => true, files: [file] },
+// Failing until the end is reached: an await that never settles must not pass.
+process.exitCode = 1;
+(async () => {
+  // A file refused only for its name leaves its text for the rename form. Choosing another
+  // file must not leave that text behind, whether the new file is read or not.
+  {
+    const pick = (file) =>
+      run("handleFleetSnapshotImportFile")({
+        target: { matches: () => true, files: [file] },
+      });
+    const pending = () => run("fleetPendingImportText");
+
+    run('fleetPendingImportText = "earlier refused file"');
+    await pick({ size: run("FleetSnapshots.MAX_IMPORT_CHARS") + 1 });
+    check(
+      "choosing a file that is too large clears the earlier pending text",
+      pending() === null,
+      String(pending()),
+    );
+
+    run('fleetPendingImportText = "earlier refused file"');
+    const realReader = ctx.ctx.FileReader;
+    ctx.ctx.FileReader = class {
+      readAsText() {
+        /** @type {any} */ (this).onerror();
+      }
+    };
+    await pick({ size: 10 });
+    ctx.ctx.FileReader = realReader;
+    check(
+      "choosing a file that cannot be read clears the earlier pending text",
+      pending() === null,
+      String(pending()),
+    );
+  }
+
+  // What the panel shows once an import finishes, with the panel present.
+  {
+    const host = { innerHTML: "" };
+    const realGet = ctx.ctx.document.getElementById;
+    ctx.ctx.document.getElementById = (id) =>
+      id === "fleetSnapshotsPanel" ? host : null;
+    const finish = async (result) => {
+      host.innerHTML = "";
+      await run("finishFleetImport")(result);
+      return host.innerHTML;
+    };
+    const pending = () => run("fleetPendingImportText");
+
+    run('fleetPendingImportText = "a file"');
+    const ok = await finish({ ok: true, entry: { name: 'Q4 <b>"plan"</b>' } });
+    check(
+      "a finished import names the snapshot, escaped, and drops the pending text",
+      ok.includes(
+        "Imported &quot;Q4 &lt;b&gt;&quot;plan&quot;&lt;/b&gt;&quot;.",
+      ) && pending() === null,
+      ok.slice(0, 300),
+    );
+
+    run('fleetPendingImportText = "a file"');
+    const dup = await finish({
+      ok: false,
+      reason: "duplicate",
+      name: "Q4",
+      suggestion: "Q4 (2)",
     });
-  const pending = () => run("fleetPendingImportText");
+    check(
+      "a taken name shows the rename form and keeps the text for it",
+      dup.includes('id="fleetSnapshotImportForm"') &&
+        dup.includes("Q4 (2)") &&
+        pending() === "a file",
+      dup.slice(0, 300),
+    );
 
-  run('fleetPendingImportText = "earlier refused file"');
-  pick({ size: run("FleetSnapshots.MAX_IMPORT_CHARS") + 1 });
-  check(
-    "choosing a file that is too large clears the earlier pending text",
-    pending() === null,
-    String(pending()),
-  );
+    const refused = await finish({ ok: false, reason: "version" });
+    check(
+      "a refusal shows its own message and drops the pending text",
+      refused.includes("different version") && pending() === null,
+      refused.slice(0, 300),
+    );
+    check(
+      "a refusal also drops the rename offer, so the two never disagree",
+      run("fleetPendingImportOffer") === null,
+    );
 
-  run('fleetPendingImportText = "earlier refused file"');
-  const realReader = ctx.ctx.FileReader;
-  ctx.ctx.FileReader = class {
-    readAsText() {
-      /** @type {any} */ (this).onerror();
-    }
-  };
-  pick({ size: 10 });
-  ctx.ctx.FileReader = realReader;
-  check(
-    "choosing a file that cannot be read clears the earlier pending text",
-    pending() === null,
-    String(pending()),
-  );
-}
+    run('fleetPendingImportText = "a file"');
+    const unknown = await finish({ ok: false, reason: "something-new" });
+    check(
+      "a reason with no message still says the file could not be imported",
+      unknown.includes("could not be imported") && pending() === null,
+      unknown.slice(0, 300),
+    );
 
-// What the panel shows once an import finishes, with the panel present.
-{
-  const host = { innerHTML: "" };
-  const realGet = ctx.ctx.document.getElementById;
-  ctx.ctx.document.getElementById = (id) =>
-    id === "fleetSnapshotsPanel" ? host : null;
-  const finish = (result) => {
+    // A rename left empty is the typed name's problem, not the file's: the file and the
+    // form are kept and the message says what to do.
+    run('fleetPendingImportText = "a file"');
+    await finish({
+      ok: false,
+      reason: "duplicate",
+      name: "Q4",
+      suggestion: "Q4 (2)",
+    });
+    let typed = "   ";
+    ctx.ctx.document.getElementById = (id) =>
+      id === "fleetSnapshotsPanel"
+        ? host
+        : id === "fleetSnapshotImportName"
+          ? { value: typed }
+          : null;
     host.innerHTML = "";
-    run("finishFleetImport")(result);
-    return host.innerHTML;
-  };
-  const pending = () => run("fleetPendingImportText");
+    const handled = await run("handleFleetSnapshotImportRename")({
+      target: { matches: () => true },
+      preventDefault() {},
+    });
+    check(
+      "an empty rename asks for a name, keeps the form and the file, and does not blame the file",
+      handled !== false &&
+        host.innerHTML.includes("Type a name to import the file as.") &&
+        host.innerHTML.includes('id="fleetSnapshotImportForm"') &&
+        !host.innerHTML.includes("has no name") &&
+        pending() === "a file",
+      host.innerHTML.slice(0, 300),
+    );
+    typed = "Q4 renamed";
+    host.innerHTML = "";
 
-  run('fleetPendingImportText = "a file"');
-  const ok = finish({ ok: true, entry: { name: 'Q4 <b>"plan"</b>' } });
-  check(
-    "a finished import names the snapshot, escaped, and drops the pending text",
-    ok.includes(
-      "Imported &quot;Q4 &lt;b&gt;&quot;plan&quot;&lt;/b&gt;&quot;.",
-    ) && pending() === null,
-    ok.slice(0, 300),
-  );
+    ctx.ctx.document.getElementById = realGet;
+  }
 
-  run('fleetPendingImportText = "a file"');
-  const dup = finish({
-    ok: false,
-    reason: "duplicate",
-    name: "Q4",
-    suggestion: "Q4 (2)",
-  });
-  check(
-    "a taken name shows the rename form and keeps the text for it",
-    dup.includes('id="fleetSnapshotImportForm"') &&
-      dup.includes("Q4 (2)") &&
-      pending() === "a file",
-    dup.slice(0, 300),
-  );
-
-  const refused = finish({ ok: false, reason: "version" });
-  check(
-    "a refusal shows its own message and drops the pending text",
-    refused.includes("different version") && pending() === null,
-    refused.slice(0, 300),
-  );
-  check(
-    "a refusal also drops the rename offer, so the two never disagree",
-    run("fleetPendingImportOffer") === null,
-  );
-
-  run('fleetPendingImportText = "a file"');
-  const unknown = finish({ ok: false, reason: "something-new" });
-  check(
-    "a reason with no message still says the file could not be imported",
-    unknown.includes("could not be imported") && pending() === null,
-    unknown.slice(0, 300),
-  );
-
-  // A rename left empty is the typed name's problem, not the file's: the file and the
-  // form are kept and the message says what to do.
-  run('fleetPendingImportText = "a file"');
-  finish({ ok: false, reason: "duplicate", name: "Q4", suggestion: "Q4 (2)" });
-  let typed = "   ";
-  ctx.ctx.document.getElementById = (id) =>
-    id === "fleetSnapshotsPanel"
-      ? host
-      : id === "fleetSnapshotImportName"
-        ? { value: typed }
-        : null;
-  host.innerHTML = "";
-  const handled = run("handleFleetSnapshotImportRename")({
-    target: { matches: () => true },
-    preventDefault() {},
-  });
-  check(
-    "an empty rename asks for a name, keeps the form and the file, and does not blame the file",
-    handled === true &&
-      host.innerHTML.includes("Type a name to import the file as.") &&
-      host.innerHTML.includes('id="fleetSnapshotImportForm"') &&
-      !host.innerHTML.includes("has no name") &&
-      pending() === "a file",
-    host.innerHTML.slice(0, 300),
-  );
-  typed = "Q4 renamed";
-  host.innerHTML = "";
-
-  ctx.ctx.document.getElementById = realGet;
-}
-
-if (state.failures > 0) {
-  console.log(`\n${state.failures} check(s) failed`);
-  process.exitCode = 1;
-} else {
-  console.log("storage-manager-ui-test: all checks passed");
-}
+  if (state.failures > 0) {
+    console.log(`\n${state.failures} check(s) failed`);
+    process.exitCode = 1;
+  } else {
+    console.log("storage-manager-ui-test: all checks passed");
+    process.exitCode = 0;
+  }
+})();

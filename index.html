@@ -265,17 +265,18 @@
             static files, such as the instance data for the regions you look at.
           </p>
           <p>
-            Only what you set or ask for is kept, in this browser's local
-            storage: theme, saved filter presets, confirmed column mappings,
+            Only what you set or ask for is kept, in this browser's own storage:
+            theme, saved filter presets, confirmed column mappings,
             app-to-workload choices, usage counts, your custom rules and sizing
             policy, and any VMs you type in by hand. Two things also hold data
-            from your uploaded file: a fleet snapshot you save, and the copy of
-            your last results that the App Portfolio page reads when you open
-            it, which is removed the next time that page is opened after it is a
-            day old. Both include the columns you uploaded. The original file
-            itself is never stored. The Browser Storage section on each tool
-            page lists every item with its size and clears it, and clearing your
-            browser data removes them.
+            from your uploaded file: a fleet snapshot you save, kept in the
+            browser's database (IndexedDB), and the copy of your last results
+            that the App Portfolio page reads when you open it, which is removed
+            the next time that page is opened after it is a day old. Both
+            include the columns you uploaded. The original file itself is never
+            stored. The Browser Storage section on each tool page lists every
+            item with its size and clears it, and clearing your browser data
+            removes them.
           </p>
         </section>
 

@@ -7,6 +7,7 @@
 // second performs the clear. confirm() is banned in this codebase.
 
 let storagePendingClear = null;
+let storageBusy = false;
 
 function formatStorageBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -22,15 +23,29 @@ function renderStorageRows(usage) {
   return usage.items
     .map((item) => {
       const id = escapeHtml(item.id);
-      const disabled = item.present ? "" : " disabled";
+      // Snapshots in the database leave the key empty, and must stay clearable.
+      const inDatabase = item.id === "fleetSnapshots" && snapshotsInDatabase();
+      const disabled = item.present || inDatabase ? "" : " disabled";
+      let state = item.present ? "stored" : "empty";
+      let size = formatStorageBytes(item.bytes);
+      if (inDatabase) {
+        state = item.present
+          ? "stored, and in the database"
+          : "in the database";
+        if (!item.present) size = "not measured";
+      }
       return `<tr>
           <th scope="row"><code>${escapeHtml(item.key)}</code></th>
-          <td>${item.present ? "stored" : "empty"}</td>
-          <td>${formatStorageBytes(item.bytes)}</td>
+          <td>${state}</td>
+          <td>${size}</td>
           <td><button type="button" class="btn btn-secondary" data-storage-action="clear" data-storage-id="${id}"${disabled}>${storageClearLabel(item.id)}</button></td>
         </tr>`;
     })
     .join("");
+}
+
+function snapshotsInDatabase() {
+  return typeof FleetSnapshots !== "undefined" && FleetSnapshots.usesDatabase();
 }
 
 function renderStorageManagerPanel() {
@@ -47,7 +62,7 @@ function renderStorageManagerPanel() {
   const allLabel =
     storagePendingClear === "all" ? "Confirm clear all" : "Clear all app data";
   host.innerHTML = `
-        <p>This browser holds <strong>${formatStorageBytes(usage.totalBytes)}</strong> of data for this app, measured from the keys it owns. Nothing here leaves the browser.</p>
+        <p>This browser holds <strong>${formatStorageBytes(usage.totalBytes)}</strong> of data for this app, measured from the keys it owns. Nothing here leaves the browser.${snapshotsInDatabase() ? " Fleet snapshots kept in the browser's database are not counted." : ""}</p>
         <div class="table-wrapper">
           <table>
             <thead><tr><th scope="col">Key</th><th scope="col">State</th><th scope="col">Size</th><th scope="col">Action</th></tr></thead>
@@ -69,28 +84,56 @@ function handleStoragePanelClick(event) {
     renderStorageManagerPanel();
     return;
   }
+  if (storageBusy) return;
+  storageBusy = true;
+  storagePendingClear = null;
+  return finishStorageClear(target).finally(() => {
+    storageBusy = false;
+  });
+}
+
+async function finishStorageClear(target) {
+  let cleared;
   try {
-    applyStorageClear(target);
+    cleared = await applyStorageClear(target);
   } catch {
-    storagePendingClear = null;
     renderStorageManagerPanel();
     const failed = document.getElementById("storageManagerStatus");
     if (failed) failed.textContent = "This browser would not clear the data.";
     return;
   }
-  storagePendingClear = null;
   fleetPendingDelete = null;
   renderStorageManagerPanel();
-  renderFleetSnapshotsPanel();
+  await renderFleetSnapshotsPanel();
   const status = document.getElementById("storageManagerStatus");
-  if (status)
+  if (!status) return;
+  if (cleared) {
     status.textContent =
       target === "all" ? "All app data cleared." : "Cleared.";
+  } else {
+    status.textContent =
+      target === "all"
+        ? "The snapshot database could not be cleared, so snapshots in it may remain. The other app data was cleared."
+        : "The snapshot database could not be cleared. No snapshot was removed.";
+  }
+}
+
+// Resolves to false when the snapshot database kept its data.
+async function applyStorageClear(target) {
+  if (target !== "all" && target !== "fleetSnapshots") {
+    clearStoredData(target);
+    return true;
+  }
+  const cleared = await FleetSnapshots.clear((databaseCleared) => {
+    // Clearing snapshots alone keeps the local copies if the database kept its own.
+    if (target === "all" || databaseCleared) clearStoredData(target);
+  });
+  return cleared.ok;
 }
 
 // Storage is cleared and the in-memory copies that would write it back are reset
 // first, so a later save cannot restore the data the user just cleared.
-function applyStorageClear(target) {
+function clearStoredData(target) {
   if (target === "all") AppStorage.clearAll();
   else AppStorage.clear(target);
   if (target === "all" || target === "manualVMs") loadManualVMs();
@@ -119,6 +162,60 @@ function applyStorageClear(target) {
 }
 
 let fleetPendingDelete = null;
+let fleetBusy = false;
+
+// One snapshot action at a time: a second click before the first has finished would
+// act on a list that is about to change.
+function runFleetAction(work) {
+  if (fleetBusy) {
+    const line = document.getElementById("fleetSnapshotStatus");
+    if (line) line.textContent = "Still working on the last action.";
+    return Promise.resolve();
+  }
+  fleetBusy = true;
+  return work().finally(() => {
+    fleetBusy = false;
+  });
+}
+
+const SNAPSHOT_STORE_FAILURES = {
+  unavailable:
+    "The snapshot database could not be opened. Only snapshots held in local storage are listed, and a new one is kept there.",
+  "newer-version":
+    "The snapshot database was written by a newer version of this tool. Reload the page to get it.",
+};
+
+// What the user needs to know about where the list came from.
+function fleetStoreNotes(held) {
+  const notes = [];
+  if (!held.ok) {
+    notes.push(
+      `Storage unavailable. ${SNAPSHOT_STORE_FAILURES[held.reason] || "The saved snapshots could not be read. Reload the page to try again."}`,
+    );
+  } else if (held.store === "local") {
+    notes.push(
+      "This browser has no snapshot database, so snapshots are kept in local storage.",
+    );
+  }
+  if (held.kept) {
+    notes.push(
+      `${held.kept} of these could not be moved to the snapshot database and stayed in local storage.`,
+    );
+  }
+  if (held.unread) {
+    notes.push(
+      `Local storage also holds ${held.unread} item${held.unread === 1 ? "" : "s"} that this version cannot read; not moved and not listed.`,
+    );
+  }
+  return notes.map((note) => `<p>${escapeHtml(note)}</p>`).join("");
+}
+
+function fleetListHtml(held) {
+  if (!held) return "<li>Reading saved snapshots...</li>";
+  if (held.entries.length) return renderFleetSnapshotRows(held.entries);
+  if (!held.ok) return "<li>Storage unavailable.</li>";
+  return held.unread ? "" : "<li>No snapshots saved.</li>";
+}
 
 function snapshotPolicyLabel(entry) {
   const policy = readSizingPolicyRecord(entry.sizingPolicy);
@@ -143,10 +240,17 @@ function renderFleetSnapshotRows(entries) {
     .join("");
 }
 
-function renderFleetSnapshotsPanel(status, detailHtml) {
+async function renderFleetSnapshotsPanel(status, detailHtml) {
   const host = document.getElementById("fleetSnapshotsPanel");
   if (!host) return;
-  const entries = FleetSnapshots.list();
+  // The form is usable while the first read, and any move, is still running.
+  if (!host.innerHTML) writeFleetPanel(host, null, status, detailHtml);
+  // Reads are answered in the order asked, so a later call paints last.
+  const held = await FleetSnapshots.list();
+  writeFleetPanel(host, held, status, detailHtml);
+}
+
+function writeFleetPanel(host, held, status, detailHtml) {
   const typed = document.getElementById("fleetSnapshotName");
   const typedValue = typed ? typed.value : "";
   host.innerHTML = `
@@ -163,17 +267,21 @@ function renderFleetSnapshotsPanel(status, detailHtml) {
         </p>
         <p role="status" aria-live="polite" id="fleetSnapshotStatus">${escapeHtml(status || "")}</p>
         ${detailHtml || ""}
-        <ul>${entries.length ? renderFleetSnapshotRows(entries) : "<li>No snapshots saved.</li>"}</ul>`;
+        ${held ? fleetStoreNotes(held) : ""}
+        <ul>${fleetListHtml(held)}</ul>`;
 }
 
 function handleFleetSnapshotSubmit(event) {
-  if (handleFleetSnapshotImportRename(event)) return;
+  const renaming = handleFleetSnapshotImportRename(event);
+  if (renaming) return renaming;
   if (!event.target.matches("#fleetSnapshotForm")) return;
   event.preventDefault();
   const name = document.getElementById("fleetSnapshotName")?.value ?? "";
+  if (fleetBusy) return runFleetAction(null);
   if (typeof processedResults === "undefined" || !processedResults) {
-    renderFleetSnapshotsPanel("Generate a run before saving a snapshot.");
-    return;
+    return renderFleetSnapshotsPanel(
+      "Generate a run before saving a snapshot.",
+    );
   }
   const built = FleetSnapshots.build({
     name,
@@ -187,24 +295,33 @@ function handleFleetSnapshotSubmit(event) {
       empty: "Enter a name for the snapshot.",
       "too-long": "Keep the name to 60 characters.",
     };
-    renderFleetSnapshotsPanel(
+    return renderFleetSnapshotsPanel(
       why[built.reason] || "The snapshot could not be built.",
     );
-    return;
   }
-  const saved = FleetSnapshots.save(built.entry);
+  return runFleetAction(() => saveFleetSnapshot(built.entry));
+}
+
+const FALLBACK_NOTE =
+  " It is in local storage: the snapshot database could not be opened.";
+
+async function saveFleetSnapshot(entry) {
+  const saved = await FleetSnapshots.save(entry);
   if (saved.ok) {
-    renderFleetSnapshotsPanel(`Saved "${built.entry.name}".`);
-    return;
+    return renderFleetSnapshotsPanel(
+      `Saved "${entry.name}".${saved.fallback ? FALLBACK_NOTE : ""}`,
+    );
   }
   const why = {
-    duplicate: `A snapshot named "${built.entry.name}" already exists.`,
+    duplicate: `A snapshot named "${entry.name}" already exists.`,
     quota:
       "This browser has no room for another snapshot. Delete one or clear app data first.",
     changed:
       "Another tab changed the snapshots while this one was saving. Try again.",
+    unreadable:
+      "Local storage holds snapshot data this version cannot read, and it is not written over. Clear the fleet snapshots row to remove it.",
   };
-  renderFleetSnapshotsPanel(
+  return renderFleetSnapshotsPanel(
     why[saved.reason] || "The snapshot could not be saved.",
   );
 }
@@ -237,6 +354,8 @@ const IMPORT_REFUSALS = {
     "This browser has no room for another snapshot. Delete one or clear app data first.",
   changed:
     "Another tab changed the snapshots while this one was importing. Try again.",
+  unreadable:
+    "Local storage holds snapshot data this version cannot read, and it is not written over. Clear the fleet snapshots row to remove it.",
 };
 
 function renderImportRenameHtml(name, suggestion) {
@@ -252,23 +371,23 @@ function finishFleetImport(result) {
   if (result.ok) {
     fleetPendingImportText = null;
     fleetPendingImportOffer = null;
-    renderFleetSnapshotsPanel(`Imported "${result.entry.name}".`);
-    return;
+    return renderFleetSnapshotsPanel(
+      `Imported "${result.entry.name}".${result.fallback ? FALLBACK_NOTE : ""}`,
+    );
   }
   if (result.reason === "duplicate") {
     fleetPendingImportOffer = {
       name: result.name,
       suggestion: result.suggestion,
     };
-    renderFleetSnapshotsPanel(
+    return renderFleetSnapshotsPanel(
       "That snapshot's name is already taken.",
       renderImportRenameHtml(result.name, result.suggestion),
     );
-    return;
   }
   fleetPendingImportText = null;
   fleetPendingImportOffer = null;
-  renderFleetSnapshotsPanel(
+  return renderFleetSnapshotsPanel(
     IMPORT_REFUSALS[result.reason] ||
       "The snapshot file could not be imported.",
   );
@@ -279,66 +398,77 @@ function handleFleetSnapshotImportFile(event) {
   if (!input.matches("#fleetSnapshotImportFile")) return;
   const file = input.files && input.files[0];
   if (!file) return;
+  return runFleetAction(() => importFleetFile(file));
+}
+
+function importFleetFile(file) {
   // A new choice replaces whatever an earlier refused file left for the rename form.
   fleetPendingImportText = null;
   fleetPendingImportOffer = null;
   // The file's byte size is the user-facing 4 MB cap; parseImport re-checks the decoded
   // text length, which can only be smaller.
   if (file.size > FleetSnapshots.MAX_IMPORT_CHARS) {
-    renderFleetSnapshotsPanel(IMPORT_REFUSALS["too-large"]);
-    return;
+    return renderFleetSnapshotsPanel(IMPORT_REFUSALS["too-large"]);
   }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const text = String(reader.result || "");
-    fleetPendingImportText = text;
-    finishFleetImport(FleetSnapshots.importText(text));
-  };
-  reader.onerror = () =>
-    renderFleetSnapshotsPanel("That file could not be read.");
-  reader.readAsText(file);
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      fleetPendingImportText = text;
+      resolve(FleetSnapshots.importText(text).then(finishFleetImport));
+    };
+    reader.onerror = () =>
+      resolve(renderFleetSnapshotsPanel("That file could not be read."));
+    reader.readAsText(file);
+  });
 }
 
 function handleFleetSnapshotImportRename(event) {
   if (!event.target.matches("#fleetSnapshotImportForm")) return false;
   event.preventDefault();
+  if (fleetBusy) return runFleetAction(null);
   if (fleetPendingImportText === null) {
-    renderFleetSnapshotsPanel("Choose the file again.");
-    return true;
+    return renderFleetSnapshotsPanel("Choose the file again.");
   }
   const name = document.getElementById("fleetSnapshotImportName")?.value ?? "";
   if (name.trim() === "") {
     // The typed name is empty; the file is fine, so keep it and ask again.
     const offer = fleetPendingImportOffer;
-    renderFleetSnapshotsPanel(
+    return renderFleetSnapshotsPanel(
       "Type a name to import the file as.",
       offer ? renderImportRenameHtml(offer.name, offer.suggestion) : "",
     );
-    return true;
   }
-  finishFleetImport(
-    FleetSnapshots.importText(fleetPendingImportText, { name }),
+  const text = fleetPendingImportText;
+  return runFleetAction(() =>
+    FleetSnapshots.importText(text, { name }).then(finishFleetImport),
   );
-  return true;
 }
 
 function handleFleetSnapshotExport(event) {
   const button = event.target.closest("[data-snapshot-export]");
   if (!button) return false;
-  const made = FleetSnapshots.exportEntry(
-    button.getAttribute("data-snapshot-export"),
-  );
-  if (!made.ok) {
-    renderFleetSnapshotsPanel("That snapshot no longer exists.");
-    return true;
-  }
-  downloadJson(made.text, made.filename);
-  renderFleetSnapshotsPanel(`Exported "${made.filename}".`);
-  return true;
+  const id = button.getAttribute("data-snapshot-export");
+  return runFleetAction(async () => {
+    const made = await FleetSnapshots.exportEntry(id);
+    if (!made.ok) {
+      return renderFleetSnapshotsPanel(
+        made.reason === "missing"
+          ? "That snapshot no longer exists."
+          : "Storage unavailable, so the snapshot was not exported.",
+      );
+    }
+    downloadJson(made.text, made.filename);
+    return renderFleetSnapshotsPanel(`Exported "${made.filename}".`);
+  });
 }
 
 function handleFleetSnapshotImportPick(event) {
   if (!event.target.closest("[data-snapshot-import-pick]")) return false;
+  if (fleetBusy) {
+    runFleetAction(null);
+    return true;
+  }
   const input = document.getElementById("fleetSnapshotImportFile");
   if (input) input.click();
   return true;
@@ -406,18 +536,28 @@ function handleFleetSnapshotCompare(event) {
   if (!button) return false;
   const id = button.getAttribute("data-snapshot-compare");
   if (typeof processedResults === "undefined" || !processedResults) {
-    renderFleetSnapshotsPanel("Generate a run to compare against.");
-    return true;
+    return renderFleetSnapshotsPanel("Generate a run to compare against.");
   }
-  const entry = FleetSnapshots.list().find((e) => e.id === id);
+  // Both taken before the read: a run that finishes meanwhile is not the one asked about.
+  const results = processedResults;
+  const providers = window._resultsProviders || [];
+  return runFleetAction(() => compareWithSnapshot(id, results, providers));
+}
+
+async function compareWithSnapshot(id, results, providers) {
+  const held = await FleetSnapshots.list();
+  const entry = held.entries.find((e) => e.id === id);
   if (!entry) {
-    renderFleetSnapshotsPanel("That snapshot no longer exists.");
-    return true;
+    return renderFleetSnapshotsPanel(
+      held.ok
+        ? "That snapshot no longer exists."
+        : "Storage unavailable, so nothing was compared.",
+    );
   }
-  const identity = FleetSnapshots.compareFleet(entry, processedResults);
+  const identity = FleetSnapshots.compareFleet(entry, results);
   const policy = compareSizingPolicies(
     entry.sizingPolicy,
-    processedResults.sizingPolicy,
+    results.sizingPolicy,
     "the snapshot",
     "the last run",
   );
@@ -426,35 +566,33 @@ function handleFleetSnapshotCompare(event) {
       renderSnapshotDiffHtml(
         diffScenarios(
           { results: entry.rows, providers: entry.providers, config: null },
-          {
-            results: processedResults,
-            providers: window._resultsProviders || [],
-            config: null,
-          },
+          { results, providers, config: null },
         ),
       )
     : "";
-  renderFleetSnapshotsPanel(fleetCompareMessage(identity), detail);
-  return true;
+  return renderFleetSnapshotsPanel(fleetCompareMessage(identity), detail);
 }
 
 function handleFleetSnapshotDelete(event) {
-  if (handleFleetSnapshotCompare(event)) return;
-  if (handleFleetSnapshotExport(event)) return;
+  const other =
+    handleFleetSnapshotCompare(event) || handleFleetSnapshotExport(event);
+  if (other) return other;
   if (handleFleetSnapshotImportPick(event)) return;
   const button = event.target.closest("[data-snapshot-delete]");
   if (!button) return;
+  if (fleetBusy) return runFleetAction(null);
   const id = button.getAttribute("data-snapshot-delete");
   if (fleetPendingDelete !== id) {
     fleetPendingDelete = id;
-    renderFleetSnapshotsPanel();
-    return;
+    return renderFleetSnapshotsPanel();
   }
   fleetPendingDelete = null;
-  const removed = FleetSnapshots.remove(id);
-  renderFleetSnapshotsPanel(
-    removed.ok ? "Snapshot deleted." : "The snapshot could not be deleted.",
-  );
+  return runFleetAction(async () => {
+    const removed = await FleetSnapshots.remove(id);
+    return renderFleetSnapshotsPanel(
+      removed.ok ? "Snapshot deleted." : "The snapshot could not be deleted.",
+    );
+  });
 }
 
 document.addEventListener("DOMContentLoaded", function () {

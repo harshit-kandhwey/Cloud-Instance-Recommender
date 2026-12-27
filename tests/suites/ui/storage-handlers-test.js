@@ -120,288 +120,289 @@ const deleteClick = (id) => ({
 });
 // What the snapshot panel last rendered (its status line is inside the markup).
 const panel = (t) => t.els.fleetSnapshotsPanel.innerHTML;
-const save = (t, name) => {
+const save = async (t, name) => {
   t.els.fleetSnapshotName.value = name;
   const e = submitEvent();
-  t.run("handleFleetSnapshotSubmit")(e);
+  await t.run("handleFleetSnapshotSubmit")(e);
   return e;
 };
+const listed = async (t) => (await t.run("FleetSnapshots.list()")).entries;
 
-console.log("[the two-step clear in the storage panel]");
-{
-  const t = setup();
-  t.run("handleStoragePanelClick")({ target: { closest: () => null } });
-  check(
-    "a click that is not on a clear control does nothing",
-    t.els.storageManagerPanel.innerHTML === "" &&
-      t.run("storagePendingClear") === null,
-  );
-
-  t.store[key(t, "stats")] = "{}";
-  t.store[key(t, "theme")] = "dark";
-  t.run("handleStoragePanelClick")(panelClick("clear-all"));
-  check(
-    "the first press on Clear all only arms it",
-    t.run("storagePendingClear") === "all" &&
-      t.els.storageManagerPanel.innerHTML.includes("Confirm clear all") &&
-      key(t, "stats") in t.store &&
-      key(t, "theme") in t.store,
-  );
-  t.run("handleStoragePanelClick")(panelClick("clear-all"));
-  check(
-    "the second press clears every key the app owns, and says so",
-    !(key(t, "stats") in t.store) &&
-      !(key(t, "theme") in t.store) &&
-      t.els.storageManagerStatus.textContent === "All app data cleared." &&
-      t.run("storagePendingClear") === null,
-    JSON.stringify(t.store),
-  );
-  check(
-    "clearing everything also resets the in-memory copies that would write it back",
-    t.calls.manualVMs === 1 && t.calls.stats === 1,
-    JSON.stringify(t.calls),
-  );
-}
-{
-  const t = setup();
-  t.store[key(t, "stats")] = "{}";
-  t.store[key(t, "theme")] = "dark";
-  t.run("handleStoragePanelClick")(panelClick("clear", "stats"));
-  t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
-  check(
-    "pressing a different key's Clear re-arms for that key and clears nothing yet",
-    t.run("storagePendingClear") === "theme" &&
-      key(t, "stats") in t.store &&
-      key(t, "theme") in t.store,
-  );
-  t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
-  check(
-    "confirming clears only that key",
-    !(key(t, "theme") in t.store) && key(t, "stats") in t.store,
-    JSON.stringify(t.store),
-  );
-  check(
-    "and says it cleared, without resetting copies the key does not own",
-    t.els.storageManagerStatus.textContent === "Cleared." &&
-      t.calls.manualVMs === 0 &&
-      t.calls.stats === 0,
-  );
-  t.run("handleStoragePanelClick")(panelClick("clear", "stats"));
-  t.run("handleStoragePanelClick")(panelClick("clear", "stats"));
-  check(
-    "clearing the usage counts resets its in-memory copy",
-    t.calls.stats === 1,
-    JSON.stringify(t.calls),
-  );
-}
-{
-  const t = setup({ removeThrows: true });
-  t.store[key(t, "theme")] = "dark";
-  t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
-  t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
-  check(
-    "a browser that will not clear says so, and the panel is not left armed",
-    t.els.storageManagerStatus.textContent ===
-      "This browser would not clear the data." &&
-      t.run("storagePendingClear") === null,
-    t.els.storageManagerStatus.textContent,
-  );
-}
-
-console.log("[clearing refreshes the panels that list the cleared data]");
-{
-  const cleared = (id) => {
+// Failing until the end is reached: an await that never settles must not pass.
+process.exitCode = 1;
+(async () => {
+  console.log("[the two-step clear in the storage panel]");
+  {
     const t = setup();
-    t.run("handleStoragePanelClick")(panelClick("clear", id));
-    t.run("handleStoragePanelClick")(panelClick("clear", id));
-    return t.calls;
-  };
-  const rules = cleared("userRules");
-  check(
-    "clearing the custom rules redraws the rules panel and nothing else",
-    rules.rules === 1 && rules.presets === 0 && rules.mappings === 0,
-    JSON.stringify(rules),
-  );
-  const presets = cleared("filterPresets");
-  check(
-    "clearing the presets redraws the presets bar and nothing else",
-    presets.presets === 1 && presets.rules === 0 && presets.mappings === 0,
-    JSON.stringify(presets),
-  );
-  const maps = cleared("columnMaps");
-  check(
-    "clearing the saved column mappings redraws that list and nothing else",
-    maps.mappings === 1 && maps.rules === 0 && maps.presets === 0,
-    JSON.stringify(maps),
-  );
-  const policy = cleared("sizingPolicies");
-  check(
-    "clearing the sizing policies redraws the editor and nothing else",
-    policy.policy === 1 && policy.rules === 0 && rules.policy === 0,
-    JSON.stringify(policy),
-  );
-  const stats = cleared("stats");
-  check(
-    "clearing a key no panel lists redraws none of them",
-    stats.rules === 0 && stats.presets === 0 && stats.mappings === 0,
-    JSON.stringify(stats),
-  );
-  check(
-    "clearing the stats redraws the usage counters once, and clearing another key does not",
-    stats.counters === 1 && rules.counters === 0 && presets.counters === 0,
-    JSON.stringify({ stats, rules, presets }),
-  );
-  const all = cleared("all");
-  check(
-    "clearing everything redraws each of the three, and the usage counters, once",
-    all.rules === 1 &&
-      all.presets === 1 &&
-      all.mappings === 1 &&
-      all.counters === 1,
-    JSON.stringify(all),
-  );
+    await t.run("handleStoragePanelClick")({ target: { closest: () => null } });
+    check(
+      "a click that is not on a clear control does nothing",
+      t.els.storageManagerPanel.innerHTML === "" &&
+        t.run("storagePendingClear") === null,
+    );
 
-  const t = setup();
-  t.ctx.renderUserRulesPanel = undefined;
-  t.ctx.renderPresetsBar = undefined;
-  t.ctx.renderSavedMappings = undefined;
-  let threw = false;
-  try {
-    t.run("handleStoragePanelClick")(panelClick("clear-all"));
-    t.run("handleStoragePanelClick")(panelClick("clear-all"));
-  } catch {
-    threw = true;
+    t.store[key(t, "stats")] = "{}";
+    t.store[key(t, "theme")] = "dark";
+    await t.run("handleStoragePanelClick")(panelClick("clear-all"));
+    check(
+      "the first press on Clear all only arms it",
+      t.run("storagePendingClear") === "all" &&
+        t.els.storageManagerPanel.innerHTML.includes("Confirm clear all") &&
+        key(t, "stats") in t.store &&
+        key(t, "theme") in t.store,
+    );
+    await t.run("handleStoragePanelClick")(panelClick("clear-all"));
+    check(
+      "the second press clears every key the app owns, and says so",
+      !(key(t, "stats") in t.store) &&
+        !(key(t, "theme") in t.store) &&
+        t.els.storageManagerStatus.textContent === "All app data cleared." &&
+        t.run("storagePendingClear") === null,
+      JSON.stringify(t.store),
+    );
+    check(
+      "clearing everything also resets the in-memory copies that would write it back",
+      t.calls.manualVMs === 1 && t.calls.stats === 1,
+      JSON.stringify(t.calls),
+    );
   }
-  check(
-    "a page without those panels still clears, without throwing",
-    !threw &&
-      t.els.storageManagerStatus.textContent === "All app data cleared.",
-  );
-}
+  {
+    const t = setup();
+    t.store[key(t, "stats")] = "{}";
+    t.store[key(t, "theme")] = "dark";
+    await t.run("handleStoragePanelClick")(panelClick("clear", "stats"));
+    await t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
+    check(
+      "pressing a different key's Clear re-arms for that key and clears nothing yet",
+      t.run("storagePendingClear") === "theme" &&
+        key(t, "stats") in t.store &&
+        key(t, "theme") in t.store,
+    );
+    await t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
+    check(
+      "confirming clears only that key",
+      !(key(t, "theme") in t.store) && key(t, "stats") in t.store,
+      JSON.stringify(t.store),
+    );
+    check(
+      "and says it cleared, without resetting copies the key does not own",
+      t.els.storageManagerStatus.textContent === "Cleared." &&
+        t.calls.manualVMs === 0 &&
+        t.calls.stats === 0,
+    );
+    await t.run("handleStoragePanelClick")(panelClick("clear", "stats"));
+    await t.run("handleStoragePanelClick")(panelClick("clear", "stats"));
+    check(
+      "clearing the usage counts resets its in-memory copy",
+      t.calls.stats === 1,
+      JSON.stringify(t.calls),
+    );
+  }
+  {
+    const t = setup({ removeThrows: true });
+    t.store[key(t, "theme")] = "dark";
+    await t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
+    await t.run("handleStoragePanelClick")(panelClick("clear", "theme"));
+    check(
+      "a browser that will not clear says so, and the panel is not left armed",
+      t.els.storageManagerStatus.textContent ===
+        "This browser would not clear the data." &&
+        t.run("storagePendingClear") === null,
+      t.els.storageManagerStatus.textContent,
+    );
+  }
 
-console.log("[saving a snapshot]");
-{
-  const t = setup();
-  t.run("processedResults = null");
-  const e = save(t, "anything");
-  check(
-    "before any run it is refused with the reason, and the form's own submit is stopped",
-    e.prevented &&
-      panel(t).includes("Generate a run before saving a snapshot."),
-    panel(t),
-  );
-  t.run("processedResults = [{ 'VM Name': 'a', 'CPU Count': '4' }]");
+  console.log("[clearing refreshes the panels that list the cleared data]");
+  {
+    const cleared = async (id) => {
+      const t = setup();
+      await t.run("handleStoragePanelClick")(panelClick("clear", id));
+      await t.run("handleStoragePanelClick")(panelClick("clear", id));
+      return t.calls;
+    };
+    const rules = await cleared("userRules");
+    check(
+      "clearing the custom rules redraws the rules panel and nothing else",
+      rules.rules === 1 && rules.presets === 0 && rules.mappings === 0,
+      JSON.stringify(rules),
+    );
+    const presets = await cleared("filterPresets");
+    check(
+      "clearing the presets redraws the presets bar and nothing else",
+      presets.presets === 1 && presets.rules === 0 && presets.mappings === 0,
+      JSON.stringify(presets),
+    );
+    const maps = await cleared("columnMaps");
+    check(
+      "clearing the saved column mappings redraws that list and nothing else",
+      maps.mappings === 1 && maps.rules === 0 && maps.presets === 0,
+      JSON.stringify(maps),
+    );
+    const policy = await cleared("sizingPolicies");
+    check(
+      "clearing the sizing policies redraws the editor and nothing else",
+      policy.policy === 1 && policy.rules === 0 && rules.policy === 0,
+      JSON.stringify(policy),
+    );
+    const stats = await cleared("stats");
+    check(
+      "clearing a key no panel lists redraws none of them",
+      stats.rules === 0 && stats.presets === 0 && stats.mappings === 0,
+      JSON.stringify(stats),
+    );
+    check(
+      "clearing the stats redraws the usage counters once, and clearing another key does not",
+      stats.counters === 1 && rules.counters === 0 && presets.counters === 0,
+      JSON.stringify({ stats, rules, presets }),
+    );
+    const all = await cleared("all");
+    check(
+      "clearing everything redraws each of the three, and the usage counters, once",
+      all.rules === 1 &&
+        all.presets === 1 &&
+        all.mappings === 1 &&
+        all.counters === 1,
+      JSON.stringify(all),
+    );
 
-  save(t, "   ");
-  check(
-    "a blank name is refused",
-    panel(t).includes("Enter a name for the snapshot."),
-  );
-  save(t, "x".repeat(61));
-  check(
-    "a name over 60 characters is refused",
-    panel(t).includes("Keep the name to 60 characters."),
-  );
-  check(
-    "nothing was saved by the refusals",
-    !(key(t, "fleetSnapshots") in t.store),
-  );
+    const t = setup();
+    t.ctx.renderUserRulesPanel = undefined;
+    t.ctx.renderPresetsBar = undefined;
+    t.ctx.renderSavedMappings = undefined;
+    let threw = false;
+    try {
+      await t.run("handleStoragePanelClick")(panelClick("clear-all"));
+      await t.run("handleStoragePanelClick")(panelClick("clear-all"));
+    } catch {
+      threw = true;
+    }
+    check(
+      "a page without those panels still clears, without throwing",
+      !threw &&
+        t.els.storageManagerStatus.textContent === "All app data cleared.",
+    );
+  }
 
-  save(t, "March estate");
-  check(
-    "a valid name saves, and the panel confirms it",
-    panel(t).includes("Saved &quot;March estate&quot;.") &&
-      t.run("FleetSnapshots.list().length") === 1,
-    panel(t),
-  );
-  save(t, "March estate");
-  check(
-    "the same name again is refused as a duplicate and adds nothing",
-    panel(t).includes("already exists") &&
-      t.run("FleetSnapshots.list().length") === 1,
-    panel(t),
-  );
-}
-{
-  const t = setup();
-  const e = submitEvent(false);
-  t.run("handleFleetSnapshotSubmit")(e);
-  check(
-    "a submit from some other form is left alone",
-    !e.prevented && panel(t) === "",
-  );
-}
-{
-  const t = setup({ quotaFull: true });
-  save(t, "full");
-  check(
-    "a browser with no room says so and points at what to do",
-    panel(t).includes("no room for another snapshot"),
-    panel(t),
-  );
-}
+  console.log("[saving a snapshot]");
+  {
+    const t = setup();
+    t.run("processedResults = null");
+    const e = await save(t, "anything");
+    check(
+      "before any run it is refused with the reason, and the form's own submit is stopped",
+      e.prevented &&
+        panel(t).includes("Generate a run before saving a snapshot."),
+      panel(t),
+    );
+    t.run("processedResults = [{ 'VM Name': 'a', 'CPU Count': '4' }]");
 
-console.log("[deleting a snapshot]");
-{
-  const t = setup();
-  save(t, "first");
-  save(t, "second");
-  const [a, b] = t.run("FleetSnapshots.list()").map((s) => s.id);
+    await save(t, "   ");
+    check(
+      "a blank name is refused",
+      panel(t).includes("Enter a name for the snapshot."),
+    );
+    await save(t, "x".repeat(61));
+    check(
+      "a name over 60 characters is refused",
+      panel(t).includes("Keep the name to 60 characters."),
+    );
+    check(
+      "nothing was saved by the refusals",
+      !(key(t, "fleetSnapshots") in t.store),
+    );
 
-  t.run("handleFleetSnapshotDelete")(deleteClick(null));
-  check(
-    "a click that is not on a snapshot's Delete does nothing",
-    t.run("FleetSnapshots.list().length") === 2 &&
-      t.run("fleetPendingDelete") === null,
-  );
+    await save(t, "March estate");
+    check(
+      "a valid name saves, and the panel confirms it",
+      panel(t).includes("Saved &quot;March estate&quot;.") &&
+        (await listed(t)).length === 1,
+      panel(t),
+    );
+    await save(t, "March estate");
+    check(
+      "the same name again is refused as a duplicate and adds nothing",
+      panel(t).includes("already exists") && (await listed(t)).length === 1,
+      panel(t),
+    );
+  }
+  {
+    const t = setup();
+    const e = submitEvent(false);
+    await t.run("handleFleetSnapshotSubmit")(e);
+    check(
+      "a submit from some other form is left alone",
+      !e.prevented && panel(t) === "",
+    );
+  }
+  {
+    const t = setup({ quotaFull: true });
+    await save(t, "full");
+    check(
+      "a browser with no room says so and points at what to do",
+      panel(t).includes("no room for another snapshot"),
+      panel(t),
+    );
+  }
 
-  t.run("handleFleetSnapshotDelete")(deleteClick(a));
-  check(
-    "the first press only arms that snapshot, and the button says to confirm",
-    t.run("fleetPendingDelete") === a &&
-      t.run("FleetSnapshots.list().length") === 2 &&
-      panel(t).includes("Confirm delete"),
-    panel(t),
-  );
-  t.run("handleFleetSnapshotDelete")(deleteClick(b));
-  check(
-    "pressing a different snapshot's Delete re-arms for that one and deletes neither",
-    t.run("fleetPendingDelete") === b &&
-      t.run("FleetSnapshots.list().length") === 2,
-  );
-  t.run("handleFleetSnapshotDelete")(deleteClick(b));
-  const left = t.run("FleetSnapshots.list()").map((s) => s.id);
-  check(
-    "confirming deletes only that snapshot and says so",
-    left.length === 1 &&
-      left[0] === a &&
-      panel(t).includes("Snapshot deleted.") &&
-      t.run("fleetPendingDelete") === null,
-    panel(t),
-  );
-  t.run("handleFleetSnapshotDelete")(deleteClick("gone"));
-  t.run("handleFleetSnapshotDelete")(deleteClick("gone"));
-  check(
-    "deleting an id that is already gone is harmless: it reports done and the rest are untouched",
-    panel(t).includes("Snapshot deleted.") &&
-      t.run("FleetSnapshots.list().length") === 1,
-    panel(t),
-  );
+  console.log("[deleting a snapshot]");
+  {
+    const t = setup();
+    await save(t, "first");
+    await save(t, "second");
+    const [a, b] = (await listed(t)).map((s) => s.id);
 
-  // The write that removes it fails: the snapshot must stay, and the panel must say so
-  // rather than claim a delete that did not happen.
-  t.ctx.localStorage.setItem = () => {
-    throw new Error("blocked");
-  };
-  t.run("handleFleetSnapshotDelete")(deleteClick(a));
-  t.run("handleFleetSnapshotDelete")(deleteClick(a));
-  check(
-    "when the browser refuses the write, it says the snapshot could not be deleted and keeps it",
-    panel(t).includes("could not be deleted") &&
-      !panel(t).includes("Snapshot deleted.") &&
-      t.run("FleetSnapshots.list().length") === 1,
-    panel(t),
-  );
-}
+    await t.run("handleFleetSnapshotDelete")(deleteClick(null));
+    check(
+      "a click that is not on a snapshot's Delete does nothing",
+      (await listed(t)).length === 2 && t.run("fleetPendingDelete") === null,
+    );
 
-process.exitCode = state.failures ? 1 : 0;
+    await t.run("handleFleetSnapshotDelete")(deleteClick(a));
+    check(
+      "the first press only arms that snapshot, and the button says to confirm",
+      t.run("fleetPendingDelete") === a &&
+        (await listed(t)).length === 2 &&
+        panel(t).includes("Confirm delete"),
+      panel(t),
+    );
+    await t.run("handleFleetSnapshotDelete")(deleteClick(b));
+    check(
+      "pressing a different snapshot's Delete re-arms for that one and deletes neither",
+      t.run("fleetPendingDelete") === b && (await listed(t)).length === 2,
+    );
+    await t.run("handleFleetSnapshotDelete")(deleteClick(b));
+    const left = (await listed(t)).map((s) => s.id);
+    check(
+      "confirming deletes only that snapshot and says so",
+      left.length === 1 &&
+        left[0] === a &&
+        panel(t).includes("Snapshot deleted.") &&
+        t.run("fleetPendingDelete") === null,
+      panel(t),
+    );
+    await t.run("handleFleetSnapshotDelete")(deleteClick("gone"));
+    await t.run("handleFleetSnapshotDelete")(deleteClick("gone"));
+    check(
+      "deleting an id that is already gone is harmless: it reports done and the rest are untouched",
+      panel(t).includes("Snapshot deleted.") && (await listed(t)).length === 1,
+      panel(t),
+    );
+
+    // The write that removes it fails: the snapshot must stay, and the panel must say so
+    // rather than claim a delete that did not happen.
+    t.ctx.localStorage.setItem = () => {
+      throw new Error("blocked");
+    };
+    await t.run("handleFleetSnapshotDelete")(deleteClick(a));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(a));
+    check(
+      "when the browser refuses the write, it says the snapshot could not be deleted and keeps it",
+      panel(t).includes("could not be deleted") &&
+        !panel(t).includes("Snapshot deleted.") &&
+        (await listed(t)).length === 1,
+      panel(t),
+    );
+  }
+
+  process.exitCode = state.failures ? 1 : 0;
+})();
