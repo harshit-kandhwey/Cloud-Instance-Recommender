@@ -106,7 +106,7 @@ console.log("[a changed policy changes the answer]");
     criticality: { critical: "p99", high: "p95", medium: "p95", low: "avg" },
     envCeiling: { production: "p99", staging: "p95", dev: "p90" },
     memoryCeiling: "p99",
-  }).policy;
+  }).value;
   const at = (row) => resolve(row, custom);
   check(
     "a blank Criticality uses the policy's own medium, not a hard-coded one",
@@ -130,13 +130,13 @@ console.log("[validation never reinterprets a bad cell]");
     "a non-object, an array and null all become the default",
     [null, undefined, [], "x", 5].every((raw) => {
       const r = normalize(raw);
-      return r.policy.criticality.critical === "p99" && r.policy.v === 1;
+      return r.value.criticality.critical === "p99" && r.value.v === 1;
     }),
   );
   const wrongVersion = normalize({ v: 2, criticality: { critical: "avg" } });
   check(
     "another version is dropped for the default, with a problem named",
-    wrongVersion.policy.criticality.critical === "p99" &&
+    wrongVersion.value.criticality.critical === "p99" &&
       wrongVersion.problems.length === 1,
     JSON.stringify(wrongVersion),
   );
@@ -148,20 +148,20 @@ console.log("[validation never reinterprets a bad cell]");
   });
   check(
     "a bad statistic keeps that cell's default; a good cell in the same map is kept",
-    bad.policy.criticality.critical === "p99" &&
-      bad.policy.criticality.high === "avg",
-    JSON.stringify(bad.policy.criticality),
+    bad.value.criticality.critical === "p99" &&
+      bad.value.criticality.high === "avg",
+    JSON.stringify(bad.value.criticality),
   );
   check(
     "an unknown key is not stored and is named",
-    !("bogus" in bad.policy.criticality) &&
+    !("bogus" in bad.value.criticality) &&
       bad.problems.some((p) => p.includes('"bogus"')) &&
       bad.problems.some((p) => p.includes('"moon"')),
     JSON.stringify(bad.problems),
   );
   check(
     "a bad memory ceiling keeps the default and is named",
-    bad.policy.memoryCeiling === "p95" &&
+    bad.value.memoryCeiling === "p95" &&
       bad.problems.some((p) => p.includes("memoryCeiling")),
   );
   const proto = normalize(
@@ -170,9 +170,9 @@ console.log("[validation never reinterprets a bad cell]");
   check(
     "__proto__ and constructor are not recognised keys and change nothing",
     proto.problems.length >= 1 &&
-      Object.keys(proto.policy.criticality).join() ===
+      Object.keys(proto.value.criticality).join() ===
         "critical,high,medium,low" &&
-      proto.policy.criticality.critical === "p99",
+      proto.value.criticality.critical === "p99",
     JSON.stringify(proto.problems),
   );
   check(
@@ -183,7 +183,7 @@ console.log("[validation never reinterprets a bad cell]");
 
 console.log("[the safety veto's thresholds are part of the policy]");
 {
-  const def = normalize(null).policy.veto;
+  const def = normalize(null).value.veto;
   check(
     "the defaults are a Peak of 95% and a p95 of 85%",
     def.peakMin === 95 && def.p95Max === 85,
@@ -192,8 +192,8 @@ console.log("[the safety veto's thresholds are part of the policy]");
   const partial = normalize({ v: 1, veto: { peakMin: 90 } });
   check(
     "a partial veto changes that threshold and keeps the other default, with no problem",
-    partial.policy.veto.peakMin === 90 &&
-      partial.policy.veto.p95Max === 85 &&
+    partial.value.veto.peakMin === 90 &&
+      partial.value.veto.p95Max === 85 &&
       partial.problems.length === 0,
     JSON.stringify(partial),
   );
@@ -202,7 +202,7 @@ console.log("[the safety veto's thresholds are part of the policy]");
     [0, 101, -5, "95", null, true].every((bad) => {
       const r = normalize({ v: 1, veto: { peakMin: bad } });
       return (
-        r.policy.veto.peakMin === 95 &&
+        r.value.veto.peakMin === 95 &&
         r.problems.length === 1 &&
         r.problems[0].includes("veto.peakMin")
       );
@@ -214,8 +214,8 @@ console.log("[the safety veto's thresholds are part of the policy]");
   check(
     "an unrecognised threshold, including __proto__, is refused and changes nothing",
     unknown.problems.length === 3 &&
-      Object.keys(unknown.policy.veto).join() === "peakMin,p95Max" &&
-      unknown.policy.veto.peakMin === 95,
+      Object.keys(unknown.value.veto).join() === "peakMin,p95Max" &&
+      unknown.value.veto.peakMin === 95,
     JSON.stringify(unknown.problems),
   );
   check(
@@ -224,7 +224,7 @@ console.log("[the safety veto's thresholds are part of the policy]");
       (bad) => normalize({ v: 1, veto: bad }).problems.length === 1,
     ),
   );
-  const copy = normalize(null).policy;
+  const copy = normalize(null).value;
   copy.veto.peakMin = 1;
   check(
     "changing a returned policy's veto does not change the defaults, which are frozen",
@@ -241,11 +241,11 @@ console.log("[the safety veto's thresholds are part of the policy]");
 
 console.log("[the defaults are not shared or mutable]");
 {
-  const a = normalize(null).policy;
+  const a = normalize(null).value;
   a.criticality.critical = "avg";
   check(
     "changing a returned policy does not change the defaults",
-    normalize(null).policy.criticality.critical === "p99" &&
+    normalize(null).value.criticality.critical === "p99" &&
       run("DEFAULT_SIZING_POLICY.criticality.critical") === "p99",
   );
   check(

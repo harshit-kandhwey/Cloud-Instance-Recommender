@@ -479,10 +479,10 @@ class AzureInstanceSelector extends BaseInstanceSelector {
     );
 
     // Add Azure-specific enhancements
-    result.isARM = this.isARMInstance(instance);
-    result.vmSeries = this.getVMSeries(instance.instanceType);
-
-    return result;
+    return Object.assign(result, {
+      isARM: this.isARMInstance(instance),
+      vmSeries: this.getVMSeries(instance.instanceType),
+    });
   }
 
   // Azure-specific: Apply additional Azure filters

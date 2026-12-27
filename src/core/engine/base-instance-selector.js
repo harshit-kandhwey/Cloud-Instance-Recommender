@@ -35,6 +35,52 @@ const RETIRED_SIZES = {
   ),
 };
 
+// One priced machine in a region's pool. Provider selectors and the sample data add
+// fields of their own, so every field handed in is kept.
+class Candidate {
+  constructor(fields) {
+    /** @type {string} */
+    this.instanceType = fields.instanceType;
+    /** @type {number} */
+    this.vCpus = fields.vCpus;
+    /** @type {number} */
+    this.memory = fields.memory;
+    /** @type {number} */
+    this.price = fields.price;
+    /** @type {number|undefined} */
+    this.windowsPrice = fields.windowsPrice;
+    Object.assign(this, fields);
+  }
+}
+
+// What one sizing pass returns for one row and provider: a pick, or why there is none.
+// It carries a price for ranking, so it must never be copied into a result row.
+class Recommendation {
+  constructor(fields) {
+    /** @type {string} */
+    this.instanceType = fields.instanceType;
+    /** @type {number} */
+    this.vCpus = fields.vCpus;
+    /** @type {number} */
+    this.memory = fields.memory;
+    /** @type {number} */
+    this.price = fields.price;
+    /** @type {string} */
+    this.hourlyPrice = fields.hourlyPrice;
+    /** @type {string} */
+    this.familyName = fields.familyName;
+    /** @type {string} */
+    this.reason = fields.reason;
+    /** @type {string|undefined} */
+    this.rulesApplied = fields.rulesApplied;
+    /** @type {Record<string, any>|undefined} */
+    this.alternatives = fields.alternatives;
+    /** @type {Record<string, any>|undefined} */
+    this.nearestMiss = fields.nearestMiss;
+    Object.assign(this, fields);
+  }
+}
+
 class BaseInstanceSelector {
   constructor() {
     this.instanceData = {};
@@ -364,7 +410,7 @@ class BaseInstanceSelector {
 
   // Create standardized instance object
   createStandardizedInstance(instanceType, instanceDetails, region, mapping) {
-    return {
+    return new Candidate({
       instanceType: instanceType,
       vCpus: parseInt(instanceDetails[mapping.vCpus]) || 0,
       memory: parseFloat(instanceDetails[mapping.memory]) || 0,
@@ -387,7 +433,7 @@ class BaseInstanceSelector {
       generation: parseFloat(instanceDetails[mapping.generation]) || 0,
       isGraviton: parseFloat(instanceDetails[mapping.isGraviton]) || 0,
       originalData: instanceDetails,
-    };
+    });
   }
 
   // Validate instance data
@@ -458,7 +504,9 @@ class BaseInstanceSelector {
       pool
         .filter((i) => i.windowsPrice === undefined || i.windowsPrice > 0)
         .map((i) =>
-          i.windowsPrice === undefined ? i : { ...i, price: i.windowsPrice },
+          i.windowsPrice === undefined
+            ? i
+            : new Candidate({ ...i, price: i.windowsPrice }),
         ),
     );
   }
@@ -490,11 +538,14 @@ class BaseInstanceSelector {
 
   // Get fallback instances
   getFallbackInstances(region) {
-    return this.getSampleData().map((instance) => ({
-      ...instance,
-      location: region,
-      originalData: instance,
-    }));
+    return this.getSampleData().map(
+      (instance) =>
+        new Candidate({
+          ...instance,
+          location: region,
+          originalData: instance,
+        }),
+    );
   }
 
   // The report every provider's getFilteringStatistics builds on: totals, the
@@ -1166,7 +1217,7 @@ class BaseInstanceSelector {
 
   // Create empty result
   createEmptyResult(reason) {
-    return {
+    return new Recommendation({
       instanceType: "No data available",
       vCpus: 0,
       memory: 0,
@@ -1185,12 +1236,12 @@ class BaseInstanceSelector {
       },
       rulesApplied: (this._lastRulesApplied || []).join(" | "),
       reason: reason,
-    };
+    });
   }
 
   // Create instance result
   createInstanceResult(instance, currentCpu, currentMemory) {
-    return {
+    return new Recommendation({
       instanceType: instance.instanceType,
       vCpus: instance.vCpus,
       memory: instance.memory,
@@ -1200,7 +1251,7 @@ class BaseInstanceSelector {
       familyName: instance.familyName,
       generation: instance.generation,
       reason: `Selected based on >=${currentCpu}vCPU and >=${currentMemory}GB - cheapest match`,
-    };
+    });
   }
 
   // Get main instance family (simplified)

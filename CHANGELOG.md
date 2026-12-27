@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.0 | _this commit_ | 2026-12-28 | **Open the 4.0 line.** Branch cut off `main` at `606263b`. The roadmap now lists what is left as eight releases, 4.0 to 4.7, one per phase. Documentation only. |
+| 4.0.1 | _this commit_ | 2026-12-28 | **Name the engine's internal objects.** Candidate machine, recommendation, sizing policy and validation result are now classes, as a base for the 4.x policy and explanation features. Recommendations and exports are unchanged. |
+| 4.0.0 | `404f922` | 2026-12-28 | **Open the 4.0 line.** Branch cut off `main` at `606263b`. The roadmap now lists what is left as eight releases, 4.0 to 4.7, one per phase. Documentation only. |
 
 ### 3.27 — Closing 3.x (2026-12-27 → 2026-12-28)
 

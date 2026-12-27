@@ -715,10 +715,9 @@ class AWSInstanceSelector extends BaseInstanceSelector {
     );
 
     // Add AWS-specific fields
-    instance.nitroSupport =
-      parseFloat(instanceDetails[mapping.nitroSupport]) || 0;
-
-    return instance;
+    return Object.assign(instance, {
+      nitroSupport: parseFloat(instanceDetails[mapping.nitroSupport]) || 0,
+    });
   }
 
   // AWS-specific: Enhanced instance result with AWS-specific fields
@@ -735,11 +734,11 @@ class AWSInstanceSelector extends BaseInstanceSelector {
       processorDisplay = "Graviton2/3";
     }
 
-    result.processor = processorDisplay;
-    result.isGraviton = this.isGravitonInstance(instance);
-    result.nitroSupport = this._flagTrue(instance.nitroSupport);
-
-    return result;
+    return Object.assign(result, {
+      processor: processorDisplay,
+      isGraviton: this.isGravitonInstance(instance),
+      nitroSupport: this._flagTrue(instance.nitroSupport),
+    });
   }
 
   // AWS-specific: Apply additional AWS filters

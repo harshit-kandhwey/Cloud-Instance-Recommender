@@ -33,6 +33,32 @@ const DEFAULT_SIZING_POLICY = Object.freeze({
 });
 const SIZING_VETO_KEYS = ["peakMin", "p95Max"];
 
+// A policy as plain data, deep-copied so no holder can edit another's. A structured
+// clone (the worker message) drops the class, which normalizeSizingPolicy restores.
+class Policy {
+  constructor(source) {
+    this.v = source.v;
+    this.criticality = { ...source.criticality };
+    this.workload = { ...source.workload };
+    this.envCeiling = { ...source.envCeiling };
+    this.memoryCeiling = source.memoryCeiling;
+    this.veto = { ...source.veto };
+  }
+}
+
+// A validator's outcome: the usable value, and every problem found on the way to it.
+class ValidationResult {
+  constructor(value, problems) {
+    this.value = value;
+    /** @type {string[]} */
+    this.problems = problems;
+  }
+
+  get ok() {
+    return this.problems.length === 0;
+  }
+}
+
 function sizingStatisticRank(statistic) {
   return SIZING_STATISTIC_LADDER.indexOf(statistic);
 }
@@ -61,17 +87,15 @@ function sizingPolicyVocabulary() {
   };
 }
 
-// Validates a stored or imported policy. Returns { policy, problems }. An entry from
+// Validates a stored or imported policy into a ValidationResult. An entry from
 // another version, or anything that is not an object, is dropped for the default: it
 // asks again rather than replaying a shape this code no longer understands. Within a
 // current-version policy, each bad cell falls back to that cell's default and is named
 // in `problems`, so nothing is silently reinterpreted.
 function normalizeSizingPolicy(raw) {
   const problems = [];
-  const fallback = () => ({
-    policy: structuredCopyPolicy(DEFAULT_SIZING_POLICY),
-    problems,
-  });
+  const fallback = () =>
+    new ValidationResult(new Policy(DEFAULT_SIZING_POLICY), problems);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return fallback();
   }
@@ -82,7 +106,7 @@ function normalizeSizingPolicy(raw) {
 
   const vocab = sizingPolicyVocabulary();
   const valid = (s) => sizingStatisticRank(s) >= 0;
-  const policy = structuredCopyPolicy(DEFAULT_SIZING_POLICY);
+  const policy = new Policy(DEFAULT_SIZING_POLICY);
 
   const readMap = (name, allowedKeys, key) => {
     const given = raw[name];
@@ -137,18 +161,7 @@ function normalizeSizingPolicy(raw) {
       }
     }
   }
-  return { policy, problems };
-}
-
-function structuredCopyPolicy(p) {
-  return {
-    v: p.v,
-    criticality: { ...p.criticality },
-    workload: { ...p.workload },
-    envCeiling: { ...p.envCeiling },
-    memoryCeiling: p.memoryCeiling,
-    veto: { ...p.veto },
-  };
+  return new ValidationResult(policy, problems);
 }
 
 // Classes an ENV string by the engine's own grouping. Returns null for blank or
@@ -220,25 +233,26 @@ function loadSizingPolicy() {
     const store = readStoredObject(STORAGE_KEYS.sizingPolicies);
     const page = sizingPolicyPageKey();
     // Own entry only: the page key is a URL segment, never a safe property name.
-    if (!_hasOwn(store, page))
-      return structuredCopyPolicy(DEFAULT_SIZING_POLICY);
-    return normalizeSizingPolicy(store[page]).policy;
+    if (!_hasOwn(store, page)) return new Policy(DEFAULT_SIZING_POLICY);
+    return normalizeSizingPolicy(store[page]).value;
   } catch {
-    return structuredCopyPolicy(DEFAULT_SIZING_POLICY);
+    return new Policy(DEFAULT_SIZING_POLICY);
   }
 }
 
 // Returns { ok, reason, problems }. A policy that fails validation is not saved: the
 // problems are handed back so the caller can say what to fix.
 function saveSizingPolicy(policy) {
-  const { policy: clean, problems } = normalizeSizingPolicy(policy);
-  if (problems.length) return { ok: false, reason: "invalid", problems };
+  const checked = normalizeSizingPolicy(policy);
+  if (!checked.ok) {
+    return { ok: false, reason: "invalid", problems: checked.problems };
+  }
   try {
     const store = readStoredObject(STORAGE_KEYS.sizingPolicies);
     // defineProperty, not assignment: assigning to "__proto__" sets the prototype and
     // stores nothing, so the save would report success and persist no policy.
     Object.defineProperty(store, sizingPolicyPageKey(), {
-      value: clean,
+      value: checked.value,
       writable: true,
       enumerable: true,
       configurable: true,

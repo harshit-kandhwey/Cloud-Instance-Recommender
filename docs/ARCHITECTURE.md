@@ -65,6 +65,17 @@ Messages back to the page:
 
 Region data arrives by `postMessage` because the worker cannot fetch. A region the main thread did not send falls back to sample data, so the main thread must send everything it can resolve.
 
+## Engine objects
+
+Four classes name the shapes the engine passes around. Each lives beside the code that builds it, so no page, worker or cache list names them separately. None of them is a result row: rows stay plain objects.
+
+| Class | File | What it is |
+| --- | --- | --- |
+| `Candidate` | `base-instance-selector.js` | One priced machine in a region's pool |
+| `Recommendation` | `base-instance-selector.js` | What one sizing pass returns for one row and provider: a pick, or why there is none. It carries a price for ranking and never enters a row |
+| `Policy` | `sizing-policy.js` | A sizing policy. A structured clone to the worker drops the class; `normalizeSizingPolicy` restores it |
+| `ValidationResult` | `sizing-policy.js` | A validator's usable value, its problems, and `ok` |
+
 ## Stored data
 
 Every key the app owns is listed in `src/shared/storage-keys.js` and nowhere else. `storage-keys-test` fails if a key string appears outside that file.

@@ -750,12 +750,12 @@ function validatedSizingPolicy(raw) {
     throw new Error("The sizing policy module is not loaded.");
   }
   const checked = normalizeSizingPolicy(raw);
-  if (checked.problems.length) {
+  if (!checked.ok) {
     throw new Error(
       `The sizing policy is not valid: ${checked.problems.join("; ")}`,
     );
   }
-  return checked.policy;
+  return checked.value;
 }
 
 // The same shape as resolveUtilization, but each dimension asks for its own

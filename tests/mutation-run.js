@@ -789,7 +789,7 @@ check(
     JSON.stringify(wu),
   );
 
-  const policy = call("normalizeSizingPolicy", [null]).policy;
+  const policy = call("normalizeSizingPolicy", [null]).value;
   const rowP = {
     "CPU Utilization p99": 70,
     "CPU Utilization p95": 55,

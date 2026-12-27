@@ -524,11 +524,11 @@ class GCPInstanceSelector extends BaseInstanceSelector {
     );
 
     // Add GCP-specific enhancements
-    result.isARM = this.isARMInstance(instance);
-    result.machineSeries = this.getMachineSeries(instance.instanceType);
-    result.machineCategory = this.getMachineTypeCategory(instance.instanceType);
-
-    return result;
+    return Object.assign(result, {
+      isARM: this.isARMInstance(instance),
+      machineSeries: this.getMachineSeries(instance.instanceType),
+      machineCategory: this.getMachineTypeCategory(instance.instanceType),
+    });
   }
 
   // GCP-specific: Apply additional GCP filters
