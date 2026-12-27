@@ -1909,6 +1909,72 @@ function findPercentileDisorder(rows) {
   return [...found.values()];
 }
 
+// Machines whose p95 sits outside what their Criticality, or an override, expects.
+// CPU and memory apart. A question only: nothing is changed. A row with an average and
+// no p95 cannot be judged and is counted, not guessed at.
+function findExpectedUseMismatch(rows, settings) {
+  const outside = new Map(); // "criticality|dimension|side|limit" → one line
+  const unusable = new Map(); // "min" | "max" | "crossed" → row numbers
+  const averageOnly = [];
+  rows.forEach((row, i) => {
+    const cell = (name) =>
+      Object.prototype.hasOwnProperty.call(row, name) ? row[name] : "";
+    const use = resolveExpectedUse(
+      {
+        env: cell("ENV") || cell("Environment"),
+        criticality: cell("Criticality"),
+        app: cell(COLUMN_MAPPINGS.appName),
+        min: cell(COLUMN_MAPPINGS.expectedUseMin),
+        max: cell(COLUMN_MAPPINGS.expectedUseMax),
+      },
+      settings,
+    );
+    for (const kind of use.unusable) {
+      if (!unusable.has(kind)) unusable.set(kind, []);
+      unusable.get(kind).push(dataRowNumber(i));
+    }
+    if (use.min === null && use.max === null) return;
+    let hasP95 = false;
+    let hasAverage = false;
+    for (const [dim, label] of [
+      ["cpu", "CPU"],
+      ["memory", "Memory"],
+    ]) {
+      const p95 = readUtilizationReading(row, "p95", dim);
+      if (!p95) {
+        hasAverage ||= readUtilizationReading(row, "avg", dim) > 0;
+        continue;
+      }
+      hasP95 = true;
+      const side =
+        use.min !== null && p95 < use.min
+          ? "below"
+          : use.max !== null && p95 > use.max
+            ? "above"
+            : null;
+      if (!side) continue;
+      const limit = side === "below" ? use.min : use.max;
+      const key = `${use.criticality}|${label}|${side}|${limit}`;
+      if (!outside.has(key)) {
+        outside.set(key, {
+          criticality: use.criticality,
+          dimension: label,
+          side,
+          limit,
+          rowNumbers: [],
+        });
+      }
+      outside.get(key).rowNumbers.push(dataRowNumber(i));
+    }
+    if (!hasP95 && hasAverage) averageOnly.push(dataRowNumber(i));
+  });
+  return {
+    outside: [...outside.values()],
+    unusable: [...unusable].map(([kind, rowNumbers]) => ({ kind, rowNumbers })),
+    averageOnly,
+  };
+}
+
 function analyzeInputHygiene(rows) {
   const CPU = COLUMN_MAPPINGS.cpu;
   const MEM = COLUMN_MAPPINGS.memory;
@@ -2084,6 +2150,17 @@ function analyzeInputHygiene(rows) {
     }
   }
 
+  const expectedUse = findExpectedUseMismatch(rows, loadExpectedUseSettings());
+  for (const { kind, rowNumbers } of expectedUse.unusable) {
+    note(
+      "warning",
+      kind === "crossed"
+        ? "Expected use lower limit is above the upper limit (not checked)"
+        : `${kind === "min" ? COLUMN_MAPPINGS.expectedUseMin : COLUMN_MAPPINGS.expectedUseMax} is not a number from 0 to 100 (that limit was not checked)`,
+      rowNumbers,
+    );
+  }
+
   // Duplicates are a question, not a defect: the same name twice may be one VM
   // exported twice or two VMs sharing a name across clusters. Ask, don't pick.
   const duplicates = [];
@@ -2126,6 +2203,7 @@ function analyzeInputHygiene(rows) {
     duplicates,
     memoryUnit,
     percentileOrder: findPercentileDisorder(rows),
+    expectedUse,
     confidence: confidenceNotice(rows),
     reservedColumns,
   };
@@ -2251,6 +2329,8 @@ function reportInputHygiene() {
     !report.duplicates.length &&
     !report.memoryUnit &&
     !report.percentileOrder.length &&
+    !report.expectedUse.outside.length &&
+    !report.expectedUse.averageOnly.length &&
     !report.confidence &&
     !report.reservedColumns.length
   ) {
@@ -2333,6 +2413,32 @@ function reportInputHygiene() {
       <ul class="inl-4e824bb5">${items}</ul>`;
   }
 
+  // Like the order question, only the file can answer this one.
+  let useBlock = "";
+  const { outside, averageOnly } = report.expectedUse;
+  if (outside.length) {
+    const items = outside
+      .map(
+        (q) =>
+          `<li>${q.criticality.charAt(0).toUpperCase() + q.criticality.slice(1)}: ${q.dimension} p95 is ${q.side} ${q.limit}% — ${q.rowNumbers.length} row${
+            q.rowNumbers.length === 1 ? "" : "s"
+          } (${escapeHtml(formatRowNumbers(q.rowNumbers))})</li>`,
+      )
+      .join("");
+    useBlock = `
+      <p class="inl-54d32d80"><strong>🎯 Does this use fit the Criticality?</strong>
+      These machines read outside what is expected of them. Is the Criticality right, and is the reading?
+      Nothing has been changed, and recommendations are not affected. A machine that is meant to run like this can
+      say so in the ${COLUMN_MAPPINGS.expectedUseMin} and ${COLUMN_MAPPINGS.expectedUseMax} columns.</p>
+      <ul class="inl-4e824bb5">${items}</ul>`;
+  }
+  if (averageOnly.length) {
+    const one = averageOnly.length === 1;
+    useBlock += `
+      <p class="inl-54d32d80">${averageOnly.length} row${one ? " has" : "s have"} an average but no p95 reading, so ${one ? "it was" : "they were"}
+      not checked against ${one ? "its" : "their"} Criticality (rows ${escapeHtml(formatRowNumbers(averageOnly))}).</p>`;
+  }
+
   let confidenceBlock = "";
   if (report.confidence) {
     const c = report.confidence;
@@ -2378,9 +2484,11 @@ function reportInputHygiene() {
 
   const headline = lines
     ? "the file loaded, but some rows look wrong."
-    : unitBlock || dupBlock || orderBlock
+    : unitBlock || dupBlock || orderBlock || outside.length
       ? "the file loaded. One thing is worth confirming."
-      : "the file loaded. Some rows carry less utilization data than others.";
+      : averageOnly.length && !confidenceBlock && !reservedBlock
+        ? "the file loaded. Some rows could not be checked against their Criticality."
+        : "the file loaded. Some rows carry less utilization data than others.";
   el.className = `alert alert-${errors.length ? "warning" : "info"}`;
   el.innerHTML = `
     <strong>🩺 Input check</strong> — ${headline}
@@ -2389,6 +2497,7 @@ function reportInputHygiene() {
     ${unitBlock}
     ${dupBlock}
     ${orderBlock}
+    ${useBlock}
     ${reservedBlock}
     ${confidenceBlock}`;
   el.classList.remove("hidden");

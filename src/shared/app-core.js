@@ -74,6 +74,10 @@ const COLUMN_MAPPINGS = {
   // What the source machine runs (x86 or ARM). Read only by the architecture
   // columns; nothing sizes or filters on it.
   cpuArchitecture: "CPU Architecture",
+  // Per-server limits for the upload check on use against Criticality. Read only
+  // there; nothing sizes on them.
+  expectedUseMin: "Expected Use Min",
+  expectedUseMax: "Expected Use Max",
   awsRegion: "AWS Region",
   azureRegion: "Azure Region",
   gcpRegion: "GCP Region",

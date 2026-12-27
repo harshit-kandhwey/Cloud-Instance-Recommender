@@ -27,7 +27,7 @@ src/
                recommendation-worker.js  runs a batch off the main thread
                base-instance-selector.js, instance-selector-factory.js, provider selectors
   providers/   aws/ azure/ gcp/   data files and provider-specific selectors
-  features/    ingest.js, manual-entry.js, presets.js, portfolio.js, downloads.js,
+  features/    expected-use.js, ingest.js, manual-entry.js, presets.js, portfolio.js, downloads.js,
                preview.js, scenario-compare.js, fleet-snapshots.js, snapshot-db.js,
                xlsx-export.js
   ui/          ui-shell.js, form-controls.js, charts.js, user-rules-ui.js,
@@ -88,6 +88,7 @@ Every key the app owns is listed in `src/shared/storage-keys.js` and nowhere els
 | --- | --- | --- | --- |
 | `appMap` | `cloudInstanceRecommenderAppMap` | `ingest.js` | Application to workload assignments |
 | `columnMaps` | `cloudInstanceRecommenderColumnMaps` | `ingest.js` | Saved column mappings, versioned |
+| `expectedUse` | `cloudInstanceRecommenderExpectedUse` | `expected-use.js` | Expected-use limits, keyed by page and versioned; may hold application names (below) |
 | `filterPresets` | `cloudInstanceRecommenderFilterPresets` | `presets.js` | Named filter presets |
 | `fleetSnapshots` | `cloudInstanceRecommenderFleetSnapshots` | `fleet-snapshots.js` | Named snapshots of a run, only where there is no database or a move is incomplete (below) |
 | `manualVMs` | `cloudInstanceRecommenderManualVMs` | `manual-entry.js` | VMs entered by hand |
@@ -157,6 +158,14 @@ A policy is stored under the `sizingPolicies` key as one entry per tool page, ea
 
 A run records the policy it used on its results array, `results.sizingPolicy`: the validated policy, or `null` when the run did not size on one (another statistic, or no optimized pass). It is never on a row or in a results export. Snapshots and pinned scenarios copy it from there, not from storage, and `readSizingPolicyRecord` reads it back: a record that is absent, incomplete or invalid is "not recorded", and is never filled from the defaults. `compareSizingPolicies` words the difference for snapshot and scenario comparisons, including the comparison CSV.
 
+## Expected use
+
+`src/features/expected-use.js` says how busy a machine of each Criticality is expected to be. Only the upload check reads it (`findExpectedUseMismatch` in `ingest.js`, which compares each row's CPU and memory p95 with the limits and asks); no run reads it, and it is not part of the sizing policy or a run's record.
+
+A record is `{ v: 1, criticality, environment, applications }`, one per tool page under the `expectedUse` key. Each map entry is `{ min?, max? }` in percent (0 to 100). `criticality` is keyed by the engine's Criticality values, `environment` by its ENV classes (`production`, `staging`, `dev`, the last holding Dev, Test and QA) and `applications` by the lower-cased, trimmed `App Name`. Each side resolves on its own: the row's `Expected Use Min` / `Max` cell, then the application, then the environment, then the Criticality. In the application and environment maps an absent side inherits and `null` turns it off; in `criticality` an absent side keeps the default and `null` turns it off. A given `environment` or `applications` map replaces the default one whole, so the shipped `dev: { min: null }` can be removed.
+
+`normalizeExpectedUseSettings` validates, `loadExpectedUseSettings` returns a usable record whatever is stored, `saveExpectedUseSettings` refuses an invalid one, and `resolveExpectedUse` applies the order. The upload check does not apply the page's default ENV: a row with no ENV of its own takes no environment entry.
+
 ## Validated input template
 
 `assets/templates/cloud_instance_recommender_template.xlsx` is a ready-to-fill workbook (an `Inventory` sheet with example rows, an `Allowed values` sheet and a `Read me` sheet) whose ENV, OS, Workload and Criticality columns are dropdowns. It is a committed static file produced by `scripts/testing/make-template.js`, not built in the page: the vendored workbook writers cannot emit data validation, and a static file needs no library in the browser. Each tool page's "Download Excel Template" control is a plain `<a download>` link to it (so it works under `connect-src 'none'`), and `sw.js` precaches it so the link works offline. The app reads the `Inventory` sheet because sheets are scored by their columns and the reference sheets carry none of the required ones; `xlsx-ingest-test.js` pins that.
@@ -173,7 +182,7 @@ Prices rank recommendations internally. The only price figure shown is the relat
 
 - The Content Security Policy is delivered in a `<meta>` placed before anything that loads a resource, so it governs every script on the page. A meta policy cannot carry `frame-ancestors`, and the static host sets no response headers, so the pages can be embedded in another site's frame; they hold no account and no state-changing action, but a hosting layer that can set headers should add `frame-ancestors 'none'`.
 - The Content Security Policy allows scripts and styles only from the site itself. Pages carry no inline script, no inline style block and no style attributes; data-driven styles are set through the CSS object model (`data-style`), and controls dispatch through `data-on-*` attributes. `unsafe-inline` is not used for scripts or styles.
-- Stored values are untrusted input. The stored-value loaders for presets, the app map, column mappings, user rules and sizing policies tolerate malformed and hostile values without throwing; `tests/suites/infra/storage-tamper-test.js` checks this.
+- Stored values are untrusted input. The stored-value loaders for presets, the app map, column mappings, user rules, sizing policies and expected-use settings tolerate malformed and hostile values without throwing; `tests/suites/infra/storage-tamper-test.js` checks this.
 - User text reaches the page only through `escapeHtml`, and never through an inline event handler. New UI uses data attributes and a delegated listener.
 - Exports escape spreadsheet formula prefixes on every path, through one function (`guardFormula`).
 - An upload is refused before it is parsed when it is over 10 MB, 100,000 rows or 500 columns, or is a workbook that declares more than 200 MB uncompressed; imported JSON (presets, rules, snapshot files) is size-capped and shape-checked before anything is stored.

@@ -659,6 +659,18 @@
             </tr>
             <tr>
               <td>
+                <span class="col-pill">Expected Use Min</span>
+                <span class="col-pill">Expected Use Max</span>
+              </td>
+              <td>
+                Optional, 0 to 100: the p95 range this one machine is meant to
+                run in, when it differs from what its Criticality expects. Read
+                only by the input check; it never changes a recommendation.
+              </td>
+              <td>2 / 98</td>
+            </tr>
+            <tr>
+              <td>
                 <span class="col-pill">CPU Utilization p90</span>
                 <span class="col-pill">Memory Utilization p90</span>
                 <span class="col-pill">CPU Utilization p99</span>
@@ -3282,6 +3294,24 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
         was uploaded again), it says so: a run ignores that column and writes
         its own, so the old values are never mixed into the new results. Rename
         the column in your file to keep its values.
+      </p>
+
+      <p>
+        <strong
+          >Q: The input check asks "Does this use fit the Criticality?". What
+          does it expect?</strong
+        ><br />
+        A: It reads the p95 of CPU and memory separately. A Critical or High VM
+        is asked about below 10% or above 85%, a Medium one below 5% or above
+        90%, and a Low one only above 85%. A reading exactly on a limit is not
+        asked about. Dev, Test and QA VMs are not asked about reading low. Fill
+        in <span class="col-pill">Expected Use Min</span> or
+        <span class="col-pill">Expected Use Max</span> for a machine that is
+        meant to run differently: the value on the row wins, and a blank cell
+        inherits. A blank or unrecognised Criticality and a missing reading are
+        never asked about. A row with an average but no p95 is not checked, and
+        the note says how many. Nothing is changed, neither your labels nor the
+        recommendations.
       </p>
 
       <p>

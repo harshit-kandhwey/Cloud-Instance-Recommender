@@ -3,6 +3,7 @@
 const STORAGE_KEYS = Object.freeze({
   appMap: "cloudInstanceRecommenderAppMap",
   columnMaps: "cloudInstanceRecommenderColumnMaps",
+  expectedUse: "cloudInstanceRecommenderExpectedUse",
   filterPresets: "cloudInstanceRecommenderFilterPresets",
   fleetSnapshots: "cloudInstanceRecommenderFleetSnapshots",
   manualVMs: "cloudInstanceRecommenderManualVMs",

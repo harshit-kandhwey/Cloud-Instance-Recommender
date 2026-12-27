@@ -96,7 +96,7 @@ Memory in **MB/MiB** is converted when the header says so, or when a recognised 
 
 ### 🩺 Input Check
 
-After the data loads, rows that will not size sensibly are named with the row numbers your spreadsheet shows: missing or zero CPU and memory, figures no provider sells, utilization outside 0–100%, blank names. A repeated VM name is a **question** — one VM listed twice, or two VMs sharing a name? — and nothing is dropped until you answer. Percentile readings that run backwards (p50, p90, p95, p99 and Peak must not fall as they go up; CPU and memory are checked separately) are also a question, with the row numbers; nothing is corrected, and a missing reading is not treated as zero. When a file carries percentile or peak readings for some VMs and not others, it also says how well the data supports sizing: each VM is High (a percentile or peak reading for everything it reports), Medium (for only one of CPU and memory) or Low (an average only, or nothing), with the row numbers of the thinner ones, and the file as a whole is Low, Medium or High by VM count (under 25, 25 to 249, 250 or more). The two are separate: more VMs do not make a thin row richer. It is a report, not a gate.
+After the data loads, rows that will not size sensibly are named with the row numbers your spreadsheet shows: missing or zero CPU and memory, figures no provider sells, utilization outside 0–100%, blank names. A repeated VM name is a **question** — one VM listed twice, or two VMs sharing a name? — and nothing is dropped until you answer. Percentile readings that run backwards (p50, p90, p95, p99 and Peak must not fall as they go up; CPU and memory are checked separately) are also a question, with the row numbers; nothing is corrected, and a missing reading is not treated as zero. A VM whose p95 does not fit its `Criticality` is a question too (see [Expected use](#expected-use)); no data, label or recommendation is changed. When a file carries percentile or peak readings for some VMs and not others, it also says how well the data supports sizing: each VM is High (a percentile or peak reading for everything it reports), Medium (for only one of CPU and memory) or Low (an average only, or nothing), with the row numbers of the thinner ones, and the file as a whole is Low, Medium or High by VM count (under 25, 25 to 249, 250 or more). The two are separate: more VMs do not make a thin row richer. It is a report, not a gate.
 
 ### ⌨️ Four ways to get data in
 
@@ -299,6 +299,7 @@ Cloud-Instance-Recommender/
     │       └── regions/                    # One data file per region (46 files)
     │
     ├── features/
+    │   ├── expected-use.js                 # Expected use per Criticality and its overrides; storage
     │   ├── ingest.js                       # Upload (incl. drag & drop), parsing, column mapping, MB→GB
     │   ├── preview.js                      # Stats bar + results preview table
     │   ├── portfolio.js                    # App Portfolio: analytics, dashboard, executive Excel
@@ -384,6 +385,19 @@ Download the sample CSV from any provider page and fill in your VM inventory. `.
 | `AWS Min Gen` `Azure Min Gen` `GCP Min Gen` | as above, per cloud | Multi-cloud sheets: one column per provider, each in that cloud's own scale |
 | `Exclude` | Comma-separated type names (e.g. `Burstable,GPU`) | Exclude specific instance types for this row only |
 | `Include Only` | Comma-separated families or types (e.g. `r5,r6` or `burstable`) | Allow-list for this row: only matching instances are considered |
+
+#### Expected use
+
+When a row has a recognised `Criticality`, the input check compares its p95, CPU and memory separately, with what is expected of it, and asks about readings outside it. "Below" and "above" are strict.
+
+| Criticality | Asks below | Asks above |
+| ----------- | ---------- | ---------- |
+| Critical    | 10%        | 85%        |
+| High        | 10%        | 85%        |
+| Medium      | 5%         | 90%        |
+| Low         | never      | 85%        |
+
+For Dev, Test and QA environments the "below" question is off. The optional `Expected Use Min` and `Expected Use Max` columns set a limit for one machine (0 to 100, blank to inherit; a Min of 0 or a Max of 100 silences that side); a value that cannot be used is named and that limit is not checked. Each limit is taken from the most specific source that gives it: the machine, then its application, then its environment, then its Criticality. A blank or unrecognised Criticality and a missing reading are never asked about. A row with an average but no p95 is not checked, and the check says how many.
 
 **`Current Instance Type`** (optional, not a rule column) — if your VMs already run in a cloud, this carries what they run on today (`m5.xlarge`, `Standard_D4s_v3`, `n2-standard-4`) through the preview and every export untouched, sitting immediately left of the recommendations so each one can be read against what it replaces. Also recognised as `Instance Type`, `VM Size`, `Machine Type` or `Current Size`. **It does not affect sizing** — CPU Count and Memory (GB) still drive that.
 

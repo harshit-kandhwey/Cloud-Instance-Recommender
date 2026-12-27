@@ -35,6 +35,11 @@ const LOADERS = [
     "loadColumnMappings()",
   ],
   ["user rules", "cloudInstanceRecommenderUserRules", "loadUserRules()"],
+  [
+    "expected-use settings",
+    "cloudInstanceRecommenderExpectedUse",
+    "loadExpectedUseSettings()",
+  ],
 ];
 
 const { check, state } = makeChecker();

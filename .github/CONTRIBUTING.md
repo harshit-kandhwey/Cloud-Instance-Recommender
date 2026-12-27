@@ -121,6 +121,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   ├── azure/  # Selector, UI, manifest + regions/ data (60 files)
     │   └── gcp/    # Selector, UI, manifest + regions/ data (46 files)
     ├── features/
+    │   ├── expected-use.js      # Expected use per Criticality and its overrides; storage
     │   ├── ingest.js            # Upload (incl. drag & drop), parsing, column mapping
     │   ├── preview.js
     │   ├── portfolio.js         # App Portfolio (loaded only on app-portfolio.html)

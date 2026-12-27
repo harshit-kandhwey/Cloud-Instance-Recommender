@@ -28,6 +28,7 @@ const flat = (s) =>
 const CLASSIFIED = {
   appMap: "app-names",
   columnMaps: "headers",
+  expectedUse: "app-names",
   filterPresets: "none",
   fleetSnapshots: "rows",
   manualVMs: "none",

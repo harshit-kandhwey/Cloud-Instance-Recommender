@@ -21,6 +21,7 @@ const APP_SCRIPTS = [
   ...engineScripts(),
   "src/shared/app-core.js",
   "src/ui/ui-shell.js",
+  "src/features/expected-use.js",
   "src/features/ingest.js",
   "src/features/manual-entry.js",
   "src/ui/form-controls.js",
