@@ -306,15 +306,55 @@ function sizingPolicyPageKey() {
 }
 
 function loadSizingPolicy() {
+  return inspectSizingPolicy().policy;
+}
+
+// The policy a run on this page would use, and why it is that one, so the editor can
+// say when something stored was not used. `saved`: this page has an entry. `readable`:
+// storage answered. `problems`: what of the stored value was dropped for a default.
+function inspectSizingPolicy() {
+  const shipped = (problems, readable = true) => ({
+    policy: new Policy(DEFAULT_SIZING_POLICY),
+    saved: false,
+    readable,
+    problems,
+  });
+  const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  let text;
   try {
-    const store = readStoredObject(STORAGE_KEYS.sizingPolicies);
-    const page = sizingPolicyPageKey();
-    // Own entry only: the page key is a URL segment, never a safe property name.
-    if (!_hasOwn(store, page)) return new Policy(DEFAULT_SIZING_POLICY);
-    return normalizeSizingPolicy(store[page]).value;
+    text = localStorage.getItem(STORAGE_KEYS.sizingPolicies);
   } catch {
-    return new Policy(DEFAULT_SIZING_POLICY);
+    return shipped([], false);
   }
+  if (text === null) return shipped([]);
+  let store;
+  try {
+    store = JSON.parse(text);
+  } catch {
+    store = null;
+  }
+  if (!isMap(store)) return shipped(["the stored policies cannot be read"]);
+  const page = sizingPolicyPageKey();
+  // Own entry only: the page key is a URL segment, never a safe property name.
+  if (!_hasOwn(store, page)) return shipped([]);
+  const checked = normalizeSizingPolicy(store[page]);
+  if (!isMap(store[page])) checked.problems.push("the entry is not a policy");
+  return {
+    policy: checked.value,
+    saved: true,
+    readable: true,
+    problems: checked.problems,
+  };
+}
+
+// The one write of the whole per-page store.
+function writeSizingPolicies(store) {
+  const json = JSON.stringify(store);
+  if (typeof AppStorage !== "undefined") {
+    return AppStorage.write("sizingPolicies", json);
+  }
+  localStorage.setItem(STORAGE_KEYS.sizingPolicies, json);
+  return { ok: true };
 }
 
 // Returns { ok, reason, problems }. A policy that fails validation is not saved: the
@@ -334,14 +374,19 @@ function saveSizingPolicy(policy) {
       enumerable: true,
       configurable: true,
     });
-    const json = JSON.stringify(store);
-    if (typeof AppStorage !== "undefined") {
-      const result = AppStorage.write("sizingPolicies", json);
-      return { ...result, problems: [] };
-    }
-    localStorage.setItem(STORAGE_KEYS.sizingPolicies, json);
-    return { ok: true, problems: [] };
+    return { ...writeSizingPolicies(store), problems: [] };
   } catch {
     return { ok: false, reason: "unavailable", problems: [] };
+  }
+}
+
+// Drops this page's entry, so it follows the shipped defaults again. { ok, reason }.
+function removeSizingPolicy() {
+  try {
+    const store = readStoredObject(STORAGE_KEYS.sizingPolicies);
+    delete store[sizingPolicyPageKey()];
+    return writeSizingPolicies(store);
+  } catch {
+    return { ok: false, reason: "unavailable" };
   }
 }

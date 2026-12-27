@@ -27,6 +27,7 @@ function setup({ removeThrows, quotaFull } = {}) {
     rules: 0,
     presets: 0,
     mappings: 0,
+    policy: 0,
     counters: 0,
   };
   ctx.localStorage = {
@@ -73,6 +74,9 @@ function setup({ removeThrows, quotaFull } = {}) {
   };
   ctx.renderSavedMappings = () => {
     calls.mappings++;
+  };
+  ctx.renderSizingPolicyPanel = () => {
+    calls.policy++;
   };
   load("src/features/fleet-snapshots.js");
   load("src/ui/storage-manager-ui.js");
@@ -229,6 +233,12 @@ console.log("[clearing refreshes the panels that list the cleared data]");
     "clearing the saved column mappings redraws that list and nothing else",
     maps.mappings === 1 && maps.rules === 0 && maps.presets === 0,
     JSON.stringify(maps),
+  );
+  const policy = cleared("sizingPolicies");
+  check(
+    "clearing the sizing policies redraws the editor and nothing else",
+    policy.policy === 1 && policy.rules === 0 && rules.policy === 0,
+    JSON.stringify(policy),
   );
   const stats = cleared("stats");
   check(

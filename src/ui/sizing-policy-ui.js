@@ -1,0 +1,263 @@
+// The sizing policy editor: the page-only UI over sizing-policy.js. Rendered from JS
+// into #sizingPolicyPanel so the four tool pages cannot drift, and every option comes
+// from the policy vocabulary, so it cannot offer a value the engine does not read.
+
+// Reset is two-step in place: the first press arms the button, the second resets.
+let sizingResetArmed = false;
+
+const SIZING_RESET_LABEL = "Reset to shipped defaults";
+const SIZING_VETO_LABELS = {
+  peakMin: "Peak at or above (%)",
+  p95Max: "p95 above (%)",
+};
+
+function sizingStatisticLabel(statistic) {
+  return (
+    (typeof UTILIZATION_STATISTICS !== "undefined" &&
+      UTILIZATION_STATISTICS[statistic]?.label) ||
+    statistic
+  );
+}
+
+// One entry per editable cell. Drawing and reading the form both walk this list, so a
+// cell cannot be shown and then left out of the save.
+function sizingPolicyFields() {
+  const vocab = sizingPolicyVocabulary();
+  const cells = (group, keys) =>
+    keys.map((key, i) => ({ id: `sp-${group}-${i}`, group, key }));
+  return [
+    ...cells("criticality", vocab.criticality),
+    ...cells("workload", vocab.workload),
+    ...cells("envCeiling", vocab.envClasses),
+    { id: "sp-memoryCeiling", group: "memoryCeiling", key: "" },
+    ...cells("veto", SIZING_VETO_KEYS),
+  ];
+}
+
+function sizingFieldLabel(field) {
+  if (field.group === "memoryCeiling") return "Memory held at or below";
+  if (field.group === "veto") {
+    return SIZING_VETO_LABELS[field.key] || field.key;
+  }
+  const name = field.key.charAt(0).toUpperCase() + field.key.slice(1);
+  if (field.group !== "envCeiling") return name;
+  return `${name} (${RuleEngine.RECOGNIZED.envClasses[field.key].join(", ")})`;
+}
+
+function sizingFieldHtml(field, policy) {
+  const label = `<label for="${field.id}">${escapeHtml(sizingFieldLabel(field))}</label>`;
+  const edited =
+    actionAttrs("input", "markSizingPolicyEdited") +
+    ' aria-describedby="sizingPolicyStatus"';
+  if (field.group === "veto") {
+    return `<div class="policy-field">${label}<input type="number" id="${field.id}" class="form-control" min="1" max="100" step="any" value="${escapeHtml(String(policy.veto[field.key]))}"${edited} /></div>`;
+  }
+  // A workload the policy does not list raises nothing, which is what the lowest
+  // statistic does too.
+  let current = policy.memoryCeiling;
+  if (field.group !== "memoryCeiling") {
+    current = Object.prototype.hasOwnProperty.call(
+      policy[field.group],
+      field.key,
+    )
+      ? policy[field.group][field.key]
+      : SIZING_STATISTIC_LADDER[0];
+  }
+  const options = SIZING_STATISTIC_LADDER.map(
+    (s) =>
+      `<option value="${s}"${s === current ? " selected" : ""}>${escapeHtml(sizingStatisticLabel(s))}</option>`,
+  ).join("");
+  return `<div class="policy-field">${label}<select id="${field.id}" class="form-control"${edited}>${options}</select></div>`;
+}
+
+// What the values on screen are, in words. Anything stored but not used is named.
+function sizingPolicySourceText(found) {
+  if (!found.readable) {
+    return "Browser storage cannot be read, so these are the shipped defaults and a change cannot be saved.";
+  }
+  if (found.problems.length) {
+    return `The saved policy could not be used in full: ${found.problems.join("; ")}. What it covers shows the shipped defaults, which a run uses too. Save or reset to replace it.`;
+  }
+  return found.saved
+    ? "Showing the policy saved for this page."
+    : "Showing the shipped defaults; nothing is saved for this page.";
+}
+
+function showSizingPolicySource(found) {
+  const el = document.getElementById("sizingPolicySource");
+  if (!el) return;
+  el.textContent = sizingPolicySourceText(found);
+  el.style.color =
+    !found.readable || found.problems.length
+      ? "var(--red-strong)"
+      : "var(--text-soft)";
+}
+
+function renderSizingPolicyPanel() {
+  const host = document.getElementById("sizingPolicyPanel");
+  if (!host) return;
+  sizingResetArmed = false;
+  const found = inspectSizingPolicy();
+  const fields = sizingPolicyFields();
+  const group = (name, legend, help) =>
+    `<fieldset class="policy-group"><legend>${legend}</legend><p class="inl-9e383735">${help}</p><div class="policy-grid">${fields
+      .filter((f) => f.group === name)
+      .map((f) => sizingFieldHtml(f, found.policy))
+      .join("")}</div></fieldset>`;
+
+  host.innerHTML = `
+    <p class="inl-9e383735">Which utilization statistic each row is sized on when <strong>Size against</strong> is set to the per-row policy. Criticality and Workload each name one, the higher wins, then the row's ENV caps it. Changes apply once saved, on the next Generate.</p>
+    <p class="inl-9e383735" id="sizingPolicySource"></p>
+    ${group("criticality", "By Criticality", "A blank or unrecognised Criticality counts as medium.")}
+    ${group("workload", "Workload minimum", `${escapeHtml(sizingStatisticLabel(SIZING_STATISTIC_LADDER[0]))} raises nothing.`)}
+    ${group("envCeiling", "ENV cap", "A blank or unrecognised ENV is capped like production.")}
+    ${group("memoryCeiling", "Memory", "Memory is rarely bursty, so it can be held below CPU.")}
+    ${group("veto", "Safety veto", "Holds a downsize for review when that dimension's readings reach these.")}
+    <div class="inl-02efed96">
+      <button type="button" class="btn btn-primary"${actionAttrs("click", "saveSizingPolicyFromForm")}>Save policy</button>
+      <button type="button" class="btn btn-secondary" id="sizingPolicyReset"${actionAttrs("click", "resetSizingPolicyToDefaults")}${actionAttrs("blur", "disarmSizingPolicyReset")}>${SIZING_RESET_LABEL}</button>
+    </div>
+    <span class="inl-59fa21c5" id="sizingPolicyStatus" role="status" aria-live="polite"></span>`;
+  showSizingPolicySource(found);
+}
+
+function setSizingPolicyStatus(msg, ok) {
+  const el = document.getElementById("sizingPolicyStatus");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.style.color = ok === false ? "var(--red-strong)" : "var(--good-strong)";
+}
+
+function disarmSizingPolicyReset() {
+  if (!sizingResetArmed) return;
+  sizingResetArmed = false;
+  const btn = document.getElementById("sizingPolicyReset");
+  if (btn) btn.textContent = SIZING_RESET_LABEL;
+  setSizingPolicyStatus("");
+}
+
+// A run reads the stored policy, not the form, so an unsaved edit is said.
+function markSizingPolicyEdited() {
+  disarmSizingPolicyReset();
+  setSizingPolicyStatus(
+    "Not saved yet: a run still uses the policy last saved.",
+    false,
+  );
+}
+
+function readSizingPolicyForm() {
+  const policy = {
+    v: SIZING_POLICY_VERSION,
+    criticality: {},
+    workload: {},
+    envCeiling: {},
+    memoryCeiling: "",
+    veto: {},
+  };
+  for (const { id, group, key } of sizingPolicyFields()) {
+    const el = /** @type {HTMLInputElement | null} */ (
+      document.getElementById(id)
+    );
+    const value = el ? el.value : "";
+    if (group === "memoryCeiling") {
+      policy.memoryCeiling = value;
+    } else if (group === "veto") {
+      // Blank stays blank: Number("") is 0, and the message would name a value
+      // nobody typed.
+      policy.veto[key] = value.trim() === "" ? value : Number(value);
+    } else if (
+      group !== "workload" ||
+      value !== SIZING_STATISTIC_LADDER[0] ||
+      // A shipped minimum is restored on load unless it is overridden explicitly.
+      Object.prototype.hasOwnProperty.call(DEFAULT_SIZING_POLICY.workload, key)
+    ) {
+      // Left unlisted otherwise, so saving the defaults stores exactly the defaults.
+      policy[group][key] = value;
+    }
+  }
+  return policy;
+}
+
+// Marks the threshold boxes a rejected save names, and returns the problems in the
+// words the form uses.
+function showSizingPolicyProblems(problems) {
+  let first = null;
+  for (const field of sizingPolicyFields()) {
+    if (field.group !== "veto") continue;
+    const el = document.getElementById(field.id);
+    if (!el) continue;
+    const bad = problems.some((p) => p.startsWith(`veto.${field.key}:`));
+    el.setAttribute("aria-invalid", String(bad));
+    if (bad && !first) first = el;
+  }
+  if (first) first.focus();
+  return problems.map((p) =>
+    SIZING_VETO_KEYS.reduce(
+      (text, k) => text.replace(`veto.${k}`, SIZING_VETO_LABELS[k] || k),
+      p,
+    ),
+  );
+}
+
+function sizingStorageFailure(reason) {
+  return reason === "quota"
+    ? "browser storage is full. Clear stored data in Browser Storage, then try again."
+    : "browser storage is unavailable.";
+}
+
+function saveSizingPolicyFromForm() {
+  disarmSizingPolicyReset();
+  const result = saveSizingPolicy(readSizingPolicyForm());
+  const problems = showSizingPolicyProblems(result.problems);
+  if (!result.ok) {
+    setSizingPolicyStatus(
+      result.reason === "invalid"
+        ? `Not saved. Fix: ${problems.join("; ")}.`
+        : `Not saved: ${sizingStorageFailure(result.reason)}`,
+      false,
+    );
+    return;
+  }
+  // The fields are not redrawn, so keyboard focus stays on Save.
+  showSizingPolicySource(inspectSizingPolicy());
+  setSizingPolicyStatus(
+    "Saved for this page. It applies on the next Generate with Size against set to the per-row policy.",
+    true,
+  );
+  if (typeof renderStorageManagerPanel === "function") {
+    renderStorageManagerPanel();
+  }
+}
+
+function resetSizingPolicyToDefaults() {
+  if (!sizingResetArmed) {
+    sizingResetArmed = true;
+    const btn = document.getElementById("sizingPolicyReset");
+    if (btn) btn.textContent = "Confirm reset";
+    setSizingPolicyStatus(
+      "Press Confirm reset to replace this page's policy with the shipped defaults.",
+      false,
+    );
+    return;
+  }
+  const result = removeSizingPolicy();
+  if (!result.ok) {
+    disarmSizingPolicyReset();
+    setSizingPolicyStatus(
+      `Not reset: ${sizingStorageFailure(result.reason)}`,
+      false,
+    );
+    return;
+  }
+  // Redraw first (it rebuilds the status element), then report on the new one.
+  renderSizingPolicyPanel();
+  document.getElementById("sizingPolicyReset")?.focus();
+  setSizingPolicyStatus("Reset to the shipped defaults.", true);
+  if (typeof renderStorageManagerPanel === "function") {
+    renderStorageManagerPanel();
+  }
+}
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("DOMContentLoaded", renderSizingPolicyPanel);
+}

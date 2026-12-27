@@ -104,6 +104,12 @@ function applyStorageClear(target) {
   if (touches("userRules") && typeof renderUserRulesPanel === "function") {
     renderUserRulesPanel();
   }
+  if (
+    touches("sizingPolicies") &&
+    typeof renderSizingPolicyPanel === "function"
+  ) {
+    renderSizingPolicyPanel();
+  }
   if (touches("filterPresets") && typeof renderPresetsBar === "function") {
     renderPresetsBar();
   }

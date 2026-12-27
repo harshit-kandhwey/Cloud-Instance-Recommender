@@ -26,6 +26,7 @@ const APP_SCRIPTS = [
   "src/ui/form-controls.js",
   "src/core/engine/generate.js",
   "src/ui/user-rules-ui.js",
+  "src/ui/sizing-policy-ui.js",
   "src/features/preview.js",
   "src/ui/charts.js",
   "src/features/downloads.js",

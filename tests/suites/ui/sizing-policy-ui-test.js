@@ -1,0 +1,280 @@
+// The sizing policy editor (sizing-policy-ui.js): what it draws, what a save stores,
+// what a rejected or failed save says, and the two-step reset. Driven through the
+// real storage functions; real clicks and keyboard access are the e2e spec's job.
+const fs = require("fs");
+const path = require("path");
+const { REPO, buildContext, makeChecker } = require("../harness");
+
+const { check, state } = makeChecker();
+const KEY = "cloudInstanceRecommenderSizingPolicies";
+
+// The harness does not parse markup, so the form's values are read out of what was
+// rendered and put on the elements, as a browser would.
+function fill(t) {
+  const html = t.elements.sizingPolicyPanel.innerHTML;
+  for (const m of html.matchAll(/<select id="([^"]+)"[^>]*>(.*?)<\/select>/g)) {
+    const selected = m[2].match(/<option value="([^"]+)" selected>/);
+    t.ctx.document.getElementById(m[1]).value = selected ? selected[1] : "";
+  }
+  for (const m of html.matchAll(
+    /<input type="number" id="([^"]+)"[^>]*value="([^"]*)"/g,
+  )) {
+    t.ctx.document.getElementById(m[1]).value = m[2];
+  }
+}
+
+function setup(options) {
+  const t = buildContext(options);
+  t.ctx.renderSizingPolicyPanel();
+  fill(t);
+  return t;
+}
+
+const field = (t, group, key) => {
+  const found = t
+    .run("sizingPolicyFields()")
+    .find((f) => f.group === group && f.key === key);
+  return t.ctx.document.getElementById(found.id);
+};
+const html = (t) => t.elements.sizingPolicyPanel.innerHTML;
+const status = (t) => t.elements.sizingPolicyStatus.textContent;
+const source = (t) => t.elements.sizingPolicySource.textContent;
+const stored = (t) => JSON.parse(t.store.get(KEY) || "null");
+const plain = (v) => JSON.stringify(v);
+
+console.log("[every option comes from the policy vocabulary]");
+{
+  const t = setup();
+  const vocab = t.run("sizingPolicyVocabulary()");
+  const fields = t.run("sizingPolicyFields()");
+  const keys = (group) =>
+    fields.filter((f) => f.group === group).map((f) => f.key);
+  for (const [group, expected] of [
+    ["criticality", vocab.criticality],
+    ["workload", vocab.workload],
+    ["envCeiling", vocab.envClasses],
+    ["veto", t.run("SIZING_VETO_KEYS")],
+  ]) {
+    check(
+      `${group} has one control per vocabulary entry`,
+      expected.length > 0 && plain(keys(group)) === plain(expected),
+      plain(keys(group)),
+    );
+  }
+  check(
+    "every control is drawn with a label",
+    fields.every(
+      (f) =>
+        html(t).includes(`id="${f.id}"`) &&
+        html(t).includes(`<label for="${f.id}">`),
+    ),
+  );
+  const ladder = t.run("SIZING_STATISTIC_LADDER");
+  const first = html(t).match(/<select [^>]*>(.*?)<\/select>/)[1];
+  check(
+    "a select offers the statistic ladder and nothing else",
+    plain([...first.matchAll(/value="([^"]+)"/g)].map((m) => m[1])) ===
+      plain(ladder),
+    first,
+  );
+  // A vocabulary entry with no shipped value would draw as the first statistic.
+  const defaults = t.run("DEFAULT_SIZING_POLICY");
+  check(
+    "every Criticality and ENV class has a shipped value",
+    vocab.criticality.every((k) => defaults.criticality[k]) &&
+      vocab.envClasses.every((k) => defaults.envCeiling[k]),
+  );
+  check(
+    "the shipped values are the ones selected",
+    field(t, "criticality", "critical").value === "p99" &&
+      field(t, "workload", "database").value === "p95" &&
+      field(t, "workload", "general").value === "avg" &&
+      field(t, "memoryCeiling", "").value === "p95" &&
+      field(t, "veto", "peakMin").value === "95",
+  );
+  check(
+    "it says nothing is saved",
+    /shipped defaults; nothing is saved/.test(source(t)),
+    source(t),
+  );
+}
+
+console.log("[a save stores this page's policy, and only what was chosen]");
+{
+  const t = setup();
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "saving the untouched form stores exactly the defaults",
+    plain(stored(t)[t.run("sizingPolicyPageKey()")]) ===
+      plain(t.run("DEFAULT_SIZING_POLICY")),
+    t.store.get(KEY),
+  );
+  check("it says it saved", /^Saved for this page/.test(status(t)), status(t));
+  check("and now says so above", /policy saved for this page/.test(source(t)));
+
+  field(t, "criticality", "low").value = "avg";
+  field(t, "workload", "database").value = "avg";
+  field(t, "workload", "cache").value = "p99";
+  field(t, "envCeiling", "dev").value = "p90";
+  field(t, "memoryCeiling", "").value = "peak";
+  field(t, "veto", "p95Max").value = "70.5";
+  t.ctx.saveSizingPolicyFromForm();
+  const p = t.ctx.loadSizingPolicy();
+  check(
+    "every group round-trips",
+    p.criticality.low === "avg" &&
+      p.workload.cache === "p99" &&
+      p.envCeiling.dev === "p90" &&
+      p.memoryCeiling === "peak" &&
+      p.veto.p95Max === 70.5,
+    plain(p),
+  );
+  check(
+    "removing a shipped workload minimum survives the reload",
+    p.workload.database === "avg",
+    plain(p.workload),
+  );
+}
+
+console.log("[a rejected save says what to fix and stores nothing]");
+{
+  for (const bad of ["0", "101", ""]) {
+    const t = setup();
+    field(t, "veto", "peakMin").value = bad;
+    t.ctx.saveSizingPolicyFromForm();
+    check(
+      `Peak "${bad}" is refused, naming the box and the value`,
+      status(t).startsWith("Not saved. Fix: ") &&
+        status(t).includes(`Peak at or above (%): "${bad}"`) &&
+        status(t).includes("at most 100"),
+      status(t),
+    );
+    check(`Peak "${bad}" stores nothing`, !t.store.has(KEY));
+    check(
+      `Peak "${bad}" marks and focuses that box alone`,
+      field(t, "veto", "peakMin").attrs["aria-invalid"] === "true" &&
+        field(t, "veto", "peakMin").focused &&
+        field(t, "veto", "p95Max").attrs["aria-invalid"] === "false",
+    );
+  }
+}
+
+console.log("[a storage failure is said]");
+{
+  const t = setup();
+  // Writes go through AppStorage on the pages; it is what tells quota from blocked.
+  t.run(
+    fs.readFileSync(path.join(REPO, "src/shared/storage-manager.js"), "utf8"),
+  );
+  t.ctx.localStorage.setItem = () => {
+    throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+  };
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "a full store is named",
+    /^Not saved: browser storage is full/.test(status(t)),
+    status(t),
+  );
+  t.ctx.resetSizingPolicyToDefaults();
+  t.ctx.resetSizingPolicyToDefaults();
+  check(
+    "a reset that cannot be written is not reported as done",
+    /^Not reset: browser storage is full/.test(status(t)),
+    status(t),
+  );
+}
+{
+  const t = setup({ storageThrows: true });
+  check(
+    "unreadable storage is said on open",
+    /cannot be read/.test(source(t)),
+    source(t),
+  );
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "and on save",
+    status(t) === "Not saved: browser storage is unavailable.",
+    status(t),
+  );
+}
+
+console.log("[a stored policy that is not used is named]");
+{
+  const bad = (value, expect, label) => {
+    const t = setup({ seedStorage: { [KEY]: value } });
+    check(
+      label,
+      /could not be used in full/.test(source(t)) && expect.test(source(t)),
+      source(t),
+    );
+  };
+  // The page key of a harness context, which has no location.
+  bad('{"index":{"v":0}}', /version 0/, "an older version");
+  bad(
+    '{"index":{"v":1,"memoryCeiling":"p12"}}',
+    /memoryCeiling: "p12"/,
+    "a bad cell",
+  );
+  bad('{"index":7}', /not a policy/, "an entry that is not an object");
+  bad("{oops", /cannot be read/, "a store that is not JSON");
+}
+
+console.log("[reset is two-step and drops only this page's policy]");
+{
+  const other = { v: 1, memoryCeiling: "avg" };
+  const t = setup({ seedStorage: { [KEY]: JSON.stringify({ aws: other }) } });
+  field(t, "memoryCeiling", "").value = "peak";
+  t.ctx.saveSizingPolicyFromForm();
+  const before = t.store.get(KEY);
+  t.ctx.resetSizingPolicyToDefaults();
+  check(
+    "the first press only arms",
+    t.store.get(KEY) === before &&
+      t.elements.sizingPolicyReset.textContent === "Confirm reset",
+  );
+  t.ctx.disarmSizingPolicyReset();
+  t.ctx.resetSizingPolicyToDefaults();
+  check("leaving the button disarms it", t.store.get(KEY) === before);
+  t.ctx.markSizingPolicyEdited();
+  t.ctx.resetSizingPolicyToDefaults();
+  check("so does editing a field", t.store.get(KEY) === before);
+  t.ctx.resetSizingPolicyToDefaults();
+  check(
+    "the second press removes this page's entry and keeps the others",
+    plain(stored(t)) === plain({ aws: other }),
+    t.store.get(KEY),
+  );
+  check(
+    "the panel redraws the defaults and says so",
+    html(t).includes('value="95"') &&
+      /nothing is saved/.test(source(t)) &&
+      status(t) === "Reset to the shipped defaults.",
+  );
+  check("focus stays on Reset", t.elements.sizingPolicyReset.focused);
+}
+
+console.log("[an unsaved edit is said]");
+{
+  const t = setup();
+  t.ctx.markSizingPolicyEdited();
+  check("edits are flagged", /^Not saved yet/.test(status(t)), status(t));
+  check(
+    "every control reports its edits",
+    (html(t).match(/data-on-input="markSizingPolicyEdited"/g) || []).length ===
+      t.run("sizingPolicyFields()").length,
+  );
+}
+
+// A page without the panel is not an error.
+{
+  const t = buildContext({ missingElements: ["sizingPolicyPanel"] });
+  let threw = false;
+  try {
+    t.ctx.renderSizingPolicyPanel();
+  } catch {
+    threw = true;
+  }
+  check("a page without the panel is left alone", !threw);
+}
+
+process.exitCode = state.failures ? 1 : 0;

@@ -235,6 +235,7 @@ console.log("[every page offers the same shared features]");
     "Excel input template":
       'href="assets/templates/cloud_instance_recommender_template.xlsx"',
     "Custom rules panel": 'id="userRulesPanel"',
+    "Sizing policy panel": 'id="sizingPolicyPanel"',
     "Cloud-to-cloud toggle": "cloudToCloudMode",
     "CSV multiselect dropdown": 'id="csvMenu"',
     "Print report": 'data-on-click="printExecutiveReport"',

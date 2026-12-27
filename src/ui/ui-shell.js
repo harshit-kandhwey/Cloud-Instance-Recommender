@@ -249,6 +249,7 @@ const SECTIONS_STORAGE_KEY = STORAGE_KEYS.sections;
 // `data-on-click="toggleSection"` are collapsible at all.
 const DEFAULT_COLLAPSED_SECTIONS = [
   "custom-rules",
+  "sizing-policy",
   "sample-template",
   "advanced-filters",
 ];

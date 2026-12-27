@@ -277,6 +277,52 @@ body {
   border-color: var(--border-mid);
 }
 
+/* Sizing policy editor */
+.policy-group {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+
+.policy-group legend {
+  padding: 0 6px;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+/* Two to a row on a phone: the workload list is long. */
+@media (max-width: 600px) {
+  .policy-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.policy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9em;
+  color: var(--text-soft);
+}
+
+/* .form-control drops the outline, so keyboard focus needs its own here. */
+.policy-field .form-control:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.policy-field .form-control[aria-invalid="true"] {
+  border-color: var(--red-strong);
+}
+
 /* Filter presets bar */
 .preset-bar {
   display: flex;

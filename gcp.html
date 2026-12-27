@@ -54,6 +54,7 @@
     <script defer src="src/features/downloads.js"></script>
     <script defer src="src/features/presets.js"></script>
     <script defer src="src/ui/user-rules-ui.js"></script>
+    <script defer src="src/ui/sizing-policy-ui.js"></script>
     <script defer src="src/features/xlsx-export.js"></script>
     <script defer src="src/features/scenario-compare.js"></script>
     <script defer src="src/shared/storage-manager.js"></script>
@@ -120,6 +121,23 @@
           </div>
           <div class="section-content">
             <div id="userRulesPanel"></div>
+          </div>
+        </section>
+
+        <!-- Sizing Policy Section -->
+        <section class="section collapsed" id="sizingPolicySection">
+          <div
+            class="section-header"
+            data-section-id="sizing-policy"
+            data-on-click="toggleSection"
+            data-this
+          >
+            <span class="section-icon">⚖️</span>
+            <h2 class="section-title">Sizing Policy</h2>
+            <span class="toggle-icon">▲</span>
+          </div>
+          <div class="section-content">
+            <div id="sizingPolicyPanel"></div>
           </div>
         </section>
 

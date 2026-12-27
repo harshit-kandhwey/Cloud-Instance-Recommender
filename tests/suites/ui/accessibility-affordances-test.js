@@ -441,6 +441,19 @@ console.log("[section collapse state]");
     );
   }
 
+  for (const page of TOOL_PAGES) {
+    check(
+      `${page}: Sizing Policy is collapsed before any script runs`,
+      /<section class="section collapsed" id="sizingPolicySection">\s*<div\b[^>]*data-section-id="sizing-policy"/.test(
+        elementsOf(page),
+      ),
+    );
+  }
+  check(
+    "Sizing Policy stays closed on a first visit once states are restored",
+    run("DEFAULT_COLLAPSED_SECTIONS.includes('sizing-policy')"),
+  );
+
   console.log("[the Rules link opens its section]");
   const rules = makeSection("custom-rules", "Custom Rules");
   rules.section.classes.add("collapsed");

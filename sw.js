@@ -60,6 +60,7 @@ const PRECACHE_SCRIPTS = [
   "src/features/downloads.js",
   "src/features/presets.js",
   "src/ui/user-rules-ui.js",
+  "src/ui/sizing-policy-ui.js",
   "src/features/xlsx-export.js",
   "src/features/scenario-compare.js",
   "src/shared/storage-manager.js",
