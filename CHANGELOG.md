@@ -18,11 +18,17 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
+### 4.0 — Foundation (2026-12-28 → )
+
+| Version | Commit | Date | Change |
+| --- | --- | --- | --- |
+| 4.0.0 | _this commit_ | 2026-12-28 | **Open the 4.0 line.** Branch cut off `main` at `606263b`. The roadmap now lists what is left as eight releases, 4.0 to 4.7, one per phase. Documentation only. |
+
 ### 3.27 — Closing 3.x (2026-12-27 → 2026-12-28)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.9 | _this commit_ | 2026-12-28 | **Drop Windows prices Azure does not list.** Eight sizes listed with a Linux price only still carried a Windows figure from the secondary feed, one of them a different size's price. The refresh now zeroes it and names it in the report. The shipped prices change at the next pricing refresh, not with this commit. |
+| 3.27.9 | `d94bc37` | 2026-12-28 | **Drop Windows prices Azure does not list.** Eight sizes listed with a Linux price only still carried a Windows figure from the secondary feed, one of them a different size's price. The refresh now zeroes it and names it in the report. The shipped prices change at the next pricing refresh, not with this commit. |
 | 3.27.8 | `528f120` | 2026-12-28 | **Label five more Azure families as AMD.** `laosv5`, `lasv5`, `nccadsh100v5`, `ndamsrv4` and `ngadsv620` shipped as Intel, although Microsoft's size pages name AMD processors. Their shipped specs are relabelled, so a processor filter now treats them correctly. |
 | 3.27.7 | `47538cd` | 2026-12-27 | **Let the freshness test run on refreshed data.** Its data-date cases assumed the price date matched the data date, so it failed on the first refresh that wrote price dates. Test only; nothing that ships changed. |
 | 3.27.6 | `59f1518` | 2026-12-27 | **Close the 3.27 line, and 3.x.** End date, release notes and roadmap, with the documentation brought up to date across the board. 3.22 is listed as shipped. |
