@@ -429,6 +429,36 @@ console.log("[section collapse state]");
     JSON.parse(ctx.localStorage.getItem("cloudInstanceRecommenderSections"))
       .aws["sample-template"] === "open",
   );
+
+  // Its panel is filled after first paint, so it must be closed in the markup
+  // itself: restoring the state later would be too late to stop the shift.
+  for (const page of TOOL_PAGES) {
+    check(
+      `${page}: Custom Rules is collapsed before any script runs`,
+      /<section class="section collapsed" id="customRulesSection">\s*<div\b[^>]*data-section-id="custom-rules"/.test(
+        elementsOf(page),
+      ),
+    );
+  }
+
+  console.log("[the Rules link opens its section]");
+  const rules = makeSection("custom-rules", "Custom Rules");
+  rules.section.classes.add("collapsed");
+  rules.section.querySelector = (sel) =>
+    sel === ".section-header" ? rules.header : null;
+  const link = makeAttrElement();
+  elements.customRulesSection = rules.section;
+  ctx.document.querySelectorAll = (sel) =>
+    sel === 'a[href="#customRulesSection"]' ? [link] : baseQSA(sel);
+  const stored = ctx.localStorage.getItem("cloudInstanceRecommenderSections");
+  ctx.enhanceAccessibility();
+  link.click();
+  check("the section opens", !rules.section.classes.has("collapsed"));
+  check("its header says so", rules.header.attrs["aria-expanded"] === "true");
+  check(
+    "following the link saves nothing",
+    ctx.localStorage.getItem("cloudInstanceRecommenderSections") === stored,
+  );
 }
 
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout

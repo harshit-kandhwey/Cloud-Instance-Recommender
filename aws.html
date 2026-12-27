@@ -107,10 +107,16 @@
 
       <main class="main-content" id="main">
         <!-- Custom Rules Section -->
-        <section class="section" id="customRulesSection">
-          <div class="section-header">
+        <section class="section collapsed" id="customRulesSection">
+          <div
+            class="section-header"
+            data-section-id="custom-rules"
+            data-on-click="toggleSection"
+            data-this
+          >
             <span class="section-icon">🧩</span>
             <h2 class="section-title">Custom Rules</h2>
+            <span class="toggle-icon">▲</span>
           </div>
           <div class="section-content">
             <div id="userRulesPanel"></div>

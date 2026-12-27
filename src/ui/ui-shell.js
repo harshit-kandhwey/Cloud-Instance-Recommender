@@ -236,15 +236,19 @@ function initializeRecommendationTypeHandlers() {
 }
 
 // ─── Section collapse state ───────────────────────────────────────────────────
-// Rarely-used sections start collapsed; each then remembers the user's last
-// choice. Keyed by `data-section-id`, NOT heading text — keying off rendered copy
+// Rarely-used sections, and any filled by script after first paint, start
+// collapsed; each then remembers the user's last choice. Keyed by
+// `data-section-id`, NOT heading text — keying off rendered copy
 // would discard saved state (and drop the default) whenever a heading is renamed.
 const SECTIONS_STORAGE_KEY = STORAGE_KEYS.sections;
 
 // The ids of the sections that start collapsed. Only headers carrying
-// `onclick="toggleSection(this)"` are collapsible at all — currently the sample
-// template and the advanced filters.
-const DEFAULT_COLLAPSED_SECTIONS = ["sample-template", "advanced-filters"];
+// `data-on-click="toggleSection"` are collapsible at all.
+const DEFAULT_COLLAPSED_SECTIONS = [
+  "custom-rules",
+  "sample-template",
+  "advanced-filters",
+];
 
 // Falls back to the heading text so a section without an id still persists
 // (it just inherits the old fragility).
@@ -330,6 +334,19 @@ function enhanceAccessibility() {
         }
       },
     );
+  });
+
+  // The header's Rules link must land on an open panel. Not saved: a stored "open"
+  // would bring the layout shift back on every later visit.
+  document.querySelectorAll('a[href="#customRulesSection"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      const section = document.getElementById("customRulesSection");
+      if (!section) return;
+      section.classList.remove("collapsed");
+      section
+        .querySelector(".section-header")
+        ?.setAttribute("aria-expanded", "true");
+    });
   });
 
   const fileStatus = document.getElementById("fileStatus");
