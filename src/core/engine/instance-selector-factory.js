@@ -706,9 +706,13 @@ function resolveDimension(row, want, dim) {
 
 // One reading of one statistic and dimension, or 0 when the row has none. The single
 // door for "does this row carry a usable reading": the sizing resolver and the
-// upload-time confidence check both go through it, so they cannot disagree.
+// upload-time checks all go through it, so they cannot disagree.
 function readUtilizationReading(row, statistic, dim) {
-  const column = UTILIZATION_STATISTICS[statistic][dim];
+  return readReadingCell(row, UTILIZATION_STATISTICS[statistic][dim]);
+}
+
+// The same rule by column name, for p50, which no run sizes on.
+function readReadingCell(row, column) {
   // Own properties only. Every row is asked for the same column names, so an
   // INHERITED property of one would be returned for every VM — a single polluted
   // prototype re-sizing a whole fleet off a reading in nobody's upload.

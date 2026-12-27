@@ -1872,6 +1872,43 @@ function classifyEolOs(raw) {
   return null;
 }
 
+// Percentiles of one distribution cannot fall as the percentile rises, so a row where
+// one does has a wrong column or a wrong figure. Absent readings are skipped, so each
+// present one is compared with the next present one. The average is not a percentile.
+function findPercentileDisorder(rows) {
+  const found = new Map(); // "dimension|higher|lower" → one question
+  for (const [dim, label] of [
+    ["cpu", "CPU"],
+    ["memory", "Memory"],
+  ]) {
+    const p50 = COLUMN_MAPPINGS[`${dim}UtilizationP50`];
+    rows.forEach((row, i) => {
+      let below = null;
+      for (const stat of ["p50", ...CONFIDENCE_TAIL_STATISTICS]) {
+        const value =
+          stat === "p50"
+            ? readReadingCell(row, p50)
+            : readUtilizationReading(row, stat, dim);
+        if (!value) continue;
+        if (below && below.value > value) {
+          const key = `${dim}|${below.stat}|${stat}`;
+          if (!found.has(key)) {
+            found.set(key, {
+              dimension: label,
+              lower: below.stat,
+              upper: stat,
+              rowNumbers: [],
+            });
+          }
+          found.get(key).rowNumbers.push(dataRowNumber(i));
+        }
+        below = { stat, value };
+      }
+    });
+  }
+  return [...found.values()];
+}
+
 function analyzeInputHygiene(rows) {
   const CPU = COLUMN_MAPPINGS.cpu;
   const MEM = COLUMN_MAPPINGS.memory;
@@ -2088,6 +2125,7 @@ function analyzeInputHygiene(rows) {
     issues,
     duplicates,
     memoryUnit,
+    percentileOrder: findPercentileDisorder(rows),
     confidence: confidenceNotice(rows),
     reservedColumns,
   };
@@ -2212,6 +2250,7 @@ function reportInputHygiene() {
     !report.issues.length &&
     !report.duplicates.length &&
     !report.memoryUnit &&
+    !report.percentileOrder.length &&
     !report.confidence &&
     !report.reservedColumns.length
   ) {
@@ -2274,6 +2313,26 @@ function reportInputHygiene() {
       <button class="inl-c937f3b8"${actionAttrs("click", "keepMemoryAsGb")} title="Leave the memory values exactly as they are">✔️ They are GB — leave them</button>`;
   }
 
+  // A question with no button: only the file or the column mapping can answer it.
+  let orderBlock = "";
+  if (report.percentileOrder.length) {
+    const name = (s) => (s === "peak" ? "Peak" : s);
+    const items = report.percentileOrder
+      .map(
+        (q) =>
+          `<li>${q.dimension}: ${name(q.lower)} is higher than ${name(q.upper)} — ${q.rowNumbers.length} row${
+            q.rowNumbers.length === 1 ? "" : "s"
+          } (${escapeHtml(formatRowNumbers(q.rowNumbers))})</li>`,
+      )
+      .join("");
+    orderBlock = `
+      <p class="inl-54d32d80"><strong>📈 Are these utilization readings right?</strong>
+      A higher percentile cannot read lower than a lower one, and no percentile can exceed the Peak.
+      Are the columns mapped to the right statistics, or are the figures wrong in the file?
+      Nothing has been changed: check with “Edit mapping”, or correct the file and load it again.</p>
+      <ul class="inl-4e824bb5">${items}</ul>`;
+  }
+
   let confidenceBlock = "";
   if (report.confidence) {
     const c = report.confidence;
@@ -2319,7 +2378,7 @@ function reportInputHygiene() {
 
   const headline = lines
     ? "the file loaded, but some rows look wrong."
-    : unitBlock || dupBlock
+    : unitBlock || dupBlock || orderBlock
       ? "the file loaded. One thing is worth confirming."
       : "the file loaded. Some rows carry less utilization data than others.";
   el.className = `alert alert-${errors.length ? "warning" : "info"}`;
@@ -2329,6 +2388,7 @@ function reportInputHygiene() {
     ${lines ? `<ul class="inl-8c01764b">${lines}</ul>` : ""}
     ${unitBlock}
     ${dupBlock}
+    ${orderBlock}
     ${reservedBlock}
     ${confidenceBlock}`;
   el.classList.remove("hidden");
