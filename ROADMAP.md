@@ -17,8 +17,8 @@ Effort is a rough t-shirt size: **S** (hours), **M** (a few days), **L** (a week
 A priority view over the sections below. The order is deliberate: the test and accessibility scaffolding comes **before** the feature-heavy minors, because this project's dominant, documented failure mode is a silent defect that only a test catches — so the safety net is built first and every later release lands on top of it.
 
 - **Shipped** — _3.10 Test foundation & CI gates_ · _3.11 Accessibility, hardening & docs_ · _3.12 Input authoring & rules_ · _3.13 Cross-provider sizing_ · _3.14 Data & pricing freshness_ · _3.15 Data model & catalogue fidelity_ · _3.16 Attribute filters & rule fidelity_ · _3.17 Positioning, trust & pricing transparency_ · _3.18 Filter reachability cleanup_ · _3.19 Function hardening_ · _3.20 Rule engine as the product surface_ · _3.21 Fleet history & drift, client-side only_ · _3.22 Closing out 3.x_ · _3.23 Post-3.x follow-ups_ · _3.24 Hands-off data refresh_ · _3.25 Azure tier prices_ · _3.26 Remaining known issues_ · _3.27 Closing 3.x_. The safety net first — real-browser end-to-end coverage, an accessibility regression gate, property-based engine invariants and a mutation-testing gate that proves the guards actually catch defects — then the capability jumps that did not need the 4.0 engine: better inputs and rule expression, cloud-to-cloud sizing and GCP custom shapes, data the pipeline keeps current on its own, the specs/prices split that makes every field added since cheap rather than per-region, turning the engine's remaining proxies into real published measurements, and a deliberate edge/corner/malformed-input sweep over every shipped function before the major.
-- **Now** — _[4.0 Foundation](#40--sizing-policy-fleet-history-and-new-dimensions)_. [Known issues](#known-issues-patch-level) has no open entry.
-- **Next** — _4.1 Sizing policy_ through _4.7 Finish_, one release per phase, as listed under [4.0](#40--sizing-policy-fleet-history-and-new-dimensions).
+- **Now** — _[4.0](#40--sizing-policy-fleet-history-and-new-dimensions)_, everything left in one release. [Known issues](#known-issues-patch-level) has no open entry.
+- **Next** — nothing is scheduled beyond 4.0.
 - **Later** — Further out, and deliberately unscheduled: the engine-licensing candidate track under [Candidate — Rule engine as licensed infrastructure](#candidate--rule-engine-as-licensed-infrastructure).
 
 **Where this sequencing came from.** 2026-09-14: a five-advisor strategic review (Contrarian, First Principles, Expansionist, Outsider, Executor — full method in the project's LLM-council process) was run against this roadmap, peer-reviewed itself, and produced a verdict the maintainer adopted in full — every point kept, nothing discarded, restructured into the sequence above rather than argued down to a subset. The individual attributions below exist so a future reader can trace an item back to the reasoning that produced it, not to imply the advisors are a citable source of truth.
@@ -347,27 +347,27 @@ Not scheduled to a release because they cannot proceed on anything in this repo.
 
 ### 4.0 — Sizing policy, fleet history and new dimensions
 
-Opened 2026-12-28. Most of the sizing engine this major was first planned around (the `Criticality` column, percentile statistics, the per-row policy and its safety veto, the confidence report, the scale-out advisory, the validated template) shipped in [3.21](#321--fleet-history--drift-client-side-only). What remains ships **one phase per release**, so no line waits for all of it. There is still no backend, nothing leaves the browser, there is no build step, the CSP stays strict, and no dollar figure, per-row price column or price export field is added.
+Opened 2026-12-28. Most of the sizing engine this major was first planned around (the `Criticality` column, percentile statistics, the per-row policy and its safety veto, the confidence report, the scale-out advisory, the validated template) shipped in [3.21](#321--fleet-history--drift-client-side-only). Everything that remains ships in **one release**, built in the phases below. There is still no backend, nothing leaves the browser, there is no build step, the CSP stays strict, and no dollar figure, per-row price column or price export field is added.
 
-| Release | Theme | Work |
-| --- | --- | --- |
-| 4.0 | Foundation | Engine domain objects (`Recommendation`, `Candidate`, `Policy`, `ValidationResult`) with unchanged recommendations (L) · one page bootstrap shared by the four tool pages (M) |
-| 4.1 | Sizing policy | Record the policy used on results, snapshots and pinned scenarios, before any editor exists (M) · policy editor on all four pages (M) · preview table (S) · policy export and import (S) · bundled policy packs (M) |
-| 4.2 | Fleet history storage | IndexedDB adapter for snapshots (M) · async callers and a verified move of existing snapshots (M) · storage panel, two-tab safety, import caps measured on a large fleet (M) |
-| 4.3 | Trust and explanation | Data-quality checks that ask and never correct (M) · explanation columns (L) · rule trace in a debug mode (M) · report metadata block (S) · CPU and memory impact columns (M) · workload signatures (M) |
-| 4.4 | New dimensions | x86 and ARM compatibility verdict (M) · growth, region, architecture and provider simulation (L) · link to the provider's pricing calculator (S) · storage and network advisories (L each) |
-| 4.5 | Structure | A provider plugin boundary, with no provider-specific branch left in the core and no new provider added (L) |
-| 4.6 | Beyond compute | Record format with a `service` field (design approved first) (M) · managed relational databases, Kubernetes node groups, serverless functions, object storage (L each) |
-| 4.7 | Finish | Replace `xlsx-js-style` if a maintained, clean writer exists (M) · README and user-guide screenshots (S) |
+| Phase | Work |
+| --- | --- |
+| Foundation | Engine domain objects (`Recommendation`, `Candidate`, `Policy`, `ValidationResult`) with unchanged recommendations (L) · one module list shared by the four tool pages (M) |
+| Sizing policy | Record the policy used on results, snapshots and pinned scenarios, before any editor exists (M) · policy editor on all four pages (M) · preview table (S) · policy export and import (S) · bundled policy packs (M) |
+| Fleet history storage | IndexedDB adapter for snapshots (M) · async callers and a verified move of existing snapshots (M) · storage panel, two-tab safety, import caps measured on a large fleet (M) |
+| Trust and explanation | Data-quality checks that ask and never correct (M) · explanation columns (L) · rule trace in a debug mode (M) · report metadata block (S) · CPU and memory impact columns (M) · workload signatures (M) |
+| New dimensions | x86 and ARM compatibility verdict (M) · growth, region, architecture and provider simulation (L) · link to the provider's pricing calculator (S) · storage and network advisories (L each) |
+| Structure | A provider plugin boundary, with no provider-specific branch left in the core and no new provider added (L) |
+| Beyond compute | Record format with a `service` field (design approved first) (M) · managed relational databases, Kubernetes node groups, serverless functions, object storage (L each) |
+| Finish | Replace `xlsx-js-style` if a maintained, clean writer exists (M) · README and user-guide screenshots (S) |
 
-Two items start only when their input exists: the storage advisory needs a real export carrying IOPS and throughput and a sourced disk-tier dataset, and the network advisory needs a vetted source for network class. A waiting item moves to a later line instead of holding its own open.
+Two items start only when their input exists: the storage advisory needs a real export carrying IOPS and throughput and a sourced disk-tier dataset, and the network advisory needs a vetted source for network class. A waiting item moves to a later release instead of holding this one open.
 
 - **Not in this major: predictive / ML sizing.** `connect-src 'none'` means no model can be called over the network, and prediction needs a time series, while the input is one snapshot per VM.
 - **Not in this major: benchmark normalisation.** A measured-throughput score is published for most AWS types only, so sizing on it would make multicloud rows silently incomparable.
 
 ## Later — beyond compute
 
-**Planned for 4.6**, see [4.0](#40--sizing-policy-fleet-history-and-new-dimensions). The shape of the decision is written down here before anyone starts, rather than discovered halfway through.
+**Planned for 4.0**, see [4.0](#40--sizing-policy-fleet-history-and-new-dimensions). The shape of the decision is written down here before anyone starts, rather than discovered halfway through.
 
 Today the tool sizes **virtual machines**. The natural expansion is the managed services alongside them, each with a cross-provider equivalent:
 
