@@ -355,9 +355,7 @@ const { check, state } = makeChecker();
 
 // ── Specs-only run: the shipped price date is carried forward ────────────────────
 {
-  const fs = require("fs");
   const os = require("os");
-  const path = require("path");
   const {
     readShippedPriceDate,
   } = require("../../../scripts/lib/record-schema");

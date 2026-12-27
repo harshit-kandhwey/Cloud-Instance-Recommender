@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.26.6 | _this commit_ | 2026-12-27 | **Close the 3.26 line.** End date, release notes and roadmap. Documentation only. |
+| 3.26.7 | _this commit_ | 2026-12-27 | **Fix a test that failed the typecheck.** It declared two imports a second time, which CI caught on the release branch. No product code changed. |
+| 3.26.6 | `0a79b37` | 2026-12-27 | **Close the 3.26 line.** End date, release notes and roadmap. Documentation only. |
 | 3.26.5 | `e50b797` | 2026-12-27 | **Regenerate the coverage inventory.** The price date work added two functions and new test coverage. No code changed. |
 | 3.26.4 | `137dfbb` | 2026-12-27 | **Date the prices separately from the data.** A specs-only refresh advanced the one date while keeping the old prices. Manifests now carry a price date as well, and the header, results bar, printed report and portfolio workbook name it when it differs. |
 | 3.26.3 | `8e28e32` | 2026-12-27 | **Correct the note on Vantage's AWS Windows rates.** It said a type priced only by Vantage could be understated on Windows; the last pricing run found no difference from the AWS Price List. Documentation only. |
