@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.26.2 | _this commit_ | 2026-12-27 | **Stop shipping 19 Azure short names that mix two machines.** `e4` to `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176` carried the Linux rate of one size and the Windows rate of another; the full sizes beside them stay. No golden recommendation changes. The shipped data changes at the next data refresh. |
+| 3.26.3 | _this commit_ | 2026-12-27 | **Correct the note on Vantage's AWS Windows rates.** It said a type priced only by Vantage could be understated on Windows; the last pricing run found no difference from the AWS Price List. Documentation only. |
+| 3.26.2 | `2ba36e5` | 2026-12-27 | **Stop shipping 19 Azure short names that mix two machines.** `e4` to `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176` carried the Linux rate of one size and the Windows rate of another; the full sizes beside them stay. No golden recommendation changes. The shipped data changes at the next data refresh. |
 | 3.26.1 | `d8f0b6e` | 2026-12-27 | **Start Custom Rules closed, so the tool pages stop jumping.** The panel was filled after first paint and pushed the page down. The Rules link in the header still opens it. Layout shift in mobile Lighthouse falls from 0.11 or more to 0, and with text compressed as the live site serves it all four pages score 95 to 98; the earlier 45 to 73 came from measuring against a server that did not compress. |
 | 3.26.0 | `f8eb800` | 2026-12-27 | **Open the 3.26 line.** Branch cut off `main` at `0854c15`. Charter: the known issues still open, mobile load speed and the Azure sizes listed with Windows cheaper than Linux. The Azure A-series known issue is struck through, closed by 3.25 and the pricing refresh of 2026-12-26. Documentation only. |
 
