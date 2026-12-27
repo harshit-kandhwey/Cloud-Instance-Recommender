@@ -354,6 +354,8 @@ const FleetSnapshots = (() => {
     MIN_OVERLAP,
     MAX_IMPORT_CHARS,
     MAX_IMPORT_ROWS,
+    isCurrent,
+    normaliseName,
     build,
     list,
     save,

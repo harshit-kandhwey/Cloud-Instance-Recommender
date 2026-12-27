@@ -28,7 +28,8 @@ src/
                base-instance-selector.js, instance-selector-factory.js, provider selectors
   providers/   aws/ azure/ gcp/   data files and provider-specific selectors
   features/    ingest.js, manual-entry.js, presets.js, portfolio.js, downloads.js,
-               preview.js, scenario-compare.js, fleet-snapshots.js, xlsx-export.js
+               preview.js, scenario-compare.js, fleet-snapshots.js, snapshot-db.js,
+               xlsx-export.js
   ui/          ui-shell.js, form-controls.js, charts.js, user-rules-ui.js,
                storage-manager-ui.js (the Browser Storage section),
                multicloud-page.js (multicloud.html only: the unified filter getters)
@@ -127,6 +128,12 @@ Drift comparison (`FleetSnapshots.compareFleet`) treats two runs as the same est
 ### Snapshot file (3.22)
 
 `exportEntry` writes one stored snapshot as JSON (`format: "cir-fleet-snapshot"`, `v: 1`, name, `takenAt`, providers, rules, rows) and `importText` reads such a file back through the same `build` and `save` as a captured run, so the quota check and the two-tab guard apply. `parseImport` refuses, with a named reason and without storing anything: text over 4 MB, anything that is not JSON, a file of another format or version, more than 20,000 rows, a row holding anything but plain values, a key that would reach an object's prototype (`__proto__`, `constructor`, `prototype`), more than 8 providers or 500 rules, and a missing date or name. A name already in use is a refusal that carries a suggested rename; an import never replaces an existing snapshot.
+
+### Snapshot database (IndexedDB)
+
+`SnapshotDB` (`src/features/snapshot-db.js`) stores the same version 1 entries in IndexedDB: database `cir-fleet-snapshots`, version 1, object store `snapshots` with generated keys (so entries list in save order), a unique index on `id` and an index on `name`. **No page loads it yet**, so snapshots are still kept under the `fleetSnapshots` key and this database is never created.
+
+`list`, `get`, `save`, `remove` and `clear` are asynchronous and never reject. Each resolves to `{ ok: true, ... }` or `{ ok: false, reason, detail }`, and a failed `list` carries no `entries`. The reasons are `unavailable` (no IndexedDB, a refused open, or one that does not answer within 10 seconds), `blocked`, `newer-version` (a later build wrote the database), `quota`, `invalid`, `duplicate`, `duplicate-id`, `missing` and `failed`. A write is reported only after its transaction commits, `save` never overwrites, and an entry of another version is left in place by `save` and `remove`.
 
 ## Sizing policy
 

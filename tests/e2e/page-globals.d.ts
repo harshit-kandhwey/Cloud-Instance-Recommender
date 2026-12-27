@@ -8,6 +8,8 @@ declare global {
     AZURE_DATA_READY?: boolean;
     GCP_DATA_READY?: boolean;
   }
+  const FleetSnapshots: any;
+  const SnapshotDB: any;
   function getSelectedProcessorManufacturers(): string[];
   function getSelectedMainFamilies(): string[];
   function getSelectedAzureSeries(): string[];

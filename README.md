@@ -303,6 +303,7 @@ Cloud-Instance-Recommender/
     │   ├── xlsx-export.js                  # Styled results .xlsx export
     │   ├── downloads.js                    # CSV exports, bulk template, portfolio handoff
     │   ├── fleet-snapshots.js              # Named, versioned snapshots of a run's per-VM results; export/import as a file
+    │   ├── snapshot-db.js                  # IndexedDB adapter for snapshots; not yet loaded by any page
     │   ├── scenario-compare.js             # Pin + diff two generation runs
     │   ├── manual-entry.js                 # Form-based VM entry
     │   └── presets.js                      # Filter presets (save/apply, localStorage)
