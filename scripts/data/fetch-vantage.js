@@ -163,17 +163,22 @@ const AZURE_AMD_FAMILIES = new Set([
   "fasv6",
   "fasv7",
   "laosv4",
+  "laosv5",
   "lasv3",
   "lasv4",
+  "lasv5",
   // GPU families whose AMD host CPU each size doc states outright: NCasT4_v3 (EPYC
-  // Rome), NC A100 v4 (EPYC Milan), NCads H100 v5 (EPYC Genoa), NDasrA100_v4 (EPYC
-  // Rome), NVads V710 v5 (EPYC Genoa). Their siblings are deliberately NOT here —
-  // see the tripwire.
+  // Rome), NC A100 v4 (EPYC Milan), NCads and NCCads H100 v5 (EPYC Genoa), NDasrA100_v4
+  // and NDm A100 v4 (EPYC Rome), NGads V620 (EPYC Milan), NVads V710 v5 (EPYC Genoa).
+  // Their siblings are deliberately NOT here — see the tripwire.
   "ncast4v3",
   "nca100v4",
   "ncadsh100v5",
   "ndasrv4",
   "nvadsv710v5",
+  "nccadsh100v5",
+  "ndamsrv4",
+  "ngadsv620",
 ]);
 
 // Families whose name carries the AMD marker: the "a" immediately after the family

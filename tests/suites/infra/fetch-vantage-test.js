@@ -284,6 +284,11 @@ function splitDataParity(monolith) {
     "lasv3",
     "basv2",
     "ncast4v3",
+    "laosv5",
+    "lasv5",
+    "nccadsh100v5",
+    "ndamsrv4",
+    "ngadsv620",
   ]) {
     check(`AZURE_AMD_FAMILIES carries ${fam}`, AZURE_AMD_FAMILIES.has(fam));
   }

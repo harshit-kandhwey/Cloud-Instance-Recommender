@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.7 | _this commit_ | 2026-12-27 | **Let the freshness test run on refreshed data.** Its data-date cases assumed the price date matched the data date, so it failed on the first refresh that wrote price dates. Test only; nothing that ships changed. |
+| 3.27.8 | _this commit_ | 2026-12-28 | **Label five more Azure families as AMD.** `laosv5`, `lasv5`, `nccadsh100v5`, `ndamsrv4` and `ngadsv620` shipped as Intel, although Microsoft's size pages name AMD processors. Their shipped specs are relabelled, so a processor filter now treats them correctly. |
+| 3.27.7 | `47538cd` | 2026-12-27 | **Let the freshness test run on refreshed data.** Its data-date cases assumed the price date matched the data date, so it failed on the first refresh that wrote price dates. Test only; nothing that ships changed. |
 | 3.27.6 | `59f1518` | 2026-12-27 | **Close the 3.27 line, and 3.x.** End date, release notes and roadmap, with the documentation brought up to date across the board. 3.22 is listed as shipped. |
 | 3.27.5 | `db51b4d` | 2026-12-27 | **Stop recommending the mixed Azure short names now.** The pipeline had dropped them, but the shipped files still held them until a data refresh. The engine skips them as well, so this release does not wait for one. Golden recommendations are unchanged. |
 | 3.27.4 | `6ed4bf5` | 2026-12-27 | **Regenerate the coverage inventory.** It now lists the retired-sizes test. No code changed. |
