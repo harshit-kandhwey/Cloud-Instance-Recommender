@@ -17,7 +17,7 @@ Effort is a rough t-shirt size: **S** (hours), **M** (a few days), **L** (a week
 A priority view over the sections below. The order is deliberate: the test and accessibility scaffolding comes **before** the feature-heavy minors, because this project's dominant, documented failure mode is a silent defect that only a test catches — so the safety net is built first and every later release lands on top of it.
 
 - **Shipped** — _3.10 Test foundation & CI gates_ · _3.11 Accessibility, hardening & docs_ · _3.12 Input authoring & rules_ · _3.13 Cross-provider sizing_ · _3.14 Data & pricing freshness_ · _3.15 Data model & catalogue fidelity_ · _3.16 Attribute filters & rule fidelity_ · _3.17 Positioning, trust & pricing transparency_ · _3.18 Filter reachability cleanup_ · _3.19 Function hardening_ · _3.20 Rule engine as the product surface_ · _3.21 Fleet history & drift, client-side only_. The safety net first — real-browser end-to-end coverage, an accessibility regression gate, property-based engine invariants and a mutation-testing gate that proves the guards actually catch defects — then the capability jumps that did not need the 4.0 engine: better inputs and rule expression, cloud-to-cloud sizing and GCP custom shapes, data the pipeline keeps current on its own, the specs/prices split that makes every field added since cheap rather than per-region, turning the engine's remaining proxies into real published measurements, and a deliberate edge/corner/malformed-input sweep over every shipped function before the major.
-- **Now** — no minor open. _[3.26 Remaining known issues](#326--remaining-known-issues)_ closed 2026-12-27. Still open: the items under [Known issues](#known-issues-patch-level).
+- **Now** — _[3.27 Closing 3.x](#327--closing-3x)_. Also still open: the items under [Known issues](#known-issues-patch-level).
 - **Next** — _4.0 Performance-based right-sizing_. The one platform-defining major. Most of its planned sizing engine (the `Criticality` column, percentile statistics, the per-row policy and its safety veto, the confidence report, the scale-out advisory, the validated template) shipped early in 3.21, so what remains of 4.0 is its gated items and whatever is still open above. Gated on [Known issues](#known-issues-patch-level) being empty.
 - **Later** — Further out, and deliberately unscheduled: [beyond compute](#later--beyond-compute), and the engine-licensing candidate track under [Candidate — Rule engine as licensed infrastructure](#candidate--rule-engine-as-licensed-infrastructure).
 
@@ -293,6 +293,14 @@ Opened and closed 2026-12-27.
 - **Azure short names.** Names only the aggregator lists, whose two rates come from different sizes, are no longer shipped.
 - **A price date.** A specs-only refresh advances the data date while keeping the prices, so the date of the last pricing run is shown beside it when they differ.
 
+### 3.27 — Closing 3.x
+
+Opened 2026-12-27.
+
+- **Retired sizes.** Stop recommending sizes the vendor has retired.
+- **Dependency alerts.** Clear what is open against the development tools.
+- **Price sources.** Check the regions and rates not yet scanned for two prices under one name.
+
 ### Open decision — Team collaboration & continuous sync
 
 _Raised by the Contrarian, explicitly not resolved here._ Multi-user collaboration on the same fleet state, and drift monitoring that runs without a user re-uploading, both require something this architecture has deliberately never had: a server that holds state across sessions or people. That is not a feature-sized decision — it changes what "nothing leaves your browser" means, changes the license's economics (a hosted multi-tenant service is a different offering than a free static site), and would need its own security, privacy, and business-model review before a single line of code. **Not scheduled, and not silently dropped either** — recorded here so it is decided on purpose, later, rather than discovered half-built. If it is ever pursued, the honest framing is a _separate_, optional, clearly-labeled tier (e.g., "Team" or "Sync") that a user opts into knowingly, never a silent default that changes what the free client-side tool promises today.
@@ -409,6 +417,7 @@ Tracked and fixed continuously rather than scheduled into a release. The two ope
 - **~~The Azure A-series ships prices from two tiers.~~** **Resolved in [3.25](#325--azure-tier-prices)** and applied by the pricing refresh of 2026-12-26: `Basic_A0` to `A4` had shared the names `a0` to `a4` with the `Standard` sizes, so whichever was read last won.
 - **~~Tool pages load slowly on mobile.~~** **Resolved in [3.26](#326--remaining-known-issues).** Measured with text compressed, as GitHub Pages serves it, mobile performance is 95 to 98 and layout shift 0. The earlier 45 to 73 came from a local server without compression; the shift came from the Custom Rules panel, which now starts closed.
 - **Some Azure short names carry the rates of two machines.** `e4` to `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176` come from the aggregator alone, with the Linux rate of one size and the Windows rate of another, which showed most plainly as Windows cheaper than Linux. The fetcher drops them since [3.26](#326--remaining-known-issues); this closes when a data refresh has removed them from the shipped files. `b2ms` and `b4ms` in `usgovtexas` really are listed with Windows cheaper by Azure.
+- **Retired sizes can still be recommended.** The shipped data includes sizes that Azure and AWS list as retired, among them Azure's older GPU series. Being priced does not show a size can be deployed. Scheduled at [3.27](#327--closing-3x).
 
 ## Suggesting an item
 

@@ -18,11 +18,17 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
+### 3.27 — Closing 3.x (2026-12-27 → )
+
+| Version | Commit | Date | Change |
+| --- | --- | --- | --- |
+| 3.27.0 | _this commit_ | 2026-12-27 | **Open the 3.27 line.** Branch cut off `main` at `d18d9a7`. Charter: what is left before 4.0, led by sizes the vendors have retired and the recommender can still pick, then dependency alerts and the price sources not yet checked. Documentation only. |
+
 ### 3.26 — Remaining known issues (2026-12-27 → 2026-12-27)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.26.8 | _this commit_ | 2026-12-27 | **Update the visual baselines.** The four tool pages now show Custom Rules closed. |
+| 3.26.8 | `d18d9a7` | 2026-12-27 | **Update the visual baselines.** The four tool pages now show Custom Rules closed. |
 | 3.26.7 | `acd7c7a` | 2026-12-27 | **Fix a test that failed the typecheck.** It declared two imports a second time, which CI caught on the release branch. No product code changed. |
 | 3.26.6 | `0a79b37` | 2026-12-27 | **Close the 3.26 line.** End date, release notes and roadmap. Documentation only. |
 | 3.26.5 | `e50b797` | 2026-12-27 | **Regenerate the coverage inventory.** The price date work added two functions and new test coverage. No code changed. |
