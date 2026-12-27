@@ -51,4 +51,18 @@ check(
   JSON.stringify(found),
 );
 
+// The pipeline and the engine each hold the mixed names; they must agree.
+const { AZURE_ALIAS_NAMES } = require("../../../scripts/data/fetch-vantage");
+const engine = new Set(names(`AZURE_MIXED_NAMES.split(" ")`));
+check(
+  "the engine skips exactly the names the pipeline drops",
+  engine.size === AZURE_ALIAS_NAMES.size &&
+    [...AZURE_ALIAS_NAMES].every((n) => engine.has(n)),
+  `${engine.size} vs ${AZURE_ALIAS_NAMES.size}`,
+);
+check(
+  "a mixed name is not a candidate and its full name is",
+  pick("azure", "e4", "e4dsv6", "Windows").join(",") === "e4dsv6",
+);
+
 process.exitCode = state.failures ? 1 : 0;

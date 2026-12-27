@@ -10,6 +10,11 @@ const SPECS_SERVICE = "compute";
 // feeds still list some of them. Add a name only from a vendor page; sources are
 // in docs/data/DATA-SOURCES.md. Regional extensions are for existing machines and
 // are ignored.
+// Names only the Azure aggregator lists, each carrying the rates of two sizes. The
+// pipeline drops them (fetch-vantage.js); this covers data fetched before it did.
+const AZURE_MIXED_NAMES =
+  "e4 e8 e16 e32 e64 e96 e128 f32 f64 fx4 fx8 fx12 fx16 fx24 fx32 fx48 fx64 fx96 m176";
+
 /** @type {Record<string, Set<string>>} */
 const RETIRED_SIZES = {
   AWS: new Set([9, 12, 18, 24].map((n) => `u-${n}tb1.112xlarge`)),
@@ -25,6 +30,7 @@ const RETIRED_SIZES = {
       "nd6s nd12s nd24s nd24rs",
       "nv6 nv12 nv24",
       "nv12sv3 nv24sv3 nv48sv3",
+      AZURE_MIXED_NAMES,
     ].flatMap((group) => group.split(" ")),
   ),
 };

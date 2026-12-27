@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.27.4 | _this commit_ | 2026-12-27 | **Regenerate the coverage inventory.** It now lists the retired-sizes test. No code changed. |
+| 3.27.5 | _this commit_ | 2026-12-27 | **Stop recommending the mixed Azure short names now.** The pipeline had dropped them, but the shipped files still held them until a data refresh. The engine skips them as well, so this release does not wait for one. Golden recommendations are unchanged. |
+| 3.27.4 | `6ed4bf5` | 2026-12-27 | **Regenerate the coverage inventory.** It now lists the retired-sizes test. No code changed. |
 | 3.27.3 | `8c50e77` | 2026-12-27 | **Clear the open dependency alerts.** Two of the mutation tool's own dependencies, `minimatch` and `semver`, are overridden to fixed versions; `npm audit` goes from 4 moderate alerts to none. Development tools only, nothing that ships. |
 | 3.27.2 | `05d09ae` | 2026-12-27 | **Drop `e64iv3` and `e64isv3`, and settle the unclear cases.** Microsoft's isolation page marks them deprecated. Families with no vendor notice either way are recorded as an accepted limitation in place of a known issue. |
 | 3.27.1 | `f9d4c0f` | 2026-12-27 | **Never recommend a retired size.** Azure's Av1, HB, DCsv2 and older GPU series and AWS's U-9tb1 to U-24tb1 were still offered. They are left out of every candidate list; a row can still be sized from one. Golden recommendations are unchanged; only the counts in the rule notes move. |

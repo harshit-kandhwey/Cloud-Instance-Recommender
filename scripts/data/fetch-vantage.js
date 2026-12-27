@@ -706,6 +706,7 @@ module.exports = {
   gcpPlatform,
   isMappedGcpSeries,
   azureRegionKey,
+  AZURE_ALIAS_NAMES,
 };
 
 if (require.main === module) {
