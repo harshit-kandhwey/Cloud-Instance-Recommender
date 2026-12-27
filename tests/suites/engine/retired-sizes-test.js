@@ -20,6 +20,7 @@ const pick = (provider, retired, live, os) =>
 
 for (const [provider, retired, live] of [
   ["azure", "a4", "d8sv5"],
+  ["azure", "e64isv3", "e64sv5"],
   ["azure", "nc6sv3", "nc8ast4v3"],
   ["azure", "NV12sv3", "nv12adsv710v5"],
   ["aws", "u-9tb1.112xlarge", "u-9tb1.224xlarge"],

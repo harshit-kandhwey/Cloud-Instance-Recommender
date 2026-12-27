@@ -17,6 +17,7 @@ const RETIRED_SIZES = {
     [
       "a0 a1 a2 a3 a4 a5 a6 a7", // Av1
       "hb60 hb60rs",
+      "e64iv3 e64isv3",
       "dc1sv2 dc2sv2 dc4sv2 dc8sv2",
       "nc6 nc12 nc24 nc24r",
       "nc6sv2 nc12sv2 nc24sv2 nc24rsv2",

@@ -47,11 +47,14 @@ A price feed is no proof a size can be deployed: Azure's still prices some retir
 | --- | --- |
 | Azure Av1 (`a0` to `a7`) | [Av1 retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/retirement/av1-series-retirement) |
 | Azure HB (`hb60`, `hb60rs`) | [End of support in 2024](https://learn.microsoft.com/en-us/lifecycle/end-of-support/end-of-support-2024) |
+| Azure `e64iv3`, `e64isv3` | [Isolation](https://learn.microsoft.com/en-us/azure/virtual-machines/isolation): sizes with an `i` in the name are deprecated entirely |
 | Azure DCsv2 | [DCsv2 retirement](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirement/dcsv2-series-retirement) |
 | Azure NC, NCv2, NCv3, ND, NV, NVv3 | [Retirements and capacity restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions) and the per-series pages it links |
 | AWS U-9tb1 to U-24tb1 | [EC2 instance types document history](https://docs.aws.amazon.com/ec2/latest/instancetypes/doc-history.html) |
 
 Add a name only when a vendor page says it is retired or closed to new launches. A missing price, or removal from a size list, is not enough.
+
+**Accepted limitation.** AWS P2, P3 (not `p3dn`), F1 and `g3s.xlarge` and Azure's H series are absent from some vendor lists, with no page found that says they are retired. They are still recommended.
 
 ## Key handling
 
