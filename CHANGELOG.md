@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 3.26 — Remaining known issues (2026-12-27 → )
+### 3.26 — Remaining known issues (2026-12-27 → 2026-12-27)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 3.26.5 | _this commit_ | 2026-12-27 | **Regenerate the coverage inventory.** The price date work added two functions and new test coverage. No code changed. |
+| 3.26.6 | _this commit_ | 2026-12-27 | **Close the 3.26 line.** End date, release notes and roadmap. Documentation only. |
+| 3.26.5 | `e50b797` | 2026-12-27 | **Regenerate the coverage inventory.** The price date work added two functions and new test coverage. No code changed. |
 | 3.26.4 | `137dfbb` | 2026-12-27 | **Date the prices separately from the data.** A specs-only refresh advanced the one date while keeping the old prices. Manifests now carry a price date as well, and the header, results bar, printed report and portfolio workbook name it when it differs. |
 | 3.26.3 | `8e28e32` | 2026-12-27 | **Correct the note on Vantage's AWS Windows rates.** It said a type priced only by Vantage could be understated on Windows; the last pricing run found no difference from the AWS Price List. Documentation only. |
 | 3.26.2 | `2ba36e5` | 2026-12-27 | **Stop shipping 19 Azure short names that mix two machines.** `e4` to `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176` carried the Linux rate of one size and the Windows rate of another; the full sizes beside them stay. No golden recommendation changes. The shipped data changes at the next data refresh. |
@@ -774,6 +775,14 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 3.26 — 2026-12-27 → 2026-12-27
+
+The known issues left open before the next major.
+
+- **Tool pages stop jumping.** Custom Rules now starts closed, and the Rules link in the header opens it. Measured with text compressed, as the live site serves it, mobile performance is 95 to 98.
+- **Azure short names.** `e4` to `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176` mixed the rates of two sizes and are no longer taken. **The shipped data changes at the next data refresh, not with this release.**
+- **A separate price date.** A specs-only refresh keeps the old prices, so their date is shown when it differs from the data date.
 
 ### 3.25 — 2026-12-26 → 2026-12-26
 

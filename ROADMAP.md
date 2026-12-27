@@ -17,7 +17,7 @@ Effort is a rough t-shirt size: **S** (hours), **M** (a few days), **L** (a week
 A priority view over the sections below. The order is deliberate: the test and accessibility scaffolding comes **before** the feature-heavy minors, because this project's dominant, documented failure mode is a silent defect that only a test catches — so the safety net is built first and every later release lands on top of it.
 
 - **Shipped** — _3.10 Test foundation & CI gates_ · _3.11 Accessibility, hardening & docs_ · _3.12 Input authoring & rules_ · _3.13 Cross-provider sizing_ · _3.14 Data & pricing freshness_ · _3.15 Data model & catalogue fidelity_ · _3.16 Attribute filters & rule fidelity_ · _3.17 Positioning, trust & pricing transparency_ · _3.18 Filter reachability cleanup_ · _3.19 Function hardening_ · _3.20 Rule engine as the product surface_ · _3.21 Fleet history & drift, client-side only_. The safety net first — real-browser end-to-end coverage, an accessibility regression gate, property-based engine invariants and a mutation-testing gate that proves the guards actually catch defects — then the capability jumps that did not need the 4.0 engine: better inputs and rule expression, cloud-to-cloud sizing and GCP custom shapes, data the pipeline keeps current on its own, the specs/prices split that makes every field added since cheap rather than per-region, turning the engine's remaining proxies into real published measurements, and a deliberate edge/corner/malformed-input sweep over every shipped function before the major.
-- **Now** — _[3.26 Remaining known issues](#326--remaining-known-issues)_. The items are under [Known issues](#known-issues-patch-level).
+- **Now** — no minor open. _[3.26 Remaining known issues](#326--remaining-known-issues)_ closed 2026-12-27. Still open: the items under [Known issues](#known-issues-patch-level).
 - **Next** — _4.0 Performance-based right-sizing_. The one platform-defining major. Most of its planned sizing engine (the `Criticality` column, percentile statistics, the per-row policy and its safety veto, the confidence report, the scale-out advisory, the validated template) shipped early in 3.21, so what remains of 4.0 is its gated items and whatever is still open above. Gated on [Known issues](#known-issues-patch-level) being empty.
 - **Later** — Further out, and deliberately unscheduled: [beyond compute](#later--beyond-compute), and the engine-licensing candidate track under [Candidate — Rule engine as licensed infrastructure](#candidate--rule-engine-as-licensed-infrastructure).
 
@@ -287,7 +287,7 @@ Opened and closed 2026-12-26.
 
 ### 3.26 — Remaining known issues
 
-Opened 2026-12-27.
+Opened and closed 2026-12-27.
 
 - **Mobile load speed.** Bring the tool pages closer to the Lighthouse target, and the layout shift under 0.1.
 - **Azure short names.** Names only the aggregator lists, whose two rates come from different sizes, are no longer shipped.
