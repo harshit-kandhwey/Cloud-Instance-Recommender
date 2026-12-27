@@ -35,6 +35,8 @@ Every record carries a Windows price beside the Linux one, and the recommender r
 
 **One price per slot.** Each official fetcher stops the run if a type, region and operating system receive two different prices, since that means two source entries share one name. A repeat of the same price is ignored.
 
+**Azure short names.** Vantage lists `e4`, `e8`, `e16`, `e32`, `e64`, `e96`, `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176`, which Azure's own feed never prices. Their rows take the Linux rate from one size and the Windows rate from another, so `fetch-vantage.js` drops them; the full sizes beside them still ship. Other names the feed never prices, such as `m8` or `d2s`, match a single official size and are kept.
+
 ## Key handling
 
 - **Local:** copy `.env.example` to `.env` (gitignored) and fill in `VANTAGE_API_KEY` and `GCP_BILLING_API_KEY`. Never commit `.env`. The local runner imports only those two names from it; any other line (`NODE_OPTIONS`, `PATH`, and so on) is ignored, because the pipeline's child processes inherit the environment it builds.

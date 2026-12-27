@@ -273,6 +273,16 @@ function resolveAzureGeneration(type, family, azureGen) {
 
 // ── Record + region assembly ─────────────────────────────────────────────────
 
+// Short names only Vantage publishes. Their Linux and Windows rates come from two
+// different sizes, which also ship under their full names.
+const AZURE_ALIAS_NAMES = new Set([
+  ...[4, 8, 16, 32, 64, 96, 128].map((n) => `e${n}`),
+  "f32",
+  "f64",
+  ...[4, 8, 12, 16, 24, 32, 48, 64, 96].map((n) => `fx${n}`),
+  "m176",
+]);
+
 // One raw instance → [{ regionKey, type, record }] for each shipped region it is
 // priced in. Instances without an on-demand Linux price in a region are skipped there.
 function instanceRegionRecords(name, raw, shippedKeys, azureGen) {
@@ -366,6 +376,7 @@ function instanceRegionRecords(name, raw, shippedKeys, azureGen) {
   // azure
   const type = raw.instance_type;
   if (!type) return out; // no type key → nothing to split, nothing to emit
+  if (AZURE_ALIAS_NAMES.has(type)) return out;
   const family = raw.family || "";
   const isARM = (raw.arch || []).some((a) => /arm64|arm/i.test(a)) ? 1 : 0;
   const base = {

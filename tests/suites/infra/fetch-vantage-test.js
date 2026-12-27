@@ -667,6 +667,36 @@ function splitDataParity(monolith) {
       }
     })(),
   );
+
+  const shipped = (type) =>
+    instanceRegionRecords(
+      "azure",
+      {
+        instance_type: type,
+        vcpu: 16,
+        memory: 336,
+        regions: { "us-east": "East US" },
+        pricing: { "us-east": { linux: { ondemand: 0.1 } } },
+      },
+      new Set(["eastus"]),
+      null,
+    ).length;
+  const aliases =
+    "e4 e8 e16 e32 e64 e96 e128 f32 f64 fx4 fx8 fx12 fx16 fx24 fx32 fx48 fx64 fx96 m176".split(
+      " ",
+    );
+  const leaked = aliases.filter((type) => shipped(type) !== 0);
+  check(
+    "azure: the aggregator's short names are not shipped",
+    leaked.length === 0,
+    leaked.join(", "),
+  );
+  check(
+    "azure: the full names beside them still ship",
+    ["fx16msv2", "fx16mdsv2", "m176bsv3", "e16dsv5", "e2"].every(
+      (type) => shipped(type) === 1,
+    ),
+  );
 }
 
 // The carry-forward is only worth anything if it reads real shipped specs: an

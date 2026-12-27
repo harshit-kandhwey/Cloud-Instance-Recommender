@@ -290,7 +290,7 @@ Opened and closed 2026-12-26.
 Opened 2026-12-27.
 
 - **Mobile load speed.** Bring the tool pages closer to the Lighthouse target, and the layout shift under 0.1.
-- **Windows cheaper than Linux.** Decide what to ship for the Azure sizes priced by the aggregator alone.
+- **Azure short names.** Names only the aggregator lists, whose two rates come from different sizes, are no longer shipped.
 
 ### Open decision — Team collaboration & continuous sync
 
@@ -407,7 +407,7 @@ Tracked and fixed continuously rather than scheduled into a release. The two ope
 - **~~Some Azure Linux rates are too high.~~** **Resolved in [3.24](#324--hands-off-data-refresh)** and applied by the pricing refresh of 2026-12-26: `Cloud Services` meters, priced with Windows included, had been read as Linux.
 - **~~The Azure A-series ships prices from two tiers.~~** **Resolved in [3.25](#325--azure-tier-prices)** and applied by the pricing refresh of 2026-12-26: `Basic_A0` to `A4` had shared the names `a0` to `a4` with the `Standard` sizes, so whichever was read last won.
 - **~~Tool pages load slowly on mobile.~~** **Resolved in [3.26](#326--remaining-known-issues).** Measured with text compressed, as GitHub Pages serves it, mobile performance is 95 to 98 and layout shift 0. The earlier 45 to 73 came from a local server without compression; the shift came from the Custom Rules panel, which now starts closed.
-- **Some Azure sizes list Windows cheaper than Linux, from the aggregator alone.** 25 rows of `fx`, `m176` and `e16` sizes (measured 2026-12-26) have no price under their name in Azure's own feed. For `fx12` in `norwaywest` the Linux rate matches `FX12mds_v2` and the Windows rate `FX12ms_v2`, which suggests two machines mixed upstream; the others are unconfirmed. `b2ms` and `b4ms` in `usgovtexas` really are listed that way by Azure.
+- **Some Azure short names carry the rates of two machines.** `e4` to `e128`, `f32`, `f64`, `fx4` to `fx96` and `m176` come from the aggregator alone, with the Linux rate of one size and the Windows rate of another, which showed most plainly as Windows cheaper than Linux. The fetcher drops them since [3.26](#326--remaining-known-issues); this closes when a data refresh has removed them from the shipped files. `b2ms` and `b4ms` in `usgovtexas` really are listed with Windows cheaper by Azure.
 
 ## Suggesting an item
 
