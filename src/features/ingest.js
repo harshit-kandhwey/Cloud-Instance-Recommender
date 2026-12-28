@@ -2648,16 +2648,23 @@ function reportInputHygiene() {
 }
 
 // The file's one answer for its blank availability cells. Written into the rows, like
-// the resource-type answer below.
+// the resource-type answer below. Every row gets the column, because the preview and the
+// exports take their headers from the first one.
 function answerAvailability(answer) {
   if (answer !== "Yes" && answer !== "No") return;
   const blank = (row, column) => !String(row[column] ?? "").trim();
-  let count = 0;
-  csvData = csvData.map((row) => {
-    if (!isDatabaseRow(row) || !blank(row, DB_HA_COLUMN)) return row;
-    count += 1;
-    return { ...row, [DB_HA_COLUMN]: answer };
-  });
+  const unanswered = (row) => isDatabaseRow(row) && blank(row, DB_HA_COLUMN);
+  const count = csvData.filter(unanswered).length;
+  if (!count) return;
+  const withColumn = (row, column) =>
+    Object.prototype.hasOwnProperty.call(row, column)
+      ? row
+      : { ...row, [column]: "" };
+  csvData = csvData.map((row) =>
+    unanswered(row)
+      ? { ...row, [DB_HA_COLUMN]: answer }
+      : withColumn(row, DB_HA_COLUMN),
+  );
   const last = window._lastIngest;
   if (last) {
     const sourceOf = (canonical) =>
@@ -2669,14 +2676,14 @@ function answerAvailability(answer) {
         .trim()
         .toLowerCase() === "database" && blank(row, ha)
         ? { ...row, [ha]: answer }
-        : row,
+        : withColumn(row, ha),
     );
     if (!last.headers.includes(ha)) {
       last.headers = [...last.headers, ha];
       last.mapping = { ...last.mapping, [ha]: DB_HA_COLUMN };
     }
   }
-  if (count && !columnHeaders.includes(DB_HA_COLUMN)) {
+  if (!columnHeaders.includes(DB_HA_COLUMN)) {
     columnHeaders.push(DB_HA_COLUMN);
   }
 

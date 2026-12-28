@@ -281,6 +281,28 @@ function engine() {
     );
   }
 
+  // The preview and the exports read their headers from the first row, here a VM.
+  {
+    const { run: page } = buildContext();
+    page(`ingestRows(["VM Name", "Resource Type", "DB Engine", "CPU Count", "Memory (GB)"], [
+      { "VM Name": "v", "Resource Type": "", "DB Engine": "", "CPU Count": "2", "Memory (GB)": "8" },
+      { "VM Name": "d", "Resource Type": "database", "DB Engine": "mysql", "CPU Count": "2", "Memory (GB)": "8" },
+    ])`);
+    page(`answerAvailability("Yes")`);
+    check(
+      "the answer's column reaches a first row that is not a database",
+      page(`csvData[0]["High Availability"]`) === "" &&
+        page(`csvData[1]["High Availability"]`) === "Yes",
+      json(page("csvData")),
+    );
+    page(`convertMemoryToGb()`);
+    check(
+      "and still does after the file is re-derived",
+      page(`csvData[0]["High Availability"]`) === "",
+      json(page("csvData")),
+    );
+  }
+
   if (state.failures) {
     console.error(`\ndatabase: ${state.failures} check(s) FAILED`);
     process.exitCode = 1;
