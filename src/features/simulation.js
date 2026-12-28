@@ -124,6 +124,11 @@ function simulationAssumptions(run, whatIf) {
           ? " The actual run's processor filters and ARM exclusions are lifted."
           : ""),
     );
+    if (run.rows.some(isDatabaseRow)) {
+      out.push(
+        "Database rows: the architecture restriction applies where the compute catalogue gives a class's processor. Where it lists none of an engine's classes, the restriction is not applied and the row's reason says so.",
+      );
+    }
   }
   out.push("Every other setting is the actual run's.");
   return out;

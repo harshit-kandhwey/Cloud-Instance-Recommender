@@ -21,6 +21,8 @@ Providers.register({
   // The value of an exclude tick and a processor filter that mean "ARM".
   armExcludeType: "Graviton",
   readsExcludeGraviton: true,
+  // The compute type a managed database class is called after, or "".
+  databaseComputeType: (name) => /^db\.(.+)$/.exec(name)?.[1] || "",
   armProcessor: "AWS",
   // A family-filter value that selects only burstable sizes starts with this.
   burstableFamilyValue: "t",

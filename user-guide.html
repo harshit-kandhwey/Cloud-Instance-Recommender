@@ -1048,10 +1048,16 @@
           backup, connection limits, engine version, extensions, burstable
           classes, AWS classes whose SQL Server licence is billed separately,
           zone availability of Azure flexible servers, your family filters,
-          exclusions and rules. The savings percentage, CPU and memory totals
-          and the calculator bulk template cover compute rows and node pools,
-          never databases. Database data is downloaded the first time a file has
-          a database row, so offline use needs one online run first.
+          exclusions (other than Graviton/ARM) and rules. A processor filter, a
+          Graviton/ARM exclusion or an architecture what-if applies to a
+          database where its classes are named after compute types in the
+          instance data (Amazon RDS and the Azure flexible servers); a class the
+          data does not list is then left out. Azure SQL Database and Cloud SQL
+          are sized without it, and the row's reason says so. The savings
+          percentage, CPU and memory totals and the calculator bulk template
+          cover compute rows and node pools, never databases. Database data is
+          downloaded the first time a file has a database row, so offline use
+          needs one online run first.
         </p>
       </div>
 

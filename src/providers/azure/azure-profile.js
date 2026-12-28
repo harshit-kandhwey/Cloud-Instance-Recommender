@@ -56,6 +56,9 @@ Providers.register({
     ].flatMap((group) => group.split(" ")),
   ),
   armExcludeType: "ARM",
+  // The compute type a managed database class is called after, or "".
+  databaseComputeType: (name) =>
+    /^Standard_(.+)$/.exec(name)?.[1].replace(/_/g, "").toLowerCase() || "",
   armProcessor: "ARM",
   burstableFamilyValue: "b",
   // Azure publishes no bare-metal types, so there is no isBareMetal. A token names

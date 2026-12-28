@@ -153,6 +153,16 @@ const whatIf = (over) => ({
         totals.every((total) => total.machines === 2),
       JSON.stringify([simulated[2][L2L], totals]),
     );
+    const said = (input, what) =>
+      built.ctx
+        .simulationAssumptions(input, whatIf(what))
+        .some((line) => line.startsWith("Database rows: "));
+    check(
+      "an architecture what-if says how far it reaches database rows",
+      said(run, { architecture: "x86" }) &&
+        !said(run, { cpuGrowth: 100 }) &&
+        !said({ ...run, rows: ROWS }, { architecture: "x86" }),
+    );
   }
 
   console.log("[the counts under a restricted architecture still add up]");

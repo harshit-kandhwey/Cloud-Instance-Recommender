@@ -160,13 +160,14 @@ function sizeDatabaseRow(
     options,
     generateLikeToLike,
     generateOptimized,
+    restriction,
   },
 ) {
   const noMatch = (pick) => {
     if (!pick.name) result[`${providerUpper} No Match Reason`] = pick.why;
   };
   if (generateLikeToLike) {
-    const pick = sizeDatabase(data, request, cpu, memory);
+    const pick = sizeDatabase(data, request, cpu, memory, restriction);
     writeDatabasePick(
       result,
       `${providerUpper} Like-to-Like`,
@@ -179,7 +180,7 @@ function sizeDatabaseRow(
     const prefix = `${providerUpper} Optimized`;
     if (util.cpu > 0) {
       const target = targetCpuFor(cpu, util.cpu, options);
-      const pick = sizeDatabase(data, request, target, memory);
+      const pick = sizeDatabase(data, request, target, memory, restriction);
       writeDatabasePick(
         result,
         prefix,
@@ -617,6 +618,7 @@ window.getInstanceRecommendationWithSelector = async function (
           memory,
           util,
           options: rowOptions,
+          restriction: databaseRestriction(selector, rowOptions),
           generateLikeToLike,
           generateOptimized,
         });

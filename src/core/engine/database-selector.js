@@ -11,12 +11,70 @@ const DATABASE_ENGINE_LABELS = {
 };
 
 const DATABASE_NOTE =
-  "Ranked on instance compute only. Storage, IOPS and backup are not ranked; IOPS, connection limits, engine version and extensions are not checked. Burstable classes are not considered, and family filters, exclusions and rules are not applied";
+  "Ranked on instance compute only. Storage, IOPS and backup are not ranked; IOPS, connection limits, engine version and extensions are not checked. Burstable classes are not considered. Processor, Graviton/ARM and architecture restrictions apply where the compute catalogue gives a class's processor: a class it does not list is then left out, and where it lists none of them the restriction is not applied and the row's reason says so. Other family filters, exclusions and rules are not applied";
 
 function ownValue(object, key) {
   return object && Object.prototype.hasOwnProperty.call(object, key)
     ? object[key]
     : undefined;
+}
+
+// The run's processor and architecture restrictions as a test of one class, or null
+// when there are none. A class's processor is known only where the profile names the
+// compute type it is called after and the catalogue lists it; anything else is
+// "unknown", never inferred from the name.
+function databaseRestriction(selector, options) {
+  const id = selector.getProviderName().toLowerCase();
+  const profile = Providers.find(id);
+  const wanted = options.restrictProcessorManufacturers
+    ? Providers.filters("processors")
+        .filter((f) => profile.filters.includes(f))
+        .flatMap((f) => options[f.option] || [])
+        .map((p) => p.split(" ")[0].toLowerCase())
+    : [];
+  const noArm =
+    Boolean(
+      profile.armExcludeType === "Graviton"
+        ? options.excludeGraviton
+        : options.excludeARM,
+    ) ||
+    (options.excludeTypes || []).some(
+      (t) =>
+        ["graviton", "arm"].includes(selector._typeTokenName(t)) &&
+        selector._typeTokenAppliesTo(t, id),
+    );
+  const only = options.architectureOnly || "";
+  if (!wanted.length && !noArm && !only) return null;
+
+  const specs = Providers.data(id, "SPECS")?.compute;
+  const mapping = selector.getFieldMappings();
+  const label = [
+    wanted.length ? "processor manufacturer" : "",
+    noArm ? "Graviton/ARM exclusion" : "",
+    only ? `${only} only` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const test = (name) => {
+    const spec = ownValue(specs, profile.databaseComputeType?.(name) || "");
+    const processor = String(spec?.[mapping.processor] || "").toLowerCase();
+    const arch = spec
+      ? selector.architectureOf({ isGraviton: spec[mapping.isGraviton] })
+      : "";
+    if (
+      (processor &&
+        wanted.length &&
+        !wanted.some((w) => processor.startsWith(w))) ||
+      (noArm && arch === "ARM") ||
+      (only && arch && arch !== only)
+    ) {
+      return "blocked";
+    }
+    return (wanted.length && !processor) || ((noArm || only) && !arch)
+      ? "unknown"
+      : "ok";
+  };
+  return { label, test };
 }
 
 // The smallest custom shape meeting the request within the published limits.
@@ -43,10 +101,11 @@ function pickCustomShape(shape, cpu, memory) {
  *   storageGB: number }} request
  * @param {number} cpu
  * @param {number} memory
+ * @param {{ label: string, test: (name: string) => string } | null} [restriction]
  * @returns {{ name?: string, vCpus?: number, memory?: number, note?: string,
  *   why?: string }}
  */
-function sizeDatabase(data, request, cpu, memory) {
+function sizeDatabase(data, request, cpu, memory, restriction) {
   if (!data || data.format !== DATABASE_DATA_FORMAT) {
     return {
       why: "Database data is not loaded — reload the page while online and run again",
@@ -76,19 +135,38 @@ function sizeDatabase(data, request, cpu, memory) {
     why: `Storage of ${request.storageGB} GB is over the ${limit} GB maximum`,
   });
 
+  const unchecked = () =>
+    [
+      note,
+      `Not applied: ${restriction?.label}, because the class's processor is not in the data`,
+    ]
+      .filter(Boolean)
+      .join(". ");
+
   if (offer.shape) {
     if (request.storageGB > offer.maxStorage) {
       return overStorage(offer.maxStorage);
     }
     const pick = pickCustomShape(offer.shape, cpu, memory);
-    return pick
-      ? { ...pick, note }
-      : { why: `No custom size reaches ${cpu} vCPU / ${memory} GiB` };
+    if (!pick) {
+      return { why: `No custom size reaches ${cpu} vCPU / ${memory} GiB` };
+    }
+    // A custom size is named after no compute type, so it is never checked.
+    return { ...pick, note: restriction ? unchecked() : note };
   }
 
   // Cheapest first, so the first that holds the request is the pick.
   let largestStorage = 0;
   let fitsSize = false;
+  let blocked = false;
+  // With no processor known for any class listed, the restriction cannot be applied.
+  // With some known, only a class known to meet it is taken: falling back to an
+  // unlisted one would pick whatever odd size the catalogue happens to lack.
+  const checkable =
+    restriction &&
+    data.lists[list].some(
+      (i) => restriction.test(data.classes[i][0]) !== "unknown",
+    );
   for (const index of data.lists[list]) {
     const [name, vCpus, gib, ownMax] = data.classes[index];
     if (vCpus < cpu || gib < memory) continue;
@@ -96,7 +174,17 @@ function sizeDatabase(data, request, cpu, memory) {
     const maxStorage = ownMax || offer.maxStorage;
     largestStorage = Math.max(largestStorage, maxStorage);
     if (request.storageGB > maxStorage) continue;
-    return { name, vCpus, memory: gib, note };
+    if (checkable && restriction.test(name) !== "ok") {
+      blocked = true;
+      continue;
+    }
+    const said = restriction && !checkable ? unchecked() : note;
+    return { name, vCpus, memory: gib, note: said };
+  }
+  if (blocked) {
+    return {
+      why: `No class reaching ${cpu} vCPU / ${memory} GiB is known to meet the restriction: ${restriction?.label}`,
+    };
   }
   return fitsSize
     ? overStorage(largestStorage)

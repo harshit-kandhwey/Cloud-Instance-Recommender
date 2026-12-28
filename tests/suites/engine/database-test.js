@@ -238,6 +238,129 @@ function engine() {
     })(),
   );
 
+  // ── processor and architecture restrictions ───────────────────────────────────
+  const pgRow = row("pg", {
+    "DB Engine": "PostgreSQL",
+    "High Availability": "No",
+  });
+  const sized = async (extra, rows = [pgRow]) => {
+    ctx.rows = rows;
+    ctx.options = { ...OPTIONS, ...extra };
+    return run(
+      `getInstanceRecommendationWithSelector(rows, ${json(PROVIDERS)}, options)`,
+    );
+  };
+  const spec = (name) =>
+    ctx.AWS_SPECS.compute[String(name).replace(/^db\./, "")];
+  const azureSpec = (name) =>
+    ctx.AZURE_SPECS.compute[
+      String(name)
+        .replace(/^Standard_/, "")
+        .replace(/_/g, "")
+        .toLowerCase()
+    ];
+  const [free] = await sized({});
+  check(
+    "unrestricted, the fixture's AWS pick is a Graviton class",
+    spec(free["AWS Like-to-Like Instance"]).isGraviton === 1,
+    json(free),
+  );
+  for (const [what, extra] of [
+    ["the Graviton tick", { excludeGraviton: true }],
+    [
+      "an ARM exclude token",
+      { excludeTypes: [{ provider: "aws", type: "Graviton" }] },
+    ],
+    ["an x86 what-if", { architectureOnly: "x86" }],
+  ]) {
+    const [r] = await sized(extra);
+    check(
+      `${what} keeps ARM classes out of a database pick`,
+      ["Like-to-Like", "Optimized"].every(
+        (pass) => spec(r[`AWS ${pass} Instance`]).isGraviton === 0,
+      ),
+      json(r),
+    );
+  }
+  const [intel] = await sized({
+    restrictProcessorManufacturers: true,
+    selectedProcessorManufacturers: ["Intel"],
+    selectedAzureProcessors: ["Intel"],
+    selectedGCPProcessors: ["Intel"],
+  });
+  check(
+    "a processor filter picks a class of that processor",
+    spec(intel["AWS Like-to-Like Instance"]).processorManufacturer ===
+      "Intel" &&
+      azureSpec(intel["AZURE Like-to-Like Instance"]).processorArchitecture ===
+        "Intel",
+    json(intel),
+  );
+  check(
+    "a custom size says the filter was not applied, a checked class does not",
+    intel["GCP Like-to-Like Reason"].includes(
+      "Not applied: processor manufacturer",
+    ) &&
+      !intel["AWS Like-to-Like Reason"].includes("Not applied") &&
+      !free["GCP Like-to-Like Reason"].includes("Not applied"),
+    json(intel),
+  );
+  const [arm, armSql] = await sized({ architectureOnly: "ARM" }, [
+    pgRow,
+    row("ms", {
+      "DB Engine": "SQL Server",
+      "DB Edition": "Standard",
+      "High Availability": "No",
+    }),
+  ]);
+  check(
+    "no class of the architecture is no match, naming the restriction",
+    spec(arm["AWS Like-to-Like Instance"]).isGraviton === 1 &&
+      arm["AZURE No Match Reason"].includes(
+        "known to meet the restriction: ARM only",
+      ),
+    json(arm),
+  );
+  check(
+    "a tier named after no compute type is kept and says so",
+    armSql["AZURE Like-to-Like Instance"].startsWith("GP_Gen5_") &&
+      armSql["AZURE Like-to-Like Reason"].includes("Not applied: ARM only"),
+    json(armSql),
+  );
+  ctx.data = {
+    format: 1,
+    classes: [
+      ["db.unlisted.large", 4, 32],
+      ["db.m5.2xlarge", 8, 32],
+      ["db.unlisted.xlarge", 8, 64],
+    ],
+    lists: [[0, 1], [0], [1, 2]],
+    offers: {
+      mysql: {
+        maxStorage: 100,
+        regions: { a: { single: 0 }, b: { single: 1 }, c: { single: 2 } },
+      },
+    },
+  };
+  const unlisted = (region, memory = 32) =>
+    JSON.parse(
+      run(`JSON.stringify(sizeDatabase(data,
+        { region: "${region}", engine: "mysql", edition: "", ha: false, storageGB: 0 }, 4, ${memory},
+        databaseRestriction(new AWSInstanceSelector(), { architectureOnly: "x86" })))`),
+    );
+  check(
+    "an unlisted class is left out where others can be checked",
+    unlisted("a").name === "db.m5.2xlarge" &&
+      unlisted("c", 64).why.includes("known to meet the restriction"),
+    json([unlisted("a"), unlisted("c", 64)]),
+  );
+  check(
+    "and taken, saying so, where none can",
+    unlisted("b").name === "db.unlisted.large" &&
+      unlisted("b").note.includes("Not applied: x86 only"),
+    json(unlisted("b")),
+  );
+
   // Without the data file nothing is guessed.
   run("delete window.AWS_DATABASE");
   ctx.rows = [row("pg", { "DB Engine": "mysql", "High Availability": "No" })];
