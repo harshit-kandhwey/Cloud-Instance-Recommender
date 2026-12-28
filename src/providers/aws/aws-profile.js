@@ -20,6 +20,7 @@ Providers.register({
   retiredSizes: new Set([9, 12, 18, 24].map((n) => `u-${n}tb1.112xlarge`)),
   // The value of an exclude tick and a processor filter that mean "ARM".
   armExcludeType: "Graviton",
+  readsExcludeGraviton: true,
   armProcessor: "AWS",
   // A family-filter value that selects only burstable sizes starts with this.
   burstableFamilyValue: "t",

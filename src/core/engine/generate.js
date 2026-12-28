@@ -838,15 +838,14 @@ async function runRecommendationBatch(
   });
 }
 
-// Get Graviton exclusion setting from the new exclude types UI
+// The excludeGraviton option, read by one provider's selector only, so only that
+// provider's tick may set it; each ARM tick already filters through excludeTypes.
 function getExcludeGravitonSetting() {
-  // Check if Graviton exclusion is selected in the new exclude types section
-  const isExcluded = Providers.all().some(
+  return Providers.all().some(
     (p) =>
+      p.readsExcludeGraviton &&
       document.getElementById(`exclude_${p.id}_${p.armExcludeType}`)?.checked,
   );
-
-  return isExcluded;
 }
 
 // Get comprehensive excluded types (including Graviton, Mac, Nitro)

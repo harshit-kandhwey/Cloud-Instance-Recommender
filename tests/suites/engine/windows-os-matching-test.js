@@ -273,6 +273,18 @@ process.exitCode = 1;
     osColumn(),
   );
 
+  console.log("[one provider's ARM tick is not another's]");
+  const ticked = (...ids) => {
+    const all = buildContext();
+    const byId = all.ctx.document.getElementById;
+    all.ctx.document.getElementById = (id) =>
+      id.startsWith("exclude_") ? { checked: ids.includes(id) } : byId(id);
+    return all.run("getExcludeGravitonSetting()");
+  };
+  check("Azure ARM leaves Graviton in", ticked("exclude_azure_ARM") === false);
+  check("GCP ARM leaves Graviton in", ticked("exclude_gcp_ARM") === false);
+  check("the Graviton tick takes it out", ticked("exclude_aws_Graviton"));
+
   if (failures) {
     console.log(`\n${failures} check(s) failed`);
   } else {
