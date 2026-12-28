@@ -252,6 +252,40 @@ const whatIf = (over) => ({
     );
   }
 
+  console.log("[same-named pools keep their cluster across a provider swap]");
+  {
+    const pool = (cluster, cpu) => ({
+      ...ROWS[0],
+      "VM Name": "default",
+      "CPU Count": cpu,
+      "Resource Type": "kubernetes",
+      "Node Count": "3",
+      "Cluster Name": cluster,
+    });
+    const built = await actualRun({
+      rows: [pool("east", "4"), pool("west", "16")],
+    });
+    const actual = built.run("processedResults");
+    const run = actual.runInput;
+    const what = whatIf({ provider: "azure", regions: { azure: "eastus" } });
+    const plan = built.ctx.buildSimulation(run, what);
+    const simulated = await built.ctx.runRecommendationBatch(
+      plan.rows,
+      plan.providers,
+      plan.options,
+    );
+    const reversed = simulated.slice().reverse();
+    const [diff] = built.ctx.compareSimulation(run, actual, reversed, what);
+    check(
+      "each cluster is compared with itself",
+      diff.pairs.length === 2 &&
+        diff.pairs.map(({ rb }) => rb["Cluster Name"]).join() === "east,west",
+      JSON.stringify(
+        diff.pairs.map((p) => [p.ra["Cluster Name"], p.rb["Cluster Name"]]),
+      ),
+    );
+  }
+
   console.log("[the actual run is left alone]");
   {
     const built = await actualRun();

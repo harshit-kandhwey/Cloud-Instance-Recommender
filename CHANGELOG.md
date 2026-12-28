@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.75 | _this commit_ | 2026-12-28 | **The portfolio colour check no longer builds code from strings.** The hostile keys are passed as data. |
+| 4.0.76 | _this commit_ | 2026-12-28 | **A cross-provider what-if keeps each node pool's cluster.** Same-named pools could be compared with each other once the results changed order. |
+| 4.0.75 | `5bcdf6f` | 2026-12-28 | **The portfolio colour check no longer builds code from strings.** The hostile keys are passed as data. |
 | 4.0.74 | `1dd0f64` | 2026-12-28 | **The metadata check decodes each entity once.** An escaped entity was decoded twice. |
 | 4.0.73 | `7031fe6` | 2026-12-28 | **The page checks read markup in one pass.** Spaced end tags and joined fragments were missed. |
 | 4.0.72 | `389520d` | 2026-12-28 | **Uploaded values are no longer used as log format strings.** A name containing % could rewrite the message. |

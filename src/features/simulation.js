@@ -139,8 +139,13 @@ function simulationAssumptions(run, whatIf) {
 function projectSimulation(results, from, label) {
   return results.map((row) => {
     const out = { "VM Name": row["VM Name"] };
-    // The totals need these to count a node pool as its nodes.
-    for (const column of [RESOURCE_TYPE_COLUMN, NODE_COUNT_COLUMN]) {
+    // The totals need the first two to count a node pool as its nodes; the pairing
+    // needs the cluster to tell same-named pools apart.
+    for (const column of [
+      RESOURCE_TYPE_COLUMN,
+      NODE_COUNT_COLUMN,
+      CLUSTER_NAME_COLUMN,
+    ]) {
       if (column in row) out[column] = row[column];
     }
     ["Like-to-Like", "Optimized"].forEach((kind) => {
