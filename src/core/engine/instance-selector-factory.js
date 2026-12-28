@@ -262,7 +262,10 @@ window.getInstanceRecommendationWithSelector = async function (
     // recommendation can be traced to its basis — especially a fallback, or CPU
     // and memory sized on different statistics. The key is created here to keep its
     // column position; the value is set once the row's rule inputs are known.
-    if (generateOptimized) result["Sized On"] = "";
+    if (generateOptimized) {
+      result["Sized On"] = "";
+      result["Workload Signature"] = describeWorkloadSignature(row);
+    }
     if (generateOptimized && sizingPolicyForRun) {
       result["Review Flag"] = "";
       result["Policy Chain"] = "";
@@ -917,6 +920,62 @@ function resolveUtilization(row, requested) {
   };
 }
 
+// The thresholds behind a Workload Signature, in percent. Bursty uses the figures the
+// scale-out advisory uses (app-core.js, not loaded in the worker), so the two agree.
+const SIGNATURE_IDLE_MAX = 20;
+const SIGNATURE_BURST_MIN = 80;
+const SIGNATURE_BUSY_MIN = 70;
+const SIGNATURE_VARIABLE_SPREAD = 40;
+
+// The shape of one dimension's readings: a typical figure (p50, else Average) beside
+// a high one (Peak, else p99, else p95). One without the other cannot tell a steady
+// machine from a bursty one, so it says what is missing instead of a shape.
+function describeShape(row, dim) {
+  const name = dim === "cpu" ? "CPU" : "Memory";
+  const read = (label, value) =>
+    value > 0 && value <= 100 ? { label, value } : null;
+  const typical =
+    read(
+      "p50",
+      readReadingCell(
+        row,
+        `${dim === "cpu" ? "CPU" : "Memory"} Utilization p50`,
+      ),
+    ) || read("Average", readUtilizationReading(row, "avg", dim));
+  const high = ["peak", "p99", "p95"]
+    .map((stat) =>
+      read(
+        UTILIZATION_STATISTICS[stat].label,
+        readUtilizationReading(row, stat, dim),
+      ),
+    )
+    .find(Boolean);
+  if (!typical && !high) return "";
+  if (!typical) return `${name}: not determined (no p50 or Average)`;
+  if (!high) return `${name}: not determined (no p95, p99 or Peak)`;
+  const basis = `(${typical.label} ${typical.value}%, ${high.label} ${high.value}%)`;
+  if (typical.value > high.value) {
+    return `${name}: not determined, the readings contradict ${basis}`;
+  }
+  let shape = "Steady";
+  if (high.value <= SIGNATURE_IDLE_MAX) shape = "Idle";
+  else if (
+    typical.value <= SIGNATURE_IDLE_MAX &&
+    high.value >= SIGNATURE_BURST_MIN
+  )
+    shape = "Bursty";
+  else if (typical.value >= SIGNATURE_BUSY_MIN) shape = "Busy";
+  else if (high.value - typical.value >= SIGNATURE_VARIABLE_SPREAD)
+    shape = "Variable";
+  return `${name}: ${shape} ${basis}`;
+}
+
+function describeWorkloadSignature(row) {
+  return [describeShape(row, "cpu"), describeShape(row, "memory")]
+    .filter(Boolean)
+    .join("; ");
+}
+
 function validatedSizingPolicy(raw) {
   if (
     typeof normalizeSizingPolicy !== "function" ||
@@ -1103,6 +1162,7 @@ const ENGINE_COLUMN_SINGLES = [
   "Sized On",
   "Sized From",
   "Review Flag",
+  "Workload Signature",
   "Policy Chain",
   "GCP Custom Fit",
   "Family Equivalence",

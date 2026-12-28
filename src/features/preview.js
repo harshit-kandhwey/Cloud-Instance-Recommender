@@ -253,6 +253,8 @@ function showResultsPreview(results) {
     // download already; must render too, or a fallback-sized row looks arbitrary.
     // displayCols is an explicit allow-list — any new row-level column names here.
     "Sized On",
+    // The shape of the row's readings, beside the statistic that sized it.
+    "Workload Signature",
     // Per-row policy runs only: a row whose downsize the safety veto held. Named here
     // or it won't render.
     "Review Flag",

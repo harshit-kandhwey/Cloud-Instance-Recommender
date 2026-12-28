@@ -450,6 +450,7 @@ The results CSV contains your original columns plus per-provider recommendation 
 | `AWS Like-to-Like Candidates` `AWS Like-to-Like Exclusions` `AWS Like-to-Like Reason` | How many sizes the region had, how many each filter and rule removed, and why the first survivor is the pick. The same three columns follow for `Optimized`, whose reason also states how CPU and memory were sized |
 | `Policy Chain` | _Per-row policy runs:_ each step that chose the statistic, and what was read |
 | `AWS Optimized CPU Reduction %` `AWS Optimized Memory Reduction %` `AWS Optimized Impact` | The Optimized pick against the size the row has today: a negative percent is an increase; Impact is `Reduction`, `Increase`, `Mixed` or `No change`. Blank without a pick |
+| `Workload Signature` | _Optimized runs:_ the shape of each dimension's readings (`Idle`, `Bursty`, `Busy`, `Variable`, `Steady`) with the readings used. It needs a p50 or Average and a p95, p99 or Peak, and otherwise says which is missing |
 | `Family Equivalence` | _Multi-cloud runs:_ whether the clouds landed on the same family class — `General purpose on AWS, AZURE, GCP`, or `Differs — AWS …, GCP …` |
 | `Sized From` | _Cloud-to-cloud runs:_ the current instance type the row's size was read from |
 | `GCP Custom Fit` | _GCP runs:_ a tighter custom machine type when the standard pick over-provisions |
