@@ -164,6 +164,26 @@ console.log("[override order: server, application, environment, default]");
   check("null turns a side off", off === "", off);
 }
 
+console.log("[stored limits that cannot be used are said at the check]");
+{
+  const app = open();
+  const found = () =>
+    app.json("analyzeInputHygiene([{ 'VM Name': 'a' }]).unusedUseLimits");
+  check("nothing stored, nothing said", found().length === 0);
+  app.ctx.localStorage.setItem(KEY, "{broken");
+  check("an unreadable record is named", found().length === 1, found().join());
+  vm.runInContext(
+    "csvData = [{ 'VM Name': 'a' }]; columnHeaders = ['VM Name']; reportInputHygiene();",
+    app.ctx,
+  );
+  const panel = app.ctx.document.getElementById("inputHygieneSection");
+  check(
+    "and the panel says so",
+    panel.innerHTML.includes("Saved expected-use limits were not used in full"),
+    panel.innerHTML.slice(0, 300),
+  );
+}
+
 console.log("[an unusable value is named, never guessed]");
 for (const bad of ["high", "101", "-1", "1e1", "50-60", "NaN"]) {
   const got = find([vmRow("Critical", 99, { "Expected Use Max": bad })]);

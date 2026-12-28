@@ -2169,7 +2169,8 @@ function analyzeInputHygiene(rows) {
     }
   }
 
-  const expectedUse = findExpectedUseMismatch(rows, loadExpectedUseSettings());
+  const storedUse = inspectExpectedUseSettings();
+  const expectedUse = findExpectedUseMismatch(rows, storedUse.settings);
   for (const { kind, rowNumbers } of expectedUse.unusable) {
     note(
       "warning",
@@ -2232,6 +2233,10 @@ function analyzeInputHygiene(rows) {
     memoryUnit,
     percentileOrder: findPercentileDisorder(rows),
     expectedUse,
+    // The check ran on shipped limits for whatever these name, so say so.
+    unusedUseLimits: storedUse.readable
+      ? storedUse.problems
+      : ["browser storage cannot be read"],
     confidence: confidenceNotice(rows),
     reservedColumns,
     unknownResourceTypes: [...byType.values()],
@@ -2383,6 +2388,7 @@ function reportInputHygiene() {
     !report.percentileOrder.length &&
     !report.expectedUse.outside.length &&
     !report.expectedUse.averageOnly.length &&
+    !report.unusedUseLimits.length &&
     !report.confidence &&
     !report.reservedColumns.length &&
     !report.unknownResourceTypes.length
@@ -2490,6 +2496,13 @@ function reportInputHygiene() {
     useBlock += `
       <p class="inl-54d32d80">${averageOnly.length} row${one ? " has" : "s have"} an average but no p95 reading, so ${one ? "it was" : "they were"}
       not checked against ${one ? "its" : "their"} Criticality (rows ${escapeHtml(formatRowNumbers(averageOnly))}).</p>`;
+  }
+
+  if (report.unusedUseLimits.length) {
+    useBlock += `
+      <p class="inl-54d32d80"><strong>⚠️ Saved expected-use limits were not used in full</strong>
+      — ${escapeHtml(report.unusedUseLimits.join("; "))}. The shipped limits were checked in their place.
+      Open the Sizing Policy section to save them again.</p>`;
   }
 
   let confidenceBlock = "";
