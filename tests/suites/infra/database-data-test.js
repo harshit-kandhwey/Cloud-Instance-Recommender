@@ -140,6 +140,17 @@ const throws = (fn) => {
     "General Purpose has availability only where zone redundancy is priced",
     gp.length > 0 && gp.every((r) => r.ha === "single"),
   );
+  const bc = azure.buildOffers(
+    azure.parseSql(
+      [meter(sql("Business Critical"), "vCore", "vCore", 0.4)],
+      "r1",
+    ),
+  );
+  check(
+    "Business Critical availability says zones are not checked",
+    /not checked/.test(bc.offers["sqlserver|enterprise"].haNote || ""),
+    json(bc.offers),
+  );
 }
 
 // ── GCP ─────────────────────────────────────────────────────────────────────────

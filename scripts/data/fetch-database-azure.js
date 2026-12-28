@@ -181,6 +181,8 @@ function buildOffers(records) {
       "Business Critical",
       "Enterprise",
     );
+    // Its replicas come in every setting, so no meter says whether zones exist.
+    offers["sqlserver|enterprise"].haNote = zones;
   }
   const unsupported = Object.fromEntries(
     ["express", "web"].map((e) => [
