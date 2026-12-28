@@ -131,6 +131,38 @@ const FleetSnapshots = (() => {
     return done;
   }
 
+  // Tells other tabs that the list they show is out of date. It carries no data.
+  let channel;
+  function tabs() {
+    if (channel === undefined) {
+      channel =
+        typeof BroadcastChannel === "function"
+          ? new BroadcastChannel(LOCK_NAME)
+          : null;
+    }
+    return channel;
+  }
+
+  async function announced(pending) {
+    const result = await pending;
+    if (result.ok) tabs()?.postMessage("changed");
+    return result;
+  }
+
+  /** @param {() => void} listener called when another tab saved, deleted or cleared */
+  function onRemoteChange(listener) {
+    tabs()?.addEventListener("message", () => listener());
+  }
+
+  /** @returns {Promise<any>} */
+  function usage() {
+    return guarded(async () =>
+      usesDatabase()
+        ? SnapshotDB.usage()
+        : { ok: false, reason: "no-database" },
+    );
+  }
+
   const guarded = (work, onThrow = {}) =>
     exclusive(work).catch(() => ({ ok: false, reason: "failed", ...onThrow }));
 
@@ -266,7 +298,7 @@ const FleetSnapshots = (() => {
   function save(entry) {
     // Copied before the first await.
     const copy = JSON.parse(JSON.stringify(entry));
-    return guarded(async () => {
+    const saving = guarded(async () => {
       if (!usesDatabase()) return saveLocal(copy);
       const held = await collect();
       if (held.entries.some((e) => e.name === copy.name)) {
@@ -286,6 +318,7 @@ const FleetSnapshots = (() => {
       const local = saveLocal(copy);
       return local.ok ? { ok: true, fallback: true } : local;
     });
+    return announced(saving);
   }
 
   // Rewrites the key only when it holds a matching entry.
@@ -331,7 +364,7 @@ const FleetSnapshots = (() => {
    * @returns {Promise<any>}
    */
   function remove(id, ref) {
-    return guarded(async () => {
+    const removing = guarded(async () => {
       const wanted = (e) => isEntry(e, id, ref);
       if (!usesDatabase()) return removeLocal(id, wanted);
       const found = await SnapshotDB.get(id);
@@ -345,6 +378,7 @@ const FleetSnapshots = (() => {
       const removed = await SnapshotDB.remove(id);
       return removed.ok ? { ok: true } : removed;
     });
+    return announced(removing);
   }
 
   /**
@@ -354,11 +388,12 @@ const FleetSnapshots = (() => {
    * @returns {Promise<any>}
    */
   function clear(clearLocal) {
-    return exclusive(async () => {
+    const clearing = exclusive(async () => {
       const cleared = usesDatabase() ? await SnapshotDB.clear() : { ok: true };
       clearLocal(cleared.ok);
       return cleared;
     });
+    return announced(clearing);
   }
 
   // Same fleet means the same VM names. Below this share of the larger side, the two
@@ -386,9 +421,11 @@ const FleetSnapshots = (() => {
 
   // ── Snapshot file ──────────────────────────────────────────────────────
   const FILE_FORMAT = "cir-fleet-snapshot";
-  // Text longer than this is refused before JSON.parse allocates for it. Well under
-  // the localStorage quota a snapshot must still fit into.
-  const MAX_IMPORT_CHARS = 4 * 1048576;
+  // Text longer than this is refused before JSON.parse allocates for it. A run of all
+  // three providers with the explanation columns measures about 6.4 KB a VM, so the
+  // row cap is about 122 MB, or 160 MB with 60 extra uploaded columns. Without a
+  // database the localStorage quota refuses far below this.
+  const MAX_IMPORT_CHARS = 192 * 1048576;
   const MAX_IMPORT_ROWS = 20000;
   const MAX_IMPORT_RULES = 500;
   const MAX_PROVIDERS = 8;
@@ -404,6 +441,16 @@ const FleetSnapshots = (() => {
       .replace(/^_+|_+$/g, "")
       .slice(0, 40);
     return slug || "snapshot";
+  }
+
+  // Why this tool would refuse the file it just wrote, or undefined.
+  function overImportCaps(rowCount, text) {
+    if (rowCount > MAX_IMPORT_ROWS) return "too-many-rows";
+    // The import checks the file's bytes, at most three per UTF-16 unit.
+    if (text.length * 3 <= MAX_IMPORT_CHARS) return undefined;
+    return new TextEncoder().encode(text).length > MAX_IMPORT_CHARS
+      ? "too-large"
+      : undefined;
   }
 
   /**
@@ -434,6 +481,7 @@ const FleetSnapshots = (() => {
       ok: true,
       text,
       filename: `fleet_snapshot_${fileSlug(entry.name)}.json`,
+      overCap: overImportCaps(entry.rows.length, text),
     };
   }
 
@@ -610,6 +658,8 @@ const FleetSnapshots = (() => {
     save,
     remove,
     clear,
+    usage,
+    onRemoteChange,
     compareFleet,
     exportEntry,
     parseImport,

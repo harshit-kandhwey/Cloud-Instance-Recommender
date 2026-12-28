@@ -19,25 +19,54 @@ function storageClearLabel(id) {
   return storagePendingClear === id ? "Confirm clear" : "Clear";
 }
 
+// What the snapshot database holds; null until it has been read.
+let snapshotDbUsage = null;
+
+// The snapshot row covers the localStorage key and the database together.
+function snapshotRowCells(item) {
+  const local = item.present ? formatStorageBytes(item.bytes) : "";
+  const unmeasured = (state) => ({
+    state: item.present ? `stored; ${state}` : state,
+    size: local || "not measured",
+    clearable: true,
+  });
+  if (snapshotDbUsage === null) return unmeasured("reading the database");
+  if (!snapshotDbUsage.ok) return unmeasured("database not readable");
+  const { count, unread, bytes } = snapshotDbUsage;
+  if (count + unread === 0) {
+    return {
+      state: item.present ? "stored" : "empty",
+      size: formatStorageBytes(item.bytes),
+      clearable: item.present,
+    };
+  }
+  const parts = [`${count} in the database`];
+  if (unread) parts.push(`${unread} from another version`);
+  if (item.present) parts.push("and some in local storage");
+  return {
+    state: parts.join(", "),
+    size: formatStorageBytes(item.bytes + bytes),
+    clearable: true,
+  };
+}
+
 function renderStorageRows(usage) {
   return usage.items
     .map((item) => {
       const id = escapeHtml(item.id);
-      // Snapshots in the database leave the key empty, and must stay clearable.
-      const inDatabase = item.id === "fleetSnapshots" && snapshotsInDatabase();
-      const disabled = item.present || inDatabase ? "" : " disabled";
-      let state = item.present ? "stored" : "empty";
-      let size = formatStorageBytes(item.bytes);
-      if (inDatabase) {
-        state = item.present
-          ? "stored, and in the database"
-          : "in the database";
-        if (!item.present) size = "not measured";
-      }
+      const cells =
+        item.id === "fleetSnapshots" && snapshotsInDatabase()
+          ? snapshotRowCells(item)
+          : {
+              state: item.present ? "stored" : "empty",
+              size: formatStorageBytes(item.bytes),
+              clearable: item.present,
+            };
+      const disabled = cells.clearable ? "" : " disabled";
       return `<tr>
           <th scope="row"><code>${escapeHtml(item.key)}</code></th>
-          <td>${state}</td>
-          <td>${size}</td>
+          <td>${cells.state}</td>
+          <td>${cells.size}</td>
           <td><button type="button" class="btn btn-secondary" data-storage-action="clear" data-storage-id="${id}"${disabled}>${storageClearLabel(item.id)}</button></td>
         </tr>`;
     })
@@ -46,6 +75,39 @@ function renderStorageRows(usage) {
 
 function snapshotsInDatabase() {
   return typeof FleetSnapshots !== "undefined" && FleetSnapshots.usesDatabase();
+}
+
+function snapshotDbSentence() {
+  if (!snapshotsInDatabase()) return "";
+  if (snapshotDbUsage === null) return " The snapshot database is being read.";
+  if (!snapshotDbUsage.ok) {
+    return " The snapshot database could not be read, so what it holds is not counted.";
+  }
+  const total = snapshotDbUsage.count + snapshotDbUsage.unread;
+  return ` The snapshot database holds another ${formatStorageBytes(snapshotDbUsage.bytes)} in ${total} snapshot${total === 1 ? "" : "s"}, measured as JSON; the space the browser uses on disk can differ.`;
+}
+
+// Re-reads the database and repaints, keeping the status line and the focused button.
+async function refreshSnapshotUsage() {
+  if (!snapshotsInDatabase()) return;
+  if (!document.getElementById("storageManagerPanel")) return;
+  snapshotDbUsage = await FleetSnapshots.usage();
+  repaintStoragePanel();
+}
+
+function repaintStoragePanel() {
+  const said = document.getElementById("storageManagerStatus")?.textContent;
+  const focused = document.activeElement;
+  const action = focused?.getAttribute?.("data-storage-action");
+  const id = focused?.getAttribute?.("data-storage-id");
+  renderStorageManagerPanel();
+  const status = document.getElementById("storageManagerStatus");
+  if (status && said) status.textContent = said;
+  if (!action) return;
+  const which = id ? `[data-storage-id="${id}"]` : "";
+  /** @type {HTMLElement | null} */ (
+    document.querySelector(`[data-storage-action="${action}"]${which}`)
+  )?.focus();
 }
 
 function renderStorageManagerPanel() {
@@ -62,7 +124,7 @@ function renderStorageManagerPanel() {
   const allLabel =
     storagePendingClear === "all" ? "Confirm clear all" : "Clear all app data";
   host.innerHTML = `
-        <p>This browser holds <strong>${formatStorageBytes(usage.totalBytes)}</strong> of data for this app, measured from the keys it owns. Nothing here leaves the browser.${snapshotsInDatabase() ? " Fleet snapshots kept in the browser's database are not counted." : ""}</p>
+        <p>This browser holds <strong>${formatStorageBytes(usage.totalBytes)}</strong> of data for this app, in local storage, measured from the keys it owns. Nothing here leaves the browser.${snapshotDbSentence()}</p>
         <div class="table-wrapper">
           <table>
             <thead><tr><th scope="col">Key</th><th scope="col">State</th><th scope="col">Size</th><th scope="col">Action</th></tr></thead>
@@ -109,6 +171,7 @@ async function finishStorageClear(target) {
     return;
   }
   fleetPendingDelete = null;
+  await refreshSnapshotUsage();
   renderStorageManagerPanel();
   await renderFleetSnapshotsPanel();
   const status = document.getElementById("storageManagerStatus");
@@ -239,12 +302,17 @@ function snapshotPolicyLabel(entry) {
 }
 
 function renderFleetSnapshotRows(entries) {
+  // refOf hashes a whole snapshot (seconds for a large one), so only entries that
+  // share an id carry it; the id alone names the rest.
+  const seen = new Set();
+  const shared = new Set();
+  entries.forEach((e) => (seen.has(e.id) ? shared : seen).add(e.id));
   return entries
     .map((e) => {
       const id = escapeHtml(e.id);
-      const ref = FleetSnapshots.refOf(e);
-      const armed = fleetPendingDelete === ref;
-      const which = `data-snapshot-ref="${escapeHtml(ref)}"`;
+      const ref = shared.has(e.id) ? FleetSnapshots.refOf(e) : "";
+      const armed = fleetPendingDelete === (ref || e.id);
+      const which = ref ? `data-snapshot-ref="${escapeHtml(ref)}"` : "";
       return `<li>
           <strong>${escapeHtml(e.name)}</strong>
           <span>${escapeHtml(String(e.rows.length))} VMs, saved ${escapeHtml(e.takenAt)}</span>
@@ -257,7 +325,11 @@ function renderFleetSnapshotRows(entries) {
     .join("");
 }
 
+// What the panel last said, so a repaint caused by another tab keeps it.
+let fleetShown = [undefined, undefined];
+
 async function renderFleetSnapshotsPanel(status, detailHtml) {
+  fleetShown = [status, detailHtml];
   const host = document.getElementById("fleetSnapshotsPanel");
   if (!host) return;
   // The form is usable while the first read, and any move, is still running.
@@ -344,9 +416,11 @@ const FALLBACK_NOTE =
 async function saveFleetSnapshot(entry) {
   const saved = await FleetSnapshots.save(entry);
   if (saved.ok) {
-    return renderFleetSnapshotsPanel(
+    const painted = renderFleetSnapshotsPanel(
       `Saved "${entry.name}".${saved.fallback ? FALLBACK_NOTE : ""}`,
     );
+    refreshSnapshotUsage();
+    return painted;
   }
   const why = {
     duplicate: `A snapshot named "${entry.name}" already exists.`,
@@ -369,14 +443,14 @@ let fleetPendingImportText = null;
 let fleetPendingImportOffer = null;
 
 const IMPORT_REFUSALS = {
-  "too-large": "That file is too large to be a snapshot.",
+  "too-large": "That file is larger than the 192 MB this tool imports.",
   "not-json": "That file is not valid JSON.",
   "not-snapshot": "That file is not a fleet snapshot.",
   version:
     "That snapshot file was written by a different version of this tool and is not read.",
   "no-rows": "That snapshot file has no VMs in it.",
   "too-many-rows":
-    "That snapshot file has more VMs than this tool will import.",
+    "That snapshot file has more than the 20,000 VMs this tool imports.",
   "bad-row": "That snapshot file has a row this tool will not read.",
   "bad-providers":
     "That snapshot file lists providers this tool will not read.",
@@ -407,9 +481,11 @@ function finishFleetImport(result) {
   if (result.ok) {
     fleetPendingImportText = null;
     fleetPendingImportOffer = null;
-    return renderFleetSnapshotsPanel(
+    const painted = renderFleetSnapshotsPanel(
       `Imported "${result.entry.name}".${result.fallback ? FALLBACK_NOTE : ""}`,
     );
+    refreshSnapshotUsage();
+    return painted;
   }
   if (result.reason === "duplicate") {
     fleetPendingImportOffer = {
@@ -441,7 +517,7 @@ function importFleetFile(file) {
   // A new choice replaces whatever an earlier refused file left for the rename form.
   fleetPendingImportText = null;
   fleetPendingImportOffer = null;
-  // The file's byte size is the user-facing 4 MB cap; parseImport re-checks the decoded
+  // The file's byte size is the user-facing cap; parseImport re-checks the decoded
   // text length, which can only be smaller.
   if (file.size > FleetSnapshots.MAX_IMPORT_CHARS) {
     return renderFleetSnapshotsPanel(IMPORT_REFUSALS["too-large"]);
@@ -481,6 +557,13 @@ function handleFleetSnapshotImportRename(event) {
   );
 }
 
+const EXPORT_OVER_CAP = {
+  "too-many-rows":
+    "It has more VMs than this tool imports, so it cannot be imported again.",
+  "too-large":
+    "It is larger than this tool imports, so it cannot be imported again.",
+};
+
 function handleFleetSnapshotExport(event) {
   const button = event.target.closest("[data-snapshot-export]");
   if (!button) return false;
@@ -496,7 +579,8 @@ function handleFleetSnapshotExport(event) {
       );
     }
     downloadJson(made.text, made.filename);
-    return renderFleetSnapshotsPanel(`Exported "${made.filename}".`);
+    const warning = made.overCap ? ` ${EXPORT_OVER_CAP[made.overCap]}` : "";
+    return renderFleetSnapshotsPanel(`Exported "${made.filename}".${warning}`);
   });
 }
 
@@ -629,13 +713,92 @@ function handleFleetSnapshotDelete(event) {
   fleetPendingDelete = null;
   return runFleetAction(async () => {
     const removed = await FleetSnapshots.remove(id, ref);
-    return renderFleetSnapshotsPanel(
+    const painted = renderFleetSnapshotsPanel(
       removed.ok ? "Snapshot deleted." : "The snapshot could not be deleted.",
     );
+    refreshSnapshotUsage();
+    return painted;
   });
 }
 
+// Another tab saved, deleted or cleared snapshots.
+async function refreshFromOtherTab() {
+  if (document.getElementById("fleetSnapshotsPanel")) {
+    const renaming = () =>
+      /** @type {HTMLInputElement | null} */ (
+        document.getElementById("fleetSnapshotImportName")
+      );
+    const typed = renaming()?.value;
+    const focused = document.activeElement;
+    const button = ["compare", "export", "delete"].find((b) =>
+      focused?.hasAttribute?.(`data-snapshot-${b}`),
+    );
+    const named = (el) =>
+      `${el.getAttribute(`data-snapshot-${button}`)}/${el.getAttribute("data-snapshot-ref")}`;
+    const was = button ? named(focused) : "";
+    await renderFleetSnapshotsPanel(...fleetShown);
+    const field = renaming();
+    if (field && typed !== undefined) field.value = typed;
+    if (button) {
+      // Matched by value: an id from storage is not safe inside a selector.
+      Array.from(
+        /** @type {NodeListOf<HTMLElement>} */ (
+          document.querySelectorAll(`[data-snapshot-${button}]`)
+        ),
+      )
+        .find((el) => named(el) === was)
+        ?.focus();
+    }
+  }
+  await refreshSnapshotUsage();
+}
+
+// Another tab changed or cleared local storage. The copies held in memory are
+// reloaded, or the next save here would write back what that tab removed.
+function handleStorageFromOtherTab(event) {
+  const touched = (id) => event.key === null || event.key === STORAGE_KEYS[id];
+  if (touched("manualVMs")) reloadManualVMs();
+  if (touched("stats")) {
+    usageStats = freshUsageStatistics();
+    loadUsageStatistics();
+    updateUsageCounters();
+  }
+  if (document.getElementById("storageManagerPanel")) repaintStoragePanel();
+}
+
+// Repaints manual entry, keeping what is typed in the form. A row under edit is
+// dropped from editing: its position may now be another VM.
+function reloadManualVMs() {
+  loadManualVMs();
+  const editing = typeof window._manualEditIndex === "number";
+  window._manualEditIndex = null;
+  window._manualConfirmClear = false;
+  const section = document.getElementById("manualEntrySection");
+  if (!section || !section.innerHTML) return;
+  const typed = Array.from(section.querySelectorAll("input"), (el) => [
+    el.id,
+    el.value,
+  ]);
+  renderManualEntry();
+  typed.forEach(([id, value]) => {
+    const input = /** @type {HTMLInputElement | null} */ (
+      document.getElementById(id)
+    );
+    if (input) input.value = value;
+  });
+  if (editing) {
+    showToast(
+      "The manual VM list changed in another tab, so editing was cancelled.",
+      "warning",
+    );
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
+  window.addEventListener("storage", handleStorageFromOtherTab);
+  if (typeof FleetSnapshots !== "undefined") {
+    FleetSnapshots.onRemoteChange(refreshFromOtherTab);
+  }
   const host = document.getElementById("storageManagerPanel");
   if (host) {
     host.addEventListener("click", handleStoragePanelClick);
@@ -648,4 +811,6 @@ document.addEventListener("DOMContentLoaded", function () {
     fleet.addEventListener("change", handleFleetSnapshotImportFile);
     renderFleetSnapshotsPanel();
   }
+  // Queued behind the first list, so a move has already happened when it reads.
+  if (host) refreshSnapshotUsage();
 });

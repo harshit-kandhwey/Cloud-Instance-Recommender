@@ -136,6 +136,29 @@ const SnapshotDB = (() => {
   }
 
   /**
+   * How much the store holds, records of other versions included, since clear()
+   * removes those too. bytes is the size as UTF-8 JSON, not the browser's own
+   * on-disk figure. Read by cursor, so only one record is in memory at a time.
+   * @returns {Promise<{ ok: true, count: number, unread: number, bytes: number } | { ok: false, reason: string, detail: string }>}
+   */
+  function usage() {
+    return transact("readonly", (store, set) => {
+      const total = { ok: true, count: 0, unread: 0, bytes: 0 };
+      set(total);
+      const encoder = new TextEncoder();
+      const walk = store.openCursor();
+      walk.onsuccess = () => {
+        const cursor = walk.result;
+        if (!cursor) return;
+        if (FleetSnapshots.isCurrent(cursor.value)) total.count++;
+        else total.unread++;
+        total.bytes += encoder.encode(JSON.stringify(cursor.value)).length;
+        cursor.continue();
+      };
+    });
+  }
+
+  /**
    * Adds one entry. Never overwrites: a taken name or id is refused.
    * @param {any} entry as made by FleetSnapshots.build
    * @returns {Promise<{ ok: true } | { ok: false, reason: string, detail: string }>}
@@ -205,6 +228,7 @@ const SnapshotDB = (() => {
     OPEN_TIMEOUT_MS,
     list,
     get,
+    usage,
     save,
     remove,
     clear,

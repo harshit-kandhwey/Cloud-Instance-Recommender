@@ -110,7 +110,7 @@ const submitEvent = (fromSnapshotForm = true) => ({
     matches: (sel) => fromSnapshotForm && sel === "#fleetSnapshotForm",
   },
 });
-// A browser button carries the row's own reference, so the fake reads it off the panel.
+// A row whose id is shared carries its own reference, so the fake reads it off the panel.
 const refIn = (t, id) =>
   panel(t).match(
     new RegExp(`data-snapshot-delete="${id}" data-snapshot-ref="([^"]+)"`),
@@ -389,7 +389,8 @@ process.exitCode = 1;
     await t.run("handleFleetSnapshotDelete")(deleteClick(t, a));
     check(
       "the first press only arms that snapshot, and the button says to confirm",
-      t.run("fleetPendingDelete") === refIn(t, a) &&
+      t.run("fleetPendingDelete") === a &&
+        refIn(t, a) === null &&
         (await listed(t)).length === 2 &&
         panel(t).includes("Confirm delete"),
       panel(t),
@@ -397,8 +398,7 @@ process.exitCode = 1;
     await t.run("handleFleetSnapshotDelete")(deleteClick(t, b));
     check(
       "pressing a different snapshot's Delete re-arms for that one and deletes neither",
-      t.run("fleetPendingDelete") === refIn(t, b) &&
-        (await listed(t)).length === 2,
+      t.run("fleetPendingDelete") === b && (await listed(t)).length === 2,
     );
     await t.run("handleFleetSnapshotDelete")(deleteClick(t, b));
     const left = (await listed(t)).map((s) => s.id);

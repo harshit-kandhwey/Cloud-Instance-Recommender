@@ -2801,11 +2801,13 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           The file is made and read on your device and is sent nowhere. It holds
           the same per-VM results as the snapshot, so handle it like the
           inventory. An import is checked first: a file that is not a snapshot
-          from this tool, is from a different version, is too large or holds
-          anything other than plain values is refused with the reason, and
-          nothing is stored. If the name is already taken you are asked for
-          another one; an import never replaces an existing snapshot. This is a
-          way to share a file, not collaboration: nothing is kept in sync.
+          from this tool, is from a different version, is over 192 MB or 20,000
+          VMs, or holds anything other than plain values is refused with the
+          reason, and nothing is stored. If the name is already taken you are
+          asked for another one; an import never replaces an existing snapshot.
+          This is a way to share a file, not collaboration: nothing is kept in
+          sync. An export over those limits still saves the file, and says that
+          it cannot be imported again.
         </p>
         <p>
           <strong>Compare with last run</strong> checks a saved snapshot against
@@ -2834,10 +2836,16 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           Reload the page, and close other tabs of this tool if it persists.
         </p>
         <p>
-          The table of stored keys does not yet measure the database.
-          <strong>Clear</strong> on the fleet snapshots row, or
+          The fleet snapshots row counts the snapshots in the database and shows
+          their size as JSON text; the space your browser uses on disk can
+          differ. <strong>Clear</strong> on that row, or
           <strong>Clear all app data</strong>, removes the snapshots in it too,
           and says if it could not.
+        </p>
+        <p>
+          With the tool open in two tabs, a snapshot saved, deleted or cleared
+          in one shows in the other. Manual VM entries and usage counters are
+          reloaded too, so one tab does not write back what the other removed.
         </p>
         <p>
           Your browser sets how much it will store for this site. If there is no

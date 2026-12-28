@@ -132,7 +132,9 @@ Drift comparison (`FleetSnapshots.compareFleet`) treats two runs as the same est
 
 ### Snapshot file (3.22)
 
-`exportEntry` writes one stored snapshot as JSON (`format: "cir-fleet-snapshot"`, `v: 1`, name, `takenAt`, providers, rules, `sizingPolicy` when recorded, rows) and `importText` reads such a file back through the same `build` and `save` as a captured run, so the quota check and the two-tab guard apply. `parseImport` refuses, with a named reason and without storing anything: text over 4 MB, anything that is not JSON, a file of another format or version, more than 20,000 rows, a row holding anything but plain values, a key that would reach an object's prototype (`__proto__`, `constructor`, `prototype`), more than 8 providers or 500 rules, a sizing policy that is present but not complete and valid, and a missing date or name. A name already in use is a refusal that carries a suggested rename; an import never replaces an existing snapshot.
+`exportEntry` writes one stored snapshot as JSON (`format: "cir-fleet-snapshot"`, `v: 1`, name, `takenAt`, providers, rules, `sizingPolicy` when recorded, rows) and `importText` reads such a file back through the same `build` and `save` as a captured run, so the quota check and the two-tab guard apply. `parseImport` refuses, with a named reason and without storing anything: text over 192 MB, anything that is not JSON, a file of another format or version, more than 20,000 rows, a row holding anything but plain values, a key that would reach an object's prototype (`__proto__`, `constructor`, `prototype`), more than 8 providers or 500 rules, a sizing policy that is present but not complete and valid, and a missing date or name. A name already in use is a refusal that carries a suggested rename; an import never replaces an existing snapshot. `exportEntry` flags a file that is over the row or size cap (`overCap`), since this build would refuse it.
+
+The caps come from a measured fleet (Chromium, all three providers, both recommendation types, policy sizing): without the explanation columns a VM is about 3.1 KB of JSON; with them (101 columns) about 6.4 KB, so 20,000 VMs make 122 MB, 160 MB with 60 extra uploaded columns, and 159 MB on a `?debug` run. At 20,000 VMs an import takes 7 to 23 seconds and the page holds 1.1 to 1.6 GB of heap. Re-measure before raising them.
 
 ### Snapshot database (IndexedDB)
 
@@ -145,6 +147,12 @@ Drift comparison (`FleetSnapshots.compareFleet`) treats two runs as the same est
 **Moving old snapshots.** Before a list, any array under the key is moved: each element is read by id; a missing one is saved and read back; it counts only if what the database returns is identical to it. The key is removed only when every element counts and the stored text has not changed since it was read. Otherwise the whole key stays and the move is tried again on the next list. A refused element (another version, a name the adapter will not take, a name or id already held by a different entry, no room) and text that is not a list are therefore never removed. Elements that are readable but not in the database are listed after the database's own, and `remove` deletes the key's identical copy before the database's, so a move cannot bring a deleted snapshot back.
 
 **When the database is not there.** Without IndexedDB the key is used as before and the panel says so. If it exists but cannot be opened, the list is reported as failed (the panel says storage is unavailable and shows only what the key holds), and a save goes to the key, to be moved later. Any other database failure refuses the save with its reason. A failed list is never shown as "No snapshots saved".
+
+**Telling entries apart.** A row carries `refOf` (a digest of the whole entry) only when another listed entry has its id, because hashing every large snapshot on each repaint takes seconds.
+
+**Other tabs.** A successful `save`, `remove` or `clear` posts on a `BroadcastChannel` of the lock's name, with no data in the message, and the other tabs re-read their lists (`onRemoteChange`). The panel also listens for the `storage` event and reloads the manual VM list and usage counters, which a tab holds in memory and would otherwise write back.
+
+**Measuring.** `FleetSnapshots.usage()` walks the database by cursor and returns the number of records, those of other versions separately, and their size as UTF-8 JSON, which the Browser Storage section shows on the snapshot row.
 
 **Clearing.** The Browser Storage section's clear of the snapshot row, and of everything, calls `SnapshotDB.clear()` in the same queued step as the key removal and reports a failure. Clearing the snapshot row keeps the key when the database could not be cleared.
 

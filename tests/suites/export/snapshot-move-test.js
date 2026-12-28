@@ -52,6 +52,13 @@ var SnapshotDB = {
     if (fake.after.save) fake.after.save();
     return { ok: true };
   },
+  async usage() {
+    const why = await fake.gate("usage");
+    if (why) return no(why);
+    const count = fake.records.filter(FleetSnapshots.isCurrent).length;
+    return { ok: true, count: count, unread: fake.records.length - count,
+      bytes: fake.records.length ? JSON.stringify(fake.records).length : 0 };
+  },
   async remove(id) {
     const why = await fake.gate("remove");
     if (why) return no(why);
@@ -820,15 +827,183 @@ process.exitCode = 1;
       JSON.stringify(t.db()),
     );
   }
+
+  console.log("[the storage panel counts the database]");
+  const fleetRow = (t) =>
+    t.els.storageManagerPanel.innerHTML
+      .split("<tr>")
+      .find((r) => r.includes(t.KEY)) || "";
+  const clearable = (row) =>
+    /data-storage-id="fleetSnapshots">Clear</.test(row);
+  const measured = async (t) => {
+    await t.run("refreshSnapshotUsage()");
+    return fleetRow(t);
+  };
   {
     const t = setup();
     t.run("renderStorageManagerPanel()");
-    const html = t.els.storageManagerPanel.innerHTML;
     check(
-      "the snapshot row stays clearable when the key is empty",
-      /data-storage-id="fleetSnapshots">Clear</.test(html) &&
-        html.includes("in the database"),
-      html.slice(0, 900),
+      "before the database is read the row is not shown as empty, and can be cleared",
+      fleetRow(t).includes("reading the database") && clearable(fleetRow(t)),
+      fleetRow(t),
+    );
+    const none = await measured(t);
+    check(
+      "an empty database and no key is empty, with nothing to clear",
+      none.includes("<td>empty</td>") && !clearable(none),
+      none,
+    );
+    t.seed([A, B]);
+    const two = await measured(t);
+    const bytes = t.run("snapshotDbUsage.bytes");
+    check(
+      "snapshots in the database are counted and sized",
+      two.includes("<td>2 in the database</td>") &&
+        two.includes(t.run(`formatStorageBytes(${bytes})`)) &&
+        clearable(two) &&
+        t.els.storageManagerPanel.innerHTML.includes("in 2 snapshots"),
+      two,
+    );
+    t.seed([entry("f", "Future", { v: 2 })]);
+    const other = await measured(t);
+    check(
+      "a record of another version is counted, since a clear removes it",
+      other.includes("1 from another version") && clearable(other),
+      other,
+    );
+    t.seed([A]);
+    t.put([B]);
+    check(
+      "and entries under the key are named beside them",
+      (await measured(t)).includes("and some in local storage"),
+      fleetRow(t),
+    );
+    t.run("fake.fail.usage = 'failed'");
+    t.put([]);
+    const failed = await measured(t);
+    check(
+      "a database that cannot be read is said so, never shown as empty",
+      failed.includes("database not readable") &&
+        clearable(failed) &&
+        t.els.storageManagerPanel.innerHTML.includes("not counted"),
+      failed,
+    );
+    t.els.storageManagerStatus.textContent = "Cleared.";
+    await measured(t);
+    check(
+      "a repaint keeps the status line",
+      t.els.storageManagerStatus.textContent === "Cleared.",
+    );
+  }
+
+  console.log("[other tabs]");
+  const withChannel = () => {
+    const t = setup();
+    const posted = [];
+    const listeners = [];
+    t.ctx.BroadcastChannel = class {
+      postMessage(message) {
+        posted.push(message);
+      }
+      addEventListener(type, listener) {
+        listeners.push(listener);
+      }
+    };
+    return { t, posted, listeners };
+  };
+  {
+    const { t, posted } = withChannel();
+    const save = () => t.run(`FleetSnapshots.save(${JSON.stringify(A)})`);
+    await save();
+    check("a save tells other tabs", posted.length === 1);
+    await save();
+    check("a refused save does not", posted.length === 1);
+    await t.run(`FleetSnapshots.remove("a")`);
+    check("a delete tells them", posted.length === 2);
+    await t.run("FleetSnapshots.clear(() => {})");
+    check("a clear tells them", posted.length === 3);
+    t.run("fake.fail.clear = 'failed'");
+    await t.run("FleetSnapshots.clear(() => {})");
+    check("a failed clear does not", posted.length === 3);
+  }
+  {
+    const { t, listeners } = withChannel();
+    t.run("FleetSnapshots.onRemoteChange(refreshFromOtherTab)");
+    await t.run("renderFleetSnapshotsPanel('Kept line.')");
+    t.run("renderStorageManagerPanel()");
+    t.seed([A]);
+    listeners.forEach((l) => l());
+    for (let i = 0; i < 200; i++) await null;
+    await t.list();
+    check(
+      "a change in another tab repaints the list and keeps the status line",
+      t.panel().includes("Alpha") && t.panel().includes("Kept line."),
+      t.panel().slice(-600),
+    );
+    check(
+      "and the storage panel's count",
+      fleetRow(t).includes("1 in the database"),
+      fleetRow(t),
+    );
+  }
+  {
+    const t = setup();
+    const seen = [];
+    t.ctx.loadManualVMs = () => seen.push("manual");
+    t.ctx.freshUsageStatistics = () => (seen.push("stats"), {});
+    t.ctx.loadUsageStatistics = () => {};
+    t.ctx.updateUsageCounters = () => {};
+    const from = (key) => {
+      seen.length = 0;
+      t.run("handleStorageFromOtherTab")({ key });
+      return seen.join();
+    };
+    check(
+      "a manual-VM change elsewhere reloads the copy held here",
+      from(t.run("STORAGE_KEYS.manualVMs")) === "manual",
+    );
+    check(
+      "a statistics change reloads the counters",
+      from(t.run("STORAGE_KEYS.stats")) === "stats",
+    );
+    check("another key reloads neither", from("unrelated") === "");
+    check("a wholesale clear reloads both", from(null) === "manual,stats");
+    t.ctx.window._manualEditIndex = 1;
+    from(t.run("STORAGE_KEYS.manualVMs"));
+    check(
+      "a row under edit is dropped from editing",
+      t.ctx.window._manualEditIndex === null,
+    );
+  }
+
+  console.log("[an export this tool would refuse to import says so]");
+  {
+    const t = setup();
+    t.ctx.TextEncoder = TextEncoder;
+    const rows = (n) => Array.from({ length: n }, () => ({ CPU: 1 }));
+    const cap = t.run("FleetSnapshots.MAX_IMPORT_ROWS");
+    // Three bytes a character: over the byte cap with far fewer characters.
+    const wide = "\u20ac".repeat(
+      Math.ceil(t.run("FleetSnapshots.MAX_IMPORT_CHARS") / 3) + 1,
+    );
+    t.seed([
+      entry("ok", "Fits", { rows: rows(cap) }),
+      entry("n", "Rows", { rows: rows(cap + 1) }),
+      entry("w", "Wide", { rows: [{ Note: wide }] }),
+    ]);
+    const over = async (id) =>
+      (await t.run(`FleetSnapshots.exportEntry("${id}")`)).overCap;
+    check("at the row cap it is fine", (await over("ok")) === undefined);
+    check("one row over is flagged", (await over("n")) === "too-many-rows");
+    check("bytes over are flagged", (await over("w")) === "too-large");
+    t.ctx.downloadJson = () => {};
+    await t.run("handleFleetSnapshotDelete")(
+      click("[data-snapshot-export]", "n"),
+    );
+    check(
+      "and the panel says it cannot be imported again",
+      t.panel().includes("cannot be imported again"),
+      t.panel().slice(0, 1500),
     );
   }
 
@@ -838,13 +1013,7 @@ process.exitCode = 1;
     t.seed([A]);
     t.run("fake.slow = true");
     const press = () =>
-      t.run("handleFleetSnapshotDelete")(
-        click(
-          "[data-snapshot-delete]",
-          "a",
-          t.run(`FleetSnapshots.refOf(${JSON.stringify(A)})`),
-        ),
-      );
+      t.run("handleFleetSnapshotDelete")(click("[data-snapshot-delete]", "a"));
     await Promise.all([press(), press()]);
     check(
       "a second click before Confirm delete is painted deletes nothing",
