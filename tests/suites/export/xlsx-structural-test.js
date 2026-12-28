@@ -353,6 +353,30 @@ check(
   );
 }
 
+// A copy that cannot be written must not leave the previous run's to be reloaded.
+{
+  const { ctx: page, run: inPage } = buildContext({
+    dataScript: "src/providers/aws/aws-data.js",
+  });
+  page.location = { pathname: "/aws.html" };
+  page.open = () => null;
+  const store = new Map([["portfolioPayload", "previous run"]]);
+  page.localStorage.getItem = (k) => (store.has(k) ? store.get(k) : null);
+  page.localStorage.removeItem = (k) => void store.delete(k);
+  page.localStorage.setItem = () => {
+    throw new Error("QuotaExceededError");
+  };
+  const key = inPage("PORTFOLIO_STORAGE_KEY");
+  store.set(key, "previous run");
+  inPage('processedResults = [{ "AWS Like-to-Like Instance": "t3.small" }]');
+  inPage("openAppPortfolio()");
+  check(
+    "a failed portfolio copy removes the previous run's copy",
+    !store.has(key),
+    String(store.get(key)),
+  );
+}
+
 // A build that never settles must not pass by letting the process drain.
 process.exitCode = 1;
 structuralChecks()

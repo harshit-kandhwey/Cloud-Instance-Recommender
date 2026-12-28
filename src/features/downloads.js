@@ -370,6 +370,12 @@ function openAppPortfolio() {
     }
   } catch (e) {
     console.warn("Portfolio localStorage copy skipped:", e);
+    // The previous run's copy would otherwise be what a reload shows.
+    try {
+      localStorage.removeItem(PORTFOLIO_STORAGE_KEY);
+    } catch {
+      // Storage is unavailable, so there is no copy to read back either.
+    }
   }
 
   const child = window.open("app-portfolio.html");
