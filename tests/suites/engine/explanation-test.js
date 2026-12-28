@@ -188,6 +188,21 @@ function funnel(row, prefix) {
     none["AWS Like-to-Like Reason"],
   );
 
+  console.log("[an optimized-only miss says why]");
+  {
+    const row = await size(
+      { "CPU Count": "9000" },
+      { generateLikeToLike: false },
+      ["aws"],
+    );
+    const why = String(row["AWS No Match Reason"]);
+    check(
+      "No Match Reason is the cause, not the strategy",
+      !why.includes("Strategy") && why.includes("to 4500vCPU/"),
+      why,
+    );
+  }
+
   console.log("[the reason for the pick]");
   const general = await size({}, {}, ["aws"]);
   check(

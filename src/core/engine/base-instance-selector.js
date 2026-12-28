@@ -1298,6 +1298,12 @@ class BaseInstanceSelector {
       result.explanation.reason = `${dim("CPU", " vCPU", currentCpu, targetCpu, cpuUtil, options.cpuBased, options.holdCpuDownsize, options.cpuDownsizeMax, options.cpuUpsizeMin)}, ${dim("memory", " GiB", currentMemory, targetMemory, memoryUtil, options.memoryBased, options.holdMemoryDownsize, options.memoryDownsizeMax, options.memoryUpsizeMin)}. ${result.explanation.reason}`;
     }
 
+    // An unmatched result keeps its cause, which No Match Reason shows, and names
+    // the target that nothing met.
+    if (result.instanceType === "No data available") {
+      result.reason = `${result.reason} (optimized target from ${currentCpu}vCPU/${currentMemory}GB to ${targetCpu}vCPU/${targetMemory}GB)`;
+      return result;
+    }
     result.reason = `N/2, N, N+1 Strategy optimization from ${currentCpu}vCPU/${currentMemory}GB to ${targetCpu}vCPU/${targetMemory}GB based on utilization (CPU:${cpuUtil}%, Mem:${memoryUtil}%)`;
 
     return result;
