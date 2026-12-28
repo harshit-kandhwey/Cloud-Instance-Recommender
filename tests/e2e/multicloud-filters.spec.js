@@ -85,3 +85,25 @@ test("multicloud.html: the processor and category getters read the page's contro
   expect(got.azureSeries).toEqual(["E-series", "M-series"]);
   expect(got.gcpFamilies).toEqual(["M3", "M4"]);
 });
+
+// The exclude grid is rebuilt when the providers change; a rebuild used to untick
+// everything, so the next run silently included the excluded types.
+test("multicloud.html: exclude ticks survive a provider change", async ({
+  page,
+}) => {
+  await page.goto("/multicloud.html");
+  await page.check("#aws");
+  await page.check("#azure");
+  await page.check("#gcp");
+  await page.click('[data-section-id="advanced-filters"]');
+  await page.check("#excludeTypes");
+  await page.check("#exclude_aws_Burstable");
+  await page.check("#exclude_gcp_ARM");
+
+  await page.uncheck("#gcp");
+  await expect(page.locator("#exclude_aws_Burstable")).toBeChecked();
+  await expect(page.locator("#exclude_azure_ARM")).not.toBeChecked();
+
+  await page.check("#gcp");
+  await expect(page.locator("#exclude_gcp_ARM")).toBeChecked();
+});

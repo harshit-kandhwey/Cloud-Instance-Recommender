@@ -578,6 +578,10 @@ function toggleExcludeTypes() {
   }
 }
 
+// Ticks by checkbox id. The grid is rebuilt whenever the providers change, and a
+// rebuild must not quietly put excluded types back into the next run.
+const excludeTicks = new Map();
+
 // Enhanced exclude controls with debugging
 function updateExcludeControls() {
   const excludeControls = document.getElementById("excludeTypeControls");
@@ -587,6 +591,9 @@ function updateExcludeControls() {
     return;
   }
 
+  queryInputs('input[id^="exclude_"]').forEach((box) =>
+    excludeTicks.set(box.id, box.checked),
+  );
   excludeControls.innerHTML = "";
 
   if (selectedProviders.length === 0) {
@@ -632,6 +639,10 @@ function updateExcludeControls() {
       </div>
     `;
     excludeControls.appendChild(div);
+  });
+
+  queryInputs('input[id^="exclude_"]').forEach((box) => {
+    box.checked = excludeTicks.get(box.id) === true;
   });
 }
 
