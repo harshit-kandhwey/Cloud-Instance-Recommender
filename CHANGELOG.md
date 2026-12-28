@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.88 | _this commit_ | 2026-12-28 | **Cover the seven functions the coverage gate reported.** The three database fetches run end to end against a stubbed feed, and the two new buttons are pressed. |
+| 4.0.89 | _this commit_ | 2026-12-28 | **Regenerate the coverage inventory.** Brought up to date with the functions and suites added in 4.0. |
+| 4.0.88 | `eaab2d7` | 2026-12-28 | **Cover the seven functions the coverage gate reported.** The three database fetches run end to end against a stubbed feed, and the two new buttons are pressed. |
 | 4.0.87 | `ba16b7b` | 2026-12-28 | **Regenerate the visual baselines for 4.0.** The tool pages have new panels and columns. |
 | 4.0.86 | `f0e6046` | 2026-12-28 | **Tighten four tests.** The database data checks now read the written file, the async-suite check reads nested folders, and each upload route is judged against rows of its own. |
 | 4.0.85 | `3dec30a` | 2026-12-28 | **Fail a test suite that never settles.** A promise that never settled let the suite exit 0 and count as passed; async suites now run through settles. |
