@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.58 | _this commit_ | 2026-12-28 | **Windows Server product names and short forms are sized as Windows.** A value that may mean Windows but cannot be classed is flagged. |
+| 4.0.59 | _this commit_ | 2026-12-28 | **Azure series names such as Dsv5 work in Include Only and Exclude.** `Ds` no longer picks ARM sizes. |
+| 4.0.58 | `7891ea3` | 2026-12-28 | **Windows Server product names and short forms are sized as Windows.** A value that may mean Windows but cannot be classed is flagged. |
 | 4.0.57 | `791bb04` | 2026-12-28 | **Comparisons pair node pools by cluster.** Same-named pools were paired by position, which could compare unrelated machines. |
 | 4.0.56 | `3046d49` | 2026-12-28 | **A failed portfolio copy no longer leaves the previous run behind.** A reload showed the old results. |
 | 4.0.55 | `4c5d232` | 2026-12-28 | **The App Portfolio reports the providers the run used.** Changing the boxes after a run no longer changes it. |

@@ -8,9 +8,8 @@
 // Parses both sides the same way and compares family + storage-flag separately.
 function azureSeriesParts(instanceType) {
   const name = String(instanceType || "").replace(/^Standard_/, "");
-  const m = name.match(/^([A-Za-z]+)(\d+)([a-z]*)(?:_(v\d+))?/i);
-  if (!m)
-    return { base: name.toUpperCase(), hasStorageFlag: false, version: null };
+  const m = name.match(/^([A-Za-z]+)(\d+)([a-z]*)/i);
+  if (!m) return { base: name.toUpperCase(), hasStorageFlag: false };
   // v1/v2 names embed the "S" in the pre-vCPU letters (DS1_v2), not as a
   // lowercase flag after the digits — strip it from the base the same way,
   // or "Standard_DS1_v2" itself never matches the "Standard_DS" filter.
@@ -18,7 +17,6 @@ function azureSeriesParts(instanceType) {
   return {
     base: (embeddedStorageFlag ? m[1].slice(0, -1) : m[1]).toUpperCase(),
     hasStorageFlag: embeddedStorageFlag || m[3].includes("s"),
-    version: m[4] ? m[4].toLowerCase() : null,
   };
 }
 
@@ -46,36 +44,26 @@ function azureMatchesVmFamily(instanceType, familyFilter) {
   return base === filterBase && (!requiresStorageFlag || hasStorageFlag);
 }
 
-// A per-row Include Only / Exclude token names a full Azure SERIES — the
-// name Azure's own docs use and the one the shipped sample data carries
-// ("Dsv3", "Fsv2") — a DIFFERENT convention from the VM Family Filter
-// dropdown above (base + optional storage flag ONLY, no version, and a
-// bare base is deliberately a superset match). A series token carries no
-// vCPU count, so it's parsed the same way but without a digit group, and
-// (unlike the dropdown) storage-flag and version are matched EXACTLY when
-// the token specifies them — "Dsv3" and "Dv3" name genuinely different
-// series, not a broad "D family" bucket, and Azure has shipped the same
-// base+flag across multiple non-interchangeable generations (v2 vs v3 vs
-// v5), so treating them as the same family would be a wrong, not just an
-// imprecise, match.
-function azureTokenParts(token) {
-  const raw = String(token || "").replace(/^Standard_/i, "");
-  const versionMatch = raw.match(/(v\d+)$/i);
-  const version = versionMatch ? versionMatch[1].toLowerCase() : null;
-  const prefix = versionMatch ? raw.slice(0, -versionMatch[1].length) : raw;
-  const hasStorageFlag = /s$/i.test(prefix) && prefix.length > 1;
-  const base = (hasStorageFlag ? prefix.slice(0, -1) : prefix).toUpperCase();
-  return { base, hasStorageFlag, version };
-}
-
-function azureMatchesSeriesToken(instanceType, token) {
-  const t = azureTokenParts(token);
-  if (!t.base) return false;
-  const i = azureSeriesParts(instanceType);
-  return (
-    i.base === t.base &&
-    i.hasStorageFlag === t.hasStorageFlag &&
-    (t.version === null || i.version === t.version)
+// A per-row Include Only / Exclude token names a whole series as Azure documents it
+// ("Dsv3", "Bpsv2"), unlike the VM Family Filter's base + storage flag. A series is
+// every letter around the vCPU count, so "Ds" never reaches the ARM Dps sizes. A
+// token with a version matches that generation only, one without matches all of them.
+// Read from the record's family and, for hand-built records, from the name, which the
+// catalogue writes as "d4sv5" and Azure as "Standard_D4s_v5".
+function azureMatchesSeriesToken(instance, token) {
+  const compact = (value) =>
+    String(value || "")
+      .toLowerCase()
+      .replace(/^standard[\s_-]*/, "")
+      .replace(/[\s_-]/g, "");
+  const wanted = compact(token).replace(/series$/, "");
+  if (!wanted) return false;
+  const name = compact(instance.instanceType);
+  if (name === wanted) return true;
+  const parts = name.match(/^([a-z]+)\d+([a-z0-9]*)$/);
+  const versioned = /v\d+$/.test(wanted);
+  return [compact(instance.family), parts ? parts[1] + parts[2] : ""].some(
+    (series) => (versioned ? series : series.replace(/v\d+$/, "")) === wanted,
   );
 }
 

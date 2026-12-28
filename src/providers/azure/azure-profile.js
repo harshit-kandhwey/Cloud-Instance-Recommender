@@ -62,7 +62,7 @@ Providers.register({
   // a full series ("Dsv3"), which a substring test can't match past the vCPU digits.
   matchesTypeName: (instance, token) =>
     typeof azureMatchesSeriesToken === "function"
-      ? azureMatchesSeriesToken(instance.instanceType, token)
+      ? azureMatchesSeriesToken(instance, token)
       : undefined,
   // Standard_D4s_v5, or any underscore.
   ownsTypeName: (type) => /^standard_/i.test(type) || type.includes("_"),

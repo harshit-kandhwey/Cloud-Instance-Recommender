@@ -222,6 +222,59 @@ console.log(
   );
 }
 
+// ── The shipped catalogue writes d4sv5, with no separator before the version ──
+console.log("[Azure series tokens match the shipped catalogue]");
+{
+  const az = buildContext({
+    dataScripts: ["src/providers/azure/azure-data.js"],
+  });
+  const specs = az.ctx.window.AZURE_SPECS.compute;
+  const match = (type, token) =>
+    az.ctx.azureMatchesSeriesToken(
+      { instanceType: type, family: specs[type].family },
+      token,
+    );
+  check(
+    "the name alone is enough for a record with no family",
+    az.ctx.azureMatchesSeriesToken({ instanceType: "d4sv5" }, "Dsv5") &&
+      !az.ctx.azureMatchesSeriesToken({ instanceType: "d4psv6" }, "Ds"),
+  );
+  const shipped = Object.keys(specs);
+  const matching = (token) => shipped.filter((type) => match(type, token));
+  const all = (token, shape) => {
+    const found = matching(token);
+    check(
+      `"${token}" matches its series and nothing else`,
+      found.length > 0 && found.every((type) => shape.test(type)),
+      `${found.length}: ${found.filter((type) => !shape.test(type)).join(" ")}`,
+    );
+  };
+  all("Dsv5", /^d\d+sv5$/);
+  all("Dsv3", /^d\d+sv3$/);
+  all("Dv3", /^d\d+v3$/);
+  all("Bpsv2", /^b\d+p[lt]?sv2$/);
+  all("Dpsv6", /^d\d+psv6$/);
+  all("Standard_NCas_T4_v3", /^nc\d+ast4v3$/);
+  all("Esv5-series", /^e\d+i?sv5$/);
+  // No version: every generation of that series, never a sibling such as Dps.
+  all("Ds", /^ds?\d+i?(s(v\d+)?|v\d+)?$/);
+  check(
+    '"Ds" leaves the ARM Dps sizes out',
+    !matching("Ds").some((type) => /p/.test(type)),
+  );
+  all("Standard_D4s_v5", /^d4sv5$/);
+
+  // Every size must be reachable by the family its own record names.
+  const unreachable = Object.keys(specs).filter(
+    (type) => !match(type, specs[type].family),
+  );
+  check(
+    "every shipped size matches its own family name",
+    Object.keys(specs).length > 500 && unreachable.length === 0,
+    unreachable.slice(0, 12).join(" "),
+  );
+}
+
 // ── Factory layer: the CSV "Include Only" column actually reaches the run ────
 console.log("[the factory wires the CSV Include Only column into the run]");
 {
