@@ -37,6 +37,7 @@ load("src/shared/storage-keys.js");
 load("src/shared/app-core.js");
 load("src/core/rules/rule-engine.js");
 load("src/core/rules/sizing-policy.js");
+load("src/core/rules/user-rules.js");
 load("src/features/scenario-compare.js");
 
 let failures = 0;
@@ -281,6 +282,104 @@ check(
     cdMissing[0].b === "",
   JSON.stringify(cdMissing),
 );
+
+// ── Custom rules: two runs that differ only in rules are not the same ─────────
+console.log("[custom rule differences are listed]");
+{
+  const rule = (id, equals, action, tokens) => ({
+    id,
+    dimension: "workload",
+    equals,
+    action,
+    tokens,
+  });
+  sandbox.rulesA = [
+    rule("1", "database", "includeOnly", ["m5", "r5"]),
+    rule("2", "web", "exclude", ["t3"]),
+    rule("3", "batch", "exclude", ["c5"]),
+  ];
+  // Same meaning for web (new id, other case), database changed, batch removed,
+  // cache added.
+  sandbox.rulesB = [
+    rule("9", "Web", "exclude", ["T3"]),
+    rule("1", "database", "includeOnly", ["r5"]),
+    rule("4", "cache", "exclude", ["=m5"]),
+  ];
+  const rows = run("diffScenarioRules(rulesA, rulesB)");
+  check(
+    "added, removed and changed rules each get one row; an equal one none",
+    JSON.stringify(rows.map((r) => [r.setting, r.a, r.b])) ===
+      JSON.stringify([
+        [
+          "Custom rule changed: Workload = database, Include only",
+          "m5, r5",
+          "r5",
+        ],
+        ["Custom rule removed: Workload = batch, Exclude", "c5", ""],
+        ["Custom rule added: Workload = cache, Exclude", "", "=m5"],
+      ]),
+    JSON.stringify(rows),
+  );
+  check(
+    "two rules on one condition equal one rule holding both",
+    run(`diffScenarioRules(
+      [rulesA[1], { ...rulesA[1], tokens: ["t4g"] }],
+      [{ ...rulesA[1], tokens: ["t4g", "t3"] }],
+    )`).length === 0,
+  );
+
+  const base = {
+    at: "t",
+    config: cfgForRules(),
+    results: [{ "VM Name": "x", [AWS]: "m5.large" }],
+  };
+  sandbox.ruleRunA = { ...base, label: "a", rules: [] };
+  sandbox.ruleRunB = {
+    ...base,
+    label: "b",
+    rules: [rule("1", "<img>", "exclude", ["=cmd"])],
+  };
+  const out = run("buildScenarioComparisonCsv(ruleRunA, ruleRunB)");
+  check(
+    "the CSV lists a rule that is the only difference, formula-guarded",
+    out.includes('"Custom rule added: Workload = <img>, Exclude",—,\'=cmd') &&
+      !out.includes("No configuration changed"),
+    out,
+  );
+  const result = /** @type {any} */ ({ innerHTML: "" });
+  const realGetElementById = sandbox.document.getElementById;
+  sandbox.document.getElementById = () => result;
+  sandbox.ruleResult = result;
+  try {
+    run("renderPairwiseComparison(ruleResult, ruleRunA, ruleRunB)");
+  } finally {
+    sandbox.document.getElementById = realGetElementById;
+  }
+  check(
+    "the screen lists it, escaped, and does not call the runs the same",
+    result.innerHTML.includes("Workload = &lt;img&gt;") &&
+      !result.innerHTML.includes("<img>") &&
+      !result.innerHTML.includes("same filter configuration"),
+    result.innerHTML,
+  );
+
+  run(`processedResults = [{ "VM Name": "x", "${AWS}": "m5.large" }]`);
+  run("processedResults.userRules = rulesA");
+  check(
+    "a pin keeps the rules its run used",
+    run("makeScenario().rules") === sandbox.rulesA,
+  );
+  run("scenarioSeq = 0");
+  function cfgForRules() {
+    return {
+      providers: ["aws"],
+      checkboxes: {},
+      numbers: {},
+      texts: {},
+      groupChecked: [],
+    };
+  }
+}
 
 // ── A pinned scenario survives later runs and preview sorting ─────────────────
 // makeScenario() stores `processedResults` BY REFERENCE, which is only safe

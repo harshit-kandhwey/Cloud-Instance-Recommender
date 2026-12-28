@@ -363,6 +363,52 @@ function diffScenarioConfigs(cfgA, cfgB) {
   return rows;
 }
 
+// Pure: custom rules compared as the engine applies them: one row per condition and
+// action whose set of families/types differs. Order, ids and letter case change nothing.
+function diffScenarioRules(rulesA, rulesB) {
+  const group = (rules) => {
+    const byCondition = new Map();
+    (rules || []).forEach((rule) => {
+      const key = JSON.stringify([
+        rule.dimension,
+        rule.equals.toLowerCase(),
+        rule.action,
+      ]);
+      const entry = byCondition.get(key) || { rule, tokens: new Map() };
+      rule.tokens.forEach((t) => entry.tokens.set(t.toLowerCase(), t));
+      byCondition.set(key, entry);
+    });
+    return byCondition;
+  };
+  const a = group(rulesA);
+  const b = group(rulesB);
+  return [...new Set([...a.keys(), ...b.keys()])].flatMap((key) => {
+    const x = a.get(key);
+    const y = b.get(key);
+    if (
+      x &&
+      y &&
+      x.tokens.size === y.tokens.size &&
+      [...x.tokens.keys()].every((t) => y.tokens.has(t))
+    ) {
+      return [];
+    }
+    const { rule } = x || y;
+    const change = !x ? "added" : !y ? "removed" : "changed";
+    const dimension = Object.fromEntries(userRuleDimensionOptions())[
+      rule.dimension
+    ];
+    const action = Object.fromEntries(userRuleActionOptions())[rule.action];
+    return [
+      {
+        setting: `Custom rule ${change}: ${dimension} = ${rule.equals}, ${action}`,
+        a: x ? [...x.tokens.values()].join(", ") : "",
+        b: y ? [...y.tokens.values()].join(", ") : "",
+      },
+    ];
+  });
+}
+
 // ─── CSV export ─────────────────────────────────────────────────────────────────
 
 // Pure: the whole comparison as one sectioned CSV (labels, config changes,
@@ -383,15 +429,17 @@ function buildScenarioComparisonCsv(a, b) {
   // Configuration changes.
   out.push(line(["Configuration changes (A → B)"]));
   const cfg = diffScenarioConfigs(a.config, b.config);
+  const changes = [...(cfg || []), ...diffScenarioRules(a.rules, b.rules)];
   if (cfg === null) {
     out.push(
       line(["Configuration snapshot unavailable for one or both runs."]),
     );
-  } else if (!cfg.length) {
+  } else if (!changes.length) {
     out.push(line(["No configuration changed between the two runs."]));
-  } else {
+  }
+  if (changes.length) {
     out.push(line(["Setting", "A", "B"]));
-    cfg.forEach((r) => out.push(line([r.setting, r.a || "—", r.b || "—"])));
+    changes.forEach((r) => out.push(line([r.setting, r.a || "—", r.b || "—"])));
   }
   scenarioPolicyNotes([a, b]).forEach((n) => out.push(line([n.text])));
   out.push("");
@@ -512,6 +560,7 @@ function makeScenario(name) {
     // Both from the run itself: storage and the controls may have moved since.
     sizingPolicy: processedResults.sizingPolicy,
     config: processedResults.filterConfig || null,
+    rules: processedResults.userRules || [],
   };
 }
 
@@ -694,19 +743,24 @@ function renderPairwiseComparison(result, A, B) {
 
   // What changed in the configuration between the two pinned runs.
   const configDiff = diffScenarioConfigs(A.config, B.config);
-  let configBlock;
+  const changes = [
+    ...(configDiff || []),
+    ...diffScenarioRules(A.rules, B.rules),
+  ];
+  let configBlock = "";
   if (configDiff === null) {
     configBlock = `<div class="scenario-note">Configuration snapshot not available for one or both runs, so setting changes can't be shown.</div>`;
-  } else if (!configDiff.length) {
+  } else if (!changes.length) {
     configBlock = `<div class="scenario-note">Both runs used the same filter configuration.</div>`;
-  } else {
-    const cfgRows = configDiff
+  }
+  if (changes.length) {
+    const cfgRows = changes
       .map(
         (r) =>
           `<tr><td>${sEsc(r.setting)}</td><td class="scenario-a">${sEsc(r.a || "—")}</td><td class="scenario-b">${sEsc(r.b || "—")}</td></tr>`,
       )
       .join("");
-    configBlock = `
+    configBlock += `
       <div class="scenario-config">
         <div class="scenario-config-title">⚙️ Configuration changes (A → B)</div>
         <div class="scenario-scroll"><table class="scenario-table scenario-config-table">
@@ -747,9 +801,9 @@ function renderPairwiseComparison(result, A, B) {
     </div>`;
 
   const cfgPart =
-    configDiff === null
+    configDiff === null && !changes.length
       ? ""
-      : `; ${configDiff.length} configuration setting${configDiff.length === 1 ? "" : "s"} changed`;
+      : `; ${changes.length} configuration setting${changes.length === 1 ? "" : "s"} changed`;
   setScenarioLiveStatus(
     `Scenario comparison ready: ${d.summary.changedRows} of ${d.pairedRows} VMs changed; ` +
       `match rate ${d.summary.matchRateA}% to ${d.summary.matchRateB}%${cfgPart}.` +
