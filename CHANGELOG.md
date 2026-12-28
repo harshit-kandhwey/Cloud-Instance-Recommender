@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.26 | _this commit_ | 2026-12-28 | **Describe each machine's utilization shape.** Idle, Bursty, Busy, Variable or Steady, with the readings used, and a note when they cannot tell. No recommendation changed. |
+| 4.0.27 | _this commit_ | 2026-12-28 | **Simulate a change before acting on it.** After a run, a what-if re-sizes the same inventory under a growth percentage, another region, x86 or ARM only, or one cloud, and shows what differs. It states its growth assumption and cannot be exported, pinned or saved. A region named only in the rows is now sent to the background worker instead of being sized on sample data. |
+| 4.0.26 | `252db4a` | 2026-12-28 | **Describe each machine's utilization shape.** Idle, Bursty, Busy, Variable or Steady, with the readings used, and a note when they cannot tell. No recommendation changed. |
 | 4.0.25 | `d797073` | 2026-12-28 | **Show the impact of each optimized pick.** CPU and memory reduction percentages and whether the machine shrinks, grows or both. No recommendation changed. |
 | 4.0.24 | `74fb2d1` | 2026-12-28 | **Record what a run used.** The Excel export and the print report show the providers, sizing basis, filters, page defaults, regions and data dates. |
 | 4.0.23 | `6576579` | 2026-12-28 | **Add a rule trace for debugging.** Adding `?debug` to a tool page's address lists every filter and rule in the order it ran. |

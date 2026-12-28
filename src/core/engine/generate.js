@@ -468,6 +468,14 @@ async function processRecommendations() {
     /** @type {any} */ (processedResults).userRules = userRules;
     /** @type {any} */ (processedResults).filterConfig = filterConfigForRun;
 
+    // What the what-if simulation re-runs. On the array, like sizingPolicy, so it
+    // is replaced with the results and reaches no row or export.
+    processedResults.runInput = {
+      rows: rowsForRun,
+      providers: providersForRun,
+      options,
+    };
+
     // What these results describe: the selection they ran with and the ingest they ran
     // against. Both are compared with live state to warn on drift
     // (updateStaleResultsNotice) — the data half matters because loading a new
@@ -518,6 +526,7 @@ async function processRecommendations() {
 
     // Reveal the scenario-comparison bar so this run can be pinned/compared
     if (typeof updateScenarioCompare === "function") updateScenarioCompare();
+    if (typeof updateSimulation === "function") updateSimulation();
   } catch (error) {
     console.error("Error processing recommendations:", error);
     showToast(
@@ -679,19 +688,19 @@ async function collectRegionDataForWorker(providers, rows) {
       flags[`${prefix}_SPECS`] = window[`${prefix}_SPECS`];
     }
 
-    // Resolved regions for this provider: validation map when present,
-    // otherwise resolve on the fly from the CSV
-    let entries =
-      (window._regionValidation && window._regionValidation[provider]) || null;
-    if (!entries) {
-      entries = {};
-      const regionColumn =
-        InstanceSelectorFactory.getProviderRegionColumn(provider);
-      (rows || []).forEach((row) => {
-        const raw = (row[regionColumn] || "").trim();
-        if (raw && !entries[raw]) entries[raw] = resolveRegion(provider, raw);
-      });
-    }
+    // Resolved regions for this provider: the validation map, plus any region the
+    // rows name that it lacks (a simulation moves rows). A region missing here is
+    // one the worker sizes on sample data. Null prototype: region cells are keys.
+    let entries = Object.assign(
+      Object.create(null),
+      window._regionValidation && window._regionValidation[provider],
+    );
+    const regionColumn =
+      InstanceSelectorFactory.getProviderRegionColumn(provider);
+    (rows || []).forEach((row) => {
+      const raw = (row[regionColumn] || "").trim();
+      if (raw && !entries[raw]) entries[raw] = resolveRegion(provider, raw);
+    });
     // No regions in the CSV → the factory will use the provider default
     if (!Object.keys(entries).length) {
       const def = InstanceSelectorFactory.getProviderDefaultRegion(provider);
@@ -734,7 +743,15 @@ async function collectRegionDataForWorker(providers, rows) {
 // module's own location — the Worker() constructor resolves its URL against
 // the document, same as a <script src>, so this must track wherever the
 // calling page actually sits.
-async function runRecommendationBatch(rows, providers, options) {
+async function runRecommendationBatch(
+  rows,
+  providers,
+  options,
+  {
+    onProgress = updateProgressBar,
+    selectorCache = /** @type {object | undefined} */ (undefined),
+  } = {},
+) {
   let worker = null;
   try {
     if (typeof Worker !== "undefined") {
@@ -770,7 +787,7 @@ async function runRecommendationBatch(rows, providers, options) {
           const msg = event.data || {};
           if (msg.type === "progress") {
             armWatchdog();
-            updateProgressBar(msg.done, msg.total);
+            onProgress(msg.done, msg.total);
           } else if (msg.type === "result") {
             clearTimeout(watchdog);
             resolve(msg.results);
@@ -795,14 +812,15 @@ async function runRecommendationBatch(rows, providers, options) {
       return results;
     } catch (e) {
       console.warn("[Worker] failed — falling back to main thread:", e);
-      updateProgressBar(0, rows.length);
+      onProgress(0, rows.length);
     } finally {
       worker.terminate();
     }
   }
 
   return await getInstanceRecommendationWithSelector(rows, providers, options, {
-    onProgress: updateProgressBar,
+    onProgress,
+    selectorCache,
     yieldEvery: 25,
   });
 }

@@ -52,6 +52,7 @@ const APP = [
   "src/ui/expected-use-ui.js",
   "src/features/xlsx-export.js",
   "src/features/scenario-compare.js",
+  "src/features/simulation.js",
   "src/shared/storage-manager.js",
   "src/features/fleet-snapshots.js",
   "src/features/snapshot-db.js",

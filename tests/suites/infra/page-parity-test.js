@@ -243,6 +243,7 @@ console.log("[every page offers the same shared features]");
     "Results charts": 'id="resultsChartsSection"',
     "App Portfolio": "openAppPortfolioBtn",
     "Scenario comparison": 'id="scenarioCompareSection"',
+    "What-if simulation": 'id="simulationSection"',
     "Region validation": 'id="regionValidationSection"',
     "Column mapping panel": 'id="columnMappingSection"',
     "Results preview": 'id="resultsPreviewSection"',

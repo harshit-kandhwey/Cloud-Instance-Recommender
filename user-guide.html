@@ -2443,6 +2443,40 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </p>
       </div>
 
+      <div id="what-if-simulation">
+        <h3>🧪 What-if Simulation</h3>
+        <p>
+          Below the comparison bar, <strong>What-if simulation</strong> re-runs
+          the rows and settings of your last Generate run with one or more
+          changes, and compares the outcome with that run:
+        </p>
+        <ul>
+          <li>
+            <strong>Growth %</strong> — every machine needs that much more vCPU
+            and memory than it has, with its utilization readings unchanged.
+            vCPUs are rounded up to a whole number.
+          </li>
+          <li>
+            <strong>Region</strong> — every machine is placed in one region.
+          </li>
+          <li>
+            <strong>Architecture</strong> — x86 only or ARM only. It does not
+            check that your software runs on ARM.
+          </li>
+          <li>
+            <strong>Provider</strong> (multi-cloud page) — size on one cloud
+            only. A cloud that was not in the actual run needs a region, because
+            regions are not mapped between clouds.
+          </li>
+        </ul>
+        <p>
+          The result is marked <strong>Simulated</strong> and states its
+          assumptions. Downloads, pins, snapshots and reports keep describing
+          the actual run; a simulation is not saved and is cleared by the next
+          Generate.
+        </p>
+      </div>
+
       <!-- ══════════════════════════════════════════════════════════════════════
      9. ADVANCED FILTERING
      ══════════════════════════════════════════════════════════════════════ -->

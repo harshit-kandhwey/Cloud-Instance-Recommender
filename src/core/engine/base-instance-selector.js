@@ -696,8 +696,17 @@ class BaseInstanceSelector {
       regionData.length - osPool.length,
     );
 
+    // Set only by the what-if simulation. Restricts the pool like the OS does, not
+    // as a filter, so a nearest miss never names the other architecture. A record
+    // that does not state its architecture matches neither.
+    const pool = options.architectureOnly
+      ? osPool.filter(
+          (i) => this.architectureOf(i) === options.architectureOnly,
+        )
+      : osPool;
+
     const filteredInstances = this.applyFilters(
-      osPool,
+      pool,
       currentCpu,
       currentMemory,
       options,
@@ -720,11 +729,11 @@ class BaseInstanceSelector {
       const empty = this.createEmptyResult(
         "No instances meet filtering requirements",
       );
-      // osPool, not regionData: a nearest miss is advice to relax a filter, so it
-      // must name something the row could actually deploy. Off the raw pool it can
-      // point at a machine this OS is not sold on, which no filter change reaches.
+      // The priced pool, not regionData: a nearest miss is advice to relax a filter,
+      // so it must name something the row could actually deploy. Off the raw pool it
+      // can point at a machine this OS is not sold on, which no filter change reaches.
       const nearestMiss = this.computeNearestMiss(
-        osPool,
+        pool,
         currentCpu,
         currentMemory,
         options,

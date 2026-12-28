@@ -114,6 +114,7 @@ function diffScenarios(a, b) {
     cols,
     note: fullNote,
     pairedRows: pairs.length,
+    pairs,
     summary: {
       changedRows: changedRows.length,
       changedCells,
@@ -661,6 +662,28 @@ function renderScenarioComparison() {
   }
 }
 
+// The changed-rows table of a two-sided diff, shared with the what-if simulation.
+function scenarioChangedTable(cols, changedRows, heading = (col) => col) {
+  const head = `<tr><th scope="col">VM</th>${cols
+    .map((c) => `<th scope="col">${sEsc(heading(c))}</th>`)
+    .join("")}</tr>`;
+  const rows = changedRows
+    .map((row) => {
+      const cells = row.cells
+        .map((c) =>
+          c.changed
+            ? `<td class="scenario-changed"><span class="scenario-a">${sEsc(c.a || "—")}</span> → <span class="scenario-b">${sEsc(c.b || "—")}</span></td>`
+            : `<td class="scenario-same">${sEsc(c.a || "—")}</td>`,
+        )
+        .join("");
+      // The VM name labels its row, so it is a header cell, not data.
+      return `<tr><th scope="row">${sEsc(row.key)}</th>${cells}</tr>`;
+    })
+    .join("");
+  return `<div class="scenario-scroll"><table class="scenario-table">
+      <thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function renderPairwiseComparison(result, A, B) {
   const d = diffScenarios(A, B);
   if (!d.cols.length) {
@@ -713,29 +736,9 @@ function renderPairwiseComparison(result, A, B) {
 
   const note = d.note ? `<div class="scenario-note">${sEsc(d.note)}</div>` : "";
 
-  let body;
-  if (!d.changedRows.length) {
-    body = `<div class="scenario-note">No recommendation changed between run A (${sEsc(A.label)}) and run B (${sEsc(B.label)}).</div>`;
-  } else {
-    const head = `<tr><th scope="col">VM</th>${d.cols
-      .map((c) => `<th scope="col">${sEsc(c)}</th>`)
-      .join("")}</tr>`;
-    const rows = d.changedRows
-      .map((row) => {
-        const cells = row.cells
-          .map((c) =>
-            c.changed
-              ? `<td class="scenario-changed"><span class="scenario-a">${sEsc(c.a || "—")}</span> → <span class="scenario-b">${sEsc(c.b || "—")}</span></td>`
-              : `<td class="scenario-same">${sEsc(c.a || "—")}</td>`,
-          )
-          .join("");
-        // The VM name labels its row, so it is a header cell, not data.
-        return `<tr><th scope="row">${sEsc(row.key)}</th>${cells}</tr>`;
-      })
-      .join("");
-    body = `<div class="scenario-scroll"><table class="scenario-table">
-      <thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
-  }
+  const body = d.changedRows.length
+    ? scenarioChangedTable(d.cols, d.changedRows)
+    : `<div class="scenario-note">No recommendation changed between run A (${sEsc(A.label)}) and run B (${sEsc(B.label)}).</div>`;
 
   const policyNotes = scenarioPolicyNotes([A, B]);
 

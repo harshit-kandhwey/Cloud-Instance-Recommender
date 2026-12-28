@@ -193,12 +193,14 @@ window.getInstanceRecommendationWithSelector = async function (
   // Create selectors for each provider
   const selectors = {};
   const initPromises = [];
+  const selectorCache =
+    (hooks && hooks.selectorCache) || window._prewarmedSelectors;
 
   for (const provider of selectedProviders) {
     try {
       // Reuse a pre-warmed selector if available — all regions already parsed in background
       const selector =
-        (window._prewarmedSelectors && window._prewarmedSelectors[provider]) ||
+        (selectorCache && selectorCache[provider]) ||
         InstanceSelectorFactory.createSelector(provider);
 
       // Extract regions for this provider

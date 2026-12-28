@@ -11,6 +11,7 @@ declare global {
   }
   const FleetSnapshots: any;
   const SnapshotDB: any;
+  const processedResults: any;
   function getSelectedProcessorManufacturers(): string[];
   function getSelectedMainFamilies(): string[];
   function getSelectedAzureSeries(): string[];

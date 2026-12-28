@@ -176,6 +176,10 @@ When a row gets no recommendation, a per-provider **Nearest Miss** column shows 
 
 Pin a generation run, tweak filters, re-generate, and pin again — runs are **named** (default "Run N", editable in place) and any number can be pinned (up to 6). **Two runs** get a detailed pairwise view: a summary (VMs changed, match rate A → B, newly matched / newly unmatched), the configuration settings that differed, and a table of only the changed rows with old → new values per recommendation column. **Three or more runs** get an **N-way matrix** — one column per run over the rows that differ across the whole set, with each value that departs from the first run's highlighted, plus a per-run match rate. Rows pair by VM Name (or by position when names aren't unique), so use the same input file across runs. Either view exports to CSV. Scenarios live in memory for the session only.
 
+### 🧪 What-if Simulation
+
+After a run, **Simulate** re-runs the same rows and settings under a growth percentage (vCPU and memory), another region, x86 only or ARM only, or (on the multi-cloud page) a single provider, and shows the difference from the actual run. Every simulated figure states the growth assumption. A simulated result is shown only: it cannot be downloaded, pinned or saved as a snapshot, and the actual results are left as they were.
+
 ### 🖨️ Executive Print Report
 
 After a run, **🖨️ Print Report** opens a print-ready (or save-as-PDF) one-page summary: a titled header with the generation date and data vintage, headline stat tiles (VMs assessed, matched with rate, no-match, applications), a per-provider right-sizing line, and the three on-screen charts — the match-rate meter, recommended-family distribution, and vCPU/RAM before → after — reused unchanged. It is built from the same numbers the preview shows, so the printed figures always agree with the screen. Nothing leaves the page: the report lives hidden in the page and the button reveals only it while printing, forcing a light background so a dark-theme screen never prints an ink-heavy page. A plain Ctrl+P still prints the page as you see it.
@@ -308,6 +312,7 @@ Cloud-Instance-Recommender/
     │   ├── fleet-snapshots.js              # Named, versioned snapshots of a run's per-VM results; export/import as a file
     │   ├── snapshot-db.js                  # Where snapshots are kept: the browser's IndexedDB database
     │   ├── scenario-compare.js             # Pin + diff two generation runs
+    │   ├── simulation.js                   # What-if re-run of the last run, never exported or saved
     │   ├── manual-entry.js                 # Form-based VM entry
     │   └── presets.js                      # Filter presets (save/apply, localStorage)
     │
