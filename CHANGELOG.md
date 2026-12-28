@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.46 | _this commit_ | 2026-12-28 | **Size managed database rows.** PostgreSQL, MySQL and SQL Server rows get a managed instance class on each cloud whose data can be trusted, or say why not. SQL Server is not sized on Google Cloud. |
+| 4.0.47 | _this commit_ | 2026-12-28 | **The column you pick is the column used.** A same-named column you did not pick could silently replace it. |
+| 4.0.46 | `5b84a43` | 2026-12-28 | **Size managed database rows.** PostgreSQL, MySQL and SQL Server rows get a managed instance class on each cloud whose data can be trusted, or say why not. SQL Server is not sized on Google Cloud. |
 | 4.0.45 | `2042a8a` | 2026-12-28 | **Run the tests in parallel.** The suites and the syntax check use every core, up to eight, with the two timing-bounded suites run alone; CI runs the Chromium and WebKit end-to-end tests as separate jobs. |
 | 4.0.44 | `bcb0480` | 2026-12-28 | **Delete a snapshot while the database will not open.** A snapshot held in local storage can be deleted, with its own button or by clearing the snapshots row. The deletion is recorded in a new Browser Storage row and applied when the database opens, so the snapshot does not return. |
 | 4.0.43 | `ef9b376` | 2026-12-28 | **Leave unmatched rows out of the AWS bulk file.** A row with no match reached the file with "No data available" as its instance type. Such rows are left out and the page says how many. |

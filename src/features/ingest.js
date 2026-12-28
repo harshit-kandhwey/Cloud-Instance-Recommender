@@ -1673,18 +1673,25 @@ function presetUnits(preset, mapping) {
   return Object.keys(units).length ? units : null;
 }
 
+// Fields are read by name, so an unmapped column already holding a mapped field's name
+// (and "Resource Type", mapped or not) is renamed, or it would overwrite the chosen column.
+function moveAsideUnmapped(headers, mapping) {
+  const applied = { ...mapping };
+  const reserved = new Set([RESOURCE_TYPE_COLUMN, ...Object.values(mapping)]);
+  const taken = new Set([...headers, ...reserved]);
+  for (const header of headers) {
+    if (!reserved.has(header) || safeMapGet(applied, header)) continue;
+    let name = `${header} (not used)`;
+    for (let n = 2; taken.has(name); n++) name = `${header} (not used ${n})`;
+    taken.add(name);
+    applied[header] = name;
+  }
+  return applied;
+}
+
 // Applies a mapping and runs the normal post-upload pipeline
 function applyIngest(headers, rows, mapping, units = {}) {
-  // The engine reads "Resource Type" by name, so a column of that name the user
-  // unmapped is renamed out of its way.
-  const unused = `${RESOURCE_TYPE_COLUMN} (not used)`;
-  const applied = { ...mapping };
-  if (
-    headers.includes(RESOURCE_TYPE_COLUMN) &&
-    !safeMapGet(applied, RESOURCE_TYPE_COLUMN)
-  ) {
-    applied[RESOURCE_TYPE_COLUMN] = unused;
-  }
+  const applied = moveAsideUnmapped(headers, mapping);
   const finalHeaders = headers.map((h) => safeMapGet(applied, h) || h);
   columnHeaders = finalHeaders;
   csvData = rewriteRowKeys(rows, applied);

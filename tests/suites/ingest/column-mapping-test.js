@@ -343,6 +343,75 @@ function getHeaders(ctx) {
     );
   }
 
+  console.log(
+    "[the picked column wins over an unpicked column of the field's name]",
+  );
+  {
+    // Picks columns in the panel by header name, then confirms.
+    const confirm = (csv, picks, unit) => {
+      const { ctx } = buildContext();
+      parse(ctx, csv);
+      const headers = vm.runInContext("window._pendingIngest.headers", ctx);
+      vm.runInContext("pageCanonicals()", ctx).forEach((canonical, i) => {
+        ctx.document.getElementById(`colmap_${i}`).value =
+          canonical in picks ? String(headers.indexOf(picks[canonical])) : "";
+      });
+      if (unit) ctx.document.getElementById("colmap_unit_mem").value = unit;
+      vm.runInContext("applyColumnMapping()", ctx);
+      return { row: getCsvData(ctx)[0], headers: getHeaders(ctx) };
+    };
+    const picks = {
+      "VM Name": "VM Name",
+      "CPU Count": "vCPU",
+      "Memory (GB)": "RAM",
+    };
+    for (const [order, csv] of [
+      ["before", "VM Name,vCPU,CPU Count,RAM,Memory (GB)\nweb,16,2,64,4"],
+      ["after", "VM Name,CPU Count,vCPU,Memory (GB),RAM\nweb,2,16,4,64"],
+    ]) {
+      const { row, headers } = confirm(csv, picks);
+      check(
+        `picked values are used (picked column ${order} its namesake)`,
+        row["CPU Count"] === "16" && row["Memory (GB)"] === "64",
+        JSON.stringify(row),
+      );
+      check(
+        `the unpicked columns keep their values under other names (${order})`,
+        row["CPU Count (not used)"] === "2" &&
+          row["Memory (GB) (not used)"] === "4" &&
+          new Set(headers).size === headers.length,
+        JSON.stringify(headers),
+      );
+    }
+
+    const mb = confirm(
+      "VM Name,CPU Count,Memory,Memory (GB)\nweb,2,131072,8",
+      {
+        "VM Name": "VM Name",
+        "CPU Count": "CPU Count",
+        "Memory (GB)": "Memory",
+      },
+      "MB",
+    );
+    check(
+      "the MB unit converts the picked column, not its namesake",
+      mb.row["Memory (GB)"] === "128" &&
+        mb.row["Memory (GB) (not used)"] === "8",
+      JSON.stringify(mb.row),
+    );
+
+    const clash = confirm(
+      "VM Name,vCPU,CPU Count,CPU Count (not used),Memory (GB)\nweb,16,2,7,4",
+      { ...picks, "Memory (GB)": "Memory (GB)" },
+    );
+    check(
+      "a column already named (not used) is not overwritten",
+      clash.row["CPU Count (not used)"] === "7" &&
+        clash.row["CPU Count (not used 2)"] === "2",
+      JSON.stringify(clash.row),
+    );
+  }
+
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
