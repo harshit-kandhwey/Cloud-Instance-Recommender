@@ -347,6 +347,37 @@ function craftedZip(declaredSizes) {
     );
   }
 
+  // ── a very wide header ────────────────────────────────────────────────────────
+  {
+    const { run: wrun, elements: wel, ctx: wctx, toasts } = buildContext();
+    const wide = Array.from({ length: MAX_COLS + 1 }, (_, i) => `c${i}`);
+    wctx.__text = `${wide.join("\t")}\n1`;
+    check(
+      "a header over the column limit builds no rows",
+      wrun("parseDelimitedText(__text).rows.length") === 0 &&
+        wrun("parseDelimitedText(__text).headers.length") === MAX_COLS + 1,
+    );
+    wctx.document.getElementById("pasteInput").value = wctx.__text;
+    wrun("ingestPastedData()");
+    const html = wel.fileStatus ? wel.fileStatus.innerHTML : "";
+    check(
+      "a paste over the column limit is refused with the limit named",
+      html.includes("the limit is 500") &&
+        !toasts.some((t) => JSON.stringify(t).includes("header row")),
+      html.slice(0, 160),
+    );
+
+    // Loose bound: restarting each repeat's numbering at 2 takes about 30 s here.
+    const started = Date.now();
+    const names = wrun(`dedupeHeaders(Array(30000).fill("a"))`);
+    const took = Date.now() - started;
+    check(
+      "repeated names are numbered in linear time",
+      names[29999] === "a (30000)" && took < 5000,
+      `${took} ms`,
+    );
+  }
+
   // ── imported JSON ─────────────────────────────────────────────────────────────
   {
     const rules = Array.from({ length: 501 }, () => ({ dimension: "env" }));

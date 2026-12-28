@@ -289,14 +289,17 @@ function normalizeCellValue(value) {
 // lost and the panel's choice is real. Blank headers name no column — left alone.
 function dedupeHeaders(headers) {
   const used = new Set();
+  // Where each repeated name's numbering resumes: restarting at 2 is quadratic.
+  const next = new Map();
   return headers.map((header) => {
     if (!header) return header;
     if (!used.has(header)) {
       used.add(header);
       return header;
     }
-    let n = 2;
+    let n = next.get(header) || 2;
     while (used.has(`${header} (${n})`)) n++;
+    next.set(header, n + 1);
     const unique = `${header} (${n})`;
     used.add(unique);
     return unique;
@@ -1092,6 +1095,11 @@ function ingestPastedData() {
 
   const { headers, rows, unterminatedQuote } = parseDelimitedText(text);
   if (unterminatedQuote) warnUnterminatedQuote();
+  const limit = inventoryLimitMessage(rows.length, headers.length);
+  if (limit) {
+    showUploadError(limit);
+    return;
+  }
   if (!rows.length) {
     // A header with nothing under it is the classic paste mistake: the header
     // row was selected and the data was not.
@@ -3219,7 +3227,13 @@ function parseDelimitedText(text) {
   if (!records.length) return { headers: [], rows: [], unterminatedQuote };
 
   const delimiter = sniffDelimiter(records[0]);
-  const headers = dedupeHeaders(parseCSVLine(records[0], delimiter));
+  const cells = parseCSVLine(records[0], delimiter);
+  // No row is built for a header over the column limit: rows x columns is what freezes
+  // the tab. The callers refuse it on the header count.
+  if (cells.length > MAX_INVENTORY_COLUMNS) {
+    return { headers: cells, rows: [], unterminatedQuote };
+  }
+  const headers = dedupeHeaders(cells);
   const rows = records.slice(1).map((record) => {
     const values = parseCSVLine(record, delimiter);
     const row = {};

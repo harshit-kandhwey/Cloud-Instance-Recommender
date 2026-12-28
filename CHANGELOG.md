@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.49 | _this commit_ | 2026-12-28 | **The High Availability answer reaches the exports.** The column was missing when the first row was not a database. |
+| 4.0.50 | _this commit_ | 2026-12-28 | **A very wide header is refused at once.** It could freeze the tab. |
+| 4.0.49 | `4abc9b3` | 2026-12-28 | **The High Availability answer reaches the exports.** The column was missing when the first row was not a database. |
 | 4.0.48 | `98f317f` | 2026-12-28 | **A new file takes the old file's controls with it.** Input-check buttons left on screen could reload the previous file. |
 | 4.0.47 | `b642f6b` | 2026-12-28 | **The column you pick is the column used.** A same-named column you did not pick could silently replace it. |
 | 4.0.46 | `5b84a43` | 2026-12-28 | **Size managed database rows.** PostgreSQL, MySQL and SQL Server rows get a managed instance class on each cloud whose data can be trusted, or say why not. SQL Server is not sized on Google Cloud. |
