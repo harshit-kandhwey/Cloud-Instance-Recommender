@@ -30,13 +30,32 @@ function sEsc(s) {
 
 // ─── Pure diff ─────────────────────────────────────────────────────────────────
 
-// VM Name keys when every row has a unique, non-empty one; else null → pair by
-// index (scenario comparison assumes the same input CSV across runs).
+// A VM is its name. Two clusters may each have a pool called "default", so any
+// other row is also keyed on its type and, for a pool, its cluster.
+function scenarioRowKey(row) {
+  const name = String(row["VM Name"] ?? "").trim();
+  if (!name || isComputeRow(row)) return name;
+  const cluster = isNodePoolRow(row)
+    ? String(row[CLUSTER_NAME_COLUMN] ?? "").trim()
+    : "";
+  return `${resourceTypeText(row).toLowerCase()}\u0000${cluster}\u0000${name}`;
+}
+
+// A key as the comparison shows it.
+function scenarioRowLabel(key) {
+  const parts = key.split("\u0000");
+  if (parts.length === 1) return key;
+  const [, cluster, name] = parts;
+  return cluster ? `${name} (${cluster})` : name;
+}
+
+// Row keys when every row has a name and a unique key; else null → pair by index
+// (scenario comparison assumes the same input CSV across runs).
 function scenarioRowKeys(results) {
-  const names = results.map((r) => String(r["VM Name"] ?? "").trim());
-  if (names.some((n) => !n)) return null;
-  if (new Set(names).size !== names.length) return null;
-  return names;
+  if (results.some((r) => !String(r["VM Name"] ?? "").trim())) return null;
+  const keys = results.map(scenarioRowKey);
+  if (new Set(keys).size !== keys.length) return null;
+  return keys;
 }
 
 // Recommendation columns present in some run but dropped from the comparison
@@ -61,7 +80,7 @@ function diffScenarios(a, b) {
     const bByName = new Map(b.results.map((r, i) => [keysB[i], r]));
     a.results.forEach((ra, i) => {
       const rb = bByName.get(keysA[i]);
-      if (rb) pairs.push({ key: keysA[i], ra, rb });
+      if (rb) pairs.push({ key: scenarioRowLabel(keysA[i]), ra, rb });
     });
     if (
       pairs.length !== a.results.length ||
@@ -134,8 +153,8 @@ function diffScenarios(a, b) {
 // ─── Pure N-way diff ─────────────────────────────────────────────────────────
 // Generalises diffScenarios to N >= 2 runs. A cell is "changed" when the runs
 // disagree on it; a row is changed when any comparable cell is. Comparable
-// columns = instance columns common to EVERY run; rows pair by VM Name (unique
-// non-empty names) else by index. Kept separate from diffScenarios to leave the
+// columns = instance columns common to EVERY run; rows pair by scenarioRowKeys,
+// else by index. Kept separate from diffScenarios to leave the
 // well-tested two-way path untouched; both agree on the two-run case.
 function diffScenariosN(scenarios) {
   if (!scenarios || scenarios.length < 2) return null;
@@ -179,7 +198,7 @@ function diffScenariosN(scenarios) {
   }
 
   const displayKey = (k) => {
-    if (allNamed) return k;
+    if (allNamed) return scenarioRowLabel(k);
     const r = rowSets[0].get(k);
     return String(r?.["VM Name"] ?? "") || `Row ${Number(k) + 1}`;
   };

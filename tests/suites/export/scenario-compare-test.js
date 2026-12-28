@@ -34,6 +34,7 @@ const run = (expr) =>
 
 for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
+load("src/core/engine/resource-type.js");
 load("src/shared/app-core.js");
 load("src/core/rules/rule-engine.js");
 load("src/core/rules/sizing-policy.js");
@@ -50,6 +51,37 @@ function check(name, cond, detail) {
 }
 const AWS = "AWS Like-to-Like Instance";
 const AZ = "AZURE Like-to-Like Instance";
+
+// ── Node pools: one name may be used in several clusters ───────────────────────
+{
+  const pool = (cluster, rec) => ({
+    "Resource Type": "kubernetes",
+    "Cluster Name": cluster,
+    "VM Name": "default",
+    [AWS]: rec,
+  });
+  sandbox.PA = {
+    label: "A",
+    results: [pool("east", "m5.large"), pool("west", "r5.large")],
+  };
+  sandbox.PB = {
+    label: "B",
+    results: [pool("west", "r5.large"), pool("east", "m6i.large")],
+  };
+  const two = run("diffScenarios(PA, PB)");
+  check(
+    "reordered pools are paired by cluster, not by position",
+    two.summary.changedRows === 1 &&
+      two.changedRows[0].key === "default (east)",
+    JSON.stringify(two.changedRows),
+  );
+  const n = run("diffScenariosN([PA, PB, PA])");
+  check(
+    "the N-way comparison pairs them the same way",
+    n.changedRows.length === 1 && n.changedRows[0].key === "default (east)",
+    JSON.stringify(n.changedRows),
+  );
+}
 
 // ── Basic diff: one changed rec, one newly matched ─────────────────────────────
 sandbox.A1 = {
