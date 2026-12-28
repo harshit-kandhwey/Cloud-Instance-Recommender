@@ -772,7 +772,9 @@ function check(name, cond, detail) {
     if (!file.endsWith(".html")) continue;
     const html = fs.readFileSync(path.join(REPO, file), "utf8");
     let n = 0;
-    for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    for (const m of html.matchAll(
+      /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi,
+    )) {
       if (/\bsrc\s*=/i.test(m[1])) continue; // external file, scanned above
       scanTargets.push({ label: `${file} <script #${n++}>`, text: m[2] });
     }

@@ -11,7 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const { REPO } = require("../harness");
+const { REPO, stripNonMarkup } = require("../harness");
 
 // The one page-specific module: multicloud.html alone runs its own filter logic.
 const MULTICLOUD_ONLY = "src/ui/multicloud-page.js";
@@ -27,14 +27,7 @@ const check = (name, cond, detail) => {
 };
 
 // Raw text matching would accept an id that only appears inside a comment or a
-// script string, so a placeholder could be commented out and this suite would
-// still call the page compliant. Drop the non-markup parts first (same approach
-// as accessibility-affordances-test.js) and require the id on a real element.
-const stripNonMarkup = (src) =>
-  src
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-    .replace(/<style\b[\s\S]*?<\/style>/gi, "");
+// script string, so ids are required on real elements (see stripNonMarkup).
 
 // raw keeps the <script src> tags the module-order check below reads; html is
 // the stripped view everything else matches against.
@@ -43,6 +36,25 @@ const raw = Object.fromEntries(
 );
 const html = Object.fromEntries(PAGES.map((p) => [p, stripNonMarkup(raw[p])]));
 const short = (p) => p.replace(".html", "");
+
+{
+  const seen = stripNonMarkup(
+    '<a><!-- <b> --><script>"<!--"</script ><c><style></style\n><!----!><d><!--><e><script src="x"></script><!-- <f>',
+  );
+  check(
+    "the stripper keeps markup and only markup",
+    seen === "<a><c><d><e>",
+    seen,
+  );
+  const kept = stripNonMarkup('<!--<a>--><script>"<!--"</script><b>', {
+    keepRawText: true,
+  });
+  check(
+    "keeping script text drops comments alone",
+    kept === '<script>"<!--"</script><b>',
+    kept,
+  );
+}
 
 // An id is "present" only when it sits on an element tag, not merely in the text.
 // The separator must be whitespace, NOT \b: a word boundary also fires at the
@@ -191,7 +203,7 @@ console.log(
   // loaded, but the raw text still contains it, so scanning raw[p] would count it
   // as present and let the module-order check pass on a page that never loads it.
   const noComments = Object.fromEntries(
-    PAGES.map((p) => [p, raw[p].replace(/<!--[\s\S]*?-->/g, "")]),
+    PAGES.map((p) => [p, stripNonMarkup(raw[p], { keepRawText: true })]),
   );
   const baseScripts = (p) =>
     [...noComments[p].matchAll(/<script[^>]+src="([^"]+)"/g)]

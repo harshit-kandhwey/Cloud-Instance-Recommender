@@ -1,7 +1,7 @@
 // Accessibility affordances.
 const fs = require("fs");
 const path = require("path");
-const { buildContext, REPO } = require("../harness");
+const { buildContext, REPO, stripNonMarkup } = require("../harness");
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -370,11 +370,7 @@ console.log("[section collapse state]");
   //
   // So: drop the parts of the file that are not markup, then require an element
   // that actually carries the attribute.
-  const elementsOf = (page) =>
-    read(page)
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-      .replace(/<style\b[\s\S]*?<\/style>/gi, "");
+  const elementsOf = (page) => stripNonMarkup(read(page));
 
   // Escaped, though every id today is a plain identifier: an id containing a dot
   // or a bracket would otherwise change what the pattern means, silently.

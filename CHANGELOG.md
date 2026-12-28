@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.72 | _this commit_ | 2026-12-28 | **Uploaded values are no longer used as log format strings.** A name containing % could rewrite the message. |
+| 4.0.73 | _this commit_ | 2026-12-28 | **The page checks read markup in one pass.** Spaced end tags and joined fragments were missed. |
+| 4.0.72 | `389520d` | 2026-12-28 | **Uploaded values are no longer used as log format strings.** A name containing % could rewrite the message. |
 | 4.0.71 | `3592aae` | 2026-12-28 | **Say that zone redundancy is not checked for Business Critical picks.** Azure SQL Database availability rows for SQL Server Enterprise now carry the note PostgreSQL and MySQL ones do. |
 | 4.0.70 | `70ee80a` | 2026-12-28 | **The Excel template's read-me no longer miscounts its rows.** It said three example rows; there are four. |
 | 4.0.69 | `7ef7d66` | 2026-12-28 | **Exports starting with a database row keep every column.** Trace columns were lost and the rest reordered. |

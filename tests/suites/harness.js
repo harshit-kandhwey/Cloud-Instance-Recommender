@@ -434,8 +434,31 @@ function fakeLocalStorage({ limitUnits = Infinity } = {}) {
   };
 }
 
+// A page's markup only, read once left to right as a browser reads it, so a
+// comment opener inside a script (or a tag inside a comment) is just text.
+// An unclosed comment or element runs to the end of the file.
+function stripNonMarkup(html, { keepRawText = false } = {}) {
+  const open = /<!--|<(script|style)(?=[\s/>])/gi;
+  let out = "";
+  let from = 0;
+  let m;
+  while ((m = open.exec(html))) {
+    const close = m[1]
+      ? new RegExp(`</${m[1]}(?=[\\s/>])[^>]*>`, "gi")
+      : /--!?>/g;
+    // "<!-->" is already a whole comment, hence +2 rather than the opener's length.
+    close.lastIndex = m.index + (m[1] ? m[0].length : 2);
+    const end = close.exec(html) ? close.lastIndex : html.length;
+    out += html.slice(from, m.index);
+    if (keepRawText && m[1]) out += html.slice(m.index, end);
+    from = open.lastIndex = end;
+  }
+  return out + html.slice(from);
+}
+
 module.exports = {
   REPO,
+  stripNonMarkup,
   buildContext,
   buildEngineContext,
   PROFILES,

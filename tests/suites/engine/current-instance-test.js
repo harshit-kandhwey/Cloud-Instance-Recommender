@@ -95,8 +95,17 @@ console.log("[the preview puts it next to the recommendation]");
 
   // Read the header row back as a list. A "does it appear before" check would
   // pass with any number of columns wedged in between, which is not the claim.
+  const textOf = (markup) => {
+    let text = markup;
+    let before;
+    do {
+      before = text;
+      text = text.replace(/<[^>]*>/g, "");
+    } while (text !== before);
+    return text.trim();
+  };
   const headers = [...shown.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)]
-    .map((m) => m[1].replace(/<[^>]*>/g, "").trim())
+    .map((m) => textOf(m[1]))
     .filter(Boolean);
   const iCurrent = headers.findIndex((h) => h.startsWith(CURRENT));
   const iFirstInstance = headers.findIndex((h) =>
