@@ -754,12 +754,20 @@ class AWSInstanceSelector extends BaseInstanceSelector {
     // probe group in base-instance-selector.js `_nearestMissProbes`, or the
     // "Nearest Miss" column will under-report why an instance was excluded.
 
+    let kept = filteredInstances.length;
+    const stage = (label) => {
+      this._stage(label, kept - filteredInstances.length);
+      kept = filteredInstances.length;
+    };
+
     // AWS-specific: Legacy Graviton filtering (backwards compatibility)
     if (options.excludeGraviton) {
       filteredInstances = filteredInstances.filter(
         (instance) => !this.isGravitonInstance(instance),
       );
     }
+
+    stage("Graviton excluded");
 
     // AWS-specific: Main Families Filter
     if (
@@ -772,6 +780,7 @@ class AWSInstanceSelector extends BaseInstanceSelector {
         ),
       );
     }
+    stage("instance family/series");
 
     return filteredInstances;
   }

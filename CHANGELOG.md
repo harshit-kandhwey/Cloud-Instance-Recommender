@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.21 | _this commit_ | 2026-12-28 | **Browser Storage counts the fleet snapshot database, and two tabs stay in step.** Snapshot files up to 192 MB and 20,000 VMs can be imported (was 4 MB), and an export over that says so. |
+| 4.0.22 | _this commit_ | 2026-12-28 | **Explain each pick.** New columns show how many sizes were considered, what each filter and rule removed, why the pick won and, on per-row policy runs, how the statistic was chosen. No recommendation changed. |
+| 4.0.21 | `4c45553` | 2026-12-28 | **Browser Storage counts the fleet snapshot database, and two tabs stay in step.** Snapshot files up to 192 MB and 20,000 VMs can be imported (was 4 MB), and an export over that says so. |
 | 4.0.20 | `48fa573` | 2026-12-28 | **Snapshots and pinned scenarios record what their run used.** Changing rules, filters or providers after generating no longer changes what is saved. |
 | 4.0.19 | `4384bb2` | 2026-12-28 | **One source for the calculator links.** The links in the steps panels and the guide match the ones beside the downloads, and Azure's no longer opens the India-English page. |
 | 4.0.18 | `dcfc174` | 2026-12-28 | **Say when a saved sizing policy could not be used.** A run that had to take shipped defaults for part of it says so on screen, in `Sized On` and in the run's record, which snapshots and comparisons show. |

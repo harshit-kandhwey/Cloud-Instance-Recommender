@@ -447,6 +447,8 @@ The results CSV contains your original columns plus per-provider recommendation 
 | _(Azure and GCP columns follow the same pattern)_ |  |
 | `Review Flag` | _Per-row policy runs only:_ blank unless the safety veto held a downsize because the VM's own Peak or p95 says it is saturating, then says which (`CPU downsize held for review: Peak 97% reaches 95%`) |
 | `Sized On` | _Optimized runs:_ which utilization statistic sized the row — `Average`, `p95`, `Peak`, `… (fallback)`, or split per axis (`CPU: …, Mem: …`) |
+| `AWS Like-to-Like Candidates` `AWS Like-to-Like Exclusions` `AWS Like-to-Like Reason` | How many sizes the region had, how many each filter and rule removed, and why the first survivor is the pick. The same three columns follow for `Optimized`, whose reason also states how CPU and memory were sized |
+| `Policy Chain` | _Per-row policy runs:_ each step that chose the statistic, and what was read |
 | `Family Equivalence` | _Multi-cloud runs:_ whether the clouds landed on the same family class — `General purpose on AWS, AZURE, GCP`, or `Differs — AWS …, GCP …` |
 | `Sized From` | _Cloud-to-cloud runs:_ the current instance type the row's size was read from |
 | `GCP Custom Fit` | _GCP runs:_ a tighter custom machine type when the standard pick over-provisions |

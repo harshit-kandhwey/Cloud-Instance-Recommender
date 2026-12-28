@@ -1957,6 +1957,22 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             <td>p95</td>
           </tr>
           <tr>
+            <td>
+              <span class="col-pill col-pill-new">AWS Optimized Reason</span>
+            </td>
+            <td>
+              How CPU and memory were sized and why this pick won. The
+              Candidates and Exclusions columns beside it count what each filter
+              removed; Like-to-Like has the same three
+            </td>
+            <td>Cheapest eligible size (621 eligible)</td>
+          </tr>
+          <tr>
+            <td><span class="col-pill col-pill-new">Policy Chain</span></td>
+            <td>Per-row policy runs: each step that chose the statistic</td>
+            <td>Criticality high → p95; ...</td>
+          </tr>
+          <tr>
             <td><span class="col-pill col-pill-new">Review Flag</span></td>
             <td>
               Per-row policy runs: why the safety veto held a downsize;

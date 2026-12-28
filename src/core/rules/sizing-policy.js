@@ -187,7 +187,7 @@ function sizingEnvClass(env) {
   return null;
 }
 
-// Resolves the statistic for one row: { cpu, memory, reason }. `row` carries the
+// Resolves the statistic for one row: { cpu, memory, reason, chain }. `row` carries the
 // already-resolved env, criticality and workload strings (the caller applies the page
 // defaults). A blank or unrecognised ENV is capped like Production, and a blank or
 // unrecognised Criticality counts as medium: when unsure, size on the higher figure,
@@ -228,7 +228,16 @@ function resolvePolicyStatistic(row, policy) {
   const reason =
     `${parts.join(" + ")} → ${wanted}${capped}` +
     (notes.length ? ` (${notes.join("; ")})` : "");
-  return { cpu, memory, reason };
+  const chain = [
+    `Criticality ${critUsed} \u2192 ${critStat}`,
+    wlStat
+      ? `Workload ${wlKey} \u2192 ${wlStat}; higher is ${wanted}`
+      : "Workload sets none",
+    `ENV ${envUsed} cap ${p.envCeiling[envUsed]} \u2192 CPU ${cpu}`,
+    `memory cap ${p.memoryCeiling} \u2192 memory ${memory}`,
+    ...notes,
+  ].join("; ");
+  return { cpu, memory, reason, chain };
 }
 
 // ─── The policy file ────────────────────────────────────────────────────────

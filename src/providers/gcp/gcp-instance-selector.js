@@ -544,6 +544,12 @@ class GCPInstanceSelector extends BaseInstanceSelector {
     // probe group in base-instance-selector.js `_nearestMissProbes`, or the
     // "Nearest Miss" column will under-report why an instance was excluded.
 
+    let kept = filteredInstances.length;
+    const stage = (label) => {
+      this._stage(label, kept - filteredInstances.length);
+      kept = filteredInstances.length;
+    };
+
     // GCP-specific: ARM filtering
     if (options.excludeARM) {
       filteredInstances = filteredInstances.filter((instance) => {
@@ -553,6 +559,8 @@ class GCPInstanceSelector extends BaseInstanceSelector {
         return true;
       });
     }
+
+    stage("ARM excluded");
 
     // GCP-specific: Machine Series Filter
     // getMachineSeries("n2-standard-4") → "n2"; UI selects "N2" → case-insensitive compare
@@ -580,6 +588,8 @@ class GCPInstanceSelector extends BaseInstanceSelector {
       });
     }
 
+    stage("instance family/series");
+
     // GCP-specific: Processor Platform Filter
     // UI returns "Intel Skylake"/"AMD Rome"/"ARM Ampere Altra"; instance.processor stores "Intel"/"AMD"/"ARM"
     if (
@@ -594,6 +604,7 @@ class GCPInstanceSelector extends BaseInstanceSelector {
         );
       });
     }
+    stage("processor manufacturer");
 
     return filteredInstances;
   }

@@ -77,6 +77,14 @@ function formatAlternative(a) {
   return a ? `${a.instanceType} (${a.vCpus}/${a.memory})` : "";
 }
 
+// The three explanation cells of one pass. A pick that never reached the filters
+// carries only the reason.
+function writeExplanation(result, prefix, explanation, reason) {
+  result[`${prefix} Candidates`] = explanation?.candidates || "";
+  result[`${prefix} Exclusions`] = explanation?.exclusions || "";
+  result[`${prefix} Reason`] = explanation?.reason || reason || "";
+}
+
 // Cloud-to-cloud sizing: infer a type name's provider from its separator alone —
 // AWS uses a dot (m5.xlarge), Azure an underscore (Standard_D4s_v5), GCP a hyphen
 // (n2-standard-4), disjoint so no data lookup is needed. Returns "aws"|"azure"|"gcp"
@@ -227,7 +235,10 @@ window.getInstanceRecommendationWithSelector = async function (
     // and memory sized on different statistics. The key is created here to keep its
     // column position; the value is set once the row's rule inputs are known.
     if (generateOptimized) result["Sized On"] = "";
-    if (generateOptimized && sizingPolicyForRun) result["Review Flag"] = "";
+    if (generateOptimized && sizingPolicyForRun) {
+      result["Review Flag"] = "";
+      result["Policy Chain"] = "";
+    }
 
     // Per-row rule inputs: CSV column → UI page default → built-in default. These
     // four dimensions don't depend on the provider, so they (and the user-rule match
@@ -268,6 +279,11 @@ window.getInstanceRecommendationWithSelector = async function (
         describeSizedOn(util) +
         describePolicyBasis(util) +
         (policyProblems.length ? " · saved policy not used in full" : "");
+    }
+    if (generateOptimized && sizingPolicyForRun) {
+      result["Policy Chain"] = `${util.policyChain}. Read: ${
+        describeSizedOn(util) || "no utilization reading"
+      }`;
     }
     // The safety veto: a second metric that stops a downsize the sizing statistic
     // would make against a VM whose own readings show it saturating. Policy runs only.
@@ -467,6 +483,12 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Like-to-Like vCPUs`] = "N/A";
           result[`${providerUpper} Like-to-Like Memory (GiB)`] = "N/A";
           result[`${providerUpper} Like-to-Like Architecture`] = "N/A";
+          writeExplanation(
+            result,
+            `${providerUpper} Like-to-Like`,
+            null,
+            `Not sized: ${noMatchReason}`,
+          );
         }
 
         if (generateOptimized) {
@@ -475,6 +497,12 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Optimized vCPUs`] = "N/A";
           result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
           result[`${providerUpper} Optimized Architecture`] = "N/A";
+          writeExplanation(
+            result,
+            `${providerUpper} Optimized`,
+            null,
+            `Not sized: ${noMatchReason}`,
+          );
         }
         // Alternative-strategy columns carry the same shape on every row.
         result[`${providerUpper} Most Cost Optimized`] = "";
@@ -516,6 +544,12 @@ window.getInstanceRecommendationWithSelector = async function (
             likeToLike.memory;
           result[`${providerUpper} Like-to-Like Architecture`] =
             describeArchitecture(sourceArchitecture, likeToLike);
+          writeExplanation(
+            result,
+            `${providerUpper} Like-to-Like`,
+            likeToLike.explanation,
+            likeToLike.reason,
+          );
           result[`${providerUpper} Rules Applied`] =
             likeToLike.rulesApplied || "";
           if (
@@ -548,6 +582,12 @@ window.getInstanceRecommendationWithSelector = async function (
               optimized.memory;
             result[`${providerUpper} Optimized Architecture`] =
               describeArchitecture(sourceArchitecture, optimized);
+            writeExplanation(
+              result,
+              `${providerUpper} Optimized`,
+              optimized.explanation,
+              optimized.reason,
+            );
 
             // Aggregate-only relative price comparison — same pairing rule as
             // computeSizingSavings (app-core.js): only rows where BOTH passes
@@ -593,6 +633,12 @@ window.getInstanceRecommendationWithSelector = async function (
             result[`${providerUpper} Optimized vCPUs`] = "N/A";
             result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
             result[`${providerUpper} Optimized Architecture`] = "N/A";
+            writeExplanation(
+              result,
+              `${providerUpper} Optimized`,
+              null,
+              "Not sized: no CPU/Memory utilization data",
+            );
             if (!generateLikeToLike) {
               result[`${providerUpper} No Match Reason`] =
                 "No CPU/Memory utilization data in CSV";
@@ -649,6 +695,12 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Like-to-Like vCPUs`] = "Error";
           result[`${providerUpper} Like-to-Like Memory (GiB)`] = "Error";
           result[`${providerUpper} Like-to-Like Architecture`] = "Error";
+          writeExplanation(
+            result,
+            `${providerUpper} Like-to-Like`,
+            null,
+            `Not sized: ${error.message}`,
+          );
         }
 
         if (generateOptimized) {
@@ -657,6 +709,12 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Optimized vCPUs`] = "Error";
           result[`${providerUpper} Optimized Memory (GiB)`] = "Error";
           result[`${providerUpper} Optimized Architecture`] = "Error";
+          writeExplanation(
+            result,
+            `${providerUpper} Optimized`,
+            null,
+            `Not sized: ${error.message}`,
+          );
         }
         result[`${providerUpper} Most Cost Optimized`] = "Error";
         result[`${providerUpper} Workload Based`] = "Error";
@@ -862,6 +920,7 @@ function resolvePolicyUtilization(row, policy, inputs) {
   const choice = resolvePolicyStatistic(inputs, policy);
   const util = resolveUtilizationWants(row, choice);
   util.policyReason = choice.reason;
+  util.policyChain = choice.chain;
   return util;
 }
 
@@ -977,11 +1036,17 @@ const ENGINE_COLUMN_SUFFIXES = [
   "Like-to-Like vCPUs",
   "Like-to-Like Memory (GiB)",
   "Like-to-Like Architecture",
+  "Like-to-Like Candidates",
+  "Like-to-Like Exclusions",
+  "Like-to-Like Reason",
   "Optimized Instance",
   "Optimized Family",
   "Optimized vCPUs",
   "Optimized Memory (GiB)",
   "Optimized Architecture",
+  "Optimized Candidates",
+  "Optimized Exclusions",
+  "Optimized Reason",
   "Rules Applied",
   "No Match Reason",
   "Nearest Miss",
@@ -994,6 +1059,7 @@ const ENGINE_COLUMN_SINGLES = [
   "Sized On",
   "Sized From",
   "Review Flag",
+  "Policy Chain",
   "GCP Custom Fit",
   "Family Equivalence",
 ];

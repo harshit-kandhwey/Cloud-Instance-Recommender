@@ -508,6 +508,12 @@ class AzureInstanceSelector extends BaseInstanceSelector {
     // probe group in base-instance-selector.js `_nearestMissProbes`, or the
     // "Nearest Miss" column will under-report why an instance was excluded.
 
+    let kept = filteredInstances.length;
+    const stage = (label) => {
+      this._stage(label, kept - filteredInstances.length);
+      kept = filteredInstances.length;
+    };
+
     // Azure-specific: ARM filtering
     if (options.excludeARM) {
       filteredInstances = filteredInstances.filter((instance) => {
@@ -517,6 +523,8 @@ class AzureInstanceSelector extends BaseInstanceSelector {
         return true;
       });
     }
+
+    stage("ARM excluded");
 
     // Azure-specific: VM Series Filter
     // getVMSeries("Standard_D2s_v3") → "D"; UI selects "D-series" → compare with suffix
@@ -538,6 +546,8 @@ class AzureInstanceSelector extends BaseInstanceSelector {
       });
     }
 
+    stage("instance family/series");
+
     // Azure-specific: Processor Architecture Filter
     // UI returns "Intel Xeon"/"AMD EPYC"/"ARM Ampere Altra"; instance.processor stores "Intel"/"AMD"/"ARM"
     if (
@@ -552,6 +562,8 @@ class AzureInstanceSelector extends BaseInstanceSelector {
         );
       });
     }
+
+    stage("processor manufacturer");
 
     // Azure-specific: VM Family Filter
     // UI returns "Standard_D"/"Standard_DS"/etc.; matched via azureMatchesVmFamily
@@ -577,6 +589,7 @@ class AzureInstanceSelector extends BaseInstanceSelector {
         );
       });
     }
+    stage("instance family/series");
 
     return filteredInstances;
   }

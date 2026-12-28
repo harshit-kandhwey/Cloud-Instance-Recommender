@@ -77,6 +77,8 @@ class Recommendation {
     this.alternatives = fields.alternatives;
     /** @type {Record<string, any>|undefined} */
     this.nearestMiss = fields.nearestMiss;
+    /** @type {Record<string, string>|undefined} */
+    this.explanation = fields.explanation;
     Object.assign(this, fields);
   }
 }
@@ -86,6 +88,10 @@ class BaseInstanceSelector {
     this.instanceData = {};
     this.loadedRegions = new Set();
     this.isInitialized = false;
+    // Regions answered from sample data, so an explanation can say so.
+    this.sampleRegions = new Set();
+    // What each filter removed from the pool being explained; null while probing.
+    this._stages = null;
   }
 
   async initialize(csvData, regions) {
@@ -195,6 +201,8 @@ class BaseInstanceSelector {
         region,
       );
       this._setRegionData(region, instances);
+      if (usedFallback) this.sampleRegions.add(region);
+      else this.sampleRegions.delete(region);
       if (!usedFallback) {
         this.loadedRegions.add(
           `${this.getProviderName().toLowerCase()}-${region}`,
@@ -206,6 +214,7 @@ class BaseInstanceSelector {
         error,
       );
       this._setRegionData(region, this.getFallbackInstances(region));
+      this.sampleRegions.add(region);
     }
   }
 
@@ -635,6 +644,7 @@ class BaseInstanceSelector {
   // Common like-to-like instance selection
   getLikeToLikeInstance(region, currentCpu, currentMemory, options = {}) {
     this._lastRulesApplied = [];
+    this._stages = [];
 
     const hasExactRegion = Object.prototype.hasOwnProperty.call(
       this.instanceData,
@@ -663,6 +673,12 @@ class BaseInstanceSelector {
       );
     }
 
+    const source = this.sampleRegions.has(usedRegion)
+      ? " (sample data: the region's data did not load)"
+      : usedRegion !== region
+        ? ` (matched as ${usedRegion})`
+        : "";
+
     // Price the pool for this row's OS BEFORE any filtering, so every downstream
     // comparison — the like-to-like sort, the rule engine, and all three
     // alternative columns — reads a price the row would actually pay.
@@ -675,6 +691,10 @@ class BaseInstanceSelector {
         `No instance in region '${region}' is offered with ${options.rowOS || "Linux"}`,
       );
     }
+    this._stage(
+      `retired or not offered with ${options.rowOS || "Linux"}`,
+      regionData.length - osPool.length,
+    );
 
     const filteredInstances = this.applyFilters(
       osPool,
@@ -682,6 +702,16 @@ class BaseInstanceSelector {
       currentMemory,
       options,
     );
+
+    // Read before computeNearestMiss, which runs the filters again.
+    const stages = this._stages;
+    const counts = {
+      inRegion: regionData.length,
+      offered: osPool.length,
+      eligible: filteredInstances.length,
+      os: options.rowOS || "Linux",
+      source,
+    };
 
     if (!filteredInstances.length) {
       console.warn(
@@ -700,6 +730,11 @@ class BaseInstanceSelector {
         options,
       );
       if (nearestMiss) empty.nearestMiss = nearestMiss;
+      empty.explanation = this._explain(
+        counts,
+        stages,
+        `No match: ${empty.reason}`,
+      );
       return empty;
     }
 
@@ -713,6 +748,11 @@ class BaseInstanceSelector {
       currentMemory,
     );
     result.rulesApplied = (this._lastRulesApplied || []).join(" | ");
+    result.explanation = this._explain(
+      counts,
+      stages,
+      this._pickReason(filteredInstances, options),
+    );
     // Alternative-strategy picks over the same valid pool (Most Cost Optimized /
     // Workload Based / Newest Generation) — labeled options beside the best match.
     result.alternatives = this.computeAlternatives(
@@ -722,6 +762,41 @@ class BaseInstanceSelector {
       options,
     );
     return result;
+  }
+
+  _stage(label, removed) {
+    if (this._stages && removed > 0) this._stages.push({ label, removed });
+  }
+
+  // Why the first candidate is the pick. The pool is price-ordered unless a rule
+  // re-sorted it, and the rules it ran say which did.
+  _pickReason(pool, options) {
+    const rules = this._lastRulesApplied || [];
+    const eligible = `${pool.length} eligible`;
+    if (rules.some((r) => r.startsWith("\u26a0 No matches after rules"))) {
+      return `Cheapest size that passed the filters (${eligible}); the rules removed every candidate, so none was applied`;
+    }
+    let basis = "Cheapest eligible size";
+    if (rules.some((r) => /^Workload: .* preference$/.test(r))) {
+      basis = `Cheapest close-fit size in the ${(options.rowWorkload || "").toLowerCase()}-preferred families`;
+    } else if (rules.some((r) => r.startsWith("BP: Burstable preferred"))) {
+      basis = "Cheapest close-fit burstable size (Dev/Test at low utilization)";
+    }
+    const passedOver = pool.some((i) => i.price < pool[0].price)
+      ? "; a cheaper eligible size was passed over for this preference"
+      : "";
+    return `${basis} (${eligible})${passedOver}`;
+  }
+
+  // Plain strings only: the result carries a price, and this goes into a row.
+  _explain(counts, stages, reason) {
+    const tooSmall = stages.find((s) => s.label.startsWith("smaller than "));
+    const fit = counts.offered - (tooSmall ? tooSmall.removed : 0);
+    return {
+      candidates: `${counts.inRegion} in region, ${counts.offered} offered with ${counts.os}, ${fit} large enough, ${counts.eligible} eligible${counts.source}`,
+      exclusions: stages.map((s) => `${s.label}: ${s.removed}`).join("; "),
+      reason,
+    };
   }
 
   // Alternative-strategy picks over the same valid pool as the primary — every one
@@ -939,10 +1014,25 @@ class BaseInstanceSelector {
 
   // Apply common filters
   applyFilters(instances, currentCpu, currentMemory, options) {
+    // Each removed instance is counted once, against the first filter it fails.
+    // Keyed in the order the filters run, so the text reads the same every time.
+    const removed = {
+      [`smaller than ${currentCpu} vCPU / ${currentMemory} GiB`]: 0,
+      "current-generation only": 0,
+      "instance-family name": 0,
+      "processor manufacturer": 0,
+      "exclude list": 0,
+      "include-only list": 0,
+    };
+    const [tooSmall] = Object.keys(removed);
+    const drop = (label) => {
+      removed[label]++;
+      return false;
+    };
     let filtered = instances.filter((instance) => {
       // Must meet or exceed CPU and Memory requirements
       if (instance.vCpus < currentCpu || instance.memory < currentMemory) {
-        return false;
+        return drop(tooSmall);
       }
 
       // Current Generation Filter
@@ -951,7 +1041,7 @@ class BaseInstanceSelector {
         instance.generation !== 1.0 &&
         instance.generation !== "1.0"
       ) {
-        return false;
+        return drop("current-generation only");
       }
 
       // Instance Family Name Filter
@@ -962,7 +1052,7 @@ class BaseInstanceSelector {
         if (
           !options.selectedInstanceFamilyNames.includes(instance.familyName)
         ) {
-          return false;
+          return drop("instance-family name");
         }
       }
 
@@ -974,7 +1064,7 @@ class BaseInstanceSelector {
         if (
           !options.selectedProcessorManufacturers.includes(instance.processor)
         ) {
-          return false;
+          return drop("processor manufacturer");
         }
       }
 
@@ -995,7 +1085,7 @@ class BaseInstanceSelector {
               ),
           )
         ) {
-          return false;
+          return drop("exclude list");
         }
       }
 
@@ -1019,12 +1109,14 @@ class BaseInstanceSelector {
               ),
           )
         ) {
-          return false;
+          return drop("include-only list");
         }
       }
 
       return true;
     });
+
+    Object.entries(removed).forEach(([label, n]) => this._stage(label, n));
 
     // Apply rule engine (ENV / OS / Workload / Compliance rules)
     if (typeof RuleEngine !== "undefined" && filtered.length > 0) {
@@ -1037,6 +1129,10 @@ class BaseInstanceSelector {
       );
       this._lastRulesApplied = ruleResult.rules;
       if (ruleResult.instances.length > 0) {
+        ruleResult.rules.forEach((rule) => {
+          const counted = /^(.*) \u2014 (\d+) removed$/.exec(rule);
+          if (counted) this._stage(counted[1], Number(counted[2]));
+        });
         filtered = ruleResult.instances;
       }
       // If rule engine empties the list, keep original filtered set and note it
@@ -1059,6 +1155,7 @@ class BaseInstanceSelector {
     if (!instances || !instances.length) return null;
     // Size-only pass (no soft filters): instances are price-sorted, so [0] is
     // the cheapest instance that would fit.
+    this._stages = null;
     const sizingOnly = this.applyFilters(
       instances,
       currentCpu,
@@ -1185,6 +1282,24 @@ class BaseInstanceSelector {
       targetMemory,
       options,
     );
+    if (result.explanation) {
+      const dim = (name, unit, from, to, util, on, held, down, up) =>
+        `${name} ${from} \u2192 ${to}${unit} (${
+          !on
+            ? "right-sizing off"
+            : !(util > 0)
+              ? "no reading"
+              : util <= down
+                ? held
+                  ? `downsize held for review at ${util}%`
+                  : `${util}% is at or below ${down}%`
+                : util > up
+                  ? `${util}% is above ${up}%`
+                  : `${util}% is within ${down}-${up}%`
+        })`;
+      result.explanation.reason = `${dim("CPU", " vCPU", currentCpu, targetCpu, cpuUtil, options.cpuBased, options.holdCpuDownsize, options.cpuDownsizeMax, options.cpuUpsizeMin)}, ${dim("memory", " GiB", currentMemory, targetMemory, memoryUtil, options.memoryBased, options.holdMemoryDownsize, options.memoryDownsizeMax, options.memoryUpsizeMin)}. ${result.explanation.reason}`;
+    }
+
     result.reason = `N/2, N, N+1 Strategy optimization from ${currentCpu}vCPU/${currentMemory}GB to ${targetCpu}vCPU/${targetMemory}GB based on utilization (CPU:${cpuUtil}%, Mem:${memoryUtil}%)`;
 
     return result;
