@@ -987,7 +987,33 @@
           that is not sized is listed as <code>Not sized</code> with the reason,
           stays out of CPU and memory totals, the savings percentage, the
           calculator bulk template and snapshot drift, and your own rules are
-          not applied to it. The Excel download puts each kind on its own sheet.
+          not applied to it. <code>kubernetes</code> rows are sized (see below).
+          The Excel download puts each kind on its own sheet.
+        </p>
+      </div>
+
+      <div id="node-pools">
+        <h3>☸ Kubernetes node pools</h3>
+        <p>
+          A row whose Resource Type is <code>kubernetes</code> is one node pool.
+          Put the pool name in <span class="col-pill">VM Name</span>, add
+          <span class="col-pill">Node Count</span> (a whole number of 1 or more)
+          and, if you have more than one cluster,
+          <span class="col-pill">Cluster Name</span>. CPU Count, Memory (GB) and
+          utilization are <em>per node</em>. One node is sized like a VM, with
+          at least 2 vCPU and 4 GiB and no burstable types. The node count is
+          never changed; pool totals show nodes multiplied by the node size. A
+          blank or non-whole Node Count leaves the pool unsized.
+        </p>
+        <p>
+          <strong>Not checked:</strong> pod requests, daemonset and kubelet
+          reservations, per-node pod limits, autoscaling and serverless cluster
+          modes (Fargate, Autopilot, AKS Automatic).
+        </p>
+        <p>
+          The savings percentage, calculator bulk template and snapshot drift
+          cover compute rows only. CPU and memory totals and the vCPU and memory
+          savings count every node.
         </p>
       </div>
 

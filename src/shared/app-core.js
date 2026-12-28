@@ -64,6 +64,9 @@ const COLUMN_MAPPINGS = {
   memoryUtilizationPeak: "Memory Utilization Peak",
   // Absent or blank means compute (resource-type.js).
   resourceType: "Resource Type",
+  // Node pools only: how many nodes, and which cluster a pool name belongs to.
+  nodeCount: "Node Count",
+  clusterName: "Cluster Name",
   vmName: "VM Name",
   appName: "App Name",
   // Provisioned disk, carried into outputs and the AWS bulk template's storage
@@ -1032,12 +1035,14 @@ function computeSizingSavings(results) {
       }
 
       if ([toCpu, toMem, fromCpu, fromMem].some((n) => isNaN(n))) return;
-      vcpus += fromCpu - toCpu;
-      memory += fromMem - toMem;
-      beforeVcpus += fromCpu;
-      afterVcpus += toCpu;
-      beforeMemory += fromMem;
-      afterMemory += toMem;
+      // A node pool's figures are per node.
+      const machines = machineCount(row);
+      vcpus += (fromCpu - toCpu) * machines;
+      memory += (fromMem - toMem) * machines;
+      beforeVcpus += fromCpu * machines;
+      afterVcpus += toCpu * machines;
+      beforeMemory += fromMem * machines;
+      afterMemory += toMem * machines;
       rows++;
     });
 

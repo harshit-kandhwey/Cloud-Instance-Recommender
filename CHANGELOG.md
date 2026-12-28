@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.28 | _this commit_ | 2026-12-28 | **Say what each row is.** An optional `Resource Type` column keeps databases and other services from being sized as VMs: they are listed as not sized, with the reason, and left out of VM totals and figures. Unrecognised values are asked about. Saved column mappings are asked for once more. |
+| 4.0.29 | _this commit_ | 2026-12-28 | **Size Kubernetes node pools.** A pool is sized per node, with at least 2 vCPU and 4 GiB and no burstable types; the node count is carried into pool totals and never changed. |
+| 4.0.28 | `beb371e` | 2026-12-28 | **Say what each row is.** An optional `Resource Type` column keeps databases and other services from being sized as VMs: they are listed as not sized, with the reason, and left out of VM totals and figures. Unrecognised values are asked about. Saved column mappings are asked for once more. |
 | 4.0.27 | `46ab9eb` | 2026-12-28 | **Simulate a change before acting on it.** After a run, a what-if re-sizes the same inventory under a growth percentage, another region, x86 or ARM only, or one cloud, and shows what differs. It states its growth assumption and cannot be exported, pinned or saved. A region named only in the rows is now sent to the background worker instead of being sized on sample data. |
 | 4.0.26 | `252db4a` | 2026-12-28 | **Describe each machine's utilization shape.** Idle, Bursty, Busy, Variable or Steady, with the readings used, and a note when they cannot tell. No recommendation changed. |
 | 4.0.25 | `d797073` | 2026-12-28 | **Show the impact of each optimized pick.** CPU and memory reduction percentages and whether the machine shrinks, grows or both. No recommendation changed. |

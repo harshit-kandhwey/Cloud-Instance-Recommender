@@ -3,6 +3,12 @@
 // is a VM.
 
 const RESOURCE_TYPE_COLUMN = "Resource Type";
+// A kubernetes row is a node pool: CPU Count and Memory (GB) are per node.
+const NODE_COUNT_COLUMN = "Node Count";
+const CLUSTER_NAME_COLUMN = "Cluster Name";
+// The smallest node the engine will pick, whatever the pool runs today.
+const NODE_FLOOR_VCPUS = 2;
+const NODE_FLOOR_MEMORY_GIB = 4;
 
 // A Map, so a cell such as "constructor" resolves to nothing. Blank is compute.
 const RESOURCE_TYPE_VALUES = new Map([
@@ -30,6 +36,23 @@ function isComputeRow(row) {
   return resourceTypeOf(row) === "compute";
 }
 
+function isNodePoolRow(row) {
+  return resourceTypeOf(row) === "kubernetes";
+}
+
+// { count } for a whole number of at least 1, else { why }. A count is never assumed.
+function readNodeCount(row) {
+  const text =
+    row && Object.prototype.hasOwnProperty.call(row, NODE_COUNT_COLUMN)
+      ? String(row[NODE_COUNT_COLUMN] ?? "").trim()
+      : "";
+  if (!text) return { why: "Node Count is blank" };
+  const count = Number(text);
+  return /^\d+(\.0+)?$/.test(text) && count >= 1 && Number.isSafeInteger(count)
+    ? { count }
+    : { why: `Node Count "${text}" is not a whole number of 1 or more` };
+}
+
 function hasServiceRows(rows) {
   return (rows || []).some((row) => !isComputeRow(row));
 }
@@ -38,6 +61,10 @@ function hasServiceRows(rows) {
 function unsizedServiceReason(row) {
   const type = resourceTypeOf(row);
   if (type === "compute") return "";
+  if (type === "kubernetes") {
+    const { why } = readNodeCount(row);
+    return why ? `Not sized: ${why}` : "";
+  }
   if (!type) {
     return `Resource Type "${resourceTypeText(row)}" is not recognised — not sized`;
   }
@@ -47,7 +74,8 @@ function unsizedServiceReason(row) {
 // How many machines of the row's CPU Count and Memory (GB) it stands for, which is
 // what a CPU or memory total multiplies by. 0 leaves the row out of the total.
 function machineCount(row) {
-  return isComputeRow(row) ? 1 : 0;
+  if (isComputeRow(row)) return 1;
+  return isNodePoolRow(row) ? readNodeCount(row).count || 0 : 0;
 }
 
 // { label: count } for the rows that are not compute, in the order first seen.

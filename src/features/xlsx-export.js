@@ -72,8 +72,10 @@ const STRATEGY_SHEET_NAMES = [
 function strategyIdColumns(results) {
   const keys = results && results.length ? Object.keys(results[0]) : [];
   return [
+    "Cluster Name",
     "VM Name",
     "App Name",
+    "Node Count",
     "CPU Count",
     "Memory (GB)",
     "Current Instance Type",

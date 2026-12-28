@@ -644,6 +644,10 @@ class BaseInstanceSelector {
   // Common like-to-like instance selection
   getLikeToLikeInstance(region, currentCpu, currentMemory, options = {}) {
     this._lastRulesApplied = [];
+    // A node pool's floor raises the requirement itself, so an optimized target, the
+    // nearest miss and the alternatives all see it.
+    currentCpu = Math.max(currentCpu, options.nodeFloorVCpus || 0);
+    currentMemory = Math.max(currentMemory, options.nodeFloorMemory || 0);
     this._stages = [];
 
     const hasExactRegion = Object.prototype.hasOwnProperty.call(
@@ -682,7 +686,15 @@ class BaseInstanceSelector {
     // Price the pool for this row's OS BEFORE any filtering, so every downstream
     // comparison — the like-to-like sort, the rule engine, and all three
     // alternative columns — reads a price the row would actually pay.
-    const osPool = this._poolForOS(regionData, options.rowOS);
+    let osPool = this._poolForOS(regionData, options.rowOS);
+    // A cluster node is never credit-limited. A limit on the pool, not a filter, so no
+    // nearest miss or filter suggestion can name a type that breaks it.
+    if (options.nodePool) {
+      const provider = this.getProviderName().toLowerCase();
+      osPool = osPool.filter(
+        (i) => !this._matchesTypeToken(i, "burstable", provider, "burstable"),
+      );
+    }
     if (!osPool.length) {
       console.warn(
         `No ${options.rowOS || "linux"} instances for ${this.getProviderName()} ${region}`,

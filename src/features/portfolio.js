@@ -240,6 +240,7 @@ function computeAppStats(app, rows, meta) {
     // Machines in the CPU and memory totals, and the rows left out of them by kind.
     machines: 0,
     services: countServiceRows(rows),
+    outsideTotals: countServiceRows(rows.filter((r) => !machineCount(r))),
     vcpus: 0,
     memory: 0,
     avgVcpus: 0,
@@ -428,6 +429,7 @@ function buildPortfolioModel(payload) {
     apps: apps.length,
     vms: results.length,
     services: countServiceRows(results),
+    outsideTotals: countServiceRows(results.filter((r) => !machineCount(r))),
     vcpus: allStats.reduce((s, a) => s + a.vcpus, 0),
     memory: Math.round(allStats.reduce((s, a) => s + a.memory, 0) * 100) / 100,
     matched: allStats.reduce((s, a) => s + a.matched, 0),
@@ -904,11 +906,10 @@ function sortableTh(label, key) {
 }
 
 // Says what the CPU and memory totals leave out; empty when they cover every row.
-function serviceNote(services) {
-  const text = describeServiceCounts(services);
-  return text
-    ? `<p class="pf-note">CPU and memory totals cover compute rows only. Also in this list: ${esc(text)}.</p>`
-    : "";
+function serviceNote(stat) {
+  if (!describeServiceCounts(stat.services)) return "";
+  const outside = describeServiceCounts(stat.outsideTotals);
+  return `<p class="pf-note">CPU and memory totals cover compute rows and node pools, a pool counted as its Node Count of nodes.${outside ? ` Not in them: ${esc(outside)}.` : ""}</p>`;
 }
 
 // One aggregate relative-savings tile per provider that has one, appended after
@@ -941,7 +942,7 @@ function renderOverview(m) {
     ${kpiTile("💾", fmtNum(est.memory), "Memory (GB)")}
     ${kpiTile("✅", est.matchRate + "%", "Match rate")}
     ${priceSavingsKpiTiles(est.priceSavings, describeServiceCounts(est.services))}
-  </div>${serviceNote(est.services)}`;
+  </div>${serviceNote(est)}`;
 
   const table = `<div class="pf-section">
     <div class="pf-section-head">
@@ -1174,7 +1175,7 @@ function renderAppPanel(a, m, idx) {
     ${kpiTile("⚙️", a.vcpus, `vCPUs (avg ${fmtNum(a.avgVcpus)})`)}
     ${kpiTile("💾", fmtNum(a.memory), `Memory GB (avg ${fmtNum(a.avgMemory)})`)}
     ${kpiTile("✅", a.matchRate + "%", `Matched ${a.matched}/${a.vms}`)}
-  </div>${serviceNote(a.services)}`;
+  </div>${serviceNote(a)}`;
 
   const mixes = `<div class="pf-mixes">
     <div class="pf-mix"><h4>ENV</h4>${pfBar(a.envMix, pfEnvColor)}</div>
@@ -1435,8 +1436,8 @@ function buildAppSheet(stat, sheetName, title, detailCols) {
   rows.push([]);
   const kpi = (k, v) => rows.push([{ v: k, s: "kpiKey" }, v]);
   kpi("VMs", num(stat.vms));
-  const services = describeServiceCounts(stat.services);
-  if (services) kpi("Not in CPU/Memory totals", services);
+  const outside = describeServiceCounts(stat.outsideTotals);
+  if (outside) kpi("Not in CPU/Memory totals", outside);
   kpi("vCPUs (total)", num(stat.vcpus));
   kpi("vCPUs (avg)", num(stat.avgVcpus, "#,##0.00"));
   kpi("Memory GB (total)", num(stat.memory, "#,##0.00"));

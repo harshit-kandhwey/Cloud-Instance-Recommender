@@ -83,7 +83,7 @@ function _rightsizeVerdictHtml(row, col) {
 // neutral classification, never the verdict's good/amber meaning.
 function _workloadShapeHtml(row) {
   if (typeof classifyWorkloadShape !== "function") return "";
-  if (!isComputeRow(row)) return "";
+  if (!machineCount(row)) return "";
   const s = classifyWorkloadShape(
     row[COLUMN_MAPPINGS.cpu],
     row[COLUMN_MAPPINGS.memory],
@@ -278,7 +278,16 @@ function showResultsPreview(results) {
   ].filter((c) => allKeys.includes(c));
   // Service columns are shown only when a row is something other than compute.
   if (allKeys.includes(RESOURCE_TYPE_COLUMN) && hasServiceRows(results)) {
-    inputCols.unshift(RESOURCE_TYPE_COLUMN);
+    inputCols.unshift(
+      ...[RESOURCE_TYPE_COLUMN, CLUSTER_NAME_COLUMN, NODE_COUNT_COLUMN].filter(
+        (c) => allKeys.includes(c),
+      ),
+    );
+    inputCols.push(
+      ...["Pool vCPUs", "Pool Memory (GB)", "Service Note"].filter((c) =>
+        allKeys.includes(c),
+      ),
+    );
   }
 
   const displayCols = [...inputCols];
@@ -288,6 +297,10 @@ function showResultsPreview(results) {
     const memCol = instCol.replace("Instance", "Memory (GiB)");
     if (allKeys.includes(vCpuCol)) displayCols.push(vCpuCol);
     if (allKeys.includes(memCol)) displayCols.push(memCol);
+    for (const pool of ["Pool vCPUs", "Pool Memory (GiB)"]) {
+      const poolCol = instCol.replace("Instance", pool);
+      if (allKeys.includes(poolCol)) displayCols.push(poolCol);
+    }
     const archCol = instCol.replace("Instance", "Architecture");
     if (allKeys.includes(archCol)) displayCols.push(archCol);
     // Optimized passes only; a Like-to-Like column name matches none of these.

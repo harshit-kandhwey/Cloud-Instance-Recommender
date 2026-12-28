@@ -256,6 +256,8 @@ window.getInstanceRecommendationWithSelector = async function (
   // objects that reach `results` (and every export) never carry a price field, only
   // this array-level total does. No absolute price is ever attached to a row.
   const priceSavings = {};
+  // Pool columns exist only in a run that has a node pool, on every row of it.
+  const runHasNodePools = csvData.some(isNodePoolRow);
   for (let index = 0; index < csvData.length; index++) {
     const row = csvData[index];
     const result = withoutEngineColumns(row);
@@ -302,6 +304,7 @@ window.getInstanceRecommendationWithSelector = async function (
     // A row that is not sized here keeps every column, so the schema is the same on
     // every row, and says why in each provider's reason.
     const notSized = unsizedServiceReason(row);
+    const nodePool = isNodePoolRow(row);
     const util =
       options.utilizationStatistic === "policy"
         ? resolvePolicyUtilization(row, sizingPolicyForRun, {
@@ -454,6 +457,13 @@ window.getInstanceRecommendationWithSelector = async function (
       const mergedIncludeOnly = [...rowIncludeOnly, ...userIncludeOnly];
       const rowOptions = {
         ...options,
+        ...(nodePool
+          ? {
+              nodePool: true,
+              nodeFloorVCpus: NODE_FLOOR_VCPUS,
+              nodeFloorMemory: NODE_FLOOR_MEMORY_GIB,
+            }
+          : {}),
         rowEnv,
         rowOS,
         rowWorkload,
@@ -648,7 +658,9 @@ window.getInstanceRecommendationWithSelector = async function (
             // built), so this never accidentally compares a Linux rate against
             // a Windows one. Zero/undefined prices are excluded rather than
             // treated as free, matching `isValidInstance`'s own price>0 guard.
+            // Node pools stay out: the savings figure covers compute rows.
             if (
+              !nodePool &&
               likeToLikeResult &&
               optimized.instanceType !== "No data available" &&
               likeToLikeResult.price > 0 &&
@@ -713,8 +725,8 @@ window.getInstanceRecommendationWithSelector = async function (
         ) {
           result["GCP Custom Fit"] = selector.customFitSuggestion(
             altSource,
-            cpu,
-            memory,
+            Math.max(cpu, rowOptions.nodeFloorVCpus || 0),
+            Math.max(memory, rowOptions.nodeFloorMemory || 0),
             rowOptions,
           );
         }
@@ -779,6 +791,38 @@ window.getInstanceRecommendationWithSelector = async function (
         applyUserRuleLabels();
       }
     });
+
+    if (runHasNodePools) {
+      const count = nodePool && !notSized ? machineCount(row) : 0;
+      const total = (perNode) =>
+        count && Number(perNode) > 0
+          ? Math.round(count * Number(perNode) * 100) / 100
+          : "";
+      result["Pool vCPUs"] = total(cpu);
+      result["Pool Memory (GB)"] = total(memory);
+      for (const provider of selectedProviders) {
+        const providerUpper = provider.toUpperCase();
+        if (generateLikeToLike) {
+          result[`${providerUpper} Like-to-Like Pool vCPUs`] = total(
+            result[`${providerUpper} Like-to-Like vCPUs`],
+          );
+          result[`${providerUpper} Like-to-Like Pool Memory (GiB)`] = total(
+            result[`${providerUpper} Like-to-Like Memory (GiB)`],
+          );
+        }
+        if (generateOptimized) {
+          result[`${providerUpper} Optimized Pool vCPUs`] = total(
+            result[`${providerUpper} Optimized vCPUs`],
+          );
+          result[`${providerUpper} Optimized Pool Memory (GiB)`] = total(
+            result[`${providerUpper} Optimized Memory (GiB)`],
+          );
+        }
+      }
+      result["Service Note"] = count
+        ? `Node count unchanged; at least ${NODE_FLOOR_VCPUS} vCPU / ${NODE_FLOOR_MEMORY_GIB} GiB per node, no burstable types. Pod requests, daemonset and kubelet reservations and per-node pod limits are not checked`
+        : "";
+    }
 
     // Family Equivalence: one summary column, multi-cloud runs only — reads each
     // provider's chosen family class and says whether the clouds agree on the KIND of
@@ -1164,6 +1208,10 @@ const ENGINE_COLUMN_SUFFIXES = [
   "Optimized Exclusions",
   "Optimized Reason",
   "Optimized Trace",
+  "Like-to-Like Pool vCPUs",
+  "Like-to-Like Pool Memory (GiB)",
+  "Optimized Pool vCPUs",
+  "Optimized Pool Memory (GiB)",
   "Rules Applied",
   "No Match Reason",
   "Nearest Miss",
@@ -1180,6 +1228,9 @@ const ENGINE_COLUMN_SINGLES = [
   "Policy Chain",
   "GCP Custom Fit",
   "Family Equivalence",
+  "Pool vCPUs",
+  "Pool Memory (GB)",
+  "Service Note",
 ];
 // Other modules find these columns by substring, so a header that merely contains one
 // is read as engine output even when it is not an exact name.

@@ -2044,6 +2044,15 @@ function analyzeInputHygiene(rows) {
       rowsWhere(MEM, (v) => v > IMPLAUSIBLE_MEMORY_GB, isMachineSized),
     );
   }
+  note(
+    "error",
+    "Node Count is blank or not a whole number of 1 or more (the pool is not sized)",
+    rows.reduce((hits, row, i) => {
+      if (isNodePoolRow(row) && readNodeCount(row).why)
+        hits.push(dataRowNumber(i));
+      return hits;
+    }, []),
+  );
   for (const [col, label] of [
     [COLUMN_MAPPINGS.cpuUtilization, "CPU utilization"],
     [COLUMN_MAPPINGS.memoryUtilization, "Memory utilization"],
@@ -2239,7 +2248,7 @@ function analyzeInputHygiene(rows) {
 }
 
 // Whether the engine sizes the row from its CPU Count and Memory (GB).
-const isMachineSized = (row) => isComputeRow(row);
+const isMachineSized = (row) => isComputeRow(row) || isNodePoolRow(row);
 
 // What makes two rows the same machine. A VM keys on its name; a database or other
 // service of the same name is a different thing, not a second copy of the VM.
@@ -2248,7 +2257,13 @@ function duplicateNameKey(row) {
     .trim()
     .toLowerCase();
   if (!name || isComputeRow(row)) return name;
-  return `${resourceTypeText(row).toLowerCase()}\u0000${name}`;
+  // Two clusters may each have a pool called "default".
+  const cluster = isNodePoolRow(row)
+    ? String(row[CLUSTER_NAME_COLUMN] ?? "")
+        .trim()
+        .toLowerCase()
+    : "";
+  return `${resourceTypeText(row).toLowerCase()}\u0000${cluster}\u0000${name}`;
 }
 
 // Documented defaults, not tuned constants: a fleet this small is one unusual VM
