@@ -232,6 +232,10 @@ function showResultsPreview(results) {
   );
   const rulesCols = allKeys.filter((k) => k.includes("Rules Applied"));
   const reasonCols = allKeys.filter((k) => k.includes("No Match Reason"));
+  // Present only on a debug run (?debug).
+  const traceCols = allKeys.filter((k) =>
+    /^(AWS|AZURE|GCP) (Like-to-Like|Optimized) Trace$/.test(k),
+  );
   const inputCols = [
     "VM Name",
     "CPU Count",
@@ -300,6 +304,7 @@ function showResultsPreview(results) {
   reasonCols.forEach((r) => {
     if (!displayCols.includes(r)) displayCols.push(r);
   });
+  displayCols.push(...traceCols);
 
   // Store state for sort + search filter + pagination + no-match-only view +
   // per-column filters (keyed by column NAME, so they survive a column moving)

@@ -735,6 +735,8 @@ class BaseInstanceSelector {
         stages,
         `No match: ${empty.reason}`,
       );
+      if (options.ruleTrace)
+        empty.explanation.trace = this._trace(counts, stages, []);
       return empty;
     }
 
@@ -753,6 +755,8 @@ class BaseInstanceSelector {
       stages,
       this._pickReason(filteredInstances, options),
     );
+    if (options.ruleTrace)
+      result.explanation.trace = this._trace(counts, stages, filteredInstances);
     // Alternative-strategy picks over the same valid pool (Most Cost Optimized /
     // Workload Based / Newest Generation) — labeled options beside the best match.
     result.alternatives = this.computeAlternatives(
@@ -794,9 +798,26 @@ class BaseInstanceSelector {
     const fit = counts.offered - (tooSmall ? tooSmall.removed : 0);
     return {
       candidates: `${counts.inRegion} in region, ${counts.offered} offered with ${counts.os}, ${fit} large enough, ${counts.eligible} eligible${counts.source}`,
-      exclusions: stages.map((s) => `${s.label}: ${s.removed}`).join("; "),
+      exclusions: stages
+        .filter((s) => s.removed > 0)
+        .map((s) => `${s.label}: ${s.removed}`)
+        .join("; "),
       reason,
     };
+  }
+
+  // Debug mode only: every filter and rule in the order it ran, then the head of the
+  // ordered pool. Names only, never a price.
+  _trace(counts, stages, pool) {
+    const first = pool.slice(0, 5).map((i) => i.instanceType);
+    return [
+      `${counts.inRegion} in region`,
+      ...stages.map((s) =>
+        s.removed > 0 ? `${s.label}: -${s.removed}` : s.label,
+      ),
+      `${counts.eligible} eligible`,
+      ...(first.length ? [`order: ${first.join(", ")}`] : []),
+    ].join(" > ");
   }
 
   // Alternative-strategy picks over the same valid pool as the primary — every one
@@ -1131,12 +1152,20 @@ class BaseInstanceSelector {
       if (ruleResult.instances.length > 0) {
         ruleResult.rules.forEach((rule) => {
           const counted = /^(.*) \u2014 (\d+) removed$/.exec(rule);
-          if (counted) this._stage(counted[1], Number(counted[2]));
+          // A rule that removed nothing stays in the list: the trace shows it ran.
+          this._stages?.push({
+            label: counted ? counted[1] : rule,
+            removed: counted ? Number(counted[2]) : 0,
+          });
         });
         filtered = ruleResult.instances;
       }
       // If rule engine empties the list, keep original filtered set and note it
       else if (ruleResult.rules.length > 0) {
+        this._stages?.push({
+          label: `rules not applied, they removed every candidate (${ruleResult.rules.join(", ")})`,
+          removed: 0,
+        });
         this._lastRulesApplied = [
           ...ruleResult.rules,
           "⚠ No matches after rules — fallback to unrestricted",

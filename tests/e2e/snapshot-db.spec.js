@@ -275,8 +275,12 @@ test("an open that is blocked or never answers is reported", async ({
 }) => {
   await page.clock.install();
   await loadAdapter(page);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const w = /** @type {any} */ (window);
+    // The storage panels open the database on load; queued behind them, these wait
+    // them out so only this test's two requests are counted.
+    await FleetSnapshots.list();
+    await FleetSnapshots.usage();
     w.requests = [];
     IDBFactory.prototype.open = () => {
       const request = /** @type {any} */ ({});

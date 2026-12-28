@@ -77,12 +77,13 @@ function formatAlternative(a) {
   return a ? `${a.instanceType} (${a.vCpus}/${a.memory})` : "";
 }
 
-// The three explanation cells of one pass. A pick that never reached the filters
-// carries only the reason.
-function writeExplanation(result, prefix, explanation, reason) {
+// The three explanation cells of one pass, plus the trace in debug mode. A pick that
+// never reached the filters carries only the reason.
+function writeExplanation(result, prefix, explanation, reason, trace) {
   result[`${prefix} Candidates`] = explanation?.candidates || "";
   result[`${prefix} Exclusions`] = explanation?.exclusions || "";
   result[`${prefix} Reason`] = explanation?.reason || reason || "";
+  if (trace) result[`${prefix} Trace`] = explanation?.trace || "";
 }
 
 // Cloud-to-cloud sizing: infer a type name's provider from its separator alone —
@@ -488,6 +489,7 @@ window.getInstanceRecommendationWithSelector = async function (
             `${providerUpper} Like-to-Like`,
             null,
             `Not sized: ${noMatchReason}`,
+            options.ruleTrace,
           );
         }
 
@@ -502,6 +504,7 @@ window.getInstanceRecommendationWithSelector = async function (
             `${providerUpper} Optimized`,
             null,
             `Not sized: ${noMatchReason}`,
+            options.ruleTrace,
           );
         }
         // Alternative-strategy columns carry the same shape on every row.
@@ -549,6 +552,7 @@ window.getInstanceRecommendationWithSelector = async function (
             `${providerUpper} Like-to-Like`,
             likeToLike.explanation,
             likeToLike.reason,
+            options.ruleTrace,
           );
           result[`${providerUpper} Rules Applied`] =
             likeToLike.rulesApplied || "";
@@ -587,6 +591,7 @@ window.getInstanceRecommendationWithSelector = async function (
               `${providerUpper} Optimized`,
               optimized.explanation,
               optimized.reason,
+              options.ruleTrace,
             );
 
             // Aggregate-only relative price comparison — same pairing rule as
@@ -638,6 +643,7 @@ window.getInstanceRecommendationWithSelector = async function (
               `${providerUpper} Optimized`,
               null,
               "Not sized: no CPU/Memory utilization data",
+              options.ruleTrace,
             );
             if (!generateLikeToLike) {
               result[`${providerUpper} No Match Reason`] =
@@ -700,6 +706,7 @@ window.getInstanceRecommendationWithSelector = async function (
             `${providerUpper} Like-to-Like`,
             null,
             `Not sized: ${error.message}`,
+            options.ruleTrace,
           );
         }
 
@@ -714,6 +721,7 @@ window.getInstanceRecommendationWithSelector = async function (
             `${providerUpper} Optimized`,
             null,
             `Not sized: ${error.message}`,
+            options.ruleTrace,
           );
         }
         result[`${providerUpper} Most Cost Optimized`] = "Error";
@@ -1039,6 +1047,7 @@ const ENGINE_COLUMN_SUFFIXES = [
   "Like-to-Like Candidates",
   "Like-to-Like Exclusions",
   "Like-to-Like Reason",
+  "Like-to-Like Trace",
   "Optimized Instance",
   "Optimized Family",
   "Optimized vCPUs",
@@ -1047,6 +1056,7 @@ const ENGINE_COLUMN_SUFFIXES = [
   "Optimized Candidates",
   "Optimized Exclusions",
   "Optimized Reason",
+  "Optimized Trace",
   "Rules Applied",
   "No Match Reason",
   "Nearest Miss",

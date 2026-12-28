@@ -126,6 +126,11 @@ function sizingPolicyProblems() {
   return found.readable ? found.problems : ["browser storage cannot be read"];
 }
 
+// The rule trace is a debugging aid, so it has no control: add ?debug to the page URL.
+function ruleTraceAsked() {
+  return /[?&]debug(=1)?(&|$)/.test(window.location?.search || "");
+}
+
 // Real progress bar driven by onProgress(done, total) callbacks
 function updateProgressBar(done, total) {
   const progressFill = document.getElementById("progressFill");
@@ -206,6 +211,7 @@ async function processRecommendations() {
     // that asks for it: the worker cannot read localStorage.
     sizingPolicy: sizingPolicyOption(),
     ...(policyProblems.length ? { sizingPolicyProblems: policyProblems } : {}),
+    ruleTrace: ruleTraceAsked(),
     cpuBased: document.getElementById("cpuBased")?.checked || false,
     memoryBased: document.getElementById("memoryBased")?.checked || false,
     cpuDownsizeMax: parseInt(
