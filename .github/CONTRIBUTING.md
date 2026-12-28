@@ -98,9 +98,8 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 │   │                       #   3.16 tail (below). Kept here because neither
 │   │                       #   fits the core/providers/features/ui taxonomy.
 │   ├── pwa-register.js     # Service-worker registration (loaded by every page)
-│   └── vendor/             # Vendored libs + licenses. TWO SheetJS builds, and the
-│                           #   split matters: xlsx.full (patched) PARSES uploads,
-│                           #   xlsx-js-style (0.18.x fork) only WRITES styled Excel.
+│   └── vendor/             # Vendored libs + licenses: xlsx.full (SheetJS) PARSES
+│                           #   uploads, write-excel-file only WRITES Excel.
 │                           #   Keep byte-identical to upstream — never format them.
 │
 └── src/                    # Modules load in the order listed in the HTML pages;
@@ -127,6 +126,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   ├── preview.js
     │   ├── portfolio.js         # App Portfolio (loaded only on app-portfolio.html)
     │   ├── xlsx-export.js       # Styled results .xlsx export
+    │   ├── xlsx-writer.js       # The .xlsx writer both exports share
     │   ├── downloads.js         # + App Portfolio handoff
     │   ├── fleet-snapshots.js   # Named, versioned snapshots of a run's per-VM results; export/import as a file
     │   ├── snapshot-db.js       # IndexedDB adapter: where snapshots are kept
@@ -217,14 +217,9 @@ Versions live only in [CHANGELOG.md](../CHANGELOG.md) and git tags — never in 
 
 **[docs/data/CANONICAL-SOURCES.md](../docs/data/CANONICAL-SOURCES.md) is the registry** — check it before adding a new consumer of a shared fact, or before deciding a fact needs a canonical source it doesn't have yet.
 
-**Only one engine may parse a file.** Two SheetJS builds are vendored and both define `window.XLSX` and both expose `read()`, but `xlsx-js-style` is a fork of SheetJS 0.18.x that sits below the fixes for CVE-2023-30533 and CVE-2024-22363 — both read-path issues. So the two are pinned apart:
+**Only one engine may parse a file.** Anything a user supplied is read through `window._xlsxParser` (`ensureXlsxLoaded()` in `ingest.js`), which is checked to be the vendored, patched SheetJS build. Never read through the bare `window.XLSX`. Excel files are written only through `src/features/xlsx-writer.js`, always with `worker: false`: the writer's worker is a `blob:` script that the CSP refuses. `tests/suites/ingest/xlsx-engine-isolation-test.js` and `tests/suites/export/xlsx-writer-test.js` enforce this; the reasoning is in [SECURITY.md](SECURITY.md).
 
-- **Reading anything a user supplied** goes through `window._xlsxParser` (`ensureXlsxLoaded()` in `ingest.js`), which is always the patched full build.
-- **Writing** goes through `window._xlsxWriter`, whichever engine that path loaded.
-
-Never read through the bare `window.XLSX` — whichever bundle loaded last owns it, so an export earlier in the session would decide which engine parses the next upload. `tests/suites/ingest/xlsx-engine-isolation-test.js` enforces this; the reasoning is in [SECURITY.md](SECURITY.md).
-
-Formatting is Prettier's job, not yours: run `npm run format` before you commit (`npm run format:check` shows what it would change, and is one of the CI gates). `.prettierignore` keeps Prettier away from the vendored SheetJS builds and the generated region data — never reformat those.
+Formatting is Prettier's job, not yours: run `npm run format` before you commit (`npm run format:check` shows what it would change, and is one of the CI gates). `.prettierignore` keeps Prettier away from the vendored builds and the generated region data — never reformat those.
 
 ## Input Format
 

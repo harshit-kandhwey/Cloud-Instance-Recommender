@@ -74,7 +74,7 @@ declare global {
 
     // Spreadsheet engines, loaded on demand.
     XLSX: any;
-    _xlsxWriter: any;
+    writeXlsxFile: any;
     _xlsxParser: any;
     _xlsxLoadPromise: Promise<any> | null;
 

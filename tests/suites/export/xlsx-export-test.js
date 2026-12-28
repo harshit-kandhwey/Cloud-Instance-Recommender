@@ -2,8 +2,8 @@
 //   - resultsColToA1 column-letter math
 //   - resultsCellType numeric detection (bounded, string fallback)
 //   - buildResultsSheetModel: headers/rows/col-widths/autofilter range
-//   - write smoke via the vendored styling fork: header style applied,
-//     numeric cells typed, and a base64 write→read round-trip preserves data
+//   - write smoke via the vendored writer: header style applied, numeric cells
+//     typed, and a write→read round-trip preserves data
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -12,6 +12,8 @@ const { REPO } = require("../harness");
 
 const toasts = [];
 const sandbox = {
+  Blob,
+  TextEncoder,
   console: { log: () => {}, warn: () => {}, error: () => {} },
   setTimeout,
   clearTimeout,
@@ -31,6 +33,7 @@ const load = (rel) =>
 const run = (expr) =>
   vm.runInContext(expr, ctx, { filename: "xlsx-export-test" });
 
+load("src/features/xlsx-writer.js");
 load("src/features/xlsx-export.js");
 
 let failures = 0;
@@ -145,51 +148,55 @@ check(
     run("buildResultsSheetModel([]).autofilter") === "A1:A1",
 );
 
-// ── Write smoke (styling fork) ──────────────────────────────────────────────
-console.log("[xlsx write smoke — vendored styling fork]");
-load("js/vendor/xlsx-js-style.min.js");
-check(
-  "styling fork loaded",
-  !!(sandbox.XLSX && sandbox.XLSX.utils) && sandbox.XLSX.style_version != null,
-);
-run("__wb = buildResultsWorkbook(__m, true, window.XLSX);");
-check(
-  "single sheet named Recommendations",
-  run('__wb.SheetNames.join("|")') === "Recommendations",
-  run('__wb.SheetNames.join("|")'),
-);
-check(
-  "header cell A1 carries the fill style",
+// ── Write smoke (vendored writer) ───────────────────────────────────────────
+console.log("[xlsx write smoke — vendored writer]");
+load("js/vendor/write-excel-file.min.js");
+load("js/vendor/xlsx.full.min.js");
+// Builds real bytes, then reads them back into __wb with the upload parser.
+const writeAndRead = async (sheetsExpr) => {
+  const blob = await run(
+    `buildXlsx(writeXlsxFile, ${sheetsExpr}, { header: XLSX_HEADER_STYLE }).toBlob()`,
+  );
+  sandbox.__b64 = Buffer.from(await blob.arrayBuffer()).toString("base64");
+  run('__wb = XLSX.read(__b64, { type: "base64", cellStyles: true });');
+};
+
+async function writeChecks() {
+  await writeAndRead("buildResultsSheets(__m)");
+  check(
+    "single sheet named Recommendations",
+    run('__wb.SheetNames.join("|")') === "Recommendations",
+    run('__wb.SheetNames.join("|")'),
+  );
+  check(
+    "header cell A1 carries the fill style",
+    run('__wb.Sheets["Recommendations"]["A1"].s.fgColor.rgb') === "4C63D2",
+    run('JSON.stringify(__wb.Sheets["Recommendations"]["A1"].s)'),
+  );
+  check(
+    "numeric CPU cell is typed as a number",
+    run('((__wb.Sheets["Recommendations"] || {})["B3"] || {}).t') === "n" &&
+      run('((__wb.Sheets["Recommendations"] || {})["B3"] || {}).v') === 16,
+  );
   run(
-    '!!(__wb.Sheets["Recommendations"]["A1"].s && __wb.Sheets["Recommendations"]["A1"].s.fill)',
-  ),
-);
-check(
-  "numeric CPU cell is typed as a number",
-  run('((__wb.Sheets["Recommendations"] || {})["B3"] || {}).t') === "n" &&
-    run('((__wb.Sheets["Recommendations"] || {})["B3"] || {}).v') === 16,
-);
-check(
-  "workbook serializes to xlsx bytes",
-  run('XLSX.write(__wb, { type: "base64", bookType: "xlsx" }).length') > 1000,
-);
-run(
-  `__b64 = XLSX.write(__wb, { type: "base64", bookType: "xlsx" });
-   __back = XLSX.utils.sheet_to_json(
-     XLSX.read(__b64, { type: "base64" }).Sheets.Recommendations,
-     { header: 1 },
-   );`,
-);
-check(
-  "round-trip read preserves the header row",
-  run('(__back[0] || []).join(",")') === "VM Name,CPU,AWS Instance",
-  run("JSON.stringify(__back[0])"),
-);
-check(
-  "round-trip read preserves a numeric value as a number",
-  run("(__back[2] || [])[1]") === 16,
-  run("JSON.stringify(__back[2])"),
-);
+    "__back = XLSX.utils.sheet_to_json(__wb.Sheets.Recommendations, { header: 1 });",
+  );
+  check(
+    "round-trip read preserves the header row",
+    run('(__back[0] || []).join(",")') === "VM Name,CPU,AWS Instance",
+    run("JSON.stringify(__back[0])"),
+  );
+  check(
+    "round-trip read preserves a numeric value as a number",
+    run("(__back[2] || [])[1]") === 16,
+    run("JSON.stringify(__back[2])"),
+  );
+  await writeAndRead("buildResultsSheets(buildResultsSheetModel([]))");
+  check(
+    "an empty model writes a sheet with no filter",
+    run('__wb.Sheets.Recommendations["!autofilter"]') === undefined,
+  );
+}
 
 // ── Alternative-strategy sheets ─────────────────────────────────────────────
 // A run carrying the alternative columns gets one sheet per strategy, each a
@@ -235,32 +242,34 @@ check(
     'buildStrategySheetModel([{ "VM Name": "x" }], "Most Cost Optimized")',
   ) === null,
 );
-run(
-  `__ex = STRATEGY_SHEET_NAMES
+async function strategyChecks() {
+  await writeAndRead(
+    `buildResultsSheets(buildResultsSheetModel(__ra), STRATEGY_SHEET_NAMES
      .map((name) => ({ name, model: buildStrategySheetModel(__ra, name) }))
-     .filter((s) => s.model);
-   __wb2 = buildResultsWorkbook(buildResultsSheetModel(__ra), true, window.XLSX, __ex);`,
-);
-check(
-  "the workbook adds one sheet per strategy after Recommendations, sourced from the real STRATEGY_SHEET_NAMES list",
-  run('__wb2.SheetNames.join("|")') ===
-    "Recommendations|Most Cost Optimized|Workload Based|Newest Generation|Best Network",
-  run('__wb2.SheetNames.join("|")'),
-);
-check(
-  "the Best Network sheet holds its pick cell",
-  run('((__wb2.Sheets["Best Network"] || {})["D2"] || {}).v') ===
-    "m5.large (4/8)",
-  run('JSON.stringify(__wb2.Sheets["Best Network"])'),
-);
-check(
-  "a strategy sheet holds its pick cell",
-  run('((__wb2.Sheets["Workload Based"] || {})["D2"] || {}).v') ===
-    "r6g.xlarge (4/32)",
-  run(
-    '__wb2.Sheets["Workload Based"]["D2"] && __wb2.Sheets["Workload Based"]["D2"].v',
-  ),
-);
+     .filter((s) => s.model))`,
+  );
+  run("__wb2 = __wb;");
+  check(
+    "the workbook adds one sheet per strategy after Recommendations, sourced from the real STRATEGY_SHEET_NAMES list",
+    run('__wb2.SheetNames.join("|")') ===
+      "Recommendations|Most Cost Optimized|Workload Based|Newest Generation|Best Network",
+    run('__wb2.SheetNames.join("|")'),
+  );
+  check(
+    "the Best Network sheet holds its pick cell",
+    run('((__wb2.Sheets["Best Network"] || {})["D2"] || {}).v') ===
+      "m5.large (4/8)",
+    run('JSON.stringify(__wb2.Sheets["Best Network"])'),
+  );
+  check(
+    "a strategy sheet holds its pick cell",
+    run('((__wb2.Sheets["Workload Based"] || {})["D2"] || {}).v') ===
+      "r6g.xlarge (4/32)",
+    run(
+      '__wb2.Sheets["Workload Based"]["D2"] && __wb2.Sheets["Workload Based"]["D2"].v',
+    ),
+  );
+}
 
 // ── downloadResultsXlsx: the null guard matches downloads.js/scenario-compare.js ──
 // A stale flow can leave processedResults explicitly null (not just undefined);
@@ -275,11 +284,19 @@ check(
   JSON.stringify(toasts),
 );
 
-// process.exitCode, not process.exit(): exit() can truncate buffered stdout
-// when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
-if (failures) {
-  console.log(`\n${failures} check(s) failed`);
-  process.exitCode = 1;
-} else {
-  console.log("xlsx-export-test: all checks passed");
-}
+// A build that never settles must not pass by letting the process drain.
+process.exitCode = 1;
+writeChecks()
+  .then(strategyChecks)
+  .catch((e) => check("the write checks ran", false, String(e && e.stack)))
+  .then(() => {
+    // process.exitCode, not process.exit(): exit() can truncate buffered stdout
+    // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
+    if (failures) {
+      console.log(`\n${failures} check(s) failed`);
+      process.exitCode = 1;
+    } else {
+      process.exitCode = 0;
+      console.log("xlsx-export-test: all checks passed");
+    }
+  });

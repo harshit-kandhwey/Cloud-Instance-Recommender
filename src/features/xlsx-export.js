@@ -1,20 +1,11 @@
 // Styled .xlsx export of the results grid (companion to the CSV download).
 //
-// The same rows/columns as downloadResults(), written as a single-sheet
-// workbook with a styled header row, autofilter, and auto column widths.
-// Only the header row is styled — data cells stay plain so large exports
-// stay small and fast. The spreadsheet engine is lazy-loaded on first click:
-// the xlsx-js-style fork if available (enables the header fill/bold), else the
-// plain community build already vendored for uploads (valid, unstyled).
+// The same rows/columns as downloadResults(), written as a workbook with a styled
+// header row, autofilter, and auto column widths. Only the header row is styled —
+// data cells stay plain so large exports stay small and fast.
 //
 // The sheet-model builder and cell-type detection are pure and unit-tested;
-// the write step is a thin adapter over SheetJS.
-
-const RESULTS_XLSX_HEADER_STYLE = {
-  font: { bold: true, color: { rgb: "FFFFFF" } },
-  fill: { fgColor: { rgb: "4C63D2" } },
-  alignment: { horizontal: "left", vertical: "center" },
-};
+// xlsx-writer.js does the writing.
 
 // 0-based column index → A1 column letters (0→A, 26→AA).
 function resultsColToA1(c) {
@@ -119,55 +110,25 @@ function buildRunDetailsSheetModel(runInfo) {
   );
 }
 
-// A neutral sheet model → a SheetJS worksheet. Header styling applied only when
-// the fork is the active engine (plain build ignores `.s`, still valid).
-function sheetFromResultsModel(model, styled, XLSX) {
-  const ws = {};
-  const ncols = model.headers.length;
-
-  model.headers.forEach((h, c) => {
-    const cell = { t: "s", v: String(h) };
-    if (styled) cell.s = RESULTS_XLSX_HEADER_STYLE;
-    ws[XLSX.utils.encode_cell({ r: 0, c })] = cell;
-  });
-  model.rows.forEach((row, r) => {
-    for (let c = 0; c < ncols; c++) {
-      ws[XLSX.utils.encode_cell({ r: r + 1, c })] = resultsCellType(row[c]);
-    }
-  });
-
-  ws["!ref"] = XLSX.utils.encode_range({
-    s: { r: 0, c: 0 },
-    e: { r: model.rows.length, c: Math.max(0, ncols - 1) },
-  });
-  ws["!cols"] = model.cols;
-  if (ncols) ws["!autofilter"] = { ref: model.autofilter };
-  return ws;
+// Results model → the writer's neutral sheet.
+function sheetFromResultsModel(name, model) {
+  return {
+    name,
+    rows: [
+      model.headers.map((h) => ({ v: String(h), s: "header" })),
+      ...model.rows.map((row) => row.map(resultsCellType)),
+    ],
+    cols: model.cols,
+    autofilter: model.headers.length ? model.autofilter : null,
+  };
 }
 
-// Neutral model → SheetJS workbook. The main "Recommendations" sheet, then one
-// sheet per alternative strategy (extraSheets = [{ name, model }]).
-function buildResultsWorkbook(
-  model,
-  styled,
-  XLSX,
-  extraSheets,
-  mainName = "Recommendations",
-) {
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(
-    wb,
-    sheetFromResultsModel(model, styled, XLSX),
-    mainName,
-  );
-  (extraSheets || []).forEach(({ name, model: m }) => {
-    XLSX.utils.book_append_sheet(
-      wb,
-      sheetFromResultsModel(m, styled, XLSX),
-      name,
-    );
-  });
-  return wb;
+// The main sheet, then one sheet per entry of extraSheets = [{ name, model }].
+function buildResultsSheets(model, extraSheets, mainName = "Recommendations") {
+  return [
+    sheetFromResultsModel(mainName, model),
+    ...(extraSheets || []).map((s) => sheetFromResultsModel(s.name, s.model)),
+  ];
 }
 
 const SERVICE_SHEET_NAMES = {
@@ -196,55 +157,6 @@ function buildServiceSheets(results) {
     .map(({ name, rows }) => ({ name, model: buildResultsSheetModel(rows) }));
 }
 
-// Lazy engine load: styling fork first, plain community build as fallback.
-let _resultsXlsxPromise = null;
-function loadResultsXlsxScript(src) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = () => resolve(undefined);
-    s.onerror = () => {
-      s.remove();
-      reject(new Error("failed to load " + src));
-    };
-    document.head.appendChild(s);
-  });
-}
-function ensureResultsXlsx() {
-  if (_resultsXlsxPromise) return _resultsXlsxPromise;
-  // Reuse an already-loaded engine only if it can style (the fork sets
-  // style_version). If just the plain upload build is present we still load the
-  // fork, since the results export is meant to be styled.
-  if (window.XLSX && window.XLSX.style_version != null) {
-    window._xlsxWriter = window.XLSX;
-    _resultsXlsxPromise = Promise.resolve({ styled: true });
-    return _resultsXlsxPromise;
-  }
-  // Capture the engine this path loaded. The bare global is not stable: an
-  // .xlsx UPLOAD loads the full build (the only one safe to parse with — see
-  // ensureXlsxLoaded in ingest.js) and overwrites window.XLSX, which would
-  // silently strip the styling from a later export.
-  // "js/vendor/..." is relative to the PAGE (repo root), not to this
-  // module's own location — track wherever the calling page actually sits.
-  _resultsXlsxPromise = loadResultsXlsxScript("js/vendor/xlsx-js-style.min.js")
-    .then(() => {
-      window._xlsxWriter = window.XLSX;
-      return { styled: true };
-    })
-    .catch(() =>
-      loadResultsXlsxScript("js/vendor/xlsx.full.min.js").then(() => {
-        window._xlsxWriter = window.XLSX;
-        return { styled: false };
-      }),
-    )
-    .catch((err) => {
-      // Both engines failed — drop the cached rejection so a later click retries.
-      _resultsXlsxPromise = null;
-      throw err;
-    });
-  return _resultsXlsxPromise;
-}
-
 function downloadResultsXlsx() {
   if (
     typeof processedResults === "undefined" ||
@@ -263,10 +175,8 @@ function downloadResultsXlsx() {
     btn.disabled = true;
     btn.textContent = "⏳ Building…";
   }
-  ensureResultsXlsx()
-    .then((info) => {
-      const XLSXW = window._xlsxWriter || window.XLSX;
-      if (!XLSXW) throw new Error("spreadsheet engine unavailable");
+  Promise.resolve()
+    .then(() => {
       const ordered = resultsInPreviewOrder(processedResults);
       // The alternative picks are machine picks, so only sized rows are listed.
       const sized = ordered.filter((row) => !unsizedServiceReason(row));
@@ -278,15 +188,11 @@ function downloadResultsXlsx() {
       const extraSheets = [...others, ...strategySheets];
       const details = buildRunDetailsSheetModel(processedResults.runInfo);
       if (details) extraSheets.push({ name: "Run Details", model: details });
-      const wb = buildResultsWorkbook(
-        main.model,
-        !!info.styled,
-        XLSXW,
-        extraSheets,
-        main.name,
+      return downloadXlsx(
+        buildResultsSheets(main.model, extraSheets, main.name),
+        { header: XLSX_HEADER_STYLE },
+        exportFilename("instance_recommendations", "xlsx"),
       );
-      const fname = exportFilename("instance_recommendations", "xlsx");
-      XLSXW.writeFile(wb, fname);
     })
     .catch((e) => {
       console.error("Results Excel export failed:", e);

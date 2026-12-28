@@ -8,7 +8,7 @@
 // pass portfolio-test untouched.
 //
 // This suite closes that gap. It builds the workbook, serializes it to xlsx
-// bytes, and parses those bytes back with a FRESH read (XLSX.read). Every
+// bytes, and parses those bytes back with the upload parser (XLSX.read). Every
 // assertion below is against the recovered workbook, so it exercises the full
 // write→serialize→read contract the way a downstream reader (Excel) would. It is
 // the "structural compare" half of the golden expansion — xlsx bytes are not
@@ -37,6 +37,8 @@ function fakeEl(id) {
 }
 
 const sandbox = {
+  Blob,
+  TextEncoder,
   console: { log: () => {}, warn: () => {}, error: () => {} },
   setTimeout,
   clearTimeout,
@@ -71,8 +73,10 @@ const run = (expr) => vm.runInContext(expr, ctx);
 load("src/shared/storage-keys.js");
 load("src/core/engine/resource-type.js");
 load("src/shared/app-core.js");
+load("src/features/xlsx-writer.js");
 load("src/features/portfolio.js");
-load("js/vendor/xlsx-js-style.min.js");
+load("js/vendor/write-excel-file.min.js");
+load("js/vendor/xlsx.full.min.js");
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -175,125 +179,129 @@ const payload = {
 run(`__payload = ${JSON.stringify(payload)};`);
 run("__m = buildPortfolioModel(__payload);");
 
-// Build → serialize → read back. Every check below reads __rb (the reparsed
-// workbook), never __wb (the in-memory one the writer returned).
-run("__wb = writeWorkbook(buildPortfolioWorkbookModel(__m), true);");
-run('__bytes = XLSX.write(__wb, { type: "base64", bookType: "xlsx" });');
-run('__rb = XLSX.read(__bytes, { type: "base64" });');
+// Build → serialize → read back. Every check below reads __rb, the reparsed
+// workbook.
+async function structuralChecks() {
+  const blob = await run(
+    "buildXlsx(writeXlsxFile, buildPortfolioWorkbookModel(__m).sheets, PF_XLSX_STYLES).toBlob()",
+  );
+  sandbox.__bytes = Buffer.from(await blob.arrayBuffer()).toString("base64");
+  run('__rb = XLSX.read(__bytes, { type: "base64" });');
 
-console.log("[serialized bytes reparse]");
-check(
-  "the workbook serializes to a non-trivial xlsx payload",
-  run("__bytes.length") > 1000,
-);
-check(
-  "sheet names + order survive the round-trip",
-  run("__rb.SheetNames.join('|')") ===
-    "Portfolio Summary|Contents|Analytics|Billing|Unassigned|About",
-  run("__rb.SheetNames.join('|')"),
-);
+  console.log("[serialized bytes reparse]");
+  check(
+    "the workbook serializes to a non-trivial xlsx payload",
+    run("__bytes.length") > 1000,
+  );
+  check(
+    "sheet names + order survive the round-trip",
+    run("__rb.SheetNames.join('|')") ===
+      "Portfolio Summary|Contents|Analytics|Billing|Unassigned|About",
+    run("__rb.SheetNames.join('|')"),
+  );
 
-// Per-sheet skeleton: the used range, the merge count, and the autofilter ref.
-// These are the worksheet-level structures writeWorkbook wires onto each sheet
-// (!ref from the max row/col it walked, !merges, !autofilter) — none of which
-// the model-level test can see, because they are produced by the write step.
-console.log("[per-sheet skeleton (ref / merges / autofilter)]");
-const skeleton = run(
-  `JSON.stringify(__rb.SheetNames.map(function(n){var s=__rb.Sheets[n];return {name:n,ref:s['!ref'],merges:(s['!merges']||[]).length,af:(s['!autofilter']||{}).ref||null};}))`,
-);
-const expectedSkeleton = JSON.stringify([
-  { name: "Portfolio Summary", ref: "A1:M8", merges: 1, af: "A4:M7" },
-  { name: "Contents", ref: "A1:B8", merges: 0, af: null },
-  { name: "Analytics", ref: "A1:R18", merges: 1, af: "A17:R18" },
-  { name: "Billing", ref: "A1:R18", merges: 1, af: "A16:R18" },
-  { name: "Unassigned", ref: "A1:R17", merges: 1, af: "A16:R17" },
-  { name: "About", ref: "A1:B20", merges: 0, af: null },
-]);
-check(
-  "every sheet's used range, merge count and autofilter ref round-trip exactly",
-  skeleton === expectedSkeleton,
-  skeleton,
-);
+  // Per-sheet skeleton: the used range, the merge count, and the autofilter ref.
+  // These are the worksheet-level structures writeWorkbook wires onto each sheet
+  // (!ref from the max row/col it walked, !merges, !autofilter) — none of which
+  // the model-level test can see, because they are produced by the write step.
+  console.log("[per-sheet skeleton (ref / merges / autofilter)]");
+  const skeleton = run(
+    `JSON.stringify(__rb.SheetNames.map(function(n){var s=__rb.Sheets[n];return {name:n,ref:s['!ref'],merges:(s['!merges']||[]).length,af:(s['!autofilter']||{}).ref||null};}))`,
+  );
+  const expectedSkeleton = JSON.stringify([
+    { name: "Portfolio Summary", ref: "A1:M8", merges: 1, af: "A4:M7" },
+    { name: "Contents", ref: "A1:B8", merges: 0, af: null },
+    { name: "Analytics", ref: "A1:R18", merges: 1, af: "A17:R18" },
+    { name: "Billing", ref: "A1:R18", merges: 1, af: "A16:R18" },
+    { name: "Unassigned", ref: "A1:R17", merges: 1, af: "A16:R17" },
+    { name: "About", ref: "A1:B20", merges: 0, af: null },
+  ]);
+  check(
+    "every sheet's used range, merge count and autofilter ref round-trip exactly",
+    skeleton === expectedSkeleton,
+    skeleton,
+  );
 
-// The cell-value checks below are what actually catch an address-placement
-// regression: writeWorkbook derives !ref from the loop indices, not from the
-// addresses it writes to, so the skeleton ref above can still pass if rows and
-// columns are transposed — only reading specific addresses back reveals it.
-console.log("[summary sheet cells + types]");
-run("__sum = __rb.Sheets['Portfolio Summary'];");
-// Null-safe cell reader: a cell missing from its expected address (e.g. an
-// address regression in the writer) yields {} rather than throwing, so the
-// check reports a clean FAIL naming the address instead of crashing the run.
-run("__cell = function (sh, a) { return sh[a] || {}; };");
-run("__merge0 = (__sum['!merges'] || [])[0] || { s: {}, e: {} };");
-check(
-  "the summary title merge spans all 13 columns (end col 12)",
-  run("__merge0.e.c") === 12 && run("__merge0.s.c") === 0,
-);
-check(
-  "the summary header row (A4:M4) survives as text",
-  run(
-    `["A4","B4","C4","D4","E4","F4","G4"].map(function(k){return __cell(__sum,k).v;}).join("|")`,
-  ) === "Application|VMs|vCPUs|Memory (GB)|Matched|No-Match|Match %",
-  run(
-    `["A4","B4","C4","D4","E4","F4","G4"].map(function(k){return __cell(__sum,k).v;}).join("|")`,
-  ),
-);
-// The estate TOTAL row is the reconciliation line — its numbers must not only
-// survive but survive AS NUMBERS (t:"n"), because a KPI written as text is a
-// silent corruption a reader would sum wrong.
-check(
-  "the TOTAL (estate) row round-trips with numeric type: 4 VMs / 30 vCPUs / 120 GB",
-  run("__cell(__sum,'A8').v") === "TOTAL (estate)" &&
-    run("__cell(__sum,'B8').v") === 4 &&
-    run("__cell(__sum,'B8').t") === "n" &&
-    run("__cell(__sum,'C8').v") === 30 &&
-    run("__cell(__sum,'C8').t") === "n" &&
-    run("__cell(__sum,'D8').v") === 120 &&
-    run("__cell(__sum,'D8').t") === "n",
-  run(
-    `JSON.stringify(["A8","B8","C8","D8"].map(function(k){return __sum[k];}))`,
-  ),
-);
-check(
-  "a per-app numeric KPI is a number and a label is a string (types are not flattened to text)",
-  run("__cell(__sum,'C6').v") === 12 &&
-    run("__cell(__sum,'C6').t") === "n" &&
-    run("__cell(__sum,'A6').v") === "Billing" &&
-    run("__cell(__sum,'A6').t") === "s",
-);
+  // The cell-value checks below are what actually catch an address-placement
+  // regression: writeWorkbook derives !ref from the loop indices, not from the
+  // addresses it writes to, so the skeleton ref above can still pass if rows and
+  // columns are transposed — only reading specific addresses back reveals it.
+  console.log("[summary sheet cells + types]");
+  run("__sum = __rb.Sheets['Portfolio Summary'];");
+  // Null-safe cell reader: a cell missing from its expected address (e.g. an
+  // address regression in the writer) yields {} rather than throwing, so the
+  // check reports a clean FAIL naming the address instead of crashing the run.
+  run("__cell = function (sh, a) { return sh[a] || {}; };");
+  run("__merge0 = (__sum['!merges'] || [])[0] || { s: {}, e: {} };");
+  check(
+    "the summary title merge spans all 13 columns (end col 12)",
+    run("__merge0.e.c") === 12 && run("__merge0.s.c") === 0,
+  );
+  check(
+    "the summary header row (A4:M4) survives as text",
+    run(
+      `["A4","B4","C4","D4","E4","F4","G4"].map(function(k){return __cell(__sum,k).v;}).join("|")`,
+    ) === "Application|VMs|vCPUs|Memory (GB)|Matched|No-Match|Match %",
+    run(
+      `["A4","B4","C4","D4","E4","F4","G4"].map(function(k){return __cell(__sum,k).v;}).join("|")`,
+    ),
+  );
+  // The estate TOTAL row is the reconciliation line — its numbers must not only
+  // survive but survive AS NUMBERS (t:"n"), because a KPI written as text is a
+  // silent corruption a reader would sum wrong.
+  check(
+    "the TOTAL (estate) row round-trips with numeric type: 4 VMs / 30 vCPUs / 120 GB",
+    run("__cell(__sum,'A8').v") === "TOTAL (estate)" &&
+      run("__cell(__sum,'B8').v") === 4 &&
+      run("__cell(__sum,'B8').t") === "n" &&
+      run("__cell(__sum,'C8').v") === 30 &&
+      run("__cell(__sum,'C8').t") === "n" &&
+      run("__cell(__sum,'D8').v") === 120 &&
+      run("__cell(__sum,'D8').t") === "n",
+    run(
+      `JSON.stringify(["A8","B8","C8","D8"].map(function(k){return __sum[k];}))`,
+    ),
+  );
+  check(
+    "a per-app numeric KPI is a number and a label is a string (types are not flattened to text)",
+    run("__cell(__sum,'C6').v") === 12 &&
+      run("__cell(__sum,'C6').t") === "n" &&
+      run("__cell(__sum,'A6').v") === "Billing" &&
+      run("__cell(__sum,'A6').t") === "s",
+  );
 
-console.log("[app sheet + internal hyperlinks]");
-run("__bil = __rb.Sheets['Billing'];");
-check(
-  "the Billing app sheet keeps its title and back-to-Contents hyperlink target",
-  run("__cell(__bil,'A1').v") === "Billing" &&
-    run("(__cell(__bil,'A2').l || {}).Target") === "#'Contents'!A1",
-  run(
-    "JSON.stringify({title:__cell(__bil,'A1').v, link:(__cell(__bil,'A2').l||{}).Target})",
-  ),
-);
-const contentsLinks = run(
-  `JSON.stringify((function(){var s=__rb.Sheets["Contents"];return Object.keys(s).filter(function(k){return k[0]!=="!"&&s[k].l;}).map(function(k){return s[k].l.Target;});})())`,
-);
-check(
-  "the Contents sheet links to every other sheet by internal target",
-  contentsLinks ===
-    JSON.stringify([
-      "#'Portfolio Summary'!A1",
-      "#'Analytics'!A1",
-      "#'Billing'!A1",
-      "#'Unassigned'!A1",
-      "#'About'!A1",
-    ]),
-  contentsLinks,
-);
-check(
-  "the About sheet still records that pricing is intentionally excluded",
-  run(
-    `(function(){var s=__rb.Sheets["About"];return Object.keys(s).some(function(k){return k[0]!=="!"&&/Intentionally excluded/.test(String(s[k].v||""));});})()`,
-  ),
-);
+  console.log("[app sheet + internal hyperlinks]");
+  run("__bil = __rb.Sheets['Billing'];");
+  check(
+    "the Billing app sheet keeps its title and back-to-Contents hyperlink target",
+    run("__cell(__bil,'A1').v") === "Billing" &&
+      run("(__cell(__bil,'A2').l || {}).Target") === "#'Contents'!A1",
+    run(
+      "JSON.stringify({title:__cell(__bil,'A1').v, link:(__cell(__bil,'A2').l||{}).Target})",
+    ),
+  );
+  const contentsLinks = run(
+    `JSON.stringify((function(){var s=__rb.Sheets["Contents"];return Object.keys(s).filter(function(k){return k[0]!=="!"&&s[k].l;}).map(function(k){return s[k].l.Target;});})())`,
+  );
+  check(
+    "the Contents sheet links to every other sheet by internal target",
+    contentsLinks ===
+      JSON.stringify([
+        "#'Portfolio Summary'!A1",
+        "#'Analytics'!A1",
+        "#'Billing'!A1",
+        "#'Unassigned'!A1",
+        "#'About'!A1",
+      ]),
+    contentsLinks,
+  );
+  check(
+    "the About sheet still records that pricing is intentionally excluded",
+    run(
+      `(function(){var s=__rb.Sheets["About"];return Object.keys(s).some(function(k){return k[0]!=="!"&&/Intentionally excluded/.test(String(s[k].v||""));});})()`,
+    ),
+  );
+}
 
 // A price date is its own row only where it differs from the data date.
 check(
@@ -334,4 +342,10 @@ check(
   );
 }
 
-process.exitCode = failures ? 1 : 0;
+// A build that never settles must not pass by letting the process drain.
+process.exitCode = 1;
+structuralChecks()
+  .catch((e) => check("the structural checks ran", false, String(e && e.stack)))
+  .then(() => {
+    process.exitCode = failures ? 1 : 0;
+  });

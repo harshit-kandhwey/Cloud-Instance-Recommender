@@ -30,7 +30,7 @@ src/
   providers/   aws/ azure/ gcp/   data files and provider-specific selectors
   features/    expected-use.js, ingest.js, manual-entry.js, presets.js, portfolio.js, downloads.js,
                preview.js, scenario-compare.js, simulation.js, fleet-snapshots.js, snapshot-db.js,
-               xlsx-export.js
+               xlsx-export.js, xlsx-writer.js
   ui/          ui-shell.js, form-controls.js, charts.js, user-rules-ui.js,
                sizing-policy-ui.js (the Sizing Policy editor),
                sizing-policy-packs.js (its bundled packs and advanced-controls registry),

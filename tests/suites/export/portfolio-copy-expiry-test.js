@@ -47,6 +47,7 @@ for (const rel of [
   "src/shared/storage-keys.js",
   "src/core/engine/resource-type.js",
   "src/shared/app-core.js",
+  "src/features/xlsx-writer.js",
   "src/features/portfolio.js",
 ]) {
   vm.runInContext(fs.readFileSync(path.join(REPO, rel), "utf8"), ctx, {

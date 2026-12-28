@@ -174,7 +174,7 @@ function setupFileDragAndDrop(fileInput) {
 const XLSX_MIN_VERSION = [0, 20, 2];
 
 // What window.XLSX must be before an untrusted file is read through it: a parser
-// that is not the styling fork (it alone defines style_version) and is at least the
+// that is not a styling fork (those define style_version) and is at least the
 // fixed release. A version that cannot be read fails closed.
 function xlsxParserIsSafe(lib) {
   if (!lib || typeof lib.read !== "function") return false;
@@ -195,13 +195,10 @@ function xlsxParserIsSafe(lib) {
 // against the document, so this literal must track wherever the calling
 // page actually sits, not where ingest.js is.
 //
-// SECURITY — must be the FULL build, never the styling fork. Both vendored
-// bundles define window.XLSX with read(), but xlsx-js-style forks SheetJS
-// 0.18.x and predates the read-path fixes for CVE-2023-30533 (prototype
-// pollution) and CVE-2024-22363 (ReDoS). A prior Excel export can leave that
-// fork in window.XLSX, so an `if (window.XLSX)` guard would parse a later
-// untrusted upload with the unpatched engine. Capture the full build's own
-// reference and read through THAT, never the bare global.
+// SECURITY — only the pinned full build parses: older SheetJS lines and their
+// forks lack the read-path fixes for CVE-2023-30533 (prototype pollution) and
+// CVE-2024-22363 (ReDoS). An `if (window.XLSX)` guard would trust whatever set
+// the global, so capture this build's own reference and read through THAT.
 function ensureXlsxLoaded() {
   if (window._xlsxParser) return Promise.resolve();
   if (!window._xlsxLoadPromise) {
@@ -210,7 +207,7 @@ function ensureXlsxLoaded() {
       script.src = "js/vendor/xlsx.full.min.js";
       script.onload = () => {
         // Whatever the global held before, the parser is this build, and it is
-        // checked to be: the styling fork also defines read() and predates the fixes.
+        // checked to be.
         if (!xlsxParserIsSafe(window.XLSX)) {
           window._xlsxLoadPromise = null;
           reject(

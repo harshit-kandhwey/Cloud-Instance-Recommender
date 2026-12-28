@@ -230,6 +230,7 @@ const APP_SCRIPTS_FOR = (ctx) => (rel) =>
     const { run: page, ctx: app, toasts, downloads } = buildContext();
     const load = APP_SCRIPTS_FOR(app);
     app.addEventListener = () => {};
+    load("src/features/xlsx-writer.js");
     load("src/features/portfolio.js");
     load("src/features/xlsx-export.js");
     load("src/features/scenario-compare.js");

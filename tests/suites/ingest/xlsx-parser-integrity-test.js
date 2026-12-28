@@ -1,8 +1,7 @@
 // xlsx-parser-integrity suite: ensureXlsxLoaded must ask what window.XLSX is before
 // capturing it as the parser, not take whatever it held when the full build's script
-// finished loading. Two vendored bundles define window.XLSX; the styling fork (0.18.5) predates the
-// read-path fixes. The isolation suite pins the capture by reading source text; this
-// one pins the behaviour: a parser that is the fork, or older than the fixed release,
+// finished loading. The isolation suite pins the capture by reading source text; this
+// one pins the behaviour: a parser that is a styling fork, or older than the fixed release,
 // or has no readable version, is refused and never becomes the parser.
 const fs = require("fs");
 const path = require("path");
@@ -12,7 +11,8 @@ const { REPO, buildContext, makeChecker } = require("../harness");
 const { check, state } = makeChecker();
 
 const FULL = "js/vendor/xlsx.full.min.js";
-const FORK = "js/vendor/xlsx-js-style.min.js";
+// The shape of a 0.18.x styling fork left in the global.
+const FORK = `var XLSX = { read() {}, version: "0.18.5", style_version: "1.2.0" };`;
 const bundle = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
 
 (async () => {
@@ -25,9 +25,9 @@ const bundle = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
       run("xlsxParserIsSafe(XLSX)") === true,
       run("String(XLSX.version)"),
     );
-    vm.runInContext(bundle(FORK), ctx, { filename: FORK });
+    vm.runInContext(FORK, ctx);
     check(
-      "the vendored styling fork is refused",
+      "a styling fork is refused",
       run("xlsxParserIsSafe(XLSX)") === false,
       run("String(XLSX.version)"),
     );
@@ -66,13 +66,13 @@ const bundle = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
   }
 
   // ── the loader, with the script load stubbed ────────────────────────────────────
-  async function load(withBundle) {
+  async function load(source) {
     const { ctx, run } = buildContext();
     vm.runInContext(
       `window._xlsxParser = undefined; window._xlsxLoadPromise = null;`,
       ctx,
     );
-    vm.runInContext(bundle(withBundle), ctx, { filename: withBundle });
+    vm.runInContext(source, ctx);
     // The "script" finishes loading on the next microtask, as a real load is never
     // synchronous: the loader assigns its promise after the executor returns.
     run(`document.head.appendChild = function (script) {
@@ -94,7 +94,7 @@ const bundle = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
     };
   }
   {
-    const r = await load(FULL);
+    const r = await load(bundle(FULL));
     check(
       "the full build resolves and is captured as the parser",
       r.ok && r.captured === true,

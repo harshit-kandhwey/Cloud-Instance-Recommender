@@ -1341,14 +1341,11 @@ function downloadAppCsv(idx) {
 }
 
 // ─── Executive Excel export ───────────────────────────────────────────────────
-// A neutral sheet-data model (buildPortfolioWorkbookModel) is turned into an
-// .xlsx by a thin writer (writeWorkbook). Styling is applied only when the
-// xlsx-js-style fork is the active library; the plain SheetJS community build
-// still produces a well-structured (unstyled) workbook. The model builder and
-// the sheet-name sanitizer are pure and unit-tested; the write step is a thin
-// adapter over the vendored library.
+// A neutral sheet-data model (buildPortfolioWorkbookModel) is written to .xlsx by
+// xlsx-writer.js. The model builder and the sheet-name sanitizer are pure and
+// unit-tested.
 
-// A1 helpers (pure — the writer uses XLSX.utils, these keep the model library-free).
+// A1 helpers for the model's autofilter ranges.
 function a1col(c) {
   let s = "";
   c += 1;
@@ -1382,10 +1379,11 @@ function styleRow(cells, styleKey) {
 // Excel sheet-name rules: ≤31 chars, none of : \ / ? * [ ], no leading/trailing
 // apostrophe. We also drop interior apostrophes so quoted HYPERLINK targets are safe.
 function sanitizeSheetName(name) {
-  let s = String(name == null ? "" : name)
+  let s = xlsxSafeText(name == null ? "" : name)
     .replace(/[:\\/?*\[\]']/g, "_")
     .trim();
-  if (s.length > 31) s = s.slice(0, 31);
+  // Cleaned again: the cut can split a surrogate pair.
+  if (s.length > 31) s = xlsxSafeText(s.slice(0, 31));
   s = s.replace(/^_+|_+$/g, "").trim();
   return s || "Sheet";
 }
@@ -1396,7 +1394,7 @@ function uniqueSheetName(base, used) {
   let n = 2;
   while (used.has(name.toLowerCase())) {
     const suffix = ` (${n})`;
-    name = base.slice(0, 31 - suffix.length) + suffix;
+    name = xlsxSafeText(base.slice(0, 31 - suffix.length)) + suffix;
     n++;
   }
   used.add(name.toLowerCase());
@@ -1670,112 +1668,17 @@ function buildPortfolioWorkbookModel(model) {
   return { sheets };
 }
 
-// Concrete cell styles — applied only when the styling fork is active.
+// Cell styles by the model's style keys.
 const PF_XLSX_STYLES = {
-  title: { font: { bold: true, sz: 16, color: { rgb: "1F2A5A" } } },
-  subtitle: { font: { sz: 10, italic: true, color: { rgb: "5B6B8C" } } },
-  header: {
-    font: { bold: true, color: { rgb: "FFFFFF" } },
-    fill: { fgColor: { rgb: "4C63D2" } },
-    alignment: { horizontal: "left", vertical: "center" },
-  },
-  total: { font: { bold: true }, fill: { fgColor: { rgb: "E8EBFF" } } },
-  band: { fill: { fgColor: { rgb: "F4F6FF" } } },
-  kpiKey: { font: { bold: true, color: { rgb: "5B2D8C" } } },
-  sectionHead: { font: { bold: true, sz: 12, color: { rgb: "2C3E8C" } } },
-  link: { font: { color: { rgb: "1A56DB" }, underline: true } },
+  title: { fontWeight: "bold", fontSize: 16, textColor: "#1F2A5A" },
+  subtitle: { fontSize: 10, fontStyle: "italic", textColor: "#5B6B8C" },
+  header: XLSX_HEADER_STYLE,
+  total: { fontWeight: "bold", backgroundColor: "#E8EBFF" },
+  band: { backgroundColor: "#F4F6FF" },
+  kpiKey: { fontWeight: "bold", textColor: "#5B2D8C" },
+  sectionHead: { fontWeight: "bold", fontSize: 12, textColor: "#2C3E8C" },
+  link: { textColor: "#1A56DB", textDecoration: { underline: true } },
 };
-
-function toWsCell(cell, styled) {
-  if (cell === null || cell === undefined) return { t: "s", v: "" };
-  if (typeof cell !== "object") {
-    return { t: typeof cell === "number" ? "n" : "s", v: cell };
-  }
-  const ws = { v: cell.v == null ? "" : cell.v };
-  ws.t = cell.t || (typeof cell.v === "number" ? "n" : "s");
-  if (cell.z) ws.z = cell.z;
-  if (cell.l) ws.l = cell.l;
-  if (styled && cell.s && PF_XLSX_STYLES[cell.s]) ws.s = PF_XLSX_STYLES[cell.s];
-  return ws;
-}
-
-// Thin adapter: neutral model → SheetJS workbook. Sheet names are already
-// final/unique from the builder, so they're used verbatim.
-function writeWorkbook(wbModel, styled) {
-  const XLSX = window._xlsxWriter || window.XLSX;
-  const wb = XLSX.utils.book_new();
-  wbModel.sheets.forEach((sheet) => {
-    const ws = {};
-    let maxR = 0;
-    let maxC = 0;
-    (sheet.rows || []).forEach((row, r) => {
-      (row || []).forEach((c, ci) => {
-        ws[XLSX.utils.encode_cell({ r, c: ci })] = toWsCell(c, styled);
-        if (ci > maxC) maxC = ci;
-      });
-      if (r > maxR) maxR = r;
-    });
-    ws["!ref"] = XLSX.utils.encode_range({
-      s: { r: 0, c: 0 },
-      e: { r: maxR, c: maxC },
-    });
-    if (sheet.cols) ws["!cols"] = sheet.cols;
-    if (sheet.merges) ws["!merges"] = sheet.merges;
-    if (sheet.autofilter) ws["!autofilter"] = { ref: sheet.autofilter };
-    XLSX.utils.book_append_sheet(wb, ws, sheet.name);
-  });
-  return wb;
-}
-
-// Lazy-loads the spreadsheet engine on first export: the styling fork if it's
-// vendored, else the plain community build already used for uploads.
-// "js/vendor/..." is relative to the PAGE (app-portfolio.html, repo root),
-// not to this module's own location — track wherever the page actually sits.
-let _pfXlsxPromise = null;
-function loadScriptOnce(src) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = () => resolve(undefined);
-    s.onerror = () => {
-      s.remove();
-      reject(new Error("failed to load " + src));
-    };
-    document.head.appendChild(s);
-  });
-}
-function ensurePortfolioXlsx() {
-  if (_pfXlsxPromise) return _pfXlsxPromise;
-  // Reuse an engine that can already style (the fork sets style_version) — e.g.
-  // the results export loaded it earlier. Mirrors ensureResultsXlsx in
-  // xlsx-export.js; both loaders collapse into one when the fork is dropped
-  // (see ROADMAP § 3.10).
-  if (window.XLSX && window.XLSX.style_version != null) {
-    window._xlsxWriter = window.XLSX;
-    _pfXlsxPromise = Promise.resolve({ styled: true });
-    return _pfXlsxPromise;
-  }
-  // Capture the engine this path loaded — see the note in xlsx-export.js: an
-  // .xlsx upload replaces window.XLSX with the full build, which cannot style.
-  _pfXlsxPromise = loadScriptOnce("js/vendor/xlsx-js-style.min.js")
-    .then(() => {
-      window._xlsxWriter = window.XLSX;
-      return { styled: true };
-    })
-    .catch(() =>
-      loadScriptOnce("js/vendor/xlsx.full.min.js").then(() => {
-        window._xlsxWriter = window.XLSX;
-        return { styled: false };
-      }),
-    )
-    .catch((err) => {
-      // Both engines failed to load — clear the cached rejection so a later
-      // export attempt retries instead of failing instantly forever.
-      _pfXlsxPromise = null;
-      throw err;
-    });
-  return _pfXlsxPromise;
-}
 
 function exportPortfolioWorkbook() {
   if (!portfolioModel) return;
@@ -1785,17 +1688,14 @@ function exportPortfolioWorkbook() {
     btn.disabled = true;
     btn.textContent = "⏳ Building…";
   }
-  ensurePortfolioXlsx()
-    .then((info) => {
-      const XLSXW = window._xlsxWriter || window.XLSX;
-      if (!XLSXW) throw new Error("spreadsheet engine unavailable");
-      const wb = writeWorkbook(
-        buildPortfolioWorkbookModel(portfolioModel),
-        !!info.styled,
-      );
-      const fname = exportFilename("app_portfolio", "xlsx");
-      XLSXW.writeFile(wb, fname);
-    })
+  Promise.resolve()
+    .then(() =>
+      downloadXlsx(
+        buildPortfolioWorkbookModel(portfolioModel).sheets,
+        PF_XLSX_STYLES,
+        exportFilename("app_portfolio", "xlsx"),
+      ),
+    )
     .catch((e) => {
       console.error("Portfolio Excel export failed:", e);
       showToast(

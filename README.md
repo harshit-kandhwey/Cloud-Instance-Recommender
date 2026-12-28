@@ -127,7 +127,7 @@ Add an optional **`App Name`** column and the tool groups your estate by applica
 - **App → Workload mapping** — when a file has `App Name` but no `Workload` column, a panel lets you assign a workload per application; every VM in that app inherits it at generation (a row's own `Workload` cell still takes precedence).
 - **App Summary CSV** — a per-application rollup (VM count, total vCPUs/memory, matched vs no-match, and a **Scale-Out Candidates** count that is blank rather than 0 when no VM in the app carried both a median and a peak) exported alongside the results.
 - **📊 App Portfolio page** — after generating, **Open App Portfolio** hands the results to a dedicated `app-portfolio.html` (entirely in-browser — nothing is uploaded) with an **Overview** tab (sortable app table with a name search plus **No-match only** and **Compliance only** filters, rankings, and data-hygiene callouts) and **one tab per app** (KPIs, ENV/OS/workload mini-bars, compliance and region chips, recommended-family distribution, match health with top no-match reasons, right-sizing counts on Optimized runs, and a **scale-out advisory** for VMs with a low median and a high peak, shown as guidance with its reasoning and only for VMs carrying both readings). Each app tab has an **⬇️ App CSV** button that exports just that application's VM rows, and the whole portfolio downloads as an executive Excel workbook.
-- **Executive Excel** — a styled `.xlsx` download: a **Portfolio Summary** (one row per app + an estate TOTALS row), a **Contents** sheet with links, one **sheet per app** (plus **Unassigned**), and an **About** sheet. Styling comes from the vendored `xlsx-js-style` fork, falling back to the plain SheetJS build if it can't load — same workbook, unstyled.
+- **Executive Excel** — a styled `.xlsx` download: a **Portfolio Summary** (one row per app + an estate TOTALS row), a **Contents** sheet with links, one **sheet per app** (plus **Unassigned**), and an **About** sheet. Both Excel downloads are written by the vendored `write-excel-file`, loaded on first use.
 
 Everything runs client-side. The Overview tab's KPI row includes a relative-only "Optimized ranks ~X% lower than Like-to-Like" figure per provider when both were generated — no absolute dollar amount, and the exported Executive Excel workbook carries none either.
 
@@ -271,8 +271,9 @@ Cloud-Instance-Recommender/
 │   └── vendor/
 │       ├── xlsx.full.min.js                # SheetJS (Excel parsing/upload, lazy-loaded)
 │       ├── XLSX-LICENSE.txt                # Apache-2.0 license for SheetJS
-│       ├── xlsx-js-style.min.js            # SheetJS styling fork (portfolio Excel export)
-│       └── XLSX-JS-STYLE-LICENSE.txt       # Apache-2.0 license for xlsx-js-style
+│       ├── write-excel-file.min.js         # Styled Excel writer (both exports, lazy-loaded)
+│       ├── WRITE-EXCEL-FILE-LICENSE.txt    # MIT license for write-excel-file
+│       └── FFLATE-LICENSE.txt              # MIT license for fflate, bundled in the writer
 │
 └── src/                                     # Modules load in the order listed in
                                               #   the HTML pages; they share one
@@ -313,6 +314,7 @@ Cloud-Instance-Recommender/
     │   ├── preview.js                      # Stats bar + results preview table
     │   ├── portfolio.js                    # App Portfolio: analytics, dashboard, executive Excel
     │   ├── xlsx-export.js                  # Styled results .xlsx export
+    │   ├── xlsx-writer.js                  # The .xlsx writer both exports share
     │   ├── downloads.js                    # CSV exports, bulk template, portfolio handoff
     │   ├── fleet-snapshots.js              # Named, versioned snapshots of a run's per-VM results; export/import as a file
     │   ├── snapshot-db.js                  # Where snapshots are kept: the browser's IndexedDB database
