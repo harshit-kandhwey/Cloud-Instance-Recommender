@@ -33,6 +33,18 @@ function xlsxXmlAttr(value) {
     .replace(/"/g, "&quot;");
 }
 
+// Excel does not accept a longer cell; the cut is stated in the cell itself.
+const XLSX_CELL_LIMIT = 32767;
+const XLSX_CUT_NOTE = " [cut at Excel's 32,767-character limit]";
+function xlsxFitCell(text) {
+  if (text.length <= XLSX_CELL_LIMIT) return text;
+  // Cleaned again: the cut can split a surrogate pair.
+  return (
+    xlsxSafeText(text.slice(0, XLSX_CELL_LIMIT - XLSX_CUT_NOTE.length)) +
+    XLSX_CUT_NOTE
+  );
+}
+
 // A neutral cell (primitive, or { v, s, z }) as a writer cell. The type is always
 // stated and no formula is ever passed on, so text opening "=", "+", "-" or "@"
 // stays text.
@@ -44,7 +56,7 @@ function xlsxCell(cell, styles) {
   const out = {
     ...((obj.s && styles[obj.s]) || {}),
     type: numeric ? Number : String,
-    value: numeric ? value : String(value),
+    value: numeric ? value : xlsxFitCell(String(value)),
   };
   if (obj.z && numeric) out.format = obj.z;
   return out;

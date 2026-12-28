@@ -129,6 +129,38 @@ process.exitCode = 1;
     }
   }
 
+  console.log("[over-long cells]");
+  {
+    const atLimit = "a".repeat(32767);
+    await build([
+      {
+        name: "S",
+        rows: [
+          [
+            atLimit,
+            "b".repeat(40000),
+            "c".repeat(32700) + "\u{1F600}".repeat(99),
+          ],
+        ],
+      },
+    ]);
+    const [same, cut, pairs] = read(
+      "XLSX.utils.sheet_to_json(wb.Sheets.S, { header: 1 })[0]",
+    );
+    check("text at Excel's limit is untouched", same === atLimit);
+    check(
+      "longer text is cut to the limit and says so",
+      cut.length === 32767 && /^b+ \[cut at .*\]$/.test(cut),
+      `${cut.length} ${cut.slice(-60)}`,
+    );
+    check(
+      "a cut does not split a surrogate pair",
+      pairs.length <= 32767 &&
+        !/[\uD800-\uDFFF]/.test(pairs.replace(/\u{1F600}/gu, "")),
+      String(pairs.length),
+    );
+  }
+
   console.log("[cell types]");
   {
     const { parts } = await build([
