@@ -100,7 +100,7 @@ After the data loads, rows that will not size sensibly are named with the row nu
 
 ### ⌨️ Four ways to get data in
 
-Upload a file, **paste rows straight from a spreadsheet**, **enter VMs by hand** (with a copies count for a row of near-identical machines, in-place editing, and Resource Type, Node Count and Cluster Name for a Kubernetes node pool), or **load one of three sample datasets** — small, 500-VM, or deliberately messy. All four go through the same pipeline, so the mapping, the unit handling and the input check apply identically to each.
+Upload a file, **paste rows straight from a spreadsheet**, **enter VMs by hand** (with a copies count for a row of near-identical machines, in-place editing, and Resource Type, Node Count and Cluster Name for a Kubernetes node pool, and DB Engine, DB Edition and High Availability for a database), or **load one of three sample datasets** — small, 500-VM, or deliberately messy. All four go through the same pipeline, so the mapping, the unit handling and the input check apply identically to each.
 
 ### 📗 Excel Upload
 
@@ -114,7 +114,7 @@ For small inventories, skip the file entirely: "Or enter VMs manually" opens a f
 
 ### 🧱 Resource Type
 
-An optional **`Resource Type`** column (`compute`/`vm`, `database`, `kubernetes`, `storage`, `serverless`; blank means compute) says what each row is. `database`, `storage` and `serverless` rows are listed as `Not sized` with the reason. A `kubernetes` row is a node pool: CPU Count and Memory (GB) are per node, it is sized per node, and `Node Count` (a whole number, required) is carried into pool totals and CPU and memory totals; without one the pool is `Not sized`. None of these count towards the savings percentage, the calculator bulk template or snapshot drift, and each type gets its own sheet in the Excel download. An unrecognised value is asked about in the input check.
+An optional **`Resource Type`** column (`compute`/`vm`, `database`, `kubernetes`, `storage`, `serverless`; blank means compute) says what each row is. `storage` and `serverless` rows are listed as `Not sized` with the reason. A `database` row is a managed relational server: it needs `DB Engine` (PostgreSQL, MySQL or SQL Server), `DB Edition` for SQL Server (Express, Web, Standard or Enterprise) and `High Availability` (Yes or No; a blank is asked about once per file, never assumed). CPU Count and Memory (GB) are the server's, and an optional `Storage (GB)` is checked against the class maximum. It gets the cheapest class holding that size: Amazon RDS, Azure SQL Database (General Purpose for Standard, Business Critical for Enterprise) or Azure Database for PostgreSQL / MySQL Flexible Server, or a Cloud SQL Enterprise custom size. Optimized resizes CPU only. Not sized, with the reason: any other engine, SQL Server on Google Cloud, SQL Server Express and Web on Azure, and Express on AWS. Burstable classes, AWS classes whose SQL Server licence is billed separately, IOPS, connection limits and engine versions are not considered, and family filters and rules do not apply. A `kubernetes` row is a node pool: CPU Count and Memory (GB) are per node, it is sized per node, and `Node Count` (a whole number, required) is carried into pool totals and CPU and memory totals; without one the pool is `Not sized`. None of these count towards the savings percentage, the calculator bulk template or snapshot drift, and each type gets its own sheet in the Excel download. An unrecognised value is asked about in the input check.
 
 ### 🧾 No-Match Remediation Export
 
@@ -245,6 +245,10 @@ Cloud-Instance-Recommender/
 │   ├── data/
 │   │   ├── refresh-local.js                   # npm run refresh: the whole pipeline, in order
 │   │   ├── fetch-official-{aws,azure,gcp}.js  # Official provider pricing APIs
+│   │   ├── fetch-database-aws.js                   # Managed database classes (RDS price list)
+│   │   ├── fetch-database-azure.js                 # Azure SQL, PostgreSQL and MySQL (Retail Prices API)
+│   │   ├── fetch-database-gcp.js                   # Where Cloud SQL custom sizes are sold
+│   │   ├── azure-database-specs.js                 # Hand-kept Azure database sizes, cited
 │   │   ├── fetch-vantage.js                   # Specs + families (Vantage API)
 │   │   ├── reconcile-data.js                  # Merge; official API wins, rest flagged UNVERIFIED
 │   │   ├── data-diff.js                       # Old vs new data, as a refresh-PR report
@@ -258,6 +262,7 @@ Cloud-Instance-Recommender/
 │   │   ├── make-template.js                   # Builds the validated Excel template (dropdowns); zero-dep
 │   │   └── static-server.js                   # Zero-dep static server for the Playwright rig
 │   └── lib/
+│       ├── database-data.js                   # Shipped managed-database data shape
 │       ├── build-env.js                       # Generic Node/CI primitives (argv, atomic write, sandboxed loaders)
 │       └── record-schema.js                   # Shipped record shape (FIELD_ORDER, round8, region loaders)
 │
@@ -285,6 +290,7 @@ Cloud-Instance-Recommender/
     │   │   ├── instance-selector-factory.js # Provider factory + recommendation orchestration
     │   │   ├── generate.js                 # Option gathering + worker batch runner
     │   │   ├── resource-type.js            # What kind of resource a row is (Resource Type)
+    │   │   ├── database-selector.js       # Sizes a managed database row
     │   │   └── recommendation-worker.js    # Web Worker running batches off the main thread
     │   └── rules/
     │       ├── rule-engine.js              # ENV/OS/Workload/Compliance/MinGen rule logic

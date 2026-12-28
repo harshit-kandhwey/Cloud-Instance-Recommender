@@ -54,6 +54,18 @@ class Recommendation {
   }
 }
 
+// The N/2, N, N+1 rule for vCPUs, shared with database sizing.
+function targetCpuFor(currentCpu, cpuUtil, options) {
+  if (!options.cpuBased || !(cpuUtil > 0)) return currentCpu;
+  if (cpuUtil <= options.cpuDownsizeMax) {
+    // A held downsize (the safety veto) keeps the current size.
+    return options.holdCpuDownsize
+      ? currentCpu
+      : Math.max(1, Math.ceil(currentCpu / 2));
+  }
+  return cpuUtil > options.cpuUpsizeMin ? currentCpu + 1 : currentCpu;
+}
+
 class BaseInstanceSelector {
   constructor() {
     this.instanceData = {};
@@ -1262,16 +1274,7 @@ class BaseInstanceSelector {
     let targetMemory = currentMemory;
 
     // Apply N/2, N, N+1 strategy
-    if (options.cpuBased && cpuUtil > 0) {
-      if (cpuUtil <= options.cpuDownsizeMax) {
-        // A held downsize (the safety veto) keeps the current size.
-        if (!options.holdCpuDownsize) {
-          targetCpu = Math.max(1, Math.ceil(currentCpu / 2));
-        }
-      } else if (cpuUtil > options.cpuUpsizeMin) {
-        targetCpu = currentCpu + 1;
-      }
-    }
+    targetCpu = targetCpuFor(currentCpu, cpuUtil, options);
 
     if (options.memoryBased && memoryUtil > 0) {
       if (memoryUtil <= options.memoryDownsizeMax) {

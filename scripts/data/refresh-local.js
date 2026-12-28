@@ -15,10 +15,13 @@
  *   official fetch (aws,azure,gcp) -> fetch-vantage -> reconcile-data -> data-diff
  *     -> recommendation-diff -> split-data -> golden-run
  *
+ * The managed-database files are separate data: fetch-database-* writes them straight into
+ * src/providers/{p}/database/ on a pricing run.
+ *
  * A specs-only run has no official fetch, and reconcile-data keeps the shipped prices.
  *
  * Each step consumes what the one before it produced. Only split-data writes into the
- * shipped src/providers/ tree; everything upstream reads it and writes to .refresh-cache/. That
+ * shipped compute data; everything upstream reads it and writes to .refresh-cache/. That
  * is what lets both diffs read the OLD data — including the specs, which live in the
  * shipped manifest — while the NEW data sits in the scratch monolith beside it.
  *
@@ -55,6 +58,14 @@ function planSteps({ pricing, date }) {
         name: `fetch-official-${p}`,
         script: `scripts/data/fetch-official-${p}.js`,
         args: ["--out", path.join(".refresh-cache", `${p}-pricing.json`)],
+      });
+    }
+    // Managed databases are separate files, written straight into src/providers/.
+    for (const p of ["aws", "azure", "gcp"]) {
+      steps.push({
+        name: `fetch-database-${p}`,
+        script: `scripts/data/fetch-database-${p}.js`,
+        args: ["--date", date],
       });
     }
   }
@@ -219,8 +230,8 @@ function main() {
   process.stderr.write("\n" + "─".repeat(60) + "\n");
   if (!changed) {
     process.stderr.write(
-      "No data changes vs the committed region files. split-data was skipped, so\n" +
-        "the shipped src/providers/ tree is untouched and there is nothing to discard.\n\n",
+      "No data changes vs the committed region files, so split-data was skipped.\n" +
+        "On a pricing run, check git status for changed database data.\n\n",
     );
     return;
   }

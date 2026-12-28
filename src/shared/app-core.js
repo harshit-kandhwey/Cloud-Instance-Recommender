@@ -61,6 +61,10 @@ const COLUMN_MAPPINGS = {
   // Node pools only: how many nodes, and which cluster a pool name belongs to.
   nodeCount: "Node Count",
   clusterName: "Cluster Name",
+  // Database rows only.
+  dbEngine: "DB Engine",
+  dbEdition: "DB Edition",
+  highAvailability: "High Availability",
   vmName: "VM Name",
   appName: "App Name",
   // Provisioned disk, carried into outputs and the AWS bulk template's storage
@@ -358,7 +362,12 @@ const COLUMN_SYNONYMS = {
 
 // Matched on the header itself only, never a near spelling: exports from other tools
 // use similar names for something else.
-const EXACT_HEADER_CANONICALS = new Set([COLUMN_MAPPINGS.resourceType]);
+const EXACT_HEADER_CANONICALS = new Set([
+  COLUMN_MAPPINGS.resourceType,
+  COLUMN_MAPPINGS.dbEngine,
+  COLUMN_MAPPINGS.dbEdition,
+  COLUMN_MAPPINGS.highAvailability,
+]);
 
 // The fields eligible for auto-matching and the mapping panel. Uploaded
 // columns outside this list (ENV, OS, Workload, Compliance, Min Gen,
@@ -1007,7 +1016,8 @@ function computeSizingSavings(results) {
     let rows = 0;
 
     results.forEach((row) => {
-      if (isNoMatchValue(row[optInstance])) return;
+      // A row that is no machine, such as a database, is not in these totals.
+      if (!machineCount(row) || isNoMatchValue(row[optInstance])) return;
       const toCpu = parseFloat(row[optCpu]);
       const toMem = parseFloat(row[optMem]);
 

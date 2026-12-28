@@ -1714,6 +1714,7 @@ function applyIngest(headers, rows, mapping, units = {}) {
   window._duplicatesAcknowledged = false;
   window._memoryUnitAcknowledged = false;
   window._resourceTypesAcknowledged = false;
+  window._availabilityAcknowledged = false;
   // Keep the pre-rewrite originals so the mapping stays editable afterwards
   window._lastIngest = { headers, rows, mapping, units: units || {} };
 
@@ -2240,6 +2241,11 @@ function analyzeInputHygiene(rows) {
     confidence: confidenceNotice(rows),
     reservedColumns,
     unknownResourceTypes: [...byType.values()],
+    blankAvailability: rows.flatMap((row, i) =>
+      isDatabaseRow(row) && !String(row[DB_HA_COLUMN] ?? "").trim()
+        ? [dataRowNumber(i)]
+        : [],
+    ),
   };
 }
 
@@ -2343,6 +2349,7 @@ function convertMemoryToGb() {
   // columns correctly does reset it (a different VM-name column changes duplicates).
   const duplicatesAnswered = window._duplicatesAcknowledged;
   const resourceTypesAnswered = window._resourceTypesAcknowledged;
+  const availabilityAnswered = window._availabilityAcknowledged;
 
   applyIngest(last.headers, last.rows, last.mapping, {
     ...(last.units || {}),
@@ -2351,6 +2358,7 @@ function convertMemoryToGb() {
 
   window._duplicatesAcknowledged = duplicatesAnswered;
   window._resourceTypesAcknowledged = resourceTypesAnswered;
+  window._availabilityAcknowledged = availabilityAnswered;
   reportInputHygiene();
   showToast("Memory values converted from MB to GB", "success");
 }
@@ -2379,6 +2387,7 @@ function reportInputHygiene() {
   if (window._duplicatesAcknowledged) report.duplicates = [];
   if (window._memoryUnitAcknowledged) report.memoryUnit = null;
   if (window._resourceTypesAcknowledged) report.unknownResourceTypes = [];
+  if (window._availabilityAcknowledged) report.blankAvailability = [];
   window._inputHygiene = report;
 
   if (
@@ -2391,7 +2400,8 @@ function reportInputHygiene() {
     !report.unusedUseLimits.length &&
     !report.confidence &&
     !report.reservedColumns.length &&
-    !report.unknownResourceTypes.length
+    !report.unknownResourceTypes.length &&
+    !report.blankAvailability.length
   ) {
     el.classList.add("hidden");
     el.innerHTML = "";
@@ -2569,9 +2579,26 @@ function reportInputHygiene() {
       <button${actionAttrs("click", "keepResourceTypesUnsized")} title="Leave these rows unsized">Leave them unsized</button>`;
   }
 
+  let availabilityBlock = "";
+  if (report.blankAvailability.length) {
+    const count = report.blankAvailability.length;
+    availabilityBlock = `
+      <p class="inl-54d32d80"><strong>🗄️ Are these databases highly available?</strong>
+      ${count} database row${count === 1 ? " has" : "s have"} no ${DB_HA_COLUMN} value
+      (${escapeHtml(formatRowNumbers(report.blankAvailability))}). Unanswered rows are not sized.</p>
+      <button${actionAttrs("click", "answerAvailability", ["Yes"])} title="Size these rows with a standby">Yes, highly available</button>
+      <button${actionAttrs("click", "answerAvailability", ["No"])} title="Size these rows as single instances">No, single instance</button>
+      <button${actionAttrs("click", "keepAvailabilityBlank")} title="Leave these rows unsized">Leave them unanswered</button>`;
+  }
+
   const headline = lines
     ? "the file loaded, but some rows look wrong."
-    : unitBlock || dupBlock || orderBlock || typeBlock || outside.length
+    : unitBlock ||
+        dupBlock ||
+        orderBlock ||
+        typeBlock ||
+        availabilityBlock ||
+        outside.length
       ? "the file loaded. One thing is worth confirming."
       : averageOnly.length && !confidenceBlock && !reservedBlock
         ? "the file loaded. Some rows could not be checked against their Criticality."
@@ -2582,6 +2609,7 @@ function reportInputHygiene() {
     ${errors.length ? "Rows with a ❌ will not size sensibly." : ""}
     ${lines ? `<ul class="inl-8c01764b">${lines}</ul>` : ""}
     ${typeBlock}
+    ${availabilityBlock}
     ${unitBlock}
     ${dupBlock}
     ${orderBlock}
@@ -2589,6 +2617,54 @@ function reportInputHygiene() {
     ${reservedBlock}
     ${confidenceBlock}`;
   el.classList.remove("hidden");
+}
+
+// The file's one answer for its blank availability cells. Written into the rows, like
+// the resource-type answer below.
+function answerAvailability(answer) {
+  if (answer !== "Yes" && answer !== "No") return;
+  const blank = (row, column) => !String(row[column] ?? "").trim();
+  let count = 0;
+  csvData = csvData.map((row) => {
+    if (!isDatabaseRow(row) || !blank(row, DB_HA_COLUMN)) return row;
+    count += 1;
+    return { ...row, [DB_HA_COLUMN]: answer };
+  });
+  const last = window._lastIngest;
+  if (last) {
+    const sourceOf = (canonical) =>
+      Object.keys(last.mapping).find((s) => last.mapping[s] === canonical);
+    const type = sourceOf(RESOURCE_TYPE_COLUMN) || RESOURCE_TYPE_COLUMN;
+    const ha = sourceOf(DB_HA_COLUMN) || DB_HA_COLUMN;
+    last.rows = last.rows.map((row) =>
+      String(row[type] ?? "")
+        .trim()
+        .toLowerCase() === "database" && blank(row, ha)
+        ? { ...row, [ha]: answer }
+        : row,
+    );
+    if (!last.headers.includes(ha)) {
+      last.headers = [...last.headers, ha];
+      last.mapping = { ...last.mapping, [ha]: DB_HA_COLUMN };
+    }
+  }
+  if (count && !columnHeaders.includes(DB_HA_COLUMN)) {
+    columnHeaders.push(DB_HA_COLUMN);
+  }
+
+  window._ingestToken = (window._ingestToken || 0) + 1;
+  reportInputHygiene();
+  updateStaleResultsNotice();
+  showToast(
+    `High Availability set to ${answer} on ${count} row${count === 1 ? "" : "s"}`,
+    "success",
+  );
+}
+
+function keepAvailabilityBlank() {
+  window._availabilityAcknowledged = true;
+  reportInputHygiene();
+  showToast("Those rows will be listed as not sized", "info");
 }
 
 // The user says an unrecognised value means a VM. Written into the rows, so the run,

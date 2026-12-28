@@ -72,6 +72,7 @@ declare global {
     _duplicatesAcknowledged: boolean;
     _memoryUnitAcknowledged: boolean;
     _resourceTypesAcknowledged: boolean;
+    _availabilityAcknowledged: boolean;
     _unknownResourceTypes: { value: string; rowNumbers: number[] }[];
     _syncSizeUnit: (id: string, el: HTMLSelectElement) => void;
 

@@ -107,10 +107,20 @@ jobs:
           GCP_BILLING_API_KEY: ${{ secrets.GCP_BILLING_API_KEY }}
         run: node scripts/data/fetch-official-${{ matrix.provider }}.js --out ".refresh-cache/${{ matrix.provider }}-pricing.json"
 
+      # Managed database data is its own file, so the assemble job only copies it.
+      - name: Fetch ${{ matrix.provider }} database data
+        env:
+          GCP_BILLING_API_KEY: ${{ secrets.GCP_BILLING_API_KEY }}
+        run: |
+          node scripts/data/fetch-database-${{ matrix.provider }}.js --date "${{ needs.scope.outputs.date }}"
+          cp "src/providers/${{ matrix.provider }}/database/database-data.js" ".refresh-cache/${{ matrix.provider }}-database.js"
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: pricing-${{ matrix.provider }}
-          path: .refresh-cache/${{ matrix.provider }}-pricing.json
+          path: |
+            .refresh-cache/${{ matrix.provider }}-pricing.json
+            .refresh-cache/${{ matrix.provider }}-database.js
           if-no-files-found: error
           retention-days: 7
 
@@ -152,6 +162,19 @@ jobs:
           pattern: pricing-*
           path: .refresh-cache
           merge-multiple: true
+
+      - name: Place the database data
+        id: database
+        if: ${{ needs.scope.outputs.refresh_pricing == 'true' }}
+        run: |
+          for p in aws azure gcp; do
+            cp ".refresh-cache/$p-database.js" "src/providers/$p/database/database-data.js"
+          done
+          if git diff --quiet -- 'src/providers/*/database'; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Specs: build each provider's fresh monolith from the Vantage bulk data into
       # .refresh-cache/{p}-monolith.js. The shipped src/providers/ tree is NOT touched here — only
@@ -200,7 +223,7 @@ jobs:
 
       # No-op guard: nothing moved upstream → no branch, no PR, no review churn.
       - name: No changes — stop
-        if: ${{ steps.diff.outputs.changed == 'false' }}
+        if: ${{ steps.diff.outputs.changed == 'false' && steps.database.outputs.changed != 'true' }}
         run: echo "No data changes detected; skipping PR."
 
       # Recommendation flips (Phase C2.4): run the engine over the committed data and the
@@ -262,7 +285,7 @@ jobs:
       # merge-policy exception, this PR carries no per-commit CHANGELOG row or
       # annotated tag to orphan, so it's fine to squash-merge from GitHub's button.
       - name: Open refresh PR
-        if: ${{ steps.diff.outputs.changed == 'true' && github.event.inputs.dry_run != 'true' }}
+        if: ${{ (steps.diff.outputs.changed == 'true' || steps.database.outputs.changed == 'true') && github.event.inputs.dry_run != 'true' }}
         env:
           GH_TOKEN: ${{ secrets.DATA_REFRESH_PAT }}
           PRUNED: ${{ steps.split.outputs.pruned }}

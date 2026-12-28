@@ -147,6 +147,65 @@ function describeArchitecture(source, pick) {
   return `Different architecture: source ${source.arch}, pick ${target}; ${source.arch} builds will not run natively`;
 }
 
+// A database row's columns for one provider, under the same names a VM's use.
+function sizeDatabaseRow(
+  result,
+  providerUpper,
+  {
+    data,
+    request,
+    cpu,
+    memory,
+    util,
+    options,
+    generateLikeToLike,
+    generateOptimized,
+  },
+) {
+  const noMatch = (pick) => {
+    if (!pick.name) result[`${providerUpper} No Match Reason`] = pick.why;
+  };
+  if (generateLikeToLike) {
+    const pick = sizeDatabase(data, request, cpu, memory);
+    writeDatabasePick(
+      result,
+      `${providerUpper} Like-to-Like`,
+      pick,
+      `Cheapest class holding ${cpu} vCPU / ${memory} GiB`,
+    );
+    noMatch(pick);
+  }
+  if (generateOptimized) {
+    const prefix = `${providerUpper} Optimized`;
+    if (util.cpu > 0) {
+      const target = targetCpuFor(cpu, util.cpu, options);
+      const pick = sizeDatabase(data, request, target, memory);
+      writeDatabasePick(
+        result,
+        prefix,
+        pick,
+        `CPU ${cpu} → ${target} vCPU at ${util.cpu}% utilization; memory is matched as it is`,
+      );
+      writeImpact(result, providerUpper, cpu, memory, pick.name ? pick : null);
+      if (!generateLikeToLike) noMatch(pick);
+    } else {
+      writeDatabasePick(result, prefix, {
+        why: "Not sized: no CPU utilization data",
+      });
+      result[`${prefix} Instance`] = "No utilization data";
+      writeImpact(result, providerUpper, cpu, memory, null);
+      if (!generateLikeToLike) {
+        result[`${providerUpper} No Match Reason`] =
+          "No CPU utilization data in CSV";
+      }
+    }
+  }
+  result[`${providerUpper} Most Cost Optimized`] = "";
+  result[`${providerUpper} Workload Based`] = "";
+  result[`${providerUpper} Newest Generation`] = "";
+  result[`${providerUpper} Best Network`] = "";
+}
+
 // Enhanced integration function with multi-provider support.
 // Optional hooks = { onProgress(done, total), yieldEvery } — when provided,
 // the row loop reports progress and yields to the event loop every
@@ -229,6 +288,7 @@ window.getInstanceRecommendationWithSelector = async function (
   const priceSavings = {};
   // Pool columns exist only in a run that has a node pool, on every row of it.
   const runHasNodePools = csvData.some(isNodePoolRow);
+  const runHasDatabases = csvData.some(isDatabaseRow);
   for (let index = 0; index < csvData.length; index++) {
     const row = csvData[index];
     const result = withoutEngineColumns(row);
@@ -276,7 +336,8 @@ window.getInstanceRecommendationWithSelector = async function (
     // every row, and says why in each provider's reason.
     const notSized = unsizedServiceReason(row);
     const nodePool = isNodePoolRow(row);
-    const util =
+    const database = isDatabaseRow(row) && !notSized;
+    const resolved =
       options.utilizationStatistic === "policy"
         ? resolvePolicyUtilization(row, sizingPolicyForRun, {
             env: rowEnv,
@@ -284,6 +345,8 @@ window.getInstanceRecommendationWithSelector = async function (
             workload: rowWorkload,
           })
         : resolveUtilization(row, options.utilizationStatistic);
+    // A database is resized on CPU alone; its memory is matched as it is.
+    const util = database ? { ...resolved, memory: 0 } : resolved;
     if (generateOptimized && !notSized) {
       result["Workload Signature"] = describeWorkloadSignature(row);
       result["Sized On"] =
@@ -542,6 +605,24 @@ window.getInstanceRecommendationWithSelector = async function (
         return;
       }
 
+      if (database) {
+        const normalized = selector.normalizeRegionForJS(region);
+        sizeDatabaseRow(result, providerUpper, {
+          data: Providers.data(provider, "DATABASE"),
+          request: {
+            ...readDatabaseRequest(row),
+            region: selector._resolveManifestKey(normalized) || normalized,
+          },
+          cpu,
+          memory,
+          util,
+          options: rowOptions,
+          generateLikeToLike,
+          generateOptimized,
+        });
+        return;
+      }
+
       try {
         // Where the alternative-strategy picks come from: the like-to-like
         // result (computed against the requested size) when present, else the
@@ -765,6 +846,10 @@ window.getInstanceRecommendationWithSelector = async function (
       }
     });
 
+    if (runHasNodePools || runHasDatabases) {
+      result["Service Note"] = database ? DATABASE_NOTE : "";
+    }
+
     if (runHasNodePools) {
       const count = nodePool && !notSized ? machineCount(row) : 0;
       const total = (perNode) =>
@@ -792,9 +877,10 @@ window.getInstanceRecommendationWithSelector = async function (
           );
         }
       }
-      result["Service Note"] = count
-        ? `Node count unchanged; at least ${NODE_FLOOR_VCPUS} vCPU / ${NODE_FLOOR_MEMORY_GIB} GiB per node, no burstable types. Pod requests, daemonset and kubelet reservations and per-node pod limits are not checked`
-        : "";
+      if (count) {
+        result["Service Note"] =
+          `Node count unchanged; at least ${NODE_FLOOR_VCPUS} vCPU / ${NODE_FLOOR_MEMORY_GIB} GiB per node, no burstable types. Pod requests, daemonset and kubelet reservations and per-node pod limits are not checked`;
+      }
     }
 
     // Family Equivalence: one summary column, multi-cloud runs only — reads each

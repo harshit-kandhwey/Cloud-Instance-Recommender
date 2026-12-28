@@ -259,6 +259,12 @@ function describeRun(options, providers, rows, results) {
       [`${P} instance data as of`, window[`${P}_DATA_DATE`] || "Not recorded"],
       [`${P} prices as of`, window[`${P}_PRICE_DATE`] || "Not recorded"],
     );
+    if (rows.some(isDatabaseRow)) {
+      info.push([
+        `${P} database data as of`,
+        window[`${P}_DATABASE`]?.date || "Not loaded",
+      ]);
+    }
   }
   return info;
 }
@@ -463,9 +469,11 @@ async function processRecommendations() {
     window._resultsProviders = providersForRun;
     window._resultsIngestToken = ingestTokenForRun;
     updateStaleResultsNotice();
-    if (userRules.length && rowsForRun.some(unsizedServiceReason)) {
+    const rulesSkipped = (row) =>
+      isDatabaseRow(row) || Boolean(unsizedServiceReason(row));
+    if (userRules.length && rowsForRun.some(rulesSkipped)) {
       showToast(
-        "Your rules were not applied to rows that are not sized (see No Match Reason).",
+        "Your rules were not applied to database rows or to rows that are not sized.",
         "warning",
       );
     }
@@ -673,6 +681,10 @@ async function collectRegionDataForWorker(providers, rows) {
       flags[`${prefix}_SPECS`] = window[`${prefix}_SPECS`];
     }
 
+    if (window[`${prefix}_DATABASE`]) {
+      flags[`${prefix}_DATABASE`] = window[`${prefix}_DATABASE`];
+    }
+
     // Resolved regions for this provider: the validation map, plus any region the
     // rows name that it lacks (a simulation moves rows). A region missing here is
     // one the worker sizes on sample data. Null prototype: region cells are keys.
@@ -737,6 +749,8 @@ async function runRecommendationBatch(
     selectorCache = /** @type {object | undefined} */ (undefined),
   } = {},
 ) {
+  await loadDatabaseData(rows, providers);
+
   let worker = null;
   try {
     if (typeof Worker !== "undefined") {

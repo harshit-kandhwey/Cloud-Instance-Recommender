@@ -226,7 +226,7 @@ db-server-02,8,32,70,80,us-west-2`;
     check(
       "the workbook offers its sheets and the rows ingested are the Inventory examples",
       data.map((r) => r["VM Name"]).join() ===
-        "web-server-01,db-server-02,shop-pool-01",
+        "web-server-01,db-server-02,shop-pool-01,billing-db-01",
       `${sheets.map((s) => s.name).join("|")} :: ${JSON.stringify(data.map((r) => r["VM Name"]))}`,
     );
     check(

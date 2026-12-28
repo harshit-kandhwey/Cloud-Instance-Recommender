@@ -44,6 +44,7 @@ const ENGINE = [
   "src/core/rules/user-rules.js",
   "src/core/rules/sizing-policy.js",
   "src/core/engine/resource-type.js",
+  "src/core/engine/database-selector.js",
   "src/core/engine/base-instance-selector.js",
 ];
 

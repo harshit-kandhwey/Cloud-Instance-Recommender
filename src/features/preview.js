@@ -279,9 +279,14 @@ function showResultsPreview(results) {
   // Service columns are shown only when a row is something other than compute.
   if (allKeys.includes(RESOURCE_TYPE_COLUMN) && hasServiceRows(results)) {
     inputCols.unshift(
-      ...[RESOURCE_TYPE_COLUMN, CLUSTER_NAME_COLUMN, NODE_COUNT_COLUMN].filter(
-        (c) => allKeys.includes(c),
-      ),
+      ...[
+        RESOURCE_TYPE_COLUMN,
+        CLUSTER_NAME_COLUMN,
+        NODE_COUNT_COLUMN,
+        DB_ENGINE_COLUMN,
+        DB_EDITION_COLUMN,
+        DB_HA_COLUMN,
+      ].filter((c) => allKeys.includes(c)),
     );
     inputCols.push(
       ...["Pool vCPUs", "Pool Memory (GB)", "Service Note"].filter((c) =>

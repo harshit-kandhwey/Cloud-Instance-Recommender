@@ -56,11 +56,14 @@ const TEMPLATE_COLUMNS = [
   "Resource Type",
   "Node Count",
   "Cluster Name",
+  "DB Engine",
+  "DB Edition",
+  "High Availability",
 ];
 
-// Three example rows. Every closed-enum cell is a value the engine recognises; the
+// Four example rows. Every closed-enum cell is a value the engine recognises; the
 // second shows a Compliance tag, a multi-token Exclude and an Include Only list, and
-// the third a Kubernetes node pool, sized per node.
+// the third a Kubernetes node pool, sized per node, the fourth a managed database.
 const TEMPLATE_EXAMPLES = [
   {
     "VM Name": "web-server-01",
@@ -113,6 +116,20 @@ const TEMPLATE_EXAMPLES = [
     "Resource Type": "kubernetes",
     "Node Count": 3,
     "Cluster Name": "shop",
+  },
+  {
+    "VM Name": "billing-db-01",
+    "App Name": "Billing",
+    "CPU Count": 4,
+    "Memory (GB)": 32,
+    "CPU Utilization": 30,
+    "AWS Region": "us-east-1",
+    "Azure Region": "East US",
+    "GCP Region": "us-central1",
+    ENV: "Production",
+    "Resource Type": "database",
+    "DB Engine": "PostgreSQL",
+    "High Availability": "Yes",
   },
 ];
 
@@ -390,8 +407,22 @@ function allowedValuesSheet(recognized) {
   ];
   notes.push([
     "Resource Type",
-    "Blank or compute for a VM; kubernetes for a node pool, where CPU Count and Memory (GB) are per node and Node Count is required. database, storage and serverless rows are listed but not sized.",
+    "Blank or compute for a VM; kubernetes for a node pool, where CPU Count and Memory (GB) are per node and Node Count is required. database for a managed database (see DB Engine); storage and serverless rows are listed but not sized.",
   ]);
+  notes.push(
+    [
+      "DB Engine",
+      "Database rows: PostgreSQL, MySQL or SQL Server. CPU Count and Memory (GB) are the server's; a Storage (GB) column is checked against the class maximum.",
+    ],
+    [
+      "DB Edition",
+      "SQL Server only, and required for it: Express, Web, Standard or Enterprise.",
+    ],
+    [
+      "High Availability",
+      "Database rows: Yes or No. A blank cell is asked about after upload and left unsized if unanswered.",
+    ],
+  );
   const height = Math.max(notes.length, ...lists.map((l) => l.values.length));
   const rows = [
     [

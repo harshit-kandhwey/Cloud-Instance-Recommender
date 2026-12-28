@@ -120,7 +120,7 @@ const APP_SCRIPTS_FOR = (ctx) => (rel) =>
     "a database row is not sized, in either pass",
     database["AWS Like-to-Like Instance"] === "Not sized" &&
       database["AWS Optimized Instance"] === "Not sized" &&
-      database["AWS No Match Reason"].includes("database rows"),
+      database["AWS No Match Reason"].includes("DB Engine is blank"),
     json(database),
   );
   check(

@@ -41,11 +41,54 @@ test("a node pool is sized and other services are listed as not sized", async ({
   await expect(preview).toContainText("Not compute");
   const row = (name) => preview.locator("tbody tr", { hasText: name });
   await expect(row("workers")).toContainText("per-node pod limits");
-  await expect(row("orders")).toContainText("Not sized: database rows");
+  await expect(row("orders")).toContainText("Not sized: DB Engine is blank");
   await expect(row("mystery")).toContainText('"queue" is not recognised');
   await expect(preview.locator("thead")).toContainText("Pool vCPUs");
   expect(workers.some((url) => url.includes("recommendation-worker"))).toBe(
     true,
+  );
+  expect(errors).toEqual([]);
+});
+
+// The database files load only on demand, by injected script, and reach the worker by
+// message; neither can be shown without a browser.
+test("a database row is sized from data fetched on demand", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning") errors.push(m.text());
+  });
+  const loaded = [];
+  page.on("request", (r) => loaded.push(r.url()));
+  await page.goto("/multicloud.html");
+  for (const id of ["aws", "azure", "gcp"]) await page.check(`#${id}`);
+  await page.locator("#csvFile").setInputFiles({
+    name: "db.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      [
+        "VM Name,Resource Type,DB Engine,CPU Count,Memory (GB),AWS Region,Azure Region,GCP Region",
+        "orders,database,PostgreSQL,4,16,us-east-1,eastus,us-central1",
+      ].join("\n"),
+    ),
+  });
+  expect(loaded.some((url) => url.includes("database-data.js"))).toBe(false);
+  await page.getByRole("button", { name: "No, single instance" }).click();
+  await page
+    .locator("#main")
+    .getByRole("button", { name: /Generate Recommendations/ })
+    .click();
+
+  const row = page.locator("#resultsPreviewSection tbody tr", {
+    hasText: "orders",
+  });
+  await expect(row).toContainText("db-custom-4-16384");
+  await expect(row).toContainText(/db\.[a-z0-9]+\.xlarge/);
+  await expect(row).toContainText(/Standard_[DE]4/);
+  expect(loaded.filter((url) => url.includes("database-data.js"))).toHaveLength(
+    3,
   );
   expect(errors).toEqual([]);
 });

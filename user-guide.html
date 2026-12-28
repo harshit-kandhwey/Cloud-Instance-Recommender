@@ -987,8 +987,9 @@
           that is not sized is listed as <code>Not sized</code> with the reason,
           stays out of CPU and memory totals, the savings percentage, the
           calculator bulk template and snapshot drift, and your own rules are
-          not applied to it. <code>kubernetes</code> rows are sized (see below).
-          The Excel download puts each kind on its own sheet.
+          not applied to it. <code>kubernetes</code> and
+          <code>database</code> rows are sized (see below). The Excel download
+          puts each kind on its own sheet.
         </p>
       </div>
 
@@ -1014,6 +1015,41 @@
           The savings percentage, calculator bulk template and snapshot drift
           cover compute rows only. CPU and memory totals and the vCPU and memory
           savings count every node.
+        </p>
+      </div>
+
+      <div id="databases">
+        <h3>🗄 Managed databases</h3>
+        <p>
+          A row whose Resource Type is <code>database</code> is one relational
+          database server. It needs
+          <span class="col-pill">DB Engine</span> (PostgreSQL, MySQL or SQL
+          Server), <span class="col-pill">DB Edition</span> for SQL Server
+          (Express, Web, Standard or Enterprise) and
+          <span class="col-pill">High Availability</span> (Yes or No). A blank
+          availability is asked about once per file and, unanswered, leaves the
+          row unsized. CPU Count and Memory (GB) are the server's. An optional
+          <span class="col-pill">Storage (GB)</span> is checked against the
+          class maximum.
+        </p>
+        <p>
+          The pick is the cheapest class holding that size: Amazon RDS; Azure
+          SQL Database (General Purpose for Standard, Business Critical for
+          Enterprise) or Azure Database for PostgreSQL or MySQL Flexible Server;
+          or a Cloud SQL Enterprise custom size. Optimized resizes CPU only;
+          memory is matched as it is.
+        </p>
+        <p>
+          <strong>Not sized, with the reason:</strong> other engines, SQL Server
+          on Google Cloud, SQL Server Express and Web on Azure, and SQL Server
+          Express on AWS. <strong>Not considered:</strong> storage price, IOPS,
+          backup, connection limits, engine version, extensions, burstable
+          classes, AWS classes whose SQL Server licence is billed separately,
+          zone availability of Azure flexible servers, your family filters,
+          exclusions and rules. The savings percentage, CPU and memory totals
+          and the calculator bulk template cover compute rows and node pools,
+          never databases. Database data is downloaded the first time a file has
+          a database row, so offline use needs one online run first.
         </p>
       </div>
 

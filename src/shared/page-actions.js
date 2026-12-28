@@ -104,6 +104,8 @@ const PAGE_ACTION_NAMES = new Set([
   "keepDuplicateVmNames",
   "keepMemoryAsGb",
   "keepResourceTypesUnsized",
+  "answerAvailability",
+  "keepAvailabilityBlank",
   "treatResourceTypeAsCompute",
   "loadSampleDataset",
   "manualAddVM",

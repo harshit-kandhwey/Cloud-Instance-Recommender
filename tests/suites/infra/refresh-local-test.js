@@ -24,6 +24,7 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
     "pricing plan is the full ordered pipeline",
     order.join(" -> ") ===
       "fetch-official-aws -> fetch-official-azure -> fetch-official-gcp -> " +
+        "fetch-database-aws -> fetch-database-azure -> fetch-database-gcp -> " +
         "fetch-vantage -> reconcile-data -> data-diff -> recommendation-diff -> split-data -> golden-run",
     order.join(" -> "),
   );
@@ -213,7 +214,8 @@ const names = (opts) => planSteps(opts).map((s) => s.name);
 {
   const chainSteps = planSteps({ pricing: true, date: "x" })
     .map((s) => s.name)
-    .filter((n) => !n.startsWith("fetch-official-"));
+    // The official and database fetches fan out per provider, ahead of the chain.
+    .filter((n) => !/^fetch-(official|database)-/.test(n));
 
   // The arrow chain itself, not the surrounding prose: each file states the order
   // once, from the fetch-vantage arrow through split-data, wrapped over one or two

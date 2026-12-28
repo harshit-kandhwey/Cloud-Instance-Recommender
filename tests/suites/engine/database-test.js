@@ -1,0 +1,290 @@
+// Managed databases (4.0 step 25): a row is sized only when it names an engine, a SQL
+// Server edition and an availability; the pick is the cheapest class that holds it, and
+// what cannot be sized says why. Runs on the shipped data through the engine's entry.
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const {
+  REPO,
+  buildContext,
+  buildEngineContext,
+  makeChecker,
+} = require("../harness");
+const { engineScripts } = require("../../../scripts/pages/page-modules.js");
+
+const { check, state } = makeChecker();
+const json = (v) => JSON.stringify(v);
+
+const PROVIDERS = ["aws", "azure", "gcp"];
+const REGIONS = { aws: "us_east_1", azure: "eastus", gcp: "us_central1" };
+
+const base = {
+  "Resource Type": "database",
+  "DB Engine": "",
+  "DB Edition": "",
+  "High Availability": "",
+  "Storage (GB)": "",
+  "CPU Count": "4",
+  "Memory (GB)": "32",
+  "CPU Utilization": "20",
+  "Memory Utilization": "10",
+  "AWS Region": "us-east-1",
+  "Azure Region": "eastus",
+  "GCP Region": "us-central1",
+};
+const row = (name, extra) => ({ ...base, "VM Name": name, ...extra });
+
+const OPTIONS = {
+  generateLikeToLike: true,
+  generateOptimized: true,
+  cpuBased: true,
+  memoryBased: true,
+  cpuDownsizeMax: 40,
+  cpuUpsizeMin: 80,
+  memoryDownsizeMax: 40,
+  memoryUpsizeMin: 80,
+};
+
+function engine() {
+  const built = buildEngineContext({
+    scripts: [
+      ...PROVIDERS.map((p) => `src/providers/${p}/${p}-data.js`),
+      ...PROVIDERS.map((p) => `src/providers/${p}/database/database-data.js`),
+      ...engineScripts(),
+      ...PROVIDERS.map((p) => `src/providers/${p}/regions/${REGIONS[p]}.js`),
+    ],
+  });
+  return built;
+}
+
+(async () => {
+  const { ctx, run } = engine();
+
+  // ── what a row asks for ───────────────────────────────────────────────────────
+  const read = (extra) => {
+    ctx.row = {
+      "DB Engine": "mysql",
+      "High Availability": "no",
+      ...extra,
+    };
+    return JSON.parse(run("JSON.stringify(readDatabaseRequest(row))"));
+  };
+  check(
+    "an unknown engine, an inherited name included, is not sized",
+    ["Oracle", "constructor", "__proto__", ""].every(
+      (v) => read({ "DB Engine": v }).why,
+    ),
+  );
+  check(
+    "SQL Server needs a known edition",
+    read({ "DB Engine": "SQL Server" }).why.includes("DB Edition is blank") &&
+      read({ "DB Engine": "mssql", "DB Edition": "Developer" }).why &&
+      read({ "DB Engine": "mssql", "DB Edition": "Web" }).edition === "web",
+  );
+  check(
+    "availability is never assumed",
+    read({ "High Availability": "" }).why === "High Availability is blank" &&
+      read({ "High Availability": "maybe" }).why.includes("maybe") &&
+      read({ "High Availability": "Yes" }).ha === true,
+  );
+  check(
+    "a grouped storage figure is not read as its first group",
+    read({ "Storage (GB)": "20,000" }).storageGB === 20000 &&
+      read({ "Disk (GB)": "500" }).storageGB === 500 &&
+      read({ "Storage (GB)": "1,02" }).why &&
+      read({ "Storage (GB)": "-5" }).why,
+  );
+
+  // ── the run ───────────────────────────────────────────────────────────────────
+  ctx.rows = [
+    row("pg", { "DB Engine": "PostgreSQL", "High Availability": "Yes" }),
+    row("big", {
+      "DB Engine": "mysql",
+      "High Availability": "No",
+      "Storage (GB)": "900,000",
+    }),
+    row("web", {
+      "DB Engine": "SQL Server",
+      "DB Edition": "Web",
+      "High Availability": "No",
+    }),
+    row("ms", {
+      "DB Engine": "SQL Server",
+      "DB Edition": "Standard",
+      "High Availability": "Yes",
+    }),
+    row("blank", { "DB Engine": "mysql" }),
+    row("nowhere", {
+      "DB Engine": "mysql",
+      "High Availability": "No",
+      "AWS Region": "moon-base-1",
+      "Azure Region": "moonbase",
+      "GCP Region": "moon-base1",
+    }),
+    row("vm", { "Resource Type": "", "CPU Utilization": "20" }),
+  ];
+  ctx.options = OPTIONS;
+  const results = await run(
+    `getInstanceRecommendationWithSelector(rows, ${json(PROVIDERS)}, options)`,
+  );
+  const [pg, big, web, ms, blank, nowhere, compute] = results;
+
+  // The shipped classes, so the check follows a data refresh.
+  const cheapest = (P, offer, ha, cpu, memory) =>
+    run(`(() => {
+      const d = ${P}_DATABASE;
+      const list = d.offers["${offer}"].regions["${REGIONS[P.toLowerCase()]}"]["${ha}"];
+      return d.lists[list].map((i) => d.classes[i]).find((c) => c[1] >= ${cpu} && c[2] >= ${memory})[0];
+    })()`);
+  for (const P of ["AWS", "AZURE"]) {
+    check(
+      `${P}: the pick is the first class in price order that holds the row`,
+      pg[`${P} Like-to-Like Instance`] ===
+        cheapest(P, "postgresql", "ha", 4, 32) &&
+        pg[`${P} Optimized Instance`] ===
+          cheapest(P, "postgresql", "ha", 2, 32),
+      json(pg),
+    );
+  }
+  check(
+    "no burstable class is picked",
+    results.every(
+      (r) =>
+        !/^db\.t\d|^Standard_B/.test(r["AWS Like-to-Like Instance"]) &&
+        !/^Standard_B/.test(r["AZURE Like-to-Like Instance"]),
+    ),
+  );
+  check(
+    "a custom size keeps within the published memory per vCPU",
+    pg["GCP Like-to-Like Instance"] === "db-custom-6-32768" &&
+      pg["GCP Like-to-Like vCPUs"] === 6,
+    json(pg),
+  );
+  check(
+    "optimized resizes CPU only",
+    pg["AWS Optimized Memory (GiB)"] >= 32 &&
+      pg["Sized On"].startsWith("CPU") &&
+      !/mem/i.test(pg["Sized On"]) &&
+      pg["AWS Optimized Reason"].includes("4 → 2 vCPU"),
+    json(pg),
+  );
+  check(
+    "storage over the maximum is no match, and says so",
+    PROVIDERS.every(
+      (p) =>
+        big[`${p.toUpperCase()} Like-to-Like Instance`] ===
+          "No data available" &&
+        /over the \d+ GB maximum/.test(
+          big[`${p.toUpperCase()} No Match Reason`],
+        ),
+    ),
+    json(big),
+  );
+  check(
+    "an engine a provider does not support names why",
+    web["AZURE No Match Reason"].includes("no tier matched") &&
+      web["GCP No Match Reason"].includes("cannot be relied on") &&
+      ms["GCP Like-to-Like Instance"] === "No data available",
+    json(web),
+  );
+  check(
+    "SQL Server Standard with availability is sized where it is sold",
+    ms["AWS Like-to-Like Instance"].startsWith("db.") &&
+      ms["AZURE Like-to-Like Instance"].startsWith("GP_Gen5_"),
+    json(ms),
+  );
+  check(
+    "a blank availability leaves the row unsized on every provider",
+    PROVIDERS.every(
+      (p) =>
+        blank[`${p.toUpperCase()} Optimized Instance`] === "Not sized" &&
+        blank[`${p.toUpperCase()} No Match Reason`].includes(
+          "High Availability is blank",
+        ),
+    ),
+    json(blank),
+  );
+  check(
+    "an unknown region is not sized on sample data",
+    PROVIDERS.every((p) =>
+      nowhere[`${p.toUpperCase()} No Match Reason`].includes(
+        "not offered in this region",
+      ),
+    ),
+    json(nowhere),
+  );
+  check(
+    "a database row carries the note on what is not checked",
+    pg["Service Note"].includes("IOPS") && compute["Service Note"] === "",
+  );
+  check(
+    "every row has the same columns",
+    new Set(results.map((r) => Object.keys(r).sort().join("|"))).size === 1,
+  );
+  check(
+    "only the VM is in the savings figure",
+    PROVIDERS.every((p) => results.priceSavings[p.toUpperCase()]?.rows === 1),
+    json(results.priceSavings),
+  );
+  check(
+    "and in the right-sizing totals",
+    (() => {
+      vm.runInContext(
+        fs.readFileSync(path.join(REPO, "src/shared/app-core.js"), "utf8"),
+        ctx,
+      );
+      ctx.results = results;
+      return run("computeSizingSavings(results)").every((s) => s.rows === 1);
+    })(),
+  );
+
+  // Without the data file nothing is guessed.
+  run("delete window.AWS_DATABASE");
+  ctx.rows = [row("pg", { "DB Engine": "mysql", "High Availability": "No" })];
+  const [noData] = await run(
+    `getInstanceRecommendationWithSelector(rows, ["aws"], options)`,
+  );
+  check(
+    "a run without the data says it is not loaded",
+    noData["AWS No Match Reason"].includes("not loaded"),
+    json(noData),
+  );
+
+  // ── the upload asks once about blank availability ─────────────────────────────
+  {
+    const { run: page, elements, ctx: app } = buildContext();
+    page(`ingestRows(["VM Name", "Resource Type", "DB Engine", "CPU Count", "Memory (GB)"], [
+      { "VM Name": "a", "Resource Type": "database", "DB Engine": "mysql", "CPU Count": "2", "Memory (GB)": "8" },
+      { "VM Name": "b", "Resource Type": "", "DB Engine": "", "CPU Count": "2", "Memory (GB)": "8" },
+    ])`);
+    const html = elements.inputHygieneSection.innerHTML;
+    check(
+      "the question offers both answers",
+      html.includes("highly available?") &&
+        html.includes("Yes, highly available") &&
+        html.includes("No, single instance"),
+      html,
+    );
+    page(`answerAvailability("No")`);
+    check(
+      "the answer lands on database rows only",
+      page(`csvData[0]["High Availability"]`) === "No" &&
+        !page(`csvData[1]["High Availability"]`) &&
+        app.window._inputHygiene.blankAvailability.length === 0,
+      json(page("csvData")),
+    );
+    page(`convertMemoryToGb()`);
+    check(
+      "and survives the file being re-derived",
+      page(`csvData[0]["High Availability"]`) === "No",
+      json(page("csvData")),
+    );
+  }
+
+  if (state.failures) {
+    console.error(`\ndatabase: ${state.failures} check(s) FAILED`);
+    process.exitCode = 1;
+  } else {
+    console.log("\ndatabase: all checks passed");
+  }
+})();

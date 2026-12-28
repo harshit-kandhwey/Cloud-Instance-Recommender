@@ -104,7 +104,7 @@ function manualFieldDefs() {
       key: RESOURCE_TYPE_COLUMN,
       label: "Resource Type (blank = VM)",
       type: "select",
-      options: ["kubernetes"],
+      options: ["kubernetes", "database"],
     },
     {
       key: NODE_COUNT_COLUMN,
@@ -117,6 +117,24 @@ function manualFieldDefs() {
       label: "Cluster Name",
       type: "text",
       placeholder: "node pools only",
+    },
+    {
+      key: DB_ENGINE_COLUMN,
+      label: "DB Engine (databases)",
+      type: "select",
+      options: ["PostgreSQL", "MySQL", "SQL Server"],
+    },
+    {
+      key: DB_EDITION_COLUMN,
+      label: "DB Edition (SQL Server)",
+      type: "select",
+      options: ["Express", "Web", "Standard", "Enterprise"],
+    },
+    {
+      key: DB_HA_COLUMN,
+      label: "High Availability (databases)",
+      type: "select",
+      options: ["Yes", "No"],
     },
   );
 
@@ -432,16 +450,19 @@ function manualApplyVMs() {
 
   const fileInput = document.getElementById("csvFile");
   if (fileInput) fileInput.value = "";
-  // The node pool columns appear only once a row uses them, so a list of VMs keeps
-  // its export as it was.
-  const poolOnly = [
+  // The node pool and database columns appear only once a row uses them, so a list of
+  // VMs keeps its export as it was.
+  const serviceOnly = [
     RESOURCE_TYPE_COLUMN,
     NODE_COUNT_COLUMN,
     CLUSTER_NAME_COLUMN,
+    DB_ENGINE_COLUMN,
+    DB_EDITION_COLUMN,
+    DB_HA_COLUMN,
   ];
   const headers = manualFieldDefs()
     .map((d) => d.key)
-    .filter((k) => !poolOnly.includes(k) || manualVMs.some((vm) => vm[k]));
+    .filter((k) => !serviceOnly.includes(k) || manualVMs.some((vm) => vm[k]));
   ingestRows(
     headers,
     manualVMs.map((vm) => ({ ...vm })),

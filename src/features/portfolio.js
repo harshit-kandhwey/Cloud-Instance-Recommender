@@ -308,11 +308,12 @@ function computeAppStats(app, rows, meta) {
 
     meta.providers.forEach((p) => {
       const col = meta.familyCol[p];
-      if (col) {
+      // A database class is no machine family, and is in no machine total.
+      if (col && machineCount(row)) {
         const fam = extractFamily(p, row[col]);
         if (fam) tally(familyAcc[p], fam);
       }
-      if (meta.hasOptimized && rsAcc[p]) {
+      if (meta.hasOptimized && rsAcc[p] && machineCount(row)) {
         const optInst = meta.optInstCol[p] ? row[meta.optInstCol[p]] : "";
         if (optInst && !isNoMatchValue(optInst)) {
           // vCPU-based (the optimization strategy is vCPU-driven: N/2, N, N+1)

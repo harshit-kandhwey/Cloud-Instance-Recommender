@@ -103,7 +103,8 @@ console.log("[the manual-entry dropdown]");
     defs
       .slice(at + 1)
       .map((d) => d.key)
-      .join() === "Resource Type,Node Count,Cluster Name" &&
+      .join() ===
+      "Resource Type,Node Count,Cluster Name,DB Engine,DB Edition,High Availability" &&
       defs
         .slice(0, 5)
         .map((d) => d.key)

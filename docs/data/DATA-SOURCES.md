@@ -86,3 +86,19 @@ Each refresh is reviewed via pull request (never a bot push to `main`), and the 
 | --- | --- | --- |
 | 2026-08-21 | Vantage bulk specs + pricing for AWS/Azure/GCP vs shipped data | Live-fetched all three bulk sources with the provisioned key and mapped every field against the committed region data. AWS and GCP reproduce exactly; Azure generation is absent from Vantage and is carried forward from shipped data. A live fetch→split→integrity dry run passed on all three. |
 | 2026-08-30 | CPU-vendor classification tables for Azure and GCP; full refresh capture | Every Azure family→vendor and GCP series→platform mapping was cross-checked against the vendors' own per-series documentation, not inferred from naming: Azure's feed carries no CPU-vendor field and GCP's carries no architecture field, so the tables are the only available source. `c4n` and `m4n` were confirmed as Intel Emerald Rapids from Google's network-optimized machine-family document. The full three-provider capture ran with reconcile CLEAN and region counts unchanged at 35/60/46. The Azure naming tripwire fired on seven families it could not classify (`nca10v4`, `nccadsh100v5`, `ngadsv620`, `nmadsma35d`, `laosv5`, `lasv5`, `ndamsrv4`); all seven were checked against Microsoft Learn and **deliberately left unclassified** — no `Lasv5` or `Laosv5` page exists, and the naming pattern that would suggest a vendor is exactly the inference the tripwire design forbids. Re-check when the vendor publishes those pages. |
+
+## Managed databases
+
+One file per provider, `src/providers/{p}/database/database-data.js`, written by `scripts/data/fetch-database-{p}.js` on a pricing run. It is loaded only when an inventory has a database row. Prices order each region's classes and are not stored.
+
+| Provider | Source | Sizes and limits |
+| --- | --- | --- |
+| AWS | RDS price list per region, no key. Current-generation, non-burstable instance hours | vCPU and memory from the same rows. Storage limits from the RDS storage documentation |
+| Azure | Retail Prices API, no key | Hand-kept in `scripts/data/azure-database-specs.js`, each table cited. A compute series that file does not name stops the refresh |
+| GCP | Cloud Billing Catalog (`GCP_BILLING_API_KEY`, sent as a header). Says only where Cloud SQL Enterprise custom sizes are sold | Shape limits from the Cloud SQL instance-settings documentation |
+
+Left out, and why:
+
+- AWS classes whose SQL Server licence is billed separately (`unbundledLicensing`): the price list has no licence fee, so they cannot be ranked against classes that include it.
+- Azure SQL Database: General Purpose stands for SQL Server Standard and Business Critical for Enterprise. Express and Web have no tier.
+- Cloud SQL for SQL Server: the published custom size table cannot be relied on, so no SQL Server row is sized on GCP.

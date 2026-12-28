@@ -83,7 +83,8 @@ function _familyDistribution(results) {
       const counts = new Map();
       let matched = 0;
       for (const row of results) {
-        if (isNoMatchValue(row[instanceCol])) continue;
+        // A database class is no machine family.
+        if (!machineCount(row) || isNoMatchValue(row[instanceCol])) continue;
         const family = row[familyCol];
         if (!family) continue;
         counts.set(family, (counts.get(family) || 0) + 1);

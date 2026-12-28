@@ -25,6 +25,7 @@ src/
                user-rules.js      user-defined rule model, evaluator and storage
     engine/    generate.js        builds a run and calls the batch runner
                resource-type.js   what a row is (Resource Type) and whether it is sized
+               database-selector.js  sizes a managed database row from {P}_DATABASE
                recommendation-worker.js  runs a batch off the main thread
                base-instance-selector.js, instance-selector-factory.js, provider selectors
   providers/   provider-registry.js  what differs between clouds, behind one object (Providers)
@@ -76,6 +77,10 @@ Messages back to the page:
 | `error`    | `message`       | The run failed; the page shows it. |
 
 Region data arrives by `postMessage` because the worker cannot fetch. A region the main thread did not send falls back to sample data, so the main thread must send everything it can resolve.
+
+## Managed databases
+
+`src/providers/{p}/database/database-data.js` (`{P}_DATABASE`, written by `scripts/data/fetch-database-{p}.js`) holds each engine's classes per region in price order, or custom-size limits, with no price in it. It is not precached: `loadDatabaseData` injects it before a run that has a database row, and it reaches the worker in the `run` message's flags. What differs between providers is data, not code.
 
 ## Engine objects
 

@@ -1,0 +1,241 @@
+// The managed-database refresh: what each parser keeps and drops, the shape written,
+// and that the shipped files hold no price and only picks the sources allow.
+const { makeChecker } = require("../harness");
+const lib = require("../../../scripts/lib/database-data.js");
+const aws = require("../../../scripts/data/fetch-database-aws.js");
+const azure = require("../../../scripts/data/fetch-database-azure.js");
+const gcp = require("../../../scripts/data/fetch-database-gcp.js");
+
+const { check, state } = makeChecker();
+const json = (v) => JSON.stringify(v);
+const throws = (fn) => {
+  try {
+    fn();
+    return false;
+  } catch {
+    return true;
+  }
+};
+
+// ── AWS ─────────────────────────────────────────────────────────────────────────
+{
+  const products = {};
+  const terms = {};
+  let n = 0;
+  const add = (extra, usd = "1.0") => {
+    const sku = `s${n++}`;
+    products[sku] = {
+      sku,
+      productFamily: "Database Instance",
+      attributes: {
+        locationType: "AWS Region",
+        databaseEngine: "SQL Server",
+        databaseEdition: "Standard",
+        licenseModel: "License included",
+        deploymentOption: "Single-AZ",
+        currentGeneration: "Yes",
+        instanceType: "db.m5.large",
+        vcpu: "2",
+        memory: "8 GiB",
+        usagetype: "InstanceUsage:db.m5.large",
+        ...extra,
+      },
+    };
+    terms[sku] = {
+      t: { priceDimensions: { d: { pricePerUnit: { USD: usd } } } },
+    };
+  };
+  add({});
+  add({
+    deploymentOption: "Multi-AZ",
+    usagetype: "EUC1-MirrorUsage:db.m5.large",
+  });
+  add({ unbundledLicensing: "TRUE", instanceType: "db.m7i.large" });
+  add({ instanceType: "db.t3.large" });
+  add({ currentGeneration: "No", instanceType: "db.m4.large" });
+  add({ licenseModel: "Bring your own media", instanceType: "db.r5.large" });
+  add({ usagetype: "UnusedBox:db.r6i.large", instanceType: "db.r6i.large" });
+  add({ databaseEngine: "Oracle", instanceType: "db.x1.large" });
+  add({ instanceType: "db.x2.large" }, "0");
+  const found = aws.parseRdsOffer(
+    { products, terms: { OnDemand: terms } },
+    "r1",
+  );
+  check(
+    "AWS keeps plain licence-included hours, Multi-AZ mirroring included",
+    found.map((r) => `${r.name} ${r.ha}`).join() ===
+      "db.m5.large single,db.m5.large ha",
+    json(found),
+  );
+}
+
+// ── Azure ───────────────────────────────────────────────────────────────────────
+{
+  const meter = (productName, skuName, meterName, retailPrice) => ({
+    type: "Consumption",
+    unitOfMeasure: "1 Hour",
+    productName,
+    skuName,
+    meterName,
+    retailPrice,
+  });
+  const flex = "Azure Database for PostgreSQL Flexible Server ";
+  check(
+    "a series the table does not name stops the refresh",
+    throws(() =>
+      azure.parseFlexible(
+        "postgresql",
+        [
+          meter(
+            `${flex}General Purpose Dxyz9 Series Compute`,
+            "vCore",
+            "vCore",
+            1,
+          ),
+        ],
+        "r1",
+      ),
+    ),
+  );
+  const records = azure.parseFlexible(
+    "postgresql",
+    [
+      meter(
+        `${flex}General Purpose Ddsv5 Series Compute`,
+        "1 vCore",
+        "vCore",
+        0.1,
+      ),
+      meter(
+        `${flex}General Purpose Ddsv5 Series Compute`,
+        "4 vCore",
+        "vCore",
+        0.4,
+      ),
+      meter(`${flex}Burstable BS Series Compute`, "B2ms", "B2ms vCore", 0.1),
+    ],
+    "r1",
+  );
+  check(
+    "sizes and memory come from the table, availability both ways",
+    records.some(
+      (r) =>
+        r.name === "Standard_D4ds_v5" &&
+        r.memory === 16 &&
+        r.price === 0.4 &&
+        r.ha === "ha",
+    ) && records.every((r) => /ds_v5$/.test(r.name)),
+    json(records.slice(0, 4)),
+  );
+  const sql = (tier) =>
+    `SQL Database Single/Elastic Pool ${tier} - Compute Gen5`;
+  const gp = azure.parseSql(
+    [meter(sql("General Purpose"), "vCore", "vCore", 0.15)],
+    "r1",
+  );
+  check(
+    "General Purpose has availability only where zone redundancy is priced",
+    gp.length > 0 && gp.every((r) => r.ha === "single"),
+  );
+}
+
+// ── GCP ─────────────────────────────────────────────────────────────────────────
+{
+  const sku = (description, region = "us-central1") => ({
+    description,
+    category: { usageType: "OnDemand" },
+    serviceRegions: [region],
+  });
+  const offers = gcp.parseSkus(
+    [
+      sku("Cloud SQL for MySQL: Zonal - vCPU in Iowa"),
+      sku("Cloud SQL for MySQL: Zonal - RAM in Iowa"),
+      sku("Cloud SQL for MySQL: Regional - vCPU in Iowa"),
+      sku("Cloud SQL for PostgreSQL: Zonal - Enterprise Plus N vCPU in Iowa"),
+      sku("Cloud SQL for PostgreSQL: Zonal - Enterprise Plus N RAM in Iowa"),
+      sku("Cloud SQL for SQL Server: Zonal - vCPU in Iowa"),
+      sku("Cloud SQL for SQL Server: Zonal - RAM in Iowa"),
+    ],
+    ["us_central1"],
+  );
+  check(
+    "GCP offers only what has both a vCPU and a RAM price, Enterprise edition",
+    Object.keys(offers).join() === "mysql" &&
+      json(offers.mysql.regions) === '{"us_central1":{"single":true}}',
+    json(offers),
+  );
+}
+
+// ── The written shape ───────────────────────────────────────────────────────────
+{
+  const record = (name, price, extra = {}) => ({
+    offer: "mysql",
+    region: "r1",
+    ha: /** @type {"single"} */ ("single"),
+    name,
+    vcpus: 2,
+    memory: 8,
+    price,
+    ...extra,
+  });
+  const built = lib.orderClasses([
+    record("b", 2),
+    record("a", 3),
+    record("c", 1),
+  ]);
+  check(
+    "a region lists its classes cheapest first",
+    built.lists[0].map((i) => built.classes[i][0]).join() === "c,b,a",
+    json(built),
+  );
+  check(
+    "two prices for one class stop the build",
+    throws(() => lib.orderClasses([record("a", 1), record("a", 2)])),
+  );
+  check(
+    "two sizes for one name stop the build",
+    throws(() =>
+      lib.orderClasses([record("a", 1), record("a", 1, { vcpus: 4 })]),
+    ),
+  );
+}
+
+// ── The shipped files ───────────────────────────────────────────────────────────
+for (const provider of ["aws", "azure", "gcp"]) {
+  const data = lib.readShipped(provider);
+  check(
+    `${provider}: ships database data of the current format`,
+    data?.format === lib.FORMAT &&
+      /^\d{4}-\d{2}-\d{2}$/.test(data.date) &&
+      Object.keys(data.offers).length > 0,
+  );
+  check(
+    `${provider}: and no price`,
+    !/price|usd/i.test(json({ ...data, unsupported: undefined })) &&
+      (data.classes || []).every((c) => c.length <= 4),
+  );
+  const bad = [];
+  for (const [offer, spec] of Object.entries(data.offers)) {
+    for (const [region, has] of Object.entries(spec.regions)) {
+      for (const [ha, value] of Object.entries(has)) {
+        if (spec.shape) continue;
+        const list = data.lists[value];
+        if (
+          !list?.length ||
+          list.some((i) => !data.classes[i]) ||
+          !(data.classes[list[0]][3] || spec.maxStorage > 0)
+        ) {
+          bad.push(`${offer} ${region} ${ha}`);
+        }
+      }
+    }
+  }
+  check(`${provider}: every offer resolves`, !bad.length, bad.join());
+}
+
+if (state.failures) {
+  console.error(`\ndatabase-data: ${state.failures} check(s) FAILED`);
+  process.exitCode = 1;
+} else {
+  console.log("\ndatabase-data: all checks passed");
+}

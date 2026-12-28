@@ -179,7 +179,9 @@ function downloadResultsXlsx() {
     .then(() => {
       const ordered = resultsInPreviewOrder(processedResults);
       // The alternative picks are machine picks, so only sized rows are listed.
-      const sized = ordered.filter((row) => !unsizedServiceReason(row));
+      const sized = ordered.filter(
+        (row) => !isDatabaseRow(row) && !unsizedServiceReason(row),
+      );
       const strategySheets = STRATEGY_SHEET_NAMES.map((name) => {
         const model = buildStrategySheetModel(sized, name);
         return model ? { name, model } : null;
