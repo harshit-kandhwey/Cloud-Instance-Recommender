@@ -86,6 +86,33 @@ function writeExplanation(result, prefix, explanation, reason, trace) {
   if (trace) result[`${prefix} Trace`] = explanation?.trace || "";
 }
 
+// What the Optimized pick changes against the size the row has today: a percent per
+// dimension (negative is an increase) and a category. Blank without a pick, never 0.
+function writeImpact(result, providerUpper, cpu, memory, pick) {
+  const sized = Boolean(pick) && pick.vCpus > 0 && pick.memory > 0;
+  const percent = (from, to) => Math.round(((from - to) / from) * 1000) / 10;
+  result[`${providerUpper} Optimized CPU Reduction %`] = sized
+    ? percent(cpu, pick.vCpus)
+    : "";
+  result[`${providerUpper} Optimized Memory Reduction %`] = sized
+    ? percent(memory, pick.memory)
+    : "";
+  let impact = "";
+  if (sized) {
+    const smaller = pick.vCpus < cpu || pick.memory < memory;
+    const larger = pick.vCpus > cpu || pick.memory > memory;
+    impact =
+      smaller && larger
+        ? "Mixed"
+        : smaller
+          ? "Reduction"
+          : larger
+            ? "Increase"
+            : "No change";
+  }
+  result[`${providerUpper} Optimized Impact`] = impact;
+}
+
 // Cloud-to-cloud sizing: infer a type name's provider from its separator alone —
 // AWS uses a dot (m5.xlarge), Azure an underscore (Standard_D4s_v5), GCP a hyphen
 // (n2-standard-4), disjoint so no data lookup is needed. Returns "aws"|"azure"|"gcp"
@@ -499,6 +526,7 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Optimized vCPUs`] = "N/A";
           result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
           result[`${providerUpper} Optimized Architecture`] = "N/A";
+          writeImpact(result, providerUpper, cpu, memory, null);
           writeExplanation(
             result,
             `${providerUpper} Optimized`,
@@ -586,6 +614,7 @@ window.getInstanceRecommendationWithSelector = async function (
               optimized.memory;
             result[`${providerUpper} Optimized Architecture`] =
               describeArchitecture(sourceArchitecture, optimized);
+            writeImpact(result, providerUpper, cpu, memory, optimized);
             writeExplanation(
               result,
               `${providerUpper} Optimized`,
@@ -638,6 +667,7 @@ window.getInstanceRecommendationWithSelector = async function (
             result[`${providerUpper} Optimized vCPUs`] = "N/A";
             result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
             result[`${providerUpper} Optimized Architecture`] = "N/A";
+            writeImpact(result, providerUpper, cpu, memory, null);
             writeExplanation(
               result,
               `${providerUpper} Optimized`,
@@ -716,6 +746,7 @@ window.getInstanceRecommendationWithSelector = async function (
           result[`${providerUpper} Optimized vCPUs`] = "Error";
           result[`${providerUpper} Optimized Memory (GiB)`] = "Error";
           result[`${providerUpper} Optimized Architecture`] = "Error";
+          writeImpact(result, providerUpper, cpu, memory, null);
           writeExplanation(
             result,
             `${providerUpper} Optimized`,
@@ -1053,6 +1084,9 @@ const ENGINE_COLUMN_SUFFIXES = [
   "Optimized vCPUs",
   "Optimized Memory (GiB)",
   "Optimized Architecture",
+  "Optimized CPU Reduction %",
+  "Optimized Memory Reduction %",
+  "Optimized Impact",
   "Optimized Candidates",
   "Optimized Exclusions",
   "Optimized Reason",

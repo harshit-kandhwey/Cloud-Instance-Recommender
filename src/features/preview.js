@@ -276,6 +276,11 @@ function showResultsPreview(results) {
     if (allKeys.includes(memCol)) displayCols.push(memCol);
     const archCol = instCol.replace("Instance", "Architecture");
     if (allKeys.includes(archCol)) displayCols.push(archCol);
+    // Optimized passes only; a Like-to-Like column name matches none of these.
+    for (const impact of ["CPU Reduction %", "Memory Reduction %", "Impact"]) {
+      const col = instCol.replace("Instance", impact);
+      if (allKeys.includes(col)) displayCols.push(col);
+    }
   });
   // Alternative-strategy columns (Top-N alternatives), grouped per provider.
   // Present only on runs that produced them; users can hide them like any column.
