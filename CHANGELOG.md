@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.61 | _this commit_ | 2026-12-28 | **Excluding Azure or GCP ARM leaves AWS Graviton available.** Any provider's ARM tick removed it. |
+| 4.0.62 | _this commit_ | 2026-12-28 | **Unknown region names are no longer priced as a similar region.** Only a zone letter after a numbered region still resolves. |
+| 4.0.61 | `c4e408d` | 2026-12-28 | **Excluding Azure or GCP ARM leaves AWS Graviton available.** Any provider's ARM tick removed it. |
 | 4.0.60 | `c42764b` | 2026-12-28 | **The AWS bulk file uses the run's default OS.** Rows sized as Windows by default were written as Linux. |
 | 4.0.59 | `db816f1` | 2026-12-28 | **Azure series names such as Dsv5 work in Include Only and Exclude.** `Ds` no longer picks ARM sizes. |
 | 4.0.58 | `7891ea3` | 2026-12-28 | **Windows Server product names and short forms are sized as Windows.** A value that may mean Windows but cannot be classed is flagged. |

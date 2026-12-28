@@ -274,9 +274,9 @@ class BaseInstanceSelector {
     return merged;
   }
 
-  // Resolves a normalized region against the manifest key list. Exact hit wins; else
-  // a unique prefix match (AZ-suffixed "us_east_1a" → "us_east_1"). Ambiguous/absent →
-  // null. Input may only match a key it EXTENDS, so "eastus" can't grab "eastus2".
+  // Resolves a normalized region against the manifest key list. A hit ignoring
+  // separators wins; else a zone letter after a numbered key ("us_east_1a" →
+  // "us_east_1"). Anything else is null: any other suffix names another place.
   _resolveManifestKey(normalizedRegion) {
     const keys = window[`${this.getProviderName().toUpperCase()}_REGION_KEYS`];
     if (!Array.isArray(keys)) return null;
@@ -288,7 +288,12 @@ class BaseInstanceSelector {
     const target = strip(normalizedRegion);
     const matches = keys.filter((k) => {
       const nk = strip(k);
-      return nk === target || target.startsWith(nk);
+      return (
+        nk === target ||
+        (/\d$/.test(nk) &&
+          target.startsWith(nk) &&
+          /^[a-z]$/.test(target.slice(nk.length)))
+      );
     });
     return matches.length === 1 ? matches[0] : null;
   }

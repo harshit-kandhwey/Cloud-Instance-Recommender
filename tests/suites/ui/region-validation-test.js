@@ -57,6 +57,41 @@ c,2,4,narnia-99,Atlantis,mordor1-x`;
   );
   check("gcp mordor1-x unknown", v?.gcp?.["mordor1-x"]?.status === "unknown");
 
+  console.log("[only a zone letter may extend a region name]");
+  const status = (provider, raw) => {
+    const r = ctx.resolveRegion(provider, raw);
+    return `${r.status}:${r.key}`;
+  };
+  for (const [provider, raw] of [
+    ["aws", "us-east-1-99"],
+    ["aws", "us-east-19"],
+    ["aws", "us-east-1-bos-1a"],
+    ["azure", "East US 3"],
+    ["azure", "eastus9"],
+    ["azure", "South Central US 2"],
+    ["azure", "East USA"],
+    ["gcp", "us-central12"],
+    ["gcp", "us-central1-99"],
+  ]) {
+    check(
+      `${provider} ${raw} is unknown, not another region`,
+      status(provider, raw) === "unknown:null",
+      status(provider, raw),
+    );
+  }
+  for (const [provider, raw, key] of [
+    ["aws", "us-east-1f", "us_east_1"],
+    ["aws", "us-east-1-a", "us_east_1"],
+    ["gcp", "us-central1-a", "us_central1"],
+    ["gcp", "us-central1b", "us_central1"],
+  ]) {
+    check(
+      `${provider} ${raw} is still a zone of ${key}`,
+      status(provider, raw).endsWith(`:${key}`),
+      status(provider, raw),
+    );
+  }
+
   console.log("[panel rendering]");
   const panel = elements["regionValidationSection"];
   check("panel visible", panel && !panel.classes.has("hidden"));
