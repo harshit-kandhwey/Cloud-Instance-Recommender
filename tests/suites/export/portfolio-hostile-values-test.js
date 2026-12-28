@@ -132,9 +132,11 @@ for (const [label, expr] of [
 
 console.log("[hostile keys get a real colour, not an inherited function]");
 {
+  sandbox.__hostile = HOSTILE;
   const colours = run(
-    `[${JSON.stringify(HOSTILE)}.map((k) => pfEnvColor(k)), ${JSON.stringify(HOSTILE)}.map((k) => pfOsColor(k)), ${JSON.stringify(HOSTILE)}.map((k) => pfKeyColor(k))]`,
+    "[pfEnvColor, pfOsColor, pfKeyColor].map((f) => __hostile.map((k) => f(k)))",
   ).flat();
+  check("a colour was asked for every key", colours.length === 12);
   check(
     "every colour is a hex string",
     colours.every((c) => /^#[0-9a-f]{6}$/i.test(c)),

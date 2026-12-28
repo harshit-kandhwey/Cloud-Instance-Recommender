@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.74 | _this commit_ | 2026-12-28 | **The metadata check decodes each entity once.** An escaped entity was decoded twice. |
+| 4.0.75 | _this commit_ | 2026-12-28 | **The portfolio colour check no longer builds code from strings.** The hostile keys are passed as data. |
+| 4.0.74 | `1dd0f64` | 2026-12-28 | **The metadata check decodes each entity once.** An escaped entity was decoded twice. |
 | 4.0.73 | `7031fe6` | 2026-12-28 | **The page checks read markup in one pass.** Spaced end tags and joined fragments were missed. |
 | 4.0.72 | `389520d` | 2026-12-28 | **Uploaded values are no longer used as log format strings.** A name containing % could rewrite the message. |
 | 4.0.71 | `3592aae` | 2026-12-28 | **Say that zone redundancy is not checked for Business Critical picks.** Azure SQL Database availability rows for SQL Server Enterprise now carry the note PostgreSQL and MySQL ones do. |
