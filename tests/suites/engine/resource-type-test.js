@@ -275,6 +275,25 @@ const APP_SCRIPTS_FOR = (ctx) => (rel) =>
       json(toasts),
     );
 
+    app.partly = [
+      resultRow("web", "", "m5.2xlarge"),
+      resultRow("lost", "", "No data available"),
+    ];
+    const before = toasts.length;
+    page(`processedResults = partly; downloadAWSBulkTemplate("l2l")`);
+    const partlyCsv = downloads.at(-1).blob.content;
+    check(
+      "the calculator template leaves unmatched rows out and says how many",
+      partlyCsv.includes("web") &&
+        !partlyCsv.includes("lost") &&
+        !partlyCsv.includes("No data available") &&
+        toasts
+          .slice(before)
+          .some((t) => t.message.startsWith("1 row with no matching AWS")),
+      partlyCsv + json(toasts.slice(before)),
+    );
+    page(`processedResults = mixed`);
+
     const model = page(
       `buildPortfolioModel({ results: mixed, providers: ["aws"] })`,
     );

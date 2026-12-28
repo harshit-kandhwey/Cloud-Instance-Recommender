@@ -87,6 +87,7 @@ function downloadAWSBulkTemplate(type) {
   const rows = [];
 
   let notCompute = 0;
+  let unmatched = 0;
   resultsInPreviewOrder(processedResults).forEach((row) => {
     // The bulk template is an EC2 VM list, so other resources are left out and counted.
     if (!isComputeRow(row)) {
@@ -117,14 +118,8 @@ function downloadAWSBulkTemplate(type) {
       provisionedDiskGb > 0 ? String(provisionedDiskGb) : "";
 
     const buildRow = (instanceType) => {
-      if (
-        !instanceType ||
-        instanceType === "Missing data" ||
-        instanceType === "Error" ||
-        instanceType === "No utilization data"
-      ) {
-        return null;
-      }
+      // A placeholder such as "No data available" is not an instance type.
+      if (isNoMatchValue(instanceType)) return null;
       return [
         sanitize(env), // Group
         sanitize(vmName), // Description — just the VM name, no type label
@@ -145,19 +140,24 @@ function downloadAWSBulkTemplate(type) {
       ];
     };
 
-    if (useL2L) {
-      const r = buildRow(row["AWS Like-to-Like Instance"]);
-      if (r) rows.push(r);
-    } else {
-      const r = buildRow(row["AWS Optimized Instance"]);
-      if (r) rows.push(r);
-    }
+    const r = buildRow(
+      row[useL2L ? "AWS Like-to-Like Instance" : "AWS Optimized Instance"],
+    );
+    if (r) rows.push(r);
+    else unmatched++;
   });
 
   if (notCompute > 0) {
     showToast(
       `${notCompute} row${notCompute === 1 ? " that is" : "s that are"} not compute ${notCompute === 1 ? "was" : "were"} left out of the bulk template.`,
       "info",
+    );
+  }
+
+  if (unmatched > 0) {
+    showToast(
+      `${unmatched} row${unmatched === 1 ? "" : "s"} with no matching AWS instance ${unmatched === 1 ? "was" : "were"} left out of the bulk template.`,
+      "warning",
     );
   }
 

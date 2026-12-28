@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.42 | _this commit_ | 2026-12-28 | **Mark results stale after removing duplicate rows.** Removing duplicates after a run showed no notice that the results came from data since replaced. |
+| 4.0.43 | _this commit_ | 2026-12-28 | **Leave unmatched rows out of the AWS bulk file.** A row with no match reached the file with "No data available" as its instance type. Such rows are left out and the page says how many. |
+| 4.0.42 | `2fa2208` | 2026-12-28 | **Mark results stale after removing duplicate rows.** Removing duplicates after a run showed no notice that the results came from data since replaced. |
 | 4.0.41 | `6603b77` | 2026-12-28 | **List custom rule changes between two pinned runs.** Rules added, removed or changed are listed on screen and in the comparison CSV, so runs that differ only in rules no longer read as the same configuration. |
 | 4.0.40 | `d87587d` | 2026-12-28 | **Keep the simulation out of a printed page.** Printing a tool page with Ctrl+P no longer includes the what-if. |
 | 4.0.39 | `c1fe628` | 2026-12-28 | **See every page script in the module list check.** A tag written with single quotes or a leading `./` outside the generated block went unnoticed. |

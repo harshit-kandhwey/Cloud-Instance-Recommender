@@ -2186,7 +2186,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           Available exclusively on the <strong>AWS page</strong> after
           recommendations are generated. Produces a CSV that exactly matches the
           column schema of the <em>Amazon EC2 Instances</em> worksheet in the
-          AWS Pricing Calculator's Bulk Upload Template.
+          AWS Pricing Calculator's Bulk Upload Template. Rows with no matching
+          AWS instance, and rows that are not compute, are left out, and the
+          page says how many.
         </p>
         <p>
           Next to the downloads, every tool page has a link that opens the
