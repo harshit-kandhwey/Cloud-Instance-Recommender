@@ -173,7 +173,7 @@ function renderSizingPolicyPanel() {
   const found = inspectSizingPolicy();
   const fields = sizingPolicyFields();
   const group = (name, legend, help) =>
-    `<fieldset class="policy-group"><legend>${legend}</legend><p class="inl-9e383735">${help}</p><div class="policy-grid">${fields
+    `<fieldset class="policy-group" id="sp-group-${name}"><legend>${legend}</legend><p class="inl-9e383735">${help}</p><div class="policy-grid">${fields
       .filter((f) => f.group === name)
       .map((f) => sizingFieldHtml(f, found.policy))
       .join("")}</div></fieldset>`;
@@ -181,9 +181,11 @@ function renderSizingPolicyPanel() {
   host.innerHTML = `
     <p class="inl-9e383735">Which utilization statistic each row is sized on when <strong>Size against</strong> is set to the per-row policy. Criticality and Workload each name one, the higher wins, then the row's ENV caps it. Changes apply once saved, on the next Generate.</p>
     <p class="inl-9e383735" id="sizingPolicySource"></p>
+    ${sizingPacksHtml()}
     ${group("criticality", "By Criticality", "A blank or unrecognised Criticality counts as medium.")}
     ${group("workload", "Workload minimum", `${escapeHtml(sizingStatisticLabel(SIZING_STATISTIC_LADDER[0]))} raises nothing.`)}
     ${group("envCeiling", "ENV cap", "A blank or unrecognised ENV is capped like production.")}
+    ${sizingAdvancedToggleHtml()}
     ${group("memoryCeiling", "Memory", "Memory is rarely bursty, so it can be held below CPU.")}
     ${group("veto", "Safety veto", "Holds a downsize for review when that dimension's readings reach these.")}
     ${sizingPreviewHtml()}
@@ -196,7 +198,77 @@ function renderSizingPolicyPanel() {
     </div>
     <span class="inl-59fa21c5" id="sizingPolicyStatus" role="status" aria-live="polite"></span>`;
   showSizingPolicySource(found);
+  showSizingAdvanced(sizingAdvancedDiffers(found.policy), found.policy);
   renderSizingPolicyPreview();
+}
+
+function sizingPacksHtml() {
+  const options = SIZING_POLICY_PACKS.map(
+    (p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`,
+  ).join("");
+  return `<fieldset class="policy-group"><legend>Policy packs</legend><div class="policy-field"><label for="sp-pack">Start from a pack</label><select id="sp-pack" class="form-control" aria-describedby="sizingPolicyPackText"${actionAttrs("change", "showSizingPackText")}>${options}</select></div><p class="inl-9e383735" id="sizingPolicyPackText">${escapeHtml(SIZING_POLICY_PACKS[0].text)}</p><button type="button" class="btn btn-secondary"${actionAttrs("click", "applySizingPolicyPack")}>Load into form</button></fieldset>`;
+}
+
+function selectedSizingPack() {
+  const id = /** @type {HTMLSelectElement | null} */ (
+    document.getElementById("sp-pack")
+  )?.value;
+  return SIZING_POLICY_PACKS.find((p) => p.id === id) || SIZING_POLICY_PACKS[0];
+}
+
+function showSizingPackText() {
+  const el = document.getElementById("sizingPolicyPackText");
+  if (el) el.textContent = selectedSizingPack().text;
+}
+
+// Fills the form; only Save stores it.
+function applySizingPolicyPack() {
+  const pack = selectedSizingPack();
+  disarmSizingPolicyReset();
+  fillSizingPolicyForm(pack.policy());
+  setSizingPolicyStatus(
+    `Loaded "${pack.name}" into the form, not saved yet: check the preview, then press Save policy.`,
+    false,
+  );
+}
+
+function sizingAdvancedToggleHtml() {
+  const what = SIZING_ADVANCED_CONTROLS.map((c) => c.label).join(", ");
+  return `<p class="inl-9e383735"><label><input type="checkbox" id="sizingPolicyAdvanced"${actionAttrs("change", "toggleSizingAdvanced")} /> Show advanced settings (${escapeHtml(what)})</label> <span id="sizingPolicyAdvancedNote"></span></p>`;
+}
+
+function sizingAdvancedDiffers(policy) {
+  return SIZING_ADVANCED_CONTROLS.some(
+    ({ group }) =>
+      JSON.stringify(policy[group]) !==
+      JSON.stringify(DEFAULT_SIZING_POLICY[group]),
+  );
+}
+
+// Hiding never changes a value, so a hidden setting that is not the shipped one is said.
+function showSizingAdvanced(show, policy) {
+  const box = /** @type {HTMLInputElement | null} */ (
+    document.getElementById("sizingPolicyAdvanced")
+  );
+  if (box) box.checked = show;
+  for (const { group } of SIZING_ADVANCED_CONTROLS) {
+    const el = document.getElementById(`sp-group-${group}`);
+    if (el) el.hidden = !show;
+  }
+  const note = document.getElementById("sizingPolicyAdvancedNote");
+  if (note) {
+    note.textContent =
+      !show && sizingAdvancedDiffers(policy)
+        ? "Hidden settings differ from the shipped defaults and still apply."
+        : "";
+  }
+}
+
+function toggleSizingAdvanced() {
+  const box = /** @type {HTMLInputElement | null} */ (
+    document.getElementById("sizingPolicyAdvanced")
+  );
+  showSizingAdvanced(Boolean(box?.checked), readSizingPolicyForm());
 }
 
 function setSizingPolicyStatus(msg, ok) {
@@ -269,7 +341,11 @@ function showSizingPolicyProblems(problems) {
     el.setAttribute("aria-invalid", String(bad));
     if (bad && !first) first = el;
   }
-  if (first) first.focus();
+  if (first) {
+    // A hidden box cannot take focus.
+    showSizingAdvanced(true, readSizingPolicyForm());
+    first.focus();
+  }
   return problems.map((p) =>
     SIZING_VETO_KEYS.reduce(
       (text, k) => text.replace(`veto.${k}`, SIZING_VETO_LABELS[k] || k),
@@ -350,6 +426,13 @@ function fillSizingPolicyForm(policy) {
     if (field.group === "veto") el.setAttribute("aria-invalid", "false");
   }
   sizingFormUnsaved = true;
+  const box = /** @type {HTMLInputElement | null} */ (
+    document.getElementById("sizingPolicyAdvanced")
+  );
+  showSizingAdvanced(
+    Boolean(box?.checked) || sizingAdvancedDiffers(policy),
+    policy,
+  );
   renderSizingPolicyPreview();
 }
 

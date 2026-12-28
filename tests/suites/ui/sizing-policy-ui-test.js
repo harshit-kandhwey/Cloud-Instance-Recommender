@@ -70,7 +70,9 @@ console.log("[every option comes from the policy vocabulary]");
     ),
   );
   const ladder = t.run("SIZING_STATISTIC_LADDER");
-  const first = html(t).match(/<select [^>]*>(.*?)<\/select>/)[1];
+  const first = html(t).match(
+    /<select id="sp-criticality-0"[^>]*>(.*?)<\/select>/,
+  )[1];
   check(
     "a select offers the statistic ladder and nothing else",
     plain([...first.matchAll(/value="([^"]+)"/g)].map((m) => m[1])) ===
@@ -574,6 +576,143 @@ console.log("[a refused file says why and changes nothing]");
     "an oversized file is refused before it is read",
     !read && /larger than 64 KB/.test(status(big)),
     status(big),
+  );
+}
+
+console.log("[a pack states its values, fills the form and waits for Save]");
+{
+  const t = setup();
+  const packs = t.run("SIZING_POLICY_PACKS");
+  const built = Object.fromEntries(
+    packs.map((p) => [p.id, JSON.parse(plain(p.policy()))]),
+  );
+  check(
+    "four packs, each a policy the file reader accepts whole",
+    plain(Object.keys(built)) ===
+      plain(["shipped", "higher", "lower", "peak"]) &&
+      packs.every(
+        (p) =>
+          t.ctx.parseSizingPolicyFile(
+            plain(t.ctx.buildSizingPolicyFile("aws", p.policy())),
+          ).ok,
+      ),
+  );
+  check(
+    "shipped is the shipped policy",
+    plain(built.shipped) === plain(t.run("DEFAULT_SIZING_POLICY")),
+  );
+  const cells = (p) => [
+    ...Object.values(p.criticality),
+    p.workload.database,
+    p.workload.batch,
+    ...Object.values(p.envCeiling),
+    p.memoryCeiling,
+  ];
+  for (const [id, expected] of [
+    ["higher", "peak p99 p95 p95 p99 peak peak p99 p90 p99"],
+    ["lower", "p95 p90 avg avg p90 p99 p99 p90 avg p90"],
+    ["peak", "peak peak peak peak peak peak peak peak peak peak"],
+  ]) {
+    check(
+      `${id} sets what its text says`,
+      cells(built[id]).join(" ") === expected &&
+        plain(built[id].veto) === plain(built.shipped.veto),
+      cells(built[id]).join(" "),
+    );
+  }
+
+  const pickPack = (id) => {
+    t.ctx.document.getElementById("sp-pack").value = id;
+    t.ctx.showSizingPackText();
+  };
+  pickPack("peak");
+  check(
+    "choosing a pack shows its text and changes no setting",
+    /set to Peak/.test(t.elements.sizingPolicyPackText.textContent) &&
+      field(t, "criticality", "low").value === "p90",
+    t.elements.sizingPolicyPackText.textContent,
+  );
+  t.ctx.applySizingPolicyPack();
+  check(
+    "loading it fills the form and stores nothing",
+    field(t, "criticality", "low").value === "peak" &&
+      field(t, "envCeiling", "dev").value === "peak" &&
+      !t.store.has(KEY) &&
+      /Loaded "Peak everywhere".*not saved yet/.test(status(t)),
+    status(t),
+  );
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "Save stores exactly the pack",
+    plain(stored(t).index) === plain(built.peak),
+    t.store.get(KEY),
+  );
+}
+
+console.log("[advanced settings are hidden until asked for or in effect]");
+{
+  const groups = (t) =>
+    t
+      .run("SIZING_ADVANCED_CONTROLS")
+      .map((c) => t.elements[`sp-group-${c.group}`].hidden);
+  const note = (t) => t.elements.sizingPolicyAdvancedNote.textContent;
+  const box = (t) => t.ctx.document.getElementById("sizingPolicyAdvanced");
+  const toggle = (t, on) => {
+    box(t).checked = on;
+    t.ctx.toggleSizingAdvanced();
+  };
+
+  const t = setup();
+  check(
+    "every registered group is one the editor draws",
+    t
+      .run("SIZING_ADVANCED_CONTROLS")
+      .every((c) => html(t).includes(`id="sp-group-${c.group}"`)),
+  );
+  check(
+    "shipped values: hidden",
+    plain(groups(t)) === plain([true, true]) && !box(t).checked,
+  );
+  toggle(t, true);
+  check("asked for: shown", plain(groups(t)) === plain([false, false]));
+  toggle(t, false);
+  check(
+    "hidden again, with nothing to warn of",
+    plain(groups(t)) === plain([true, true]) && note(t) === "",
+    note(t),
+  );
+  field(t, "veto", "p95Max").value = "70";
+  toggle(t, false);
+  check(
+    "hiding a changed setting says it still applies",
+    /differ from the shipped defaults and still apply/.test(note(t)),
+    note(t),
+  );
+
+  field(t, "veto", "peakMin").value = "0";
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "a refused hidden threshold is shown before it is focused",
+    plain(groups(t)) === plain([false, false]) &&
+      field(t, "veto", "peakMin").focused,
+  );
+
+  const changed = setup({
+    seedStorage: {
+      [KEY]: JSON.stringify({ index: { v: 1, memoryCeiling: "peak" } }),
+    },
+  });
+  check(
+    "a saved setting that differs opens them",
+    plain(groups(changed)) === plain([false, false]) && box(changed).checked,
+  );
+
+  const packed = setup();
+  packed.ctx.document.getElementById("sp-pack").value = "higher";
+  packed.ctx.applySizingPolicyPack();
+  check(
+    "so does a pack that changes one",
+    plain(groups(packed)) === plain([false, false]),
   );
 }
 

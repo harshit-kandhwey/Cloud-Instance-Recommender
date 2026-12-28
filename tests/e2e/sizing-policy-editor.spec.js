@@ -41,6 +41,8 @@ for (const name of ["aws", "azure", "gcp", "multicloud"]) {
       page.locator(".policy-preview tr", { hasText: "Medium" }),
     ).toContainText("CPU p95, memory p95");
 
+    await expect(peak).toBeHidden();
+    await page.getByLabel("Show advanced settings").check();
     await peak.fill("0");
     await page.getByRole("button", { name: "Save policy" }).click();
     await expect(page.locator("#sizingPolicyStatus")).toContainText(
@@ -115,11 +117,27 @@ test("a policy is exported, refused and imported", async ({ page }) => {
   expect(JSON.parse(await stored(page)).aws.criticality.low).toBe("peak");
 });
 
+test("a pack fills the form and waits for Save", async ({ page }) => {
+  await page.goto("/aws.html");
+  await openPanel(page);
+  const peak = page.getByLabel("Peak at or above (%)");
+  await page.getByLabel("Start from a pack").selectOption("higher");
+  await expect(page.locator("#sizingPolicyPackText")).toContainText(
+    "one statistic above shipped",
+  );
+  await expect(peak).toBeHidden();
+  await page.getByRole("button", { name: "Load into form" }).click();
+  await expect(page.getByLabel("Low", { exact: true })).toHaveValue("p95");
+  await expect(peak).toBeVisible();
+  expect(await stored(page)).toBe("null");
+});
+
 test("the open editor has no axe violations", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "axe runs on Chromium only");
   const { AxeBuilder } = require("@axe-core/playwright");
   await page.goto("/aws.html");
   await openPanel(page);
+  await page.getByLabel("Show advanced settings").check();
   for (const theme of ["light", "dark"]) {
     await page.evaluate((t) => {
       document.documentElement.dataset.theme = t;
