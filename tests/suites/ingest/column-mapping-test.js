@@ -412,6 +412,45 @@ function getHeaders(ctx) {
     );
   }
 
+  console.log(
+    "[a file waiting for mapping takes the old file's controls away]",
+  );
+  {
+    const { ctx, elements } = buildContext();
+    const gone = (id) =>
+      elements[id].classes.has("hidden") && elements[id].innerHTML === "";
+    parse(
+      ctx,
+      "VM Name,CPU Count,Memory (GB),AWS Region,App Name\na,4,16384,us-east-1,shop",
+    );
+    check(
+      "the first file raises the unit question",
+      elements.inputHygieneSection.innerHTML.includes("convertMemoryToGb"),
+    );
+    parse(ctx, "CPU Count,vCPUs,Memory (GB),VM Name\n4,4,16,b");
+    for (const id of [
+      "inputHygieneSection",
+      "fileStatsSection",
+      "regionValidationSection",
+      "dataPreviewSection",
+      "appMappingSection",
+    ]) {
+      check(`${id} of the old file is cleared`, gone(id), elements[id]?.id);
+    }
+    // A handler already queued, or a button kept by an assistive tool.
+    vm.runInContext("convertMemoryToGb(); editColumnMapping()", ctx);
+    check(
+      "the old file's rows stay unloaded",
+      getCsvData(ctx).length === 0,
+      JSON.stringify(getCsvData(ctx)),
+    );
+    check(
+      "the new file's mapping panel stays open",
+      !elements.columnMappingSection.classes.has("hidden") &&
+        vm.runInContext("window._pendingIngest.headers[1]", ctx) === "vCPUs",
+    );
+  }
+
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;

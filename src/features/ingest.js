@@ -1598,6 +1598,26 @@ function forgetAllColumnMappings() {
   renderSavedMappings();
 }
 
+// A file waiting for its mapping replaces the loaded one, so the old file's panels go:
+// their buttons act on _lastIngest and would reload it over the pending file.
+function clearLoadedFile() {
+  window._lastIngest = null;
+  window._inputHygiene = null;
+  window._regionValidation = null;
+  [
+    "fileStatsSection",
+    "inputHygieneSection",
+    "regionValidationSection",
+    "appMappingSection",
+    "dataPreviewSection",
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add("hidden");
+    el.innerHTML = "";
+  });
+}
+
 // Entry point for parsed uploads (CSV and, later, xlsx). Applies column
 // mapping silently when unambiguous; otherwise defers the whole pipeline
 // (csvData stays empty) until the user confirms in the mapping panel.
@@ -1638,6 +1658,7 @@ function ingestRows(headers, rows) {
   if (match.needsReview) {
     csvData = [];
     columnHeaders = [];
+    clearLoadedFile();
     window._pendingIngest = { headers, rows, match, signature };
     showColumnMappingPanel(headers, match);
     return;
