@@ -445,6 +445,7 @@ function manualApplyVMs() {
 
   // Clear prior ingest state so a leftover workbook sheet-picker can't later
   // replace these manual rows with one of its sheets.
+  claimIngest();
   resetIngestState();
   window._ingestLabel = "Manual entry applied";
 

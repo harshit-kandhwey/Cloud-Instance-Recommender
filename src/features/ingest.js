@@ -329,15 +329,21 @@ function resetIngestState() {
   }
 }
 
+// The latest choice wins, by any route: each new input takes the next number, and a
+// file still being read commits only while its own is the last.
+function claimIngest() {
+  window._ingestFileSeq = (window._ingestFileSeq || 0) + 1;
+  return window._ingestFileSeq;
+}
+
 // Routes an uploaded file by CONTENT: a ZIP → SheetJS (picks the inventory-like
 // sheet), text → the delimited-text parser, anything else rejected. Extension
 // only decides when the bytes are unavailable.
 async function ingestFile(file) {
-  // The latest choice wins. A slow workbook still parsing when a CSV is picked
-  // would otherwise reach its commit point afterwards and replace the CSV's rows.
-  // Taken before the first await, like the other run snapshots, and compared at each
+  // A slow workbook still parsing when other rows are chosen would otherwise reach
+  // its commit point afterwards and replace them. Taken before the first await, like the other run snapshots, and compared at each
   // commit point and in each failure report below.
-  const selection = (window._ingestFileSeq = (window._ingestFileSeq || 0) + 1);
+  const selection = claimIngest();
   const superseded = () => selection !== window._ingestFileSeq;
   // Nothing is torn down until the new file is known usable: resetting first left
   // a rejected upload having removed the previous workbook's sheet picker while
@@ -1039,6 +1045,7 @@ function loadSampleDataset(index) {
   const dataset = SAMPLE_DATASETS[index];
   if (!dataset) return;
 
+  claimIngest();
   resetIngestState();
   window._ingestLabel = `Sample loaded (${dataset.label})`;
 
@@ -1110,6 +1117,7 @@ function ingestPastedData() {
     return;
   }
 
+  claimIngest();
   resetIngestState();
   window._ingestLabel = "Pasted data loaded";
 

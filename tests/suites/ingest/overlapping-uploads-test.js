@@ -5,6 +5,7 @@
 // the user last chose. Covered both orders, the sequential control, and that a stale
 // file's failure does not overwrite the status of the file that won.
 const path = require("path");
+const vm = require("vm");
 const { buildContext, rowsOf, REPO } = require("../harness");
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
 
@@ -183,6 +184,40 @@ const firstVm = () => {
       !html.includes("Could not read the file") &&
         elements.fileStatus.className.includes("alert-success"),
       html.slice(0, 160),
+    );
+  }
+
+  console.log("[rows chosen another way also beat a workbook still parsing]");
+  /** @type {Array<[string, () => void]>} */
+  const routes = [
+    [
+      "paste",
+      () => {
+        ctx.document.getElementById("pasteInput").value =
+          `${HEAD.join("\t")}\nnew-vm\t4\t16`;
+        ctx.ingestPastedData();
+      },
+    ],
+    ["sample", () => ctx.loadSampleDataset(0)],
+    [
+      "manual entry",
+      () =>
+        vm.runInContext(
+          `manualVMs.push({"VM Name":"new-vm","CPU Count":"4","Memory (GB)":"16"}); manualApplyVMs()`,
+          ctx,
+        ),
+    ],
+  ];
+  for (const [route, choose] of routes) {
+    resetUi();
+    const slow = ctx.ingestFile(workbook("workbook-vm", 100));
+    choose();
+    const chosen = firstVm();
+    await slow;
+    check(
+      `${route}: its rows are still loaded after the workbook finishes`,
+      chosen !== undefined && chosen !== "workbook-vm" && firstVm() === chosen,
+      `${chosen} then ${firstVm()}`,
     );
   }
 
