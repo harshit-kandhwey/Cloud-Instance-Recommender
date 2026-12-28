@@ -271,7 +271,10 @@ process.exitCode = 1;
     const policy = await cleared("sizingPolicies");
     check(
       "clearing the sizing policies redraws the editor and nothing else",
-      policy.policy === 1 && policy.rules === 0 && rules.policy === 0,
+      policy.policy === 1 &&
+        policy.rules === 0 &&
+        policy.presets === 0 &&
+        policy.mappings === 0,
       JSON.stringify(policy),
     );
     const stats = await cleared("stats");

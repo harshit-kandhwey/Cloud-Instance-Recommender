@@ -660,6 +660,7 @@ class BaseInstanceSelector {
     // comparison — the like-to-like sort, the rule engine, and all three
     // alternative columns — reads a price the row would actually pay.
     let osPool = this._poolForOS(regionData, options.rowOS);
+    const offeredCount = osPool.length;
     // A cluster node is never credit-limited. A limit on the pool, not a filter, so no
     // nearest miss or filter suggestion can name a type that breaks it.
     if (options.nodePool) {
@@ -673,12 +674,18 @@ class BaseInstanceSelector {
         `No ${options.rowOS || "linux"} instances for ${this.getProviderName()} ${region}`,
       );
       return this.createEmptyResult(
-        `No instance in region '${region}' is offered with ${options.rowOS || "Linux"}`,
+        offeredCount
+          ? `Only burstable types are offered with ${options.rowOS || "Linux"} in region '${region}', and a node pool uses none`
+          : `No instance in region '${region}' is offered with ${options.rowOS || "Linux"}`,
       );
     }
     this._stage(
       `retired or not offered with ${options.rowOS || "Linux"}`,
-      regionData.length - osPool.length,
+      regionData.length - offeredCount,
+    );
+    this._stage(
+      "not for a node pool (burstable)",
+      offeredCount - osPool.length,
     );
 
     // Set only by the what-if simulation. Restricts the pool like the OS does, not
@@ -703,7 +710,7 @@ class BaseInstanceSelector {
     const stages = this._stages;
     const counts = {
       inRegion: regionData.length,
-      offered: osPool.length,
+      offered: offeredCount,
       eligible: filteredInstances.length,
       os: options.rowOS || "Linux",
       source,
@@ -791,7 +798,9 @@ class BaseInstanceSelector {
   // Plain strings only: the result carries a price, and this goes into a row.
   _explain(counts, stages, reason) {
     const fit = stages
-      .filter((s) => /^(smaller than |not the simulated )/.test(s.label))
+      .filter((s) =>
+        /^(smaller than |not the simulated |not for a node )/.test(s.label),
+      )
       .reduce((left, s) => left - s.removed, counts.offered);
     return {
       candidates: `${counts.inRegion} in region, ${counts.offered} offered with ${counts.os}, ${fit} large enough, ${counts.eligible} eligible${counts.source}`,
@@ -1295,7 +1304,14 @@ class BaseInstanceSelector {
                   ? `${util}% is above ${up}%`
                   : `${util}% is within ${down}-${up}%`
         })`;
-      result.explanation.reason = `${dim("CPU", " vCPU", currentCpu, targetCpu, cpuUtil, options.cpuBased, options.holdCpuDownsize, options.cpuDownsizeMax, options.cpuUpsizeMin)}, ${dim("memory", " GiB", currentMemory, targetMemory, memoryUtil, options.memoryBased, options.holdMemoryDownsize, options.memoryDownsizeMax, options.memoryUpsizeMin)}. ${result.explanation.reason}`;
+      // A node pool's floor raises the target the pick was made against.
+      const cpuTarget = Math.max(targetCpu, options.nodeFloorVCpus || 0);
+      const memoryTarget = Math.max(targetMemory, options.nodeFloorMemory || 0);
+      const floored =
+        cpuTarget > targetCpu || memoryTarget > targetMemory
+          ? ` Node floor applied: ${cpuTarget} vCPU / ${memoryTarget} GiB.`
+          : "";
+      result.explanation.reason = `${dim("CPU", " vCPU", currentCpu, targetCpu, cpuUtil, options.cpuBased, options.holdCpuDownsize, options.cpuDownsizeMax, options.cpuUpsizeMin)}, ${dim("memory", " GiB", currentMemory, targetMemory, memoryUtil, options.memoryBased, options.holdMemoryDownsize, options.memoryDownsizeMax, options.memoryUpsizeMin)}.${floored} ${result.explanation.reason}`;
     }
 
     // An unmatched result keeps its cause, which No Match Reason shows, and names

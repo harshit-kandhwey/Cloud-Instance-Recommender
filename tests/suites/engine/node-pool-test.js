@@ -229,6 +229,23 @@ const pool = (name, count, extra = {}) =>
     );
   }
 
+  // ── what the explanation says about a pool ────────────────────────────────────
+  {
+    const [node] = await size([pool("pool", "3", { "CPU Utilization": "10" })]);
+    const exclusions = node["AWS Like-to-Like Exclusions"];
+    check(
+      "burstable types are counted as the pool's own rule, not as the OS's",
+      exclusions.includes("not for a node pool (burstable): 3") &&
+        !exclusions.includes("retired or not offered"),
+      exclusions,
+    );
+    check(
+      "the optimized reason says the floor raised the target",
+      node["AWS Optimized Reason"].includes("Node floor applied: 2 vCPU"),
+      node["AWS Optimized Reason"],
+    );
+  }
+
   if (state.failures) {
     console.error(`\nnode-pool: ${state.failures} check(s) FAILED`);
     process.exitCode = 1;

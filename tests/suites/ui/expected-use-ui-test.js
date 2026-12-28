@@ -181,7 +181,8 @@ console.log("[typed names cannot leave their box]");
   t.ctx.addExpectedUseApp();
   check(
     "a name is escaped into its value",
-    !box(t, "expectedUseApps").innerHTML.includes("<img"),
+    !box(t, "expectedUseApps").innerHTML.includes("<img") &&
+      box(t, "expectedUseApps").innerHTML.includes("&lt;img"),
   );
 }
 

@@ -315,7 +315,7 @@ function renderFleetSnapshotRows(entries) {
       const which = ref ? `data-snapshot-ref="${escapeHtml(ref)}"` : "";
       return `<li>
           <strong>${escapeHtml(e.name)}</strong>
-          <span>${escapeHtml(String(e.rows.length))} VMs, saved ${escapeHtml(e.takenAt)}</span>
+          <span>${escapeHtml(String(e.rows.length))} ${hasServiceRows(e.rows) ? "rows" : "VMs"}, saved ${escapeHtml(e.takenAt)}</span>
           <span>Sizing policy: ${snapshotPolicyLabel(e)}</span>
           <button type="button" class="btn btn-secondary" data-snapshot-compare="${id}" ${which}>Compare with last run</button>
           <button type="button" class="btn btn-secondary" data-snapshot-export="${id}" ${which}>Export file</button>
@@ -746,8 +746,13 @@ async function refreshFromOtherTab() {
         document.getElementById("fleetSnapshotImportName")
       );
     const keep = () => {
-      const typed = renaming()?.value;
+      const name = renaming();
+      const typed = name?.value;
       const focused = document.activeElement;
+      const caret =
+        name && focused === name
+          ? [name.selectionStart, name.selectionEnd]
+          : null;
       const button = ["compare", "export", "delete"].find((b) =>
         focused?.hasAttribute?.(`data-snapshot-${b}`),
       );
@@ -757,6 +762,10 @@ async function refreshFromOtherTab() {
       return () => {
         const field = renaming();
         if (field && typed !== undefined) field.value = typed;
+        if (field && caret) {
+          field.focus();
+          field.setSelectionRange(caret[0], caret[1]);
+        }
         if (!button) return;
         // Matched by value: an id from storage is not safe inside a selector.
         Array.from(
@@ -784,6 +793,8 @@ function handleStorageFromOtherTab(event) {
     updateUsageCounters();
   }
   if (document.getElementById("storageManagerPanel")) repaintStoragePanel();
+  // Where there is no BroadcastChannel this is the only word of a local save.
+  if (touched("fleetSnapshots")) refreshFromOtherTab();
 }
 
 // Repaints manual entry, keeping what is typed in the form. A row under edit is

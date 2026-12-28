@@ -20,6 +20,8 @@ test("a node pool is sized and other services are listed as not sized", async ({
   page.on("console", (m) => {
     if (m.type() === "error" || m.type() === "warning") errors.push(m.text());
   });
+  const workers = [];
+  page.on("worker", (worker) => workers.push(worker.url()));
   await page.goto("/aws.html");
   await page.locator("#csvFile").setInputFiles({
     name: "mixed.csv",
@@ -42,5 +44,8 @@ test("a node pool is sized and other services are listed as not sized", async ({
   await expect(row("orders")).toContainText("Not sized: database rows");
   await expect(row("mystery")).toContainText('"queue" is not recognised');
   await expect(preview.locator("thead")).toContainText("Pool vCPUs");
+  expect(workers.some((url) => url.includes("recommendation-worker"))).toBe(
+    true,
+  );
   expect(errors).toEqual([]);
 });

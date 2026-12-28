@@ -114,7 +114,7 @@ For small inventories, skip the file entirely: "Or enter VMs manually" opens a f
 
 ### 🧱 Resource Type
 
-An optional **`Resource Type`** column (`compute`/`vm`, `database`, `kubernetes`, `storage`, `serverless`; blank means compute) keeps a row that is not a VM from being sized as one. Such a row is listed as `Not sized` with the reason, is left out of CPU and memory totals, the savings percentage, the calculator bulk template and snapshot drift, and gets its own sheet in the Excel download. An unrecognised value is asked about in the input check.
+An optional **`Resource Type`** column (`compute`/`vm`, `database`, `kubernetes`, `storage`, `serverless`; blank means compute) says what each row is. `database`, `storage` and `serverless` rows are listed as `Not sized` with the reason. A `kubernetes` row is a node pool: CPU Count and Memory (GB) are per node, it is sized per node, and `Node Count` (a whole number, required) is carried into pool totals and CPU and memory totals; without one the pool is `Not sized`. None of these count towards the savings percentage, the calculator bulk template or snapshot drift, and each type gets its own sheet in the Excel download. An unrecognised value is asked about in the input check.
 
 ### 🧾 No-Match Remediation Export
 

@@ -471,7 +471,7 @@ async function processRecommendations() {
     }
 
     // Kept until dismissed: the results look like any other policy run's.
-    if (policyProblems.length) {
+    if (policyProblems.length && options.generateOptimized) {
       showToast(
         `The saved sizing policy could not be used in full, so this run took the rest from the shipped defaults: ${policyProblems.slice(0, 3).join("; ")}. Open Sizing Policy to save or reset it.`,
         "warning",

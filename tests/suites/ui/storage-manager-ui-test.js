@@ -9,6 +9,7 @@ const ctx = buildEngineContext({
   scripts: [
     "src/shared/storage-keys.js",
     "src/shared/storage-manager.js",
+    "src/core/engine/resource-type.js",
     "src/shared/app-core.js",
     "src/core/rules/rule-engine.js",
     "src/core/rules/sizing-policy.js",
@@ -89,6 +90,18 @@ check(
     !inTagHandler.test(attrNamesOnly(hostile)),
 );
 
+check(
+  "a snapshot holding other resources is counted in rows, not VMs",
+  run("renderFleetSnapshotRows")([
+    {
+      id: "s",
+      name: "n",
+      takenAt: "t",
+      providers: [],
+      rows: [{ "Resource Type": "database" }],
+    },
+  ]).includes("1 rows, saved"),
+);
 const snapshotHtml = run("renderFleetSnapshotRows")([
   {
     id: 'a"><img src=x onerror=alert(3)>',
@@ -383,7 +396,6 @@ process.exitCode = 1;
         pending() === "a file",
       host.innerHTML.slice(0, 300),
     );
-    typed = "Q4 renamed";
     host.innerHTML = "";
 
     ctx.ctx.document.getElementById = realGet;

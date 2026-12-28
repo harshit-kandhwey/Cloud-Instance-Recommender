@@ -1945,7 +1945,7 @@ function findExpectedUseMismatch(rows, settings) {
     ]) {
       const p95 = readUtilizationReading(row, "p95", dim);
       if (!p95) {
-        hasAverage ||= readUtilizationReading(row, "avg", dim) > 0;
+        hasAverage = hasAverage || readUtilizationReading(row, "avg", dim) > 0;
         continue;
       }
       hasP95 = true;

@@ -637,7 +637,9 @@ window.getInstanceRecommendationWithSelector = async function (
               likeToLikeResult.price > 0 &&
               optimized.price > 0
             ) {
-              const bucket = (priceSavings[providerUpper] ||= {
+              const bucket = (priceSavings[providerUpper] = priceSavings[
+                providerUpper
+              ] || {
                 l2lTotal: 0,
                 optTotal: 0,
                 rows: 0,

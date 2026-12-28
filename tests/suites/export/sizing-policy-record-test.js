@@ -374,6 +374,27 @@ const withPolicy = (change) =>
     // The stored policy moves while the run is in flight.
     run("saveSizingPolicy({ v: 1, criticality: { critical: 'avg' } })");
     await pending;
+    const toasted = [];
+    ctx.showToast = (message) => toasted.push(message);
+    const fallbackToasts = async (type) => {
+      toasted.length = 0;
+      ctx.localStorage.setItem(run("STORAGE_KEYS.sizingPolicies"), "{broken");
+      ctx.document.querySelector = (selector) =>
+        selector.includes("recommendationType") ? { value: type } : null;
+      await run("processRecommendations()");
+      return toasted.filter((m) => m.includes("could not be used in full"))
+        .length;
+    };
+    const kept = run("processedResults");
+    const onOptimized = await fallbackToasts("optimized");
+    const onLikeToLike = await fallbackToasts("like-to-like");
+    check(
+      "the fallback is announced only on a run that sizes on the policy",
+      onOptimized === 1 && onLikeToLike === 0,
+      `${onOptimized} ${onLikeToLike}`,
+    );
+    ctx.__kept = kept;
+    run("processedResults = __kept");
     check(
       "the results carry the policy the run started with",
       run("processedResults?.sizingPolicy?.criticality.critical") === "p90",

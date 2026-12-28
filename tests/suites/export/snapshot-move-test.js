@@ -951,7 +951,21 @@ process.exitCode = 1;
     const { t, listeners } = withChannel();
     t.run("FleetSnapshots.onRemoteChange(refreshFromOtherTab)");
     await t.run("renderFleetSnapshotsPanel()");
-    const field = { value: "East" };
+    const field = {
+      value: "East",
+      selectionStart: 2,
+      selectionEnd: 3,
+      focused: 0,
+      caret: "",
+      focus() {
+        this.focused++;
+      },
+      setSelectionRange(from, to) {
+        this.caret = `${from}-${to}`;
+      },
+      hasAttribute: () => false,
+    };
+    t.ctx.document.activeElement = field;
     const find = t.ctx.document.getElementById;
     t.ctx.document.getElementById = (id) =>
       id === "fleetSnapshotImportName" ? field : find(id);
@@ -963,6 +977,11 @@ process.exitCode = 1;
       "text typed while another tab's change loads is kept",
       field.value === "East-prod",
       field.value,
+    );
+    check(
+      "and the caret stays in the name being typed",
+      field.focused === 1 && field.caret === "2-3",
+      `${field.focused} ${field.caret}`,
     );
   }
   {
@@ -977,6 +996,15 @@ process.exitCode = 1;
       t.run("handleStorageFromOtherTab")({ key });
       return seen.join();
     };
+    let refreshed = 0;
+    t.ctx.refreshFromOtherTab = () => refreshed++;
+    from(t.run("STORAGE_KEYS.fleetSnapshots"));
+    from(t.run("STORAGE_KEYS.theme"));
+    check(
+      "a snapshot saved elsewhere to local storage repaints the list, and only then",
+      refreshed === 1,
+      String(refreshed),
+    );
     check(
       "a manual-VM change elsewhere reloads the copy held here",
       from(t.run("STORAGE_KEYS.manualVMs")) === "manual",

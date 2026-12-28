@@ -66,6 +66,6 @@ These are real exported functions — every one of them is called from elsewhere
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 2.0.0 | 2026-12-28 | Loading requires the provider registry and profiles first: what differs per provider moved out of the engine into each profile's `rules`. No member, signature, value or rule outcome changed. |
+| 2.0.0 | 2026-12-28 | Loading requires the provider registry and profiles first: what differs per provider moved out of the engine into each profile's `rules`. Also adds `SQL_WORKLOADS`, the workload names sized as databases (added in 4.0.10). No other member, signature, value or rule outcome changed. |
 | 1.1.0 | 2026-10-06 | `RECOGNIZED` adds `envClasses` (the ENV values grouped as `production`, `staging` and `dev`, read by the sizing policy) and `criticality` (the four Criticality values). Additive: no existing member or value changed. |
 | 1.0.0 | 2026-09-28 | Initial published surface. No behavior change from the pre-existing `RuleEngine` module — this version marks the existing return-object shape as the documented, versioned boundary for the first time (3.20). |
