@@ -51,6 +51,12 @@ test("aws.html: growth simulation leaves the actual run alone", async ({
   );
   expect(await snapshot()).toBe(before);
 
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("#simulationSection")).toBeHidden();
+  await expect(page.locator("#downloadSection")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await expect(result).toBeVisible();
+
   await page.click('#simulationSection button:has-text("Clear")');
   await expect(result).toBeEmpty();
   expect(errors).toEqual([]);

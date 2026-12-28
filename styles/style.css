@@ -1031,6 +1031,13 @@ nav a.active {
   }
 }
 
+/* A printed page carries the actual run only; the what-if is never on paper. */
+@media print {
+  #simulationSection {
+    display: none !important;
+  }
+}
+
 /* Guidance under the "Size against" selector. The warning state is used when
    the chosen utilization statistic has no matching column in the uploaded
    file, so the run would silently fall back for every row. */
