@@ -20,7 +20,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 
 // ── Fake DOM ────────────────────────────────────────────────────────────────
 const els = {};
@@ -143,6 +143,8 @@ sandbox.exportFilename = (base, extension) =>
 const ctx = vm.createContext(sandbox);
 const run = (expr) => vm.runInContext(expr, ctx, { filename: "presets-test" });
 
+for (const f of PROFILES)
+  vm.runInContext(fs.readFileSync(path.join(REPO, f), "utf8"), ctx);
 vm.runInContext(
   fs.readFileSync(path.join(REPO, "src/shared/storage-keys.js"), "utf8"),
   ctx,

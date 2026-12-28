@@ -7,7 +7,9 @@
 const SIMULATION_MAX_GROWTH = 500;
 const SIMULATION_ARCHITECTURES = { x86: "x86 only", ARM: "ARM only" };
 // The exclude-type values that remove ARM machines (the *-specific.js lists).
-const SIMULATION_ARM_EXCLUDES = ["Graviton", "ARM"];
+const SIMULATION_ARM_EXCLUDES = [
+  ...new Set(Providers.all().map((p) => p.armExcludeType)),
+];
 
 // Bumped to abandon a run in flight.
 let simulationSeq = 0;
@@ -83,9 +85,7 @@ function buildSimulation(run, whatIf) {
       (e) => !SIMULATION_ARM_EXCLUDES.includes(e.type),
     );
     options.restrictProcessorManufacturers = false;
-    options.selectedProcessorManufacturers = [];
-    options.selectedAzureProcessors = [];
-    options.selectedGCPProcessors = [];
+    Providers.filters("processors").forEach((f) => (options[f.option] = []));
   }
   return { rows, providers, options };
 }
@@ -97,7 +97,7 @@ function simulationGrowthText(whatIf) {
 
 // Every assumption behind a simulated figure, one sentence each.
 function simulationAssumptions(run, whatIf) {
-  const label = (p) => PROVIDER_LABELS[p] || p;
+  const label = Providers.label;
   const out = [];
   out.push(
     whatIf.cpuGrowth || whatIf.memoryGrowth
@@ -269,7 +269,7 @@ function simulationWhatIf(run, form) {
     !Object.prototype.hasOwnProperty.call(regions, provider)
   ) {
     return {
-      error: `Choose the ${PROVIDER_LABELS[provider]} region to simulate.`,
+      error: `Choose the ${Providers.label(provider)} region to simulate.`,
     };
   }
   const sameProvider =
@@ -368,7 +368,7 @@ function simulationRegionControls(run, form) {
         .map((k) => formatRegionKey(p, k))
         .sort()
         .map((r) => [r, r]);
-      return `<label>${sEsc(PROVIDER_LABELS[p] || p)} region
+      return `<label>${sEsc(Providers.label(p))} region
         <select id="simRegion_${p}" class="scenario-name-input">${simulationOptions([["", none], ...entries], form.regions[p] || "")}</select></label>`;
     })
     .join("");
@@ -398,7 +398,7 @@ function updateSimulation() {
           <select id="simProvider" class="scenario-name-input"${actionAttrs("change", "onSimulationProviderChange")}>${simulationOptions(
             [
               ["", "As the actual run"],
-              ...page.map((p) => [p, `${PROVIDER_LABELS[p] || p} only`]),
+              ...page.map((p) => [p, `${Providers.label(p)} only`]),
             ],
             form.provider,
           )}</select></label>`

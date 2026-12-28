@@ -43,7 +43,7 @@ Every record carries a Windows price beside the Linux one, and the recommender r
 
 ## Retired sizes
 
-A price feed is no proof a size can be deployed: Azure's still prices some retired series. The engine keeps its own list, `RETIRED_SIZES` in `src/core/engine/base-instance-selector.js`, and never recommends a name on it. The data stays, so cloud-to-cloud sizing can still read a retired machine's specs. Checked 2026-12-27:
+A price feed is no proof a size can be deployed: Azure's still prices some retired series. The engine keeps its own list, `retiredSizes` in each `src/providers/{id}/{id}-profile.js`, and never recommends a name on it. The data stays, so cloud-to-cloud sizing can still read a retired machine's specs. Checked 2026-12-27:
 
 | Sizes | Source |
 | --- | --- |

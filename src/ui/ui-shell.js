@@ -80,11 +80,9 @@ function setupBackToTop() {
 function renderDataFreshness() {
   const el = document.getElementById("dataFreshness");
   if (!el) return;
-  const loaded = [
-    ["AWS", window.AWS_DATA_DATE],
-    ["Azure", window.AZURE_DATA_DATE],
-    ["GCP", window.GCP_DATA_DATE],
-  ].filter(([, date]) => date);
+  const loaded = Providers.all()
+    .map((p) => [p.label, Providers.data(p.id, "DATA_DATE")])
+    .filter(([, date]) => date);
   if (!loaded.length) {
     el.textContent = "";
     el.hidden = true;
@@ -170,58 +168,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
 // Initialize all provider filter controls
 function initializeAllProviderFilters() {
-  // Initialize AWS filter controls (if AWS-specific functions are available)
-  if (typeof initializeAWSFilters !== "undefined") {
+  for (const profile of Providers.all()) {
     try {
-      initializeAWSFilters();
+      profile.initFilters();
     } catch (error) {
-      console.error("❌ Error initializing AWS filters:", error);
-    }
-  }
-
-  // Initialize Azure filter controls (if Azure-specific functions are available)
-  if (typeof initializeAzureFilters !== "undefined") {
-    try {
-      initializeAzureFilters();
-    } catch (error) {
-      console.error("❌ Error initializing Azure filters:", error);
-    }
-  }
-
-  // Initialize GCP filter controls (if GCP-specific functions are available)
-  if (typeof initializeGCPFilters !== "undefined") {
-    try {
-      initializeGCPFilters();
-    } catch (error) {
-      console.error("❌ Error initializing GCP filters:", error);
+      console.error(`❌ Error initializing ${profile.label} filters:`, error);
     }
   }
 }
 
 // Load provider-specific data
 function loadProviderSpecificData() {
-  // Load AWS data if available
-  if (typeof awsExcludeTypesData !== "undefined") {
-    excludeTypesData.aws = awsExcludeTypesData;
-  }
-  if (typeof awsFamilyData !== "undefined") {
-    familyData.aws = awsFamilyData;
-  }
-
-  // Load Azure data if available
-  if (typeof azureExcludeTypesData !== "undefined") {
-    excludeTypesData.azure = azureExcludeTypesData;
-  }
-  if (typeof azureFamilyData !== "undefined") {
-    familyData.azure = azureFamilyData;
-  }
-
-  // Load GCP data if available
-  if (typeof gcpExcludeTypesData !== "undefined") {
-    excludeTypesData.gcp = gcpExcludeTypesData;
-  }
-  if (typeof gcpFamilyData !== "undefined") {
-    familyData.gcp = gcpFamilyData;
+  for (const profile of Providers.all()) {
+    const { excludeTypes, families } = profile.filterData();
+    if (excludeTypes) excludeTypesData[profile.id] = excludeTypes;
+    if (families) familyData[profile.id] = families;
   }
 }
 

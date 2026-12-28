@@ -19,6 +19,9 @@ declare global {
       meetsMinGeneration: Function;
     };
 
+    /** The provider registry (src/providers/provider-registry.js). */
+    Providers: any;
+
     // Provider data, set by the generated manifests and region files.
     AWS_DATA_READY?: boolean;
     AZURE_DATA_READY?: boolean;

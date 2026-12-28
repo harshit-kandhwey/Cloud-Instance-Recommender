@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO, buildContext } = require("../harness");
+const { REPO, PROFILES, buildContext } = require("../harness");
 
 const els = {};
 function fakeEl(id) {
@@ -70,6 +70,7 @@ const load = (rel) =>
     filename: rel,
   });
 const run = (expr) => vm.runInContext(expr, ctx);
+for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
 load("src/core/engine/resource-type.js");
 load("src/shared/app-core.js");

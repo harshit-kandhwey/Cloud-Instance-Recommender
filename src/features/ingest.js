@@ -603,16 +603,10 @@ function parseCSV(csvText) {
 
 // Regions the page's own providers actually have, so a sample never arrives
 // carrying a region column the page cannot resolve.
-const SAMPLE_REGIONS = {
-  aws: ["us-east-1", "us-west-2", "eu-west-1"],
-  azure: ["East US", "West US 2", "North Europe"],
-  gcp: ["us-central1-a", "us-west1-b", "europe-west1-c"],
-};
-
 function sampleRegionColumns() {
   return getPageProviders().map((provider) => ({
     header: InstanceSelectorFactory.getProviderRegionColumn(provider),
-    values: SAMPLE_REGIONS[provider] || [""],
+    values: Providers.find(provider)?.sampleRegions || [""],
   }));
 }
 

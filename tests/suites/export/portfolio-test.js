@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 
 const els = {};
 function fakeEl(id) {
@@ -73,6 +73,7 @@ const load = (rel) =>
   vm.runInContext(fs.readFileSync(path.join(REPO, rel), "utf8"), ctx, {
     filename: rel,
   });
+for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
 load("src/core/engine/resource-type.js");
 load("src/shared/app-core.js");

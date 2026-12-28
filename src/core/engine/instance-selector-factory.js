@@ -3,60 +3,33 @@
 
 class InstanceSelectorFactory {
   static createSelector(provider) {
-    switch (provider.toLowerCase()) {
-      case "aws":
-        return new AWSInstanceSelector();
-      case "azure":
-        return new AzureInstanceSelector();
-      case "gcp":
-        return new GCPInstanceSelector();
-      default:
-        throw new Error(`Unsupported provider: ${provider}`);
-    }
+    const profile = Providers.find(provider.toLowerCase());
+    if (!profile) throw new Error(`Unsupported provider: ${provider}`);
+    return profile.createSelector();
   }
 
   static getSupportedProviders() {
-    return ["aws", "azure", "gcp"];
+    return Providers.ids();
   }
 
   static getProviderRegionColumn(provider) {
-    const columnMappings = {
-      aws: "AWS Region",
-      azure: "Azure Region",
-      gcp: "GCP Region",
-    };
-    return columnMappings[provider.toLowerCase()];
+    return Providers.find(provider.toLowerCase())?.regionColumn;
   }
 
   // A MinGen value is native to one cloud (AWS family number, Azure v-number,
   // GCP family name), so a multi-cloud sheet gives each provider its own column
   // rather than one value that would have to be translated between them.
   static getProviderMinGenColumn(provider) {
-    const columnMappings = {
-      aws: "AWS Min Gen",
-      azure: "Azure Min Gen",
-      gcp: "GCP Min Gen",
-    };
-    return columnMappings[provider.toLowerCase()];
+    return Providers.find(provider.toLowerCase())?.minGenColumn;
   }
 
   // The per-provider page-default option key that pairs with the column above.
   static getProviderMinGenOption(provider) {
-    const optionKeys = {
-      aws: "ruleDefaultMinGenAws",
-      azure: "ruleDefaultMinGenAzure",
-      gcp: "ruleDefaultMinGenGcp",
-    };
-    return optionKeys[provider.toLowerCase()];
+    return Providers.find(provider.toLowerCase())?.minGenOption;
   }
 
   static getProviderDefaultRegion(provider) {
-    const defaultRegions = {
-      aws: "us-east-1",
-      azure: "East US",
-      gcp: "us-central1-a",
-    };
-    return defaultRegions[provider.toLowerCase()];
+    return Providers.find(provider.toLowerCase())?.defaultRegion;
   }
 }
 
@@ -113,20 +86,18 @@ function writeImpact(result, providerUpper, cpu, memory, pick) {
   result[`${providerUpper} Optimized Impact`] = impact;
 }
 
-// Cloud-to-cloud sizing: infer a type name's provider from its separator alone —
-// AWS uses a dot (m5.xlarge), Azure an underscore (Standard_D4s_v5), GCP a hyphen
-// (n2-standard-4), disjoint so no data lookup is needed. Returns "aws"|"azure"|"gcp"
-// or "" (an unknown type is a No-Match, never a guessed size). Checked dot →
-// underscore → hyphen; a real type carries at most one kind. None is Azure's catalogue
-// form (d4asv6), which only says where to look: the lookup decides whether it exists.
+// Cloud-to-cloud sizing: infer a type name's provider from its separator alone, which
+// each profile declares; they are disjoint, so no data lookup is needed. Returns a
+// provider id or "" (an unknown type is a No-Match, never a guessed size). A name
+// with no separator only says where to look: the lookup decides whether it exists.
 function inferInstanceTypeProvider(type) {
   const t = String(type == null ? "" : type).trim();
   if (!t) return "";
-  if (t.includes(".")) return "aws";
-  if (/^standard_/i.test(t) || t.includes("_")) return "azure";
-  if (t.includes("-")) return "gcp";
-  if (/^[a-z]{1,3}\d+[a-z0-9]*$/i.test(t)) return "azure";
-  return "";
+  const all = Providers.all();
+  const owner =
+    all.find((p) => p.ownsTypeName(t)) ||
+    all.find((p) => p.ownsBareTypeName?.(t));
+  return owner ? owner.id : "";
 }
 window.inferInstanceTypeProvider = inferInstanceTypeProvider;
 
@@ -412,10 +383,10 @@ window.getInstanceRecommendationWithSelector = async function (
       result[`${providerUpper} Rules Applied`] = "";
       result[`${providerUpper} No Match Reason`] = "";
       result[`${providerUpper} Nearest Miss`] = "";
-      // GCP-only: a tighter custom-machine-type suggestion when the standard pick
-      // over-provisions. Empty on every GCP row for column consistency; filled below
-      // when warranted.
-      if (provider === "gcp") result["GCP Custom Fit"] = "";
+      // A tighter custom-shape suggestion, where the provider sells one. Empty on
+      // every one of its rows for column consistency; filled below when warranted.
+      const customFitColumn = Providers.find(provider)?.customFitColumn;
+      if (customFitColumn) result[customFitColumn] = "";
 
       // Per-row Exclude: merge CSV "Exclude" column with page-level excludeTypes
       const rowExcludeRaw = (row["Exclude"] || "").trim();
@@ -716,14 +687,14 @@ window.getInstanceRecommendationWithSelector = async function (
         // like-to-like and optimized-only assignments above.
         applyUserRuleLabels();
 
-        // GCP custom-machine-type suggestion: when the standard pick (altSource)
-        // over-provisions past the threshold and the run doesn't exclude Custom, name
-        // the tighter custom shape. No pricing (D8) — the judgement is vCPU/RAM headroom.
+        // Custom-shape suggestion: when the standard pick (altSource) over-provisions
+        // past the threshold and the run doesn't exclude Custom, name the tighter
+        // shape. No pricing (D8) — the judgement is vCPU/RAM headroom.
         if (
-          provider === "gcp" &&
+          customFitColumn &&
           typeof selector.customFitSuggestion === "function"
         ) {
-          result["GCP Custom Fit"] = selector.customFitSuggestion(
+          result[customFitColumn] = selector.customFitSuggestion(
             altSource,
             Math.max(cpu, rowOptions.nodeFloorVCpus || 0),
             Math.max(memory, rowOptions.nodeFloorMemory || 0),
@@ -1184,7 +1155,7 @@ function describeFamilyEquivalence(result, providers) {
 // with one of these names would survive the row copy and be read back as this run's
 // output: a stale Like-to-Like baseline for the savings figures, a spoofed Review
 // Flag. A new engine column is added here, and a test fails until it is.
-const ENGINE_COLUMN_PROVIDERS = ["AWS", "AZURE", "GCP"];
+const ENGINE_COLUMN_PROVIDERS = Providers.ids().map(Providers.prefix);
 const ENGINE_COLUMN_SUFFIXES = [
   "Like-to-Like Instance",
   "Like-to-Like Family",
@@ -1225,7 +1196,7 @@ const ENGINE_COLUMN_SINGLES = [
   "Review Flag",
   "Workload Signature",
   "Policy Chain",
-  "GCP Custom Fit",
+  ...Providers.all().flatMap((p) => p.customFitColumn || []),
   "Family Equivalence",
   "Pool vCPUs",
   "Pool Memory (GB)",

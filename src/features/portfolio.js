@@ -160,9 +160,6 @@ function receivePortfolio(payload) {
 // Everything here is side-effect-free and unit-tested (portfolio-test.js).
 // isNoMatchValue / getInstanceColumns come from app-core.js (shared).
 
-// Result columns prefix each provider's recommendations in upper case.
-const PORTFOLIO_PROVIDER_LABELS = { aws: "AWS", azure: "AZURE", gcp: "GCP" };
-
 function appNameOf(row) {
   return String(row["App Name"] || "").trim();
 }
@@ -185,21 +182,13 @@ function tally(map, key, n = 1) {
   });
 }
 
-// Recommended-instance family prefix, per provider naming:
-//   AWS   m6g.xlarge    → m6g   (before the ".")
-//   AZURE d4psv6        → D     (leading letters, upper-cased)
-//   GCP   e2-standard-4 → e2    (before the first "-")
+// Recommended-instance family prefix, by the provider's own naming.
 function extractFamily(provider, instanceType) {
   if (!instanceType || isNoMatchValue(instanceType)) return null;
   const s = String(instanceType).trim();
   if (!s) return null;
-  if (provider === "aws") return s.split(".")[0] || null;
-  if (provider === "gcp") return s.split("-")[0] || null;
-  if (provider === "azure") {
-    const m = s.replace(/^standard[_-]/i, "").match(/^[a-zA-Z]+/);
-    return m ? m[0].toUpperCase() : null;
-  }
-  return s;
+  const profile = Providers.find(provider);
+  return profile ? profile.instanceFamily(s) : s;
 }
 
 function normEnv(v) {
@@ -368,9 +357,9 @@ function buildPortfolioModel(payload) {
 
   const hasOptimized = keys.some((k) => k.includes("Optimized Instance"));
   const hasLikeToLike = keys.some((k) => k.includes("Like-to-Like Instance"));
-  const regionCols = ["AWS Region", "Azure Region", "GCP Region"].filter((c) =>
-    keys.includes(c),
-  );
+  const regionCols = Providers.all()
+    .map((p) => p.regionColumn)
+    .filter((c) => keys.includes(c));
   const reasonCols = keys.filter((k) => k.includes("No Match Reason"));
 
   // Representative recommendation column per provider (Optimized preferred),
@@ -379,7 +368,7 @@ function buildPortfolioModel(payload) {
   const optInstCol = {};
   const optVcpuCol = {};
   providers.forEach((p) => {
-    const P = PORTFOLIO_PROVIDER_LABELS[p] || String(p).toUpperCase();
+    const P = Providers.prefix(p);
     const opt = `${P} Optimized Instance`;
     const l2l = `${P} Like-to-Like Instance`;
     familyCol[p] = keys.includes(opt) ? opt : keys.includes(l2l) ? l2l : null;
@@ -755,7 +744,7 @@ function pfEstateRightSizing(m) {
       );
       // p comes from the handoff payload's providers list, sanitized only to a
       // string type by receivePortfolio — not restricted to a known provider name.
-      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(PORTFOLIO_PROVIDER_LABELS[p] || p.toUpperCase())}</span><div class="pf-bar" role="img" aria-label="${esc((PORTFOLIO_PROVIDER_LABELS[p] || p.toUpperCase()) + " right-sizing — " + aria)}">${segs}</div></div>`;
+      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(Providers.prefix(p))}</span><div class="pf-bar" role="img" aria-label="${esc(Providers.prefix(p) + " right-sizing — " + aria)}">${segs}</div></div>`;
     })
     .join("");
 
@@ -1225,7 +1214,7 @@ function renderFamilies(a, m) {
           .map(([f, n]) => `${f} ×${n}`),
       );
       // Same untrusted providers list as pfEstateRightSizing/renderRightSizing.
-      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(PORTFOLIO_PROVIDER_LABELS[p] || p.toUpperCase())}</span> ${chips}</div>`;
+      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(Providers.prefix(p))}</span> ${chips}</div>`;
     })
     .join("");
   return `<div class="pf-block"><h4>🧬 Recommended families</h4>${blocks}</div>`;
@@ -1268,7 +1257,7 @@ function renderRightSizing(a, m) {
       const rs = a.rightSizing[p];
       // p comes from the handoff payload's providers list, sanitized only to a
       // string type by receivePortfolio — not restricted to a known provider name.
-      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(PORTFOLIO_PROVIDER_LABELS[p] || p.toUpperCase())}</span> <span class="pf-chip pf-chip-ok">▼ ${rs.downsize}</span> <span class="pf-chip">= ${rs.same}</span> <span class="pf-chip pf-chip-warn">▲ ${rs.upsize}</span></div>`;
+      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(Providers.prefix(p))}</span> <span class="pf-chip pf-chip-ok">▼ ${rs.downsize}</span> <span class="pf-chip">= ${rs.same}</span> <span class="pf-chip pf-chip-warn">▲ ${rs.upsize}</span></div>`;
     })
     .join("");
   return `<div class="pf-block"><h4>📐 Right-sizing (Optimized, by vCPU)</h4>${blocks}<small class="pf-note">▼ downsize · = same · ▲ upsize vs. current vCPUs</small></div>`;
@@ -1480,12 +1469,15 @@ function buildAboutSheet(meta, providers) {
   kv("Generated at", meta.generatedAt || "—");
   kv("Source page", meta.sourcePage || "—");
   kv("Providers", providers.join(", ") || "—");
-  ["AWS", "AZURE", "GCP"].forEach((P) => {
-    if (meta.dataDates && meta.dataDates[P])
-      kv(`${P} data date`, meta.dataDates[P]);
-    const priced = meta.priceDates && meta.priceDates[P];
-    if (priced && priced !== meta.dataDates?.[P]) kv(`${P} price date`, priced);
-  });
+  Providers.ids()
+    .map(Providers.prefix)
+    .forEach((P) => {
+      if (meta.dataDates && meta.dataDates[P])
+        kv(`${P} data date`, meta.dataDates[P]);
+      const priced = meta.priceDates && meta.priceDates[P];
+      if (priced && priced !== meta.dataDates?.[P])
+        kv(`${P} price date`, priced);
+    });
   kv("Pricing", "Intentionally excluded from this tool's outputs.");
   rows.push([]);
   rows.push([{ v: "Column legend", s: "sectionHead" }]);

@@ -14,7 +14,7 @@ const path = require("path");
 const vm = require("vm");
 const zlib = require("zlib");
 
-const { REPO, makeChecker } = require("../harness");
+const { REPO, PROFILES, makeChecker } = require("../harness");
 const gen = require(path.join(REPO, "scripts/testing/make-template.js"));
 
 const { check, state } = makeChecker();
@@ -310,7 +310,9 @@ console.log("[the examples never demonstrate a value the engine ignores]");
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
   vm.runInContext(
-    fs.readFileSync(path.join(REPO, "src/core/rules/rule-engine.js"), "utf8"),
+    [...PROFILES, "src/core/rules/rule-engine.js"]
+      .map((f) => fs.readFileSync(path.join(REPO, f), "utf8"))
+      .join("\n"),
     ctx,
   );
   const mmg = vm.runInContext("RuleEngine.meetsMinGeneration", ctx);

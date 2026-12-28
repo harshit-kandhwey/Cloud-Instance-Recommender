@@ -239,8 +239,13 @@ load("src/providers/aws/aws-instance-selector.js");
 load("src/providers/azure/azure-instance-selector.js");
 load("src/providers/gcp/gcp-instance-selector.js");
 
-const probesSrc = run(
-  "BaseInstanceSelector.prototype._nearestMissProbes.toString()",
+// The probed keys are read by running the probes, since the providers' own option
+// keys come from their profiles and are not spelled in the source. An options object
+// that has every key makes each pick list show itself in full.
+const probed = new Set(
+  run(`BaseInstanceSelector.prototype
+    ._nearestMissProbes(new Proxy({}, { get: () => true }))
+    .flatMap((probe) => Object.keys(probe.opts))`),
 );
 
 function optionReads(fnSrc) {
@@ -283,7 +288,7 @@ for (const scan of filterScans) {
     reads.includes(scan.sentinel),
     `reads: ${JSON.stringify(reads)}`,
   );
-  const unprobed = reads.filter((key) => !probesSrc.includes(`"${key}"`));
+  const unprobed = reads.filter((key) => !probed.has(key));
   check(
     `${scan.name}: every applyFilters option read has a nearest-miss probe`,
     unprobed.length === 0,

@@ -16,10 +16,12 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 const sandbox = { console: { log() {}, warn() {}, error() {} } };
 sandbox.window = sandbox;
 const ctx = vm.createContext(sandbox);
+for (const f of PROFILES)
+  vm.runInContext(fs.readFileSync(path.join(REPO, f), "utf8"), ctx);
 vm.runInContext(
   fs.readFileSync(path.join(REPO, "src/shared/storage-keys.js"), "utf8"),
   ctx,

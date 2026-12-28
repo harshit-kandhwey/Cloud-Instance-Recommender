@@ -189,9 +189,7 @@ function _buildStatsHtml(results) {
 
   // Data freshness
   const dates = [
-    window.AWS_DATA_DATE,
-    window.AZURE_DATA_DATE,
-    window.GCP_DATA_DATE,
+    ...Providers.ids().map((id) => Providers.data(id, "DATA_DATE")),
   ]
     .filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i);
@@ -241,9 +239,11 @@ function showResultsPreview(results) {
   const rulesCols = allKeys.filter((k) => k.includes("Rules Applied"));
   const reasonCols = allKeys.filter((k) => k.includes("No Match Reason"));
   // Present only on a debug run (?debug).
-  const traceCols = allKeys.filter((k) =>
-    /^(AWS|AZURE|GCP) (Like-to-Like|Optimized) Trace$/.test(k),
+  const prefixes = Providers.ids().map(Providers.prefix).join("|");
+  const traceColumn = new RegExp(
+    `^(${prefixes}) (Like-to-Like|Optimized) Trace$`,
   );
+  const traceCols = allKeys.filter((k) => traceColumn.test(k));
   const inputCols = [
     "VM Name",
     "CPU Count",
@@ -272,9 +272,9 @@ function showResultsPreview(results) {
     // Cloud-to-cloud: the source instance type a row's size was derived from, that
     // mode only. In the download already; named here so it renders.
     "Sized From",
-    // GCP-only: the tighter custom machine type suggested when the standard pick
-    // over-provisions. Named here or it won't render.
-    "GCP Custom Fit",
+    // The tighter custom shape suggested when the standard pick over-provisions,
+    // where a provider sells one. Named here or it won't render.
+    ...Providers.all().flatMap((p) => p.customFitColumn || []),
   ].filter((c) => allKeys.includes(c));
   // Service columns are shown only when a row is something other than compute.
   if (allKeys.includes(RESOURCE_TYPE_COLUMN) && hasServiceRows(results)) {
@@ -788,8 +788,6 @@ function _renderPreviewTable(
   }
 }
 
-const PROVIDER_LABELS = { aws: "AWS", azure: "Azure", gcp: "GCP" };
-
 // The results on screen describe the providers AND rows loaded when Generate ran.
 // Change either afterwards and nothing re-runs, so the table and downloads go on
 // describing something the user no longer has. The data half matters more now that
@@ -829,7 +827,7 @@ function updateStaleResultsNotice() {
   const reason = dataChanged
     ? "were generated from data you have since replaced"
     : `were generated for <strong>${escapeHtml(
-        (ranWith || []).map((p) => PROVIDER_LABELS[p] || p).join(", "),
+        (ranWith || []).map(Providers.label).join(", "),
       )}</strong>, which is no longer what you have selected`;
 
   notice.className = "alert alert-warning";
@@ -1160,27 +1158,11 @@ function updateDownloadButtons(results) {
   const hasL2L = keys.some((k) => k.includes("Like-to-Like Instance"));
   const hasOpt = keys.some((k) => k.includes("Optimized Instance"));
 
-  const hasAzure = keys.some((k) => /^AZURE\s/i.test(k));
-  const hasGCP = keys.some((k) => /^GCP\s/i.test(k));
-  const isAWSOnly = !hasAzure && !hasGCP && keys.some((k) => /^AWS\s/i.test(k));
-
-  if (!isAWSOnly) return;
-
-  if (hasL2L && hasOpt) {
-    row.innerHTML = `
-      <button class="btn btn-secondary"${actionAttrs("click", "downloadAWSBulkTemplate", ["l2l"])} title="AWS Pricing Calculator Bulk Import — Like-to-Like instances only">
-        🧾 Bulk Import (Like-to-Like)
-      </button>
-      <button class="btn btn-secondary"${actionAttrs("click", "downloadAWSBulkTemplate", ["optimized"])} title="AWS Pricing Calculator Bulk Import — Optimized instances only">
-        🧾 Bulk Import (Optimized)
-      </button>
-    `;
-  } else {
-    // Single type: one bulk template button (auto-resolves to the present type)
-    row.innerHTML = `
-      <button class="btn btn-secondary"${actionAttrs("click", "downloadAWSBulkTemplate")} title="AWS Pricing Calculator Bulk Import (EC2 Instances template)">
-        🧾 Bulk Import Template
-      </button>
-    `;
-  }
+  // A provider's calculator import is offered only when its results are alone.
+  const present = Providers.all().filter((profile) => {
+    const column = new RegExp(`^${Providers.prefix(profile.id)}\\s`, "i");
+    return keys.some((k) => column.test(k));
+  });
+  if (present.length !== 1) return;
+  present[0].renderImportButtons?.(row, hasL2L && hasOpt);
 }

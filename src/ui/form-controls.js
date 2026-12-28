@@ -277,15 +277,13 @@ function getRuleDefaults() {
     // would have to be translated. A page only has the controls it has — the
     // rest read back "".
     minGen: (document.getElementById("ruleDefaultMinGen")?.value || "").trim(),
-    minGenAws: (
-      document.getElementById("ruleDefaultMinGenAws")?.value || ""
-    ).trim(),
-    minGenAzure: (
-      document.getElementById("ruleDefaultMinGenAzure")?.value || ""
-    ).trim(),
-    minGenGcp: (
-      document.getElementById("ruleDefaultMinGenGcp")?.value || ""
-    ).trim(),
+    // Each control's id is the option it feeds.
+    ...Object.fromEntries(
+      Providers.all().map((p) => [
+        p.minGenKey,
+        (document.getElementById(p.minGenOption)?.value || "").trim(),
+      ]),
+    ),
   };
 }
 
@@ -422,7 +420,7 @@ function checkRuleConflicts() {
         cb.value.toLowerCase(),
       );
       const hasARM = selected.some(
-        (v) => v === "aws" || v === "arm" || v === "graviton",
+        (v) => v === "graviton" || armProcessorValues().includes(v),
       );
       const hasIntel = selected.some((v) => v === "intel");
       const hasAMD = selected.some((v) => v === "amd");
@@ -454,7 +452,7 @@ function checkRuleConflicts() {
         "#mainFamiliesCheckboxes input[type=checkbox]:checked",
       );
       const selected = Array.from(famBoxes).map((cb) => cb.value.toLowerCase());
-      const burstable = ["t", "b", "e2"]; // AWS t, Azure B, GCP e2
+      const burstable = Providers.all().map((p) => p.burstableFamilyValue);
       const onlyBurst =
         selected.length > 0 &&
         selected.every((f) => burstable.some((b) => f.startsWith(b)));
@@ -483,7 +481,7 @@ function checkRuleConflicts() {
       const selected = Array.from(procBoxes).map((cb) =>
         cb.value.toLowerCase(),
       );
-      const hasGPU = selected.some((v) => v === "aws" || v === "arm");
+      const hasGPU = selected.some((v) => armProcessorValues().includes(v));
       if (selected.length > 0 && !hasGPU) {
         flagConflict(
           "ruleGroupWorkload",
@@ -494,19 +492,27 @@ function checkRuleConflicts() {
     }
   }
 
-  // ── Conflict 5: macOS + non-AWS providers selected ───────────────────────
+  // ── Conflict 5: macOS + a provider with no Mac hosts selected ────────────
   if (os === "macos" || os === "mac") {
-    const nonAWS = (
+    const without = (
       typeof selectedProviders !== "undefined" ? selectedProviders : []
-    ).filter((p) => p !== "aws");
-    if (nonAWS.length > 0) {
+    ).filter((p) => !Providers.find(p)?.rules.mac);
+    if (without.length > 0) {
+      const withMac = Providers.all()
+        .filter((p) => p.rules.mac)
+        .map((p) => p.label);
       flagConflict(
         "ruleGroupOS",
         "conflictOS",
-        `macOS is AWS-only — ${nonAWS.map((p) => p.toUpperCase()).join(" & ")} will return no results for this OS`,
+        `macOS is ${withMac.join(" & ")}-only — ${without.map(Providers.prefix).join(" & ")} will return no results for this OS`,
       );
     }
   }
+}
+
+// The processor-filter values that mean ARM, lower-cased.
+function armProcessorValues() {
+  return ["arm", ...Providers.all().map((p) => p.armProcessor.toLowerCase())];
 }
 
 // Toggle instance family name filter
@@ -629,30 +635,12 @@ function updateExcludeControls() {
   });
 }
 
-// Get exclude type descriptions - now routes to provider-specific functions
+// The provider's own description when its page script is loaded, else a generic one.
 function getExcludeTypeDescription(provider, type) {
-  // Try to use provider-specific description functions if available
-  if (
-    provider === "aws" &&
-    typeof getAWSExcludeTypeDescription !== "undefined"
-  ) {
-    return getAWSExcludeTypeDescription(type);
-  }
-  if (
-    provider === "azure" &&
-    typeof getAzureExcludeTypeDescription !== "undefined"
-  ) {
-    return getAzureExcludeTypeDescription(type);
-  }
-  if (
-    provider === "gcp" &&
-    typeof getGCPExcludeTypeDescription !== "undefined"
-  ) {
-    return getGCPExcludeTypeDescription(type);
-  }
-
-  // Fallback to generic description
-  return `Exclude ${type} instance types`;
+  return (
+    Providers.find(provider)?.describeExclude(type) ??
+    `Exclude ${type} instance types`
+  );
 }
 
 // The id of one filter option, keyed on its value. Presets and the scenario diff
@@ -736,98 +724,30 @@ function getSelectedInstanceFamilyNames() {
   return selected;
 }
 
+// The values ticked under any of these checkbox id prefixes, in page order.
+function checkedFilterValues(prefixes) {
+  const selector = prefixes.map((p) => `input[id^="${p}"]:checked`).join(", ");
+  return Array.from(queryInputs(selector), (box) => box.value).filter(Boolean);
+}
+
 function getSelectedProcessorManufacturers() {
-  const selected = [];
-  // Look for checked checkboxes with pattern processor_, azureProcessor_, gcpProcessor_
-  const checkboxes = queryInputs(
-    'input[id^="processor_"]:checked, input[id^="azureProcessor_"]:checked, input[id^="gcpProcessor_"]:checked',
+  return checkedFilterValues(
+    Providers.filters("processors").map((f) => f.idPrefix),
   );
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
 }
 
 function getSelectedMainFamilies() {
-  const selected = [];
-  // Look for checked checkboxes with pattern mainFamily_, azureFamily_, gcpType_
-  const checkboxes = queryInputs(
-    'input[id^="mainFamily_"]:checked, input[id^="azureFamily_"]:checked, input[id^="gcpType_"]:checked',
+  return checkedFilterValues(
+    Providers.filters()
+      .filter((f) => f.primary)
+      .map((f) => f.idPrefix),
   );
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
 }
 
-// Azure-specific fallback getter functions
-function getSelectedAzureSeries() {
-  const selected = [];
-  const checkboxes = queryInputs('input[id^="azureSeries_"]:checked');
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
-}
-
-function getSelectedAzureProcessors() {
-  const selected = [];
-  const checkboxes = queryInputs('input[id^="azureProcessor_"]:checked');
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
-}
-
-function getSelectedAzureVMFamilies() {
-  const selected = [];
-  const checkboxes = queryInputs('input[id^="azureFamily_"]:checked');
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
-}
-
-// GCP-specific fallback getter functions
-function getSelectedGCPFamilies() {
-  const selected = [];
-  const checkboxes = queryInputs('input[id^="gcpFamily_"]:checked');
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
-}
-
-function getSelectedGCPProcessors() {
-  const selected = [];
-  const checkboxes = queryInputs('input[id^="gcpProcessor_"]:checked');
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
-}
-
-function getSelectedGCPMachineTypes() {
-  const selected = [];
-  const checkboxes = queryInputs('input[id^="gcpType_"]:checked');
-  checkboxes.forEach((checkbox) => {
-    if (checkbox.value) {
-      selected.push(checkbox.value);
-    }
-  });
-  return selected;
-}
+// Every other getter a profile names reads its own control alone.
+Providers.filters().forEach((f) => {
+  const scope = /** @type {any} */ (window);
+  if (!scope[f.getter]) {
+    scope[f.getter] = () => checkedFilterValues([f.idPrefix]);
+  }
+});

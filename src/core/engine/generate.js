@@ -200,21 +200,17 @@ function describeRun(options, providers, rows, results) {
     ],
     [
       "processors",
-      only(processors, [
-        ...(options.selectedProcessorManufacturers || []),
-        ...(options.selectedAzureProcessors || []),
-        ...(options.selectedGCPProcessors || []),
-      ]),
+      only(
+        processors,
+        Providers.filters("processors").flatMap((f) => options[f.option] || []),
+      ),
     ],
     [
       "families and series",
-      only(families, [
-        ...(options.selectedMainFamilies || []),
-        ...(options.selectedAzureSeries || []),
-        ...(options.selectedAzureVMFamilies || []),
-        ...(options.selectedGCPFamilies || []),
-        ...(options.selectedGCPMachineTypes || []),
-      ]),
+      only(
+        families,
+        Providers.filters("families").flatMap((f) => options[f.option] || []),
+      ),
     ],
     [
       "excluded",
@@ -240,9 +236,7 @@ function describeRun(options, providers, rows, results) {
     ["Workload", options.ruleDefaultWorkload],
     ["Compliance", options.ruleDefaultCompliance],
     ["Min Gen", options.ruleDefaultMinGen],
-    ["AWS Min Gen", options.ruleDefaultMinGenAws],
-    ["Azure Min Gen", options.ruleDefaultMinGenAzure],
-    ["GCP Min Gen", options.ruleDefaultMinGenGcp],
+    ...Providers.all().map((p) => [p.minGenColumn, options[p.minGenOption]]),
   ].filter(([, value]) => value);
   info.push(
     [
@@ -383,30 +377,19 @@ async function processRecommendations() {
     restrictProcessorManufacturers:
       document.getElementById("restrictProcessorManufacturers")?.checked ||
       false,
-    selectedProcessorManufacturers:
-      typeof getSelectedProcessorManufacturers !== "undefined"
-        ? getSelectedProcessorManufacturers()
-        : [],
     restrictMainFamilies:
       document.getElementById("restrictMainFamilies")?.checked || false,
-    selectedMainFamilies:
-      typeof getSelectedMainFamilies !== "undefined"
-        ? getSelectedMainFamilies()
-        : [],
+    // Each provider's own processor and family selections.
+    ...Object.fromEntries(
+      Providers.filters().map((f) => {
+        const read = /** @type {any} */ (window)[f.getter];
+        return [f.option, typeof read === "function" ? read() : []];
+      }),
+    ),
     excludeTypes: getExcludedTypes(),
 
     // Legacy Graviton exclusion support (derived from exclude types)
     excludeGraviton: getExcludeGravitonSetting(),
-
-    // **FIXED: Azure-specific options**
-    selectedAzureSeries: getSelectedAzureSeries(),
-    selectedAzureProcessors: getSelectedAzureProcessors(),
-    selectedAzureVMFamilies: getSelectedAzureVMFamilies(),
-
-    // **FIXED: GCP-specific options**
-    selectedGCPFamilies: getSelectedGCPFamilies(),
-    selectedGCPProcessors: getSelectedGCPProcessors(),
-    selectedGCPMachineTypes: getSelectedGCPMachineTypes(),
 
     // Rule Engine page-level defaults (overridden per-row by CSV columns)
     ...(ruleDefaults.env ? { ruleDefaultEnv: ruleDefaults.env } : {}),
@@ -420,15 +403,11 @@ async function processRecommendations() {
     ...(ruleDefaults.minGen ? { ruleDefaultMinGen: ruleDefaults.minGen } : {}),
     // Per-provider MinGen (multi-cloud page). Each is native to its own cloud,
     // and overrides the shared default for that provider only.
-    ...(ruleDefaults.minGenAws
-      ? { ruleDefaultMinGenAws: ruleDefaults.minGenAws }
-      : {}),
-    ...(ruleDefaults.minGenAzure
-      ? { ruleDefaultMinGenAzure: ruleDefaults.minGenAzure }
-      : {}),
-    ...(ruleDefaults.minGenGcp
-      ? { ruleDefaultMinGenGcp: ruleDefaults.minGenGcp }
-      : {}),
+    ...Object.fromEntries(
+      Providers.all()
+        .filter((p) => ruleDefaults[p.minGenKey])
+        .map((p) => [p.minGenOption, ruleDefaults[p.minGenKey]]),
+    ),
 
     // App→workload inheritance: VMs with an App Name but no Workload cell take the
     // workload assigned to their app (plain object, safe to postMessage). Omitted when empty.
@@ -834,14 +813,10 @@ async function runRecommendationBatch(
 // Get Graviton exclusion setting from the new exclude types UI
 function getExcludeGravitonSetting() {
   // Check if Graviton exclusion is selected in the new exclude types section
-  const gravitonCheckboxes = [
-    document.getElementById("exclude_aws_Graviton"),
-    document.getElementById("exclude_azure_ARM"),
-    document.getElementById("exclude_gcp_ARM"),
-  ].filter((cb) => cb !== null);
-
-  // Return true if ANY Graviton exclusion checkbox is checked
-  const isExcluded = gravitonCheckboxes.some((checkbox) => checkbox.checked);
+  const isExcluded = Providers.all().some(
+    (p) =>
+      document.getElementById(`exclude_${p.id}_${p.armExcludeType}`)?.checked,
+  );
 
   return isExcluded;
 }

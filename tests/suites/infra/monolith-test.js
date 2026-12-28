@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 
 const sandbox = {
   console: { log: () => {}, warn: () => {}, error: () => {} },
@@ -45,6 +45,7 @@ ctx.AZURE_DATA_READY = true;
 // (AWS_REGION_KEYS / AZURE_REGION_KEYS intentionally absent)
 
 for (const f of [
+  ...PROFILES,
   "src/shared/storage-keys.js",
   "src/core/rules/rule-engine.js",
   "src/core/engine/base-instance-selector.js",

@@ -6,7 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { REPO, makeChecker } = require("../harness");
+const { REPO, PROFILES, makeChecker } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -43,6 +43,7 @@ const load = (rel) =>
   vm.runInContext(fs.readFileSync(path.join(REPO, rel), "utf8"), ctx, {
     filename: rel,
   });
+for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
 load("src/core/engine/resource-type.js");
 load("src/shared/app-core.js");

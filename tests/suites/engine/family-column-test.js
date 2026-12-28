@@ -14,7 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { REPO, makeChecker } = require("../harness");
+const { REPO, PROFILES, makeChecker } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -33,6 +33,7 @@ const load = (ctx, rel) =>
   });
 
 const CODE_FILES = [
+  ...PROFILES,
   "src/core/rules/rule-engine.js",
   "src/core/engine/base-instance-selector.js",
   "src/providers/aws/aws-instance-selector.js",

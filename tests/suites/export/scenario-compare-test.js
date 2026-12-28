@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 
 const sandbox = {
   console: { log: () => {}, warn: () => {}, error: () => {} },
@@ -32,6 +32,7 @@ const load = (rel) =>
 const run = (expr) =>
   vm.runInContext(expr, ctx, { filename: "scenario-compare-test" });
 
+for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
 load("src/shared/app-core.js");
 load("src/core/rules/rule-engine.js");

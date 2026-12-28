@@ -53,24 +53,15 @@ const PRESET_TEXTS = [
   "ruleDefaultOS",
   "ruleDefaultWorkload",
   "ruleDefaultMinGen",
-  "ruleDefaultMinGenAws",
-  "ruleDefaultMinGenAzure",
-  "ruleDefaultMinGenGcp",
+  ...Providers.all().map((p) => p.minGenOption),
 ];
-const PRESET_PROVIDER_IDS = ["aws", "azure", "gcp"];
+const PRESET_PROVIDER_IDS = Providers.ids();
 
 // Dynamically-rendered per-provider filter checkboxes are captured by the id
 // prefixes their provider files use (see js/{p}/{p}-specific.js).
 const PRESET_GROUP_PREFIXES = [
   "familyName_",
-  "azureSeries_",
-  "gcpFamily_",
-  "processor_",
-  "azureProcessor_",
-  "gcpProcessor_",
-  "mainFamily_",
-  "azureFamily_",
-  "gcpType_",
+  ...Providers.filters().map((f) => f.idPrefix),
   "exclude_",
   // multicloud.html cross-provider filters (Processor Architecture / Category)
   "mc_proc_",
@@ -78,7 +69,9 @@ const PRESET_GROUP_PREFIXES = [
 ];
 
 function presetsPageKey() {
-  return typeof currentSourcePage === "function" ? currentSourcePage() : "aws";
+  return typeof currentSourcePage === "function"
+    ? currentSourcePage()
+    : Providers.ids()[0];
 }
 
 function loadPresetsStore() {

@@ -34,8 +34,11 @@
 //   SQL SQL Server: at least 4 vCPUs (virtual cores) by default, because SQL
 //       Server is licensed per core with a 4-core minimum per VM — a smaller
 //       box is billed for 4 anyway. options.sqlPhysicalCoreLicensing switches
-//       the floor to physical cores (AWS/Azure only; GCP has no such field
-//       and keeps the vCPU floor regardless), for License Mobility/BYOL.
+//       the floor to physical cores for License Mobility/BYOL, where the
+//       provider publishes a core count; where it does not, the vCPU floor stays.
+//
+// What differs per provider is declared in each src/providers/{id}/{id}-profile.js
+// under `rules`; this file names no provider. Load the registry and profiles first.
 // @ts-check
 
 /**
@@ -67,157 +70,21 @@
  * @property {number} [cpuDownsizeMax] the run's "low utilization" threshold
  * @property {number} [memoryDownsizeMax] the same, for memory
  * @property {boolean} [sqlPhysicalCoreLicensing] Rule SQL's floor counts
- *   physical cores instead of vCPUs (AWS/Azure only) — see rule-engine.js
+ *   physical cores instead of vCPUs, where the provider publishes them
  */
 
 /** @typedef {"aws"|"azure"|"gcp"} Provider */
 
 const RuleEngine = (() => {
-  const AWS_BURSTABLE_FAMILIES = ["t1", "t2", "t3", "t3a", "t4g"];
-  const GCP_BURSTABLE_SERIES = ["f1", "g1"];
-
   // Workload → preferred instance family prefixes per provider
-  const WORKLOAD_FAMILIES = {
-    aws: {
-      general: ["m"],
-      database: ["r", "x", "z"],
-      "sql server": ["r", "x", "z"],
-      sql: ["r", "x", "z"],
-      sqlserver: ["r", "x", "z"],
-      mssql: ["r", "x", "z"],
-      "web server": ["m", "c"],
-      web: ["m", "c"],
-      cache: ["r", "x"],
-      "ml/ai": ["p", "g", "trn", "inf"],
-      ml: ["p", "g", "trn", "inf"],
-      ai: ["p", "g", "trn", "inf"],
-      gpu: ["p", "g", "trn", "inf"],
-      batch: ["c", "m"],
-      hpc: ["hpc", "c"],
-      sap: ["x1", "x2", "r", "u-"],
-      // R-series is AWS's own documented recommendation for Spark/Hadoop
-      // (high memory-per-vCPU for in-memory processing); i3/i4i add NVMe
-      // for shuffle-heavy jobs.
-      analytics: ["r", "i"],
-      spark: ["r", "i"],
-      "big data": ["r", "i"],
-      // d2/d3 (dense HDD) + i3/i4i (NVMe): cheap high-capacity throughput,
-      // what a file/backup target actually needs over compute or memory.
-      "file server": ["d", "i"],
-      file: ["d", "i"],
-      backup: ["d", "i"],
-      // i3/i4i is AWS's own recommendation for MongoDB/Cassandra/
-      // Elasticsearch (high random IOPS); r as the memory-bound fallback.
-      nosql: ["i", "r"],
-      search: ["i", "r"],
-      "application server": ["m", "c"],
-      "app server": ["m", "c"],
-      middleware: ["m", "c"],
-      "container host": ["m", "c"],
-      container: ["m", "c"],
-      kubernetes: ["m", "c"],
-      "build farm": ["c"],
-      build: ["c"],
-      "ci/cd": ["c"],
-      // Low, steady utilization most of the time — t-family burstable is a
-      // genuine cost fit here, not just a Dev-box default. Rule 1a still
-      // excludes burstable outright for Production/Staging regardless of
-      // this preference, so listing it here is safe for Prod and useful
-      // for Dev/Test domain controllers.
-      "domain controller": ["t", "m"],
-      "jump box": ["t", "m"],
-      jumpbox: ["t", "m"],
-    },
-    azure: {
-      general: ["d"],
-      database: ["e", "m"],
-      "sql server": ["e", "m"],
-      sql: ["e", "m"],
-      sqlserver: ["e", "m"],
-      mssql: ["e", "m"],
-      "web server": ["d", "f"],
-      web: ["d", "f"],
-      cache: ["e", "m"],
-      "ml/ai": ["nc", "nd", "nv"],
-      ml: ["nc", "nd", "nv"],
-      ai: ["nc", "nd", "nv"],
-      gpu: ["nc", "nd", "nv"],
-      batch: ["f", "d"],
-      hpc: ["hb", "hc"],
-      sap: ["mv2", "msv2", "m"],
-      // Lsv3 is Microsoft's own documented recommendation for "Big Data,
-      // SQL, NoSQL databases, data analytics, and data warehousing" — the
-      // same family covers analytics, file/backup, and NoSQL below.
-      analytics: ["l"],
-      spark: ["l"],
-      "big data": ["l"],
-      "file server": ["l"],
-      file: ["l"],
-      backup: ["l"],
-      nosql: ["l", "e"],
-      search: ["l", "e"],
-      "application server": ["d", "f"],
-      "app server": ["d", "f"],
-      middleware: ["d", "f"],
-      "container host": ["d", "f"],
-      container: ["d", "f"],
-      kubernetes: ["d", "f"],
-      "build farm": ["f"],
-      build: ["f"],
-      "ci/cd": ["f"],
-      // See the AWS block's note: burstable B-series is a genuine cost fit
-      // for a low-utilization role, not just excluded outright — 1a still
-      // excludes it for Production/Staging regardless of this preference.
-      "domain controller": ["b", "d"],
-      "jump box": ["b", "d"],
-      jumpbox: ["b", "d"],
-    },
-    gcp: {
-      general: ["n2", "e2"],
-      database: ["m1", "m2", "m3", "m4"],
-      "sql server": ["m1", "m2", "m3", "m4"],
-      sql: ["m1", "m2", "m3", "m4"],
-      sqlserver: ["m1", "m2", "m3", "m4"],
-      mssql: ["m1", "m2", "m3", "m4"],
-      "web server": ["n2", "e2", "n4"],
-      web: ["n2", "e2", "n4"],
-      cache: ["m1", "m2", "m3"],
-      "ml/ai": ["a2", "a3", "g2"],
-      ml: ["a2", "a3", "g2"],
-      ai: ["a2", "a3", "g2"],
-      gpu: ["a2", "a3", "g2"],
-      batch: ["c2", "c2d", "c3", "c3d"],
-      hpc: ["h3", "c2"],
-      sap: ["m1", "m2", "m3", "m4"],
-      // Z3 is Google's own documented recommendation for "scale-out
-      // analytics workloads, flash-optimized databases" — covers analytics,
-      // file/backup, and NoSQL below the same way AWS/Azure's storage
-      // families do.
-      analytics: ["z3", "n2"],
-      spark: ["z3", "n2"],
-      "big data": ["z3", "n2"],
-      "file server": ["z3"],
-      file: ["z3"],
-      backup: ["z3"],
-      nosql: ["z3", "m1", "m2", "m3", "m4"],
-      search: ["z3", "m1", "m2", "m3", "m4"],
-      "application server": ["n2", "e2", "n4"],
-      "app server": ["n2", "e2", "n4"],
-      middleware: ["n2", "e2", "n4"],
-      "container host": ["n2", "e2"],
-      container: ["n2", "e2"],
-      kubernetes: ["n2", "e2"],
-      "build farm": ["c2", "c2d", "c3", "c3d"],
-      build: ["c2", "c2d", "c3", "c3d"],
-      "ci/cd": ["c2", "c2d", "c3", "c3d"],
-      // See the AWS block's note: e2's shared-core sizes are a genuine cost
-      // fit for a low-utilization role — 1a still excludes burstable for
-      // Production/Staging regardless of this preference.
-      "domain controller": ["e2", "n2"],
-      "jump box": ["e2", "n2"],
-      jumpbox: ["e2", "n2"],
-    },
-  };
+  // Workload → preferred instance family prefixes, as each provider declares them.
+  const WORKLOAD_FAMILIES = Object.fromEntries(
+    Providers.all().map((p) => [p.id, p.rules.workloadFamilies]),
+  );
+  // A provider's rule hooks. An unknown provider has none, so every rule takes the
+  // neutral default rather than another cloud's behaviour.
+  /** @param {Provider} provider */
+  const rulesOf = (provider) => Providers.find(provider)?.rules || {};
 
   // ─── Recognised rule-value vocabularies ───────────────────────────────────
   // The SINGLE source of truth for both apply()'s matching below and the
@@ -350,7 +217,8 @@ const RuleEngine = (() => {
     // inventory's distro strings ("Ubuntu Linux (64-bit)") are correct, not lost
     // constraints — flagging them would fire on nearly every row.
     os: OS_VALUES,
-    workload: Object.keys(WORKLOAD_FAMILIES.aws),
+    // Every provider's table has the same keys (pinned by a test), so any one reads.
+    workload: Object.keys(Object.values(WORKLOAD_FAMILIES)[0]),
     compliance: COMPLIANCE_VALUES,
     criticality: CRITICALITY_VALUES,
   };
@@ -367,35 +235,6 @@ const RuleEngine = (() => {
   // "Accelerator-optimized") still classifies.
   const ACCELERATOR_FAMILY_NAME =
     /\bgpu\b|accelerat|\basic\b|\bfpga\b|\btpu\b/i;
-
-  // Fallback ONLY for an instance with a blank familyName (sample/fallback data).
-  // Anchored per provider: a provider-agnostic prefix list classified Azure's
-  // Dl-series and G/GS (60 instances in eastus) as GPUs because "dl"/"g" are
-  // accelerator prefixes on AWS but not Azure.
-  const ACCELERATOR_FAMILY_PREFIXES = {
-    aws: [
-      "p2",
-      "p3",
-      "p4",
-      "p5",
-      "p6",
-      "g2",
-      "g3",
-      "g4",
-      "g5",
-      "g6",
-      "g7",
-      "gr6",
-      "inf",
-      "trn",
-      "dl1",
-      "vt",
-      "f1",
-      "f2",
-    ],
-    azure: ["nc", "nd", "nv", "np", "nm"],
-    gcp: ["a2", "a3", "a4", "g2"],
-  };
 
   // familyName stays the PRIMARY check, not the real gpuCount field: FPGA
   // (AWS f1/f2), ML ASIC (AWS inf/trn) and media-accelerator instances are
@@ -419,69 +258,27 @@ const RuleEngine = (() => {
     if (Number.isFinite(gpus) && gpus > 0) return true;
     const fam = (inst.family || "").toLowerCase();
     if (!fam) return false;
-    return (ACCELERATOR_FAMILY_PREFIXES[provider] || []).some((f) =>
+    // Fallback only, for a record with no familyName (sample/fallback data).
+    return (rulesOf(provider).acceleratorPrefixes || []).some((f) =>
       fam.startsWith(f),
     );
   }
 
-  // Rule 1d's network-tier preference (Production + DB/Web) used to read
-  // `vCpus >= 4` as a stand-in for "gets a meaningfully higher network
-  // bandwidth tier" on all three providers alike. Probed live 2026-09-04:
-  // AWS and Azure each publish a real per-type signal; GCP's feed does not.
-  //
-  //   AWS   `baseline_bandwidth_gbps` — a real number, present on ~97% of
-  //         records (missing mainly on .metal bare-metal types). Floor
-  //         chosen to reproduce today's vCpus>=4 outcome closely on ordinary
-  //         sizes (m5.xlarge 1.25 Gbps passes, m5.large 0.75 and t3.medium
-  //         0.256 do not) while now catching what vCPU count gets wrong in
-  //         both directions.
-  //   Azure `accelerated_networking` — a boolean (stored 1/0, since
-  //         emitValue takes no JS boolean), not a bandwidth number, but the
-  //         closest real "gets the fast network path" signal Azure
-  //         publishes. -1, not 0, when unreported — same convention as
-  //         AWS's bandwidth fields.
-  //   GCP   `network_performance` is the string "Variable" for every single
-  //         shipped record (checked against ALL of them, not a sample) — it
-  //         carries no per-type information at all. There is nothing better
-  //         to read, so GCP KEEPS the vCpus>=4 proxy. Not a placeholder for
-  //         a future fix — this was checked and is a genuine dead end for
-  //         this feed.
-  //
-  // Both real fields are read via `inst.originalData`, the same pattern
-  // `isNitroCapable` above already uses for an engine-only field the general
-  // selector does not promote to a named Instance property. Neither field
-  // exists yet on any SHIPPED record — both are new to FIELD_ORDER, filled
-  // only by the next scheduled refresh — so `undefined` here means "dataset-
-  // wide dormant," not "this one record is missing what its siblings have,"
-  // and falls back to the exact pre-fix behaviour rather than going inert.
-  const AWS_NETWORK_TIER_GBPS = 1;
+  // Rule 1d's network-tier preference (Production + DB/Web): the provider's own
+  // per-type signal where it has one, else 4 vCPUs as the stand-in.
   /**
    * @param {Instance} inst
    * @param {Provider} provider
    */
   function hasNetworkTier(inst, provider) {
-    const raw = inst.originalData || {};
-    if (provider === "aws") {
-      const b = Number(raw.baselineBandwidthGbps);
-      // -1 is fetch-vantage's "not reported" sentinel (never a real value);
-      // undefined is the pre-refresh dormant case. Both fall back.
-      if (!Number.isFinite(b) || b < 0) return inst.vCpus >= 4;
-      return b >= AWS_NETWORK_TIER_GBPS;
-    }
-    if (provider === "azure") {
-      const v = Number(raw.acceleratedNetworking);
-      // -1 (not reported) or NaN (dormant) both fall back, same as AWS above.
-      if (!Number.isFinite(v) || v < 0) return inst.vCpus >= 4;
-      return v === 1;
-    }
-    return inst.vCpus >= 4; // GCP: see note above — no better signal exists.
+    const own = rulesOf(provider).hasNetworkTier;
+    return own ? own(inst) : inst.vCpus >= 4;
   }
 
-  // AWS-only burst-bandwidth headroom, used to break an exact price tie in
-  // Rule 1d and in base-instance-selector's "Best Network" alternative pick
-  // — ONE definition so the two can't quietly disagree about what "more
-  // burst headroom" means (they used to be two hand-copied inline copies).
-  // Azure/GCP have no equivalent field, so 0 there is correct, not a guess.
+  // Burst-bandwidth headroom, used to break an exact price tie in Rule 1d and in
+  // base-instance-selector's "Best Network" alternative pick — ONE definition so the
+  // two can't quietly disagree about what "more burst headroom" means. A record with
+  // no such field reads 0, which is correct, not a guess.
   /**
    * @param {Instance} inst
    * @returns {number}
@@ -492,32 +289,16 @@ const RuleEngine = (() => {
   }
 
   // Physical core count for Rule SQL's optional physical-core licensing mode
-  // (options.sqlPhysicalCoreLicensing), read the same `inst.originalData` way
-  // as hasNetworkTier above. Returns null — never a guess — when no real
-  // count can be derived: GCP publishes no core-count field in this feed at
-  // all; AWS's `cores` carries the same -1 "not reported" sentinel and ~3%
-  // bare-metal gap as its bandwidth fields; Azure's `vcpusPerCore` uses 0 as
-  // ITS OWN "not reported" value (never a real ratio). `Number(undefined)` is
-  // `NaN`, so the pre-refresh dormant case (neither field exists on any
-  // shipped record yet) collapses into the same null path with no separate
-  // check needed.
+  // (options.sqlPhysicalCoreLicensing). null — never a guess — when no real count
+  // can be derived, including a provider that publishes none.
   /**
    * @param {Instance} inst
    * @param {Provider} provider
    * @returns {number|null}
    */
   function physicalCores(inst, provider) {
-    const raw = inst.originalData || {};
-    if (provider === "aws") {
-      const c = Number(raw.cores);
-      return Number.isFinite(c) && c > 0 ? c : null;
-    }
-    if (provider === "azure") {
-      const perCore = Number(raw.vcpusPerCore);
-      if (!Number.isFinite(perCore) || perCore <= 0) return null;
-      return inst.vCpus / perCore;
-    }
-    return null; // GCP: no core-count field exists in this feed.
+    const own = rulesOf(provider).physicalCores;
+    return own ? own(inst) : null;
   }
 
   // SQL Server is licensed per core with a 4-core minimum per VM, so a 1-2 vCPU pick
@@ -532,7 +313,7 @@ const RuleEngine = (() => {
   // the same 4-per-VM minimum. `options.sqlPhysicalCoreLicensing` switches the
   // floor to physical cores instead, for the License Mobility / BYOL path where
   // Microsoft counts the host's physical cores — materially different on the
-  // ~2:1 hyperthreaded ratio most AWS/Azure instances carry (an 8-vCPU instance
+  // ~2:1 hyperthreaded ratio most instances carry (an 8-vCPU instance
   // is often only 4 physical cores). Off by default: this is a licensing-model
   // choice, not a data-accuracy fix, and must not silently change anyone's
   // existing recommendations.
@@ -547,57 +328,13 @@ const RuleEngine = (() => {
   // included — must not, so a GPU box is never recommended by accident.
   const ACCELERATOR_WORKLOADS = ["ml/ai", "ml", "ai", "gpu"];
 
-  // AWS instance type size rank — used for size floor (Rule 1c)
-  const AWS_SIZE_RANK = { nano: 0, micro: 1, small: 2, medium: 3, large: 4 };
-
-  /** @param {string} instanceType */
-  function awsSizeRank(instanceType) {
-    const size = (instanceType.split(".")[1] || "").toLowerCase();
-    return size in AWS_SIZE_RANK ? AWS_SIZE_RANK[size] : 99;
-  }
-
-  // Probed live 2026-09-04: AWS publishes `burst_minutes` (how long a burstable
-  // type can sustain full CPU before throttling) but only on 28 of 1428 records —
-  // every t2/t3/t3a/t4g type, but NOT t1.micro, an ancient (2010-era) family that
-  // IS burstable but that Vantage simply doesn't report this field for. GCP
-  // publishes `shared_cpu`, a real boolean present on ALL 535 records with no gap
-  // at all. Azure publishes neither — no field of any kind distinguishes B-series
-  // from the rest, so it keeps the family-prefix proxy, a genuine dead end like
-  // GCP's network-tier and SQL-core fields elsewhere in this file.
-  //
-  // AWS ORs the real field with the family list rather than replacing it: the
-  // list alone is false for every non-burstable type regardless, so running it
-  // as a fallback is free, and it is what keeps t1.micro (and the pre-refresh
-  // dormant case, where the field doesn't exist on any shipped record yet)
-  // classifying exactly as before. A future burstable family Vantage flags with
-  // burst_minutes now self-classifies without a code change even before it's
-  // added to the list. GCP's field has no such gap once a refresh has run —
-  // dormant (undefined) is the only fallback case it needs.
   /**
    * @param {Instance} inst
    * @param {Provider} provider
    */
   function isBurstable(inst, provider) {
-    const fam = (inst.family || "").toLowerCase();
-    const raw = inst.originalData || {};
-    if (provider === "aws") {
-      const bm = Number(raw.burstMinutes);
-      if (Number.isFinite(bm) && bm >= 0) return true;
-      return AWS_BURSTABLE_FAMILIES.includes(fam);
-    }
-    if (provider === "azure") return fam.startsWith("b"); // B-series: bsv2, bsv3, bpsv2, … — no real field exists
-    if (provider === "gcp") {
-      if (raw.sharedCpu !== undefined) return isFlagTrue(raw.sharedCpu);
-      // Dormant fallback — the exact pre-fix behaviour, for records shipped
-      // before sharedCpu existed in FIELD_ORDER.
-      if (GCP_BURSTABLE_SERIES.includes(fam)) return true;
-      // e2 shared-core: only micro/small/medium (not full e2 standard/highmem/highcpu)
-      if (fam === "e2") {
-        const type = (inst.instanceType || "").toLowerCase();
-        return /(^|-)e2-(micro|small|medium)(-|$)/.test(type);
-      }
-    }
-    return false;
+    const own = rulesOf(provider).isBurstable;
+    return own ? own(inst) : false;
   }
 
   // One home for "does this raw 1/0-encoded flag read as true" — call sites
@@ -627,125 +364,17 @@ const RuleEngine = (() => {
     );
   }
 
-  /** @param {Instance} inst */
-  function isNitroCapable(inst) {
-    const raw = inst.originalData || {};
-    return isFlagTrue(raw.nitroEnclavesSupport);
-  }
-
-  // Rule 1b's Compliance="Confidential Computing" option. Cross-checked
-  // against each provider's own docs 2026-09-05, not just the Vantage feed:
-  //   AWS   reuses isNitroCapable — Nitro Enclaves is AWS's own confidential-
-  //         computing-adjacent primitive (isolated enclaves for PII/financial/
-  //         healthcare data), already the PCI/HIPAA signal above.
-  //   Azure genuinely has a `confidential` field in the Vantage feed, but it
-  //         reads FALSE on all 1,319 records checked — broken/unpopulated,
-  //         not a real signal. Azure's actual confidential-VM series (DCasv5,
-  //         DCesv5, ECasv5, DCadsv5, … — verified against Microsoft's own
-  //         docs) all share one naming convention regardless of version: the
-  //         family starts with "dc" or "ec". Used instead of the broken field.
-  //   GCP   confidential computing is a `--confidential-compute-type` flag
-  //         set at VM CREATION, but eligibility still varies by machine
-  //         SERIES (re-verified against Google's own docs 2026-09-06, after
-  //         an earlier pass wrongly called this a total dead end): AMD SEV
-  //         on C2D/N2D/C3D/C4D, AMD SEV-SNP on N2D, Intel TDX (Preview) on
-  //         C3. `inst.family` is GCP's bare series token ("c2d", not
-  //         "c2d-standard"), so an exact match, same shape as Azure's dc*/
-  //         ec* prefix match above.
   /**
    * @param {Instance} inst
    * @param {Provider} provider
    */
-  const GCP_CONFIDENTIAL_SERIES = ["c2d", "n2d", "c3d", "c4d", "c3"];
   function isConfidentialCapable(inst, provider) {
-    if (provider === "aws") return isNitroCapable(inst);
-    if (provider === "azure")
-      return /^(dc|ec)/i.test((inst.family || "").toLowerCase());
-    if (provider === "gcp")
-      return GCP_CONFIDENTIAL_SERIES.includes(
-        (inst.family || "").toLowerCase(),
-      );
-    return false;
+    const own = rulesOf(provider).isConfidentialCapable;
+    return own ? own(inst) : false;
   }
 
-  // Rule 1b's Compliance="Azure Trusted Launch" option — Secure Boot + a
-  // virtual TPM, protecting boot integrity (distinct from Confidential
-  // Computing's memory encryption; a VM can have one, both, or neither).
-  // Azure-only: `trusted_launch` is a real boolean in the Vantage feed, true
-  // on 130 of 1,319 records checked 2026-09-05 — a genuine, populated
-  // signal, unlike the broken `confidential` field above. AWS and GCP
-  // publish no equivalent field for Nitro-Secure-Boot / Shielded VM in this
-  // feed, and (unlike Confidential Computing above) neither is gated by
-  // machine series either, so this option is Azure-only and omitted from
-  // the other pages' Compliance controls.
-  /** @param {Instance} inst */
-  function isTrustedLaunchCapable(inst) {
-    const raw = inst.originalData || {};
-    return isFlagTrue(raw.trustedLaunch);
-  }
-
-  // GCP generation order map (higher = newer)
-  const GCP_GEN_ORDER = {
-    f1: 0,
-    g1: 0,
-    n1: 1,
-    e2: 1,
-    n2: 2,
-    n2d: 2,
-    c2: 2,
-    c2d: 2,
-    t2a: 2,
-    t2d: 2,
-    a2: 3,
-    g2: 3,
-    c3: 3,
-    c3d: 3,
-    n4: 4,
-    c4: 4,
-    c4d: 4, // AMD variant of C4, same generation — see isConfidentialCapable above
-  };
-
-  /**
-   * @param {Instance} inst
-   * @returns {number|null}
-   */
-  // The Azure version of one instance, or null when it carries none (original-gen).
-  // ONE parser — two of them is how the MinGen filter and generationRank came to
-  // disagree. Read from the FAMILY, not the type: the family carries the version and
-  // nothing else ("nv"→none, "nvv3"→3, "dsv5"→5), no size digit to mistake. The type
-  // can't be parsed reliably — "nv48sv3" needs the trailing v3, but "nv24"'s trailing
-  // "24" is its vCPU count. Verified: nv24→family "nv", nv48sv3→"nvv3".
-  function azureVersion(inst) {
-    const family = (inst.family || "").toLowerCase();
-    const fm = family.match(/v(\d+)$/);
-    if (fm) return parseInt(fm[1]);
-    if (family) return null; // family known, carries no version → old-style
-    // No family at all (hand-built fixtures): fall back to the type's trailing
-    // version.
-    const tm = (inst.instanceType || "").toLowerCase().match(/v(\d+)$/);
-    return tm ? parseInt(tm[1]) : null;
-  }
-
-  // An Azure instance with no version is original-gen, ranked 2. Both the MinGen
-  // filter and generationRank need this; encoding it twice is the same "two
-  // encodings of one fact" that let them disagree, so it lives here once.
-  const AZURE_NO_VERSION_RANK = 2;
-  /**
-   * @param {Instance} inst
-   */
-  function azureRank(inst) {
-    const v = azureVersion(inst);
-    return v === null ? AZURE_NO_VERSION_RANK : v;
-  }
-
-  // Live controls send a value NATIVE to its provider: AWS a family number
-  // (7→m7/c7/r7), Azure a v-number (5→v5), GCP a family name ("n4"). Each page
-  // supplies one value for its own cloud (multi-cloud supplies three), so no
-  // cross-cloud translation happens for current input. A prior single cross-provider
-  // scale (7 = AWS 7 / Azure v5 / GCP N4), guessed via `minNum > 4 ? minNum-2 :
-  // minNum`, is why the Azure page's "v5+" quietly filtered to v3+; that scale is
-  // gone. The one residual mapping is the GCP branch below, which still translates a
-  // bare NUMBER from a legacy shared column for backward compatibility (see there).
+  // A Min Gen value is native to its provider (a family number, a v-number or a
+  // family name) and is never translated between clouds; each profile reads its own.
   // A numeric Min Gen is a whole number above zero ("6"), or its decimal-zero form
   // ("6.0", what a spreadsheet or pandas export writes). Anything else ("0", "-1",
   // "1e2", "6abc", "6.5") is not a generation. Both readers below go through here so
@@ -769,10 +398,8 @@ const RuleEngine = (() => {
   function isUsableMinGen(minGen, provider) {
     const raw = String(minGen).trim();
     if (parseMinGenNumber(raw) !== null) return true;
-    return (
-      provider === "gcp" &&
-      Object.prototype.hasOwnProperty.call(GCP_GEN_ORDER, raw)
-    );
+    // Some providers name a generation by family instead of by number.
+    return Boolean(rulesOf(provider).namesGeneration?.(raw));
   }
 
   /**
@@ -782,44 +409,10 @@ const RuleEngine = (() => {
    */
   function meetsMinGeneration(inst, minGen, provider) {
     if (!minGen) return true;
-    const type = (inst.instanceType || "").toLowerCase();
-    const family = (inst.family || "").toLowerCase();
+    const own = rulesOf(provider).meetsMinGeneration;
+    if (!own) return true;
     const raw = String(minGen).trim();
-    const num = parseMinGenNumber(raw) || 0;
-
-    if (provider === "aws") {
-      // m5.xlarge→5, m6i.xlarge→6, r7a.large→7, t3.micro→3
-      const m = type.match(/^[a-z]+(\d+)/);
-      if (!m) return true;
-      return parseInt(m[1]) >= num;
-    }
-
-    if (provider === "azure") {
-      // Standard_Dsv3→v3, Standard_Esv5→v5. The value IS the v-number. Was /v(\d+)/
-      // on the TYPE, taking the FIRST match — the "v" in an NV/NC name was read as
-      // version (nv48sv3→gen 48, nv24→24), too new for any MinGen filter to exclude.
-      // See azureVersion.
-      return azureRank(inst) >= num;
-    }
-
-    if (provider === "gcp") {
-      // GCP's native value is a FAMILY NAME ("n2", "n4") — what every GCP control
-      // sends (GCP has no v-number a user would type). A bare NUMBER only reaches
-      // here from a legacy shared "Min Gen" column on the old cross-provider scale,
-      // so it keeps that mapping (5→gen 2, 6→gen 3, 7→gen 4) rather than being read
-      // as a GCP ordinal (which would match nothing). See "GCP Min Gen".
-      let gcpMin;
-      if (GCP_GEN_ORDER.hasOwnProperty(raw)) {
-        gcpMin = GCP_GEN_ORDER[raw];
-      } else {
-        gcpMin = Math.max(0, num - 3);
-      }
-      const fam = family.split("-")[0];
-      const instGen = GCP_GEN_ORDER[fam] ?? 1;
-      return instGen >= gcpMin;
-    }
-
-    return true;
+    return own(inst, parseMinGenNumber(raw) || 0, raw);
   }
 
   /**
@@ -849,15 +442,15 @@ const RuleEngine = (() => {
   const WORKLOAD_MAX_CPU_FACTOR = 2;
   const WORKLOAD_MAX_MEM_FACTOR = 4;
 
-  // GCP's database preference is also bounded by cost: its m-series has no cheap small
-  // member, so a close fit can be several times the cheapest one. AWS and Azure are not
-  // capped, since their memory-optimized families normally cost more than this. Burstables
+  // A provider may also bound its database preference by cost, where its preferred
+  // family has no cheap small member and a close fit can be several times the cheapest
+  // one; the others' memory-optimized families normally cost more than this. Burstables
   // are left out of the reference price, or a cheap one would cancel it on a Dev row.
   const DATABASE_MAX_PRICE_FACTOR = 1.5;
 
   function preferencePriceCeiling(instances, workload, provider) {
     const wl = (workload || "").toLowerCase().trim();
-    if (provider !== "gcp") return Infinity;
+    if (!rulesOf(provider).capsDatabasePreferencePrice) return Infinity;
     if (wl !== "database" && !SQL_WORKLOADS.includes(wl)) return Infinity;
     const priced = instances.filter((i) => i.price > 0);
     const steady = priced.filter((i) => !isBurstable(i, provider));
@@ -936,6 +529,7 @@ const RuleEngine = (() => {
     const workload = (options.rowWorkload || "general").toLowerCase().trim();
     const complianceTokens = expandComplianceTokens(options.rowCompliance);
     const minGen = (options.rowMinGen || "").toLowerCase().trim();
+    const own = rulesOf(provider);
 
     let filtered = [...instances];
     const rules = [];
@@ -983,9 +577,9 @@ const RuleEngine = (() => {
     // requirement at all (the same shape Confidential Computing already
     // uses below).
     if (requiresAwsNitro) {
-      if (provider === "aws") {
+      if (own.isNitroCapable) {
         const before = filtered.length;
-        const nitro = filtered.filter(isNitroCapable);
+        const nitro = filtered.filter(own.isNitroCapable);
         if (nitro.length > 0) {
           filtered = nitro;
           rules.push(withCount("1b: Nitro required (Compliance)", before));
@@ -1024,9 +618,9 @@ const RuleEngine = (() => {
     // feed), but still reports SOMETHING on the other providers rather than
     // silently doing nothing — same reasoning as the Nitro rule above.
     if (requiresTrustedLaunch) {
-      if (provider === "azure") {
+      if (own.isTrustedLaunchCapable) {
         const before = filtered.length;
-        const trusted = filtered.filter(isTrustedLaunchCapable);
+        const trusted = filtered.filter(own.isTrustedLaunchCapable);
         if (trusted.length > 0) {
           filtered = trusted;
           rules.push(
@@ -1047,11 +641,8 @@ const RuleEngine = (() => {
     // ── 1c: Minimum size floor ──────────────────────────────────────────────
     if (isProd || isStaging) {
       const before = filtered.length;
-      if (provider === "aws") {
-        filtered = filtered.filter((i) => awsSizeRank(i.instanceType) >= 2); // ≥ small
-      } else {
-        filtered = filtered.filter((i) => i.vCpus >= 2); // Azure/GCP: ≥ 2 vCPUs for Prod/Staging
-      }
+      // At least 2 vCPUs, unless the provider floors by size name instead.
+      filtered = filtered.filter(own.meetsSizeFloor || ((i) => i.vCpus >= 2));
       if (filtered.length < before)
         rules.push(withCount("1c: Size floor applied", before));
     }
@@ -1069,7 +660,7 @@ const RuleEngine = (() => {
         filtered = net;
         rules.push(withCount("1d: Network-tier preference", before));
 
-        // AWS only — burst bandwidth has no Azure/GCP equivalent. Scoped to
+        // Where the provider publishes burst headroom. Scoped to
         // NETWORK-TIER SURVIVORS ONLY: sorting the unfiltered pool when none
         // cleared the tier would silently reorder AWS's price-tie outcome
         // even though this rule reported "not applied." The eventual pick is
@@ -1079,7 +670,7 @@ const RuleEngine = (() => {
         // EXACT price tie — checked live 2026-09-06: 97% of AWS types carry
         // both fields, but 55% show zero burst headroom (burst == baseline),
         // so a tie candidate with none loses nothing by this resort.
-        if (provider === "aws") {
+        if (own.breaksNetworkTiesByBurst) {
           // filtered is ALREADY price-sorted (see above), so an exact tie is
           // always a contiguous run — reorder just that run instead of a full
           // O(n log n) re-sort of the whole survivor pool on every row, most
@@ -1114,13 +705,14 @@ const RuleEngine = (() => {
         rules.push(withCount("OS: ARM excluded (Windows)", before));
     }
 
-    // ── OS: macOS → AWS mac1/mac2 only ─────────────────────────────────────
-    if (OS_MAC.includes(os) && provider === "aws") {
+    // ── OS: macOS → the provider's Mac families only ───────────────────────
+    const mac = own.mac;
+    if (OS_MAC.includes(os) && mac) {
       const before = filtered.length;
       filtered = filtered.filter((i) =>
-        (i.family || "").toLowerCase().startsWith("mac"),
+        (i.family || "").toLowerCase().startsWith(mac.familyPrefix),
       );
-      rules.push(withCount("OS: mac1/mac2 only (macOS)", before));
+      rules.push(withCount(mac.ruleLabel, before));
     }
 
     // ── Min Generation filter ───────────────────────────────────────────────
@@ -1173,19 +765,18 @@ const RuleEngine = (() => {
     // so neither can reorder a candidate the floor should have removed. Degrades like
     // every filter — if nothing clears the floor, the pool stands and the row says so.
     if (SQL_WORKLOADS.includes(workload)) {
-      // GCP never honours the toggle (no comparable field); AWS/Azure only do
-      // once physicalCores() finds a real count, which the dormant pre-refresh
-      // window means it may not. The checkbox itself is shared across all
-      // three tool pages (presets.js/generate.js), so it renders and saves
-      // like any other option on the GCP-only page too — report the gap
-      // explicitly rather than leaving the toggle silently inert there.
-      if (options.sqlPhysicalCoreLicensing && provider === "gcp") {
+      // A provider with no core count never honours the toggle; the others only do
+      // once physicalCores() finds a real count. The checkbox is shared across every
+      // tool page, so report the gap rather than leaving the toggle silently inert.
+      const noCoreData =
+        Boolean(Providers.find(provider)) && !own.physicalCores;
+      if (options.sqlPhysicalCoreLicensing && noCoreData) {
         rules.push(
-          "SQL: physical-core licensing requested but not supported on GCP (no comparable field) — vCPU floor applied instead",
+          `SQL: physical-core licensing requested but not supported on ${Providers.label(provider)} (no comparable field) — vCPU floor applied instead`,
         );
       }
       const physicalRequested =
-        !!options.sqlPhysicalCoreLicensing && provider !== "gcp";
+        !!options.sqlPhysicalCoreLicensing && !noCoreData;
       const meetsFloor = (i) => {
         const cores = physicalRequested ? physicalCores(i, provider) : null;
         return (cores ?? i.vCpus) >= SQL_MIN_CORES;
@@ -1304,29 +895,16 @@ const RuleEngine = (() => {
   }
 
   // A comparable "newness" ordinal per provider (higher = newer), for the
-  // Newest-Generation alternative. Mirrors the family/version parsing in
-  // meetsMinGeneration so the two never disagree on what "newer" means.
+  // Newest-Generation alternative. A profile's generationRank shares the parsing of
+  // its meetsMinGeneration, so the two never disagree on what "newer" means.
   /**
    * @param {Instance} inst
    * @param {Provider} provider
    * @returns {number}
    */
   function generationRank(inst, provider) {
-    const type = (inst.instanceType || "").toLowerCase();
-    const family = (inst.family || "").toLowerCase();
-    if (provider === "aws") {
-      const m = type.match(/^[a-z]+(\d+)/); // m7i.large → 7
-      return m ? parseInt(m[1]) : 0;
-    }
-    if (provider === "azure") {
-      // Same single parser the MinGen filter uses, so the two cannot drift.
-      return azureRank(inst);
-    }
-    if (provider === "gcp") {
-      const fam = family.split("-")[0]; // e2-standard → e2
-      return GCP_GEN_ORDER[fam] ?? 1;
-    }
-    return 0;
+    const own = rulesOf(provider).generationRank;
+    return own ? own(inst) : 0;
   }
 
   // Versions the SHAPE of this module's public return object, documented in
@@ -1334,7 +912,7 @@ const RuleEngine = (() => {
   // changelog, whenever a member below is added, removed, or its contract
   // changes; NOT on every behavior tweak inside apply()'s own rules (those
   // are covered by the app's own CHANGELOG.md, a separate concern).
-  const API_VERSION = "1.1.0";
+  const API_VERSION = "2.0.0";
 
   return {
     apiVersion: API_VERSION,

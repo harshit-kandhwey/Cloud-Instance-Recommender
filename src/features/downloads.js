@@ -1,5 +1,5 @@
-// Downloads & stats: results CSV, no-match remediation export, AWS bulk
-// template, and usage statistics.
+// Downloads & stats: results CSV, no-match remediation export, and usage
+// statistics. A provider's own export lives with that provider.
 
 function downloadResults() {
   if (!processedResults || processedResults.length === 0) {
@@ -306,12 +306,11 @@ function downloadAppSummary() {
 function currentSourcePage() {
   const file = (location.pathname.split("/").pop() || "").toLowerCase();
   if (file.includes("multicloud")) return "multicloud";
-  if (file.includes("aws")) return "aws";
-  if (file.includes("azure")) return "azure";
-  if (file.includes("gcp")) return "gcp";
+  const named = Providers.ids().find((id) => file.includes(id));
+  if (named) return named;
   return selectedProviders.length > 1
     ? "multicloud"
-    : selectedProviders[0] || "aws";
+    : selectedProviders[0] || Providers.ids()[0];
 }
 
 // Assembles the handoff payload (see the portfolio page's data contract).
@@ -321,10 +320,12 @@ function buildPortfolioPayload() {
   const keys = Object.keys(processedResults[0]);
   const dataDates = {};
   const priceDates = {};
-  ["AWS", "AZURE", "GCP"].forEach((p) => {
-    if (window[`${p}_DATA_DATE`]) dataDates[p] = window[`${p}_DATA_DATE`];
-    if (window[`${p}_PRICE_DATE`]) priceDates[p] = window[`${p}_PRICE_DATE`];
-  });
+  Providers.ids()
+    .map(Providers.prefix)
+    .forEach((p) => {
+      if (window[`${p}_DATA_DATE`]) dataDates[p] = window[`${p}_DATA_DATE`];
+      if (window[`${p}_PRICE_DATE`]) priceDates[p] = window[`${p}_PRICE_DATE`];
+    });
   return {
     version: 1,
     generatedAt: new Date().toISOString(),
@@ -416,197 +417,23 @@ function updateAppPortfolioButton(results) {
   updateAnalysisGroupVisibility();
 }
 
-// Public calculators, linked bare: no query string, so nothing from the
-// inventory travels with the visit.
-const CALCULATOR_LINKS = {
-  aws: ["AWS", "https://calculator.aws/#/"],
-  azure: ["Azure", "https://azure.microsoft.com/pricing/calculator/"],
-  gcp: ["Google Cloud", "https://cloud.google.com/products/calculator"],
-};
-
-// A single-provider page names itself on <body>; multicloud names none, so it
-// offers all three. The steps panels' links carry no URL of their own.
+// Public calculators, linked bare: no query string, so nothing from the inventory
+// travels with the visit. A single-provider page names itself on <body>; multicloud
+// names none, so it offers all of them. The steps panels' links carry no URL.
 function renderCalculatorLinks() {
   document.querySelectorAll("a[data-calculator]").forEach((a) => {
-    const link = CALCULATOR_LINKS[a.getAttribute("data-calculator")];
-    if (link) a.setAttribute("href", link[1]);
+    const profile = Providers.find(a.getAttribute("data-calculator"));
+    if (profile) a.setAttribute("href", profile.calculator.url);
   });
   const el = document.getElementById("calculatorLinks");
   if (!el) return;
   const own = document.body.getAttribute("data-provider");
-  el.innerHTML = (own ? [own] : Object.keys(CALCULATOR_LINKS))
+  el.innerHTML = (own ? [own] : Providers.ids())
     .map((provider) => {
-      const [name, url] = CALCULATOR_LINKS[provider];
+      const { name, url } = Providers.find(provider).calculator;
       return `<a class="btn btn-secondary" href="${url}" target="_blank" rel="noopener noreferrer">Open ${name} calculator ↗</a>`;
     })
     .join("");
-}
-
-// AWS Pricing Calculator Bulk Template download
-// Generates a CSV matching the EC2 Instances BulkUpload Template format.
-// type = 'l2l' | 'optimized' — always one type per file to avoid double-counting.
-// If omitted and only one type exists, that type is used automatically.
-function downloadAWSBulkTemplate(type) {
-  if (!processedResults || processedResults.length === 0) {
-    showToast(
-      "No results to download. Please generate recommendations first.",
-      "warning",
-    );
-    return;
-  }
-
-  const sampleRow = processedResults[0];
-  const hasL2L = Object.keys(sampleRow).some((k) =>
-    k.includes("AWS Like-to-Like Instance"),
-  );
-  const hasOpt = Object.keys(sampleRow).some((k) =>
-    k.includes("AWS Optimized Instance"),
-  );
-
-  if (!hasL2L && !hasOpt) {
-    showToast(
-      "No AWS recommendations found. Please select AWS as a provider and regenerate.",
-      "warning",
-    );
-    return;
-  }
-
-  // Resolve which type to use for this file
-  const useL2L = type === "l2l" || (!type && hasL2L);
-  const useOpt = type === "optimized" || (!type && !hasL2L && hasOpt);
-
-  if (!useL2L && !useOpt) {
-    showToast("Unknown bulk template type. Use 'l2l' or 'optimized'.", "error");
-    return;
-  }
-
-  const bulkHeaders = [
-    "Group",
-    "Description",
-    "AWS Region",
-    "Operating System",
-    "Instance Type",
-    "Tenancy",
-    "Number of Instances",
-    "Assumed Usage",
-    "Usage Type",
-    "Purchasing Options",
-    "Storage Type",
-    "Storage amount per Instance (GB)",
-    "Provisioning IOPS per instance (gp3, io1, io2)",
-    "EBS Throughput per Instance (Mbps)",
-    "Snapshot Frequency",
-    "EBS Snapshot amount per Instance (GB/snapshot)",
-  ];
-
-  const osSelector = /** @type {HTMLInputElement | null} */ (
-    document.querySelector('input[name="targetOS"]:checked')
-  );
-  const pageOS = osSelector ? osSelector.value : "Linux";
-
-  const rows = [];
-
-  let notCompute = 0;
-  resultsInPreviewOrder(processedResults).forEach((row) => {
-    // The bulk template is an EC2 VM list, so other resources are left out and counted.
-    if (!isComputeRow(row)) {
-      notCompute++;
-      return;
-    }
-    const vmName = row["VM Name"] || row["Server Name"] || "VM";
-    const region = row["AWS Region"] || "";
-    const env = row["ENV"] || row["Environment"] || "Default";
-    const sanitize = (s) => guardFormula(String(s).replace(/[><&]/g, ""));
-
-    // Per-row OS overrides the page-level default
-    const rowOS = (row["OS"] || row["Operating System"] || pageOS).trim();
-    const templateOS = rowOS.toLowerCase().includes("windows")
-      ? "Windows Server"
-      : "Linux";
-
-    // Provisioned disk when the upload carried it; blank otherwise so the
-    // calculator applies its own default (Storage Type also left blank — the
-    // importer parses it strictly and a guessed value would break the row).
-    // Math.ceil: the importer wants integer GB and a passthrough must never
-    // under-provision, so any present positive disk floors at 1 GB. Absent or
-    // non-positive stays blank ("0" would read as "no volume" to the importer).
-    const diskGb = parseFloat(row["Disk (GB)"]);
-    const provisionedDiskGb =
-      Number.isFinite(diskGb) && diskGb > 0 ? Math.ceil(diskGb) : 0;
-    const storageAmount =
-      provisionedDiskGb > 0 ? String(provisionedDiskGb) : "";
-
-    const buildRow = (instanceType) => {
-      if (
-        !instanceType ||
-        instanceType === "Missing data" ||
-        instanceType === "Error" ||
-        instanceType === "No utilization data"
-      ) {
-        return null;
-      }
-      return [
-        sanitize(env), // Group
-        sanitize(vmName), // Description — just the VM name, no type label
-        region, // AWS Region
-        templateOS, // Operating System (per-row)
-        instanceType, // Instance Type
-        "Shared Instances", // Tenancy
-        "1", // Number of Instances
-        "", // Assumed Usage (blank = Always On)
-        "Always On", // Usage Type
-        "On-Demand", // Purchasing Options
-        "", // Storage Type — see above
-        storageAmount, // Storage amount per Instance (GB)
-        "", // Provisioning IOPS
-        "", // EBS Throughput
-        "", // Snapshot Frequency
-        "", // EBS Snapshot amount
-      ];
-    };
-
-    if (useL2L) {
-      const r = buildRow(row["AWS Like-to-Like Instance"]);
-      if (r) rows.push(r);
-    } else {
-      const r = buildRow(row["AWS Optimized Instance"]);
-      if (r) rows.push(r);
-    }
-  });
-
-  if (notCompute > 0) {
-    showToast(
-      `${notCompute} row${notCompute === 1 ? " that is" : "s that are"} not compute ${notCompute === 1 ? "was" : "were"} left out of the bulk template.`,
-      "info",
-    );
-  }
-
-  if (rows.length === 0) {
-    showToast(
-      "No valid AWS instance recommendations to export. Check that your results contain successful matches.",
-      "warning",
-    );
-    return;
-  }
-
-  const escapeCell = (v) => {
-    const safe = guardFormula(v);
-    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-  };
-
-  const csvContent = [
-    bulkHeaders.map(escapeCell).join(","),
-    ...rows.map((r) => r.map(escapeCell).join(",")),
-  ].join("\n");
-
-  const suffix = useL2L ? "like_to_like" : "optimized";
-  // No BOM: this file is fed to the AWS Pricing Calculator's bulk import, not
-  // opened in Excel, and a BOM would corrupt the first header it reads
-  downloadCsv(
-    csvContent,
-    exportFilename(`aws_pricing_calculator_bulk_${suffix}`, "csv"),
-    { bom: false },
-  );
 }
 
 // Enhanced usage statistics management

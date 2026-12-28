@@ -377,9 +377,7 @@ function buildExecutiveReport(results) {
   if (!results || !results.length) return "";
 
   const dates = [
-    typeof window !== "undefined" ? window.AWS_DATA_DATE : undefined,
-    typeof window !== "undefined" ? window.AZURE_DATA_DATE : undefined,
-    typeof window !== "undefined" ? window.GCP_DATA_DATE : undefined,
+    ...Providers.ids().map((id) => Providers.data(id, "DATA_DATE")),
   ]
     .filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i);

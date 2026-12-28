@@ -27,7 +27,8 @@ src/
                resource-type.js   what a row is (Resource Type) and whether it is sized
                recommendation-worker.js  runs a batch off the main thread
                base-instance-selector.js, instance-selector-factory.js, provider selectors
-  providers/   aws/ azure/ gcp/   data files and provider-specific selectors
+  providers/   provider-registry.js  what differs between clouds, behind one object (Providers)
+               aws/ azure/ gcp/   profile (the declaration), data files, selector, filter UI
   features/    expected-use.js, ingest.js, manual-entry.js, presets.js, portfolio.js, downloads.js,
                preview.js, scenario-compare.js, simulation.js, fleet-snapshots.js, snapshot-db.js,
                xlsx-export.js, xlsx-writer.js
@@ -39,7 +40,11 @@ src/
                multicloud-page.js (multicloud.html only: the unified filter getters)
 ```
 
-Provider-independent modules live under `src/` and are loaded by every tool page. Provider code lives under `src/providers/`. The page-parity test fails if the four pages load different provider-independent modules, or load them in a different order.
+Provider-independent modules live under `src/` and are loaded by every tool page. Provider code lives under `src/providers/`, and the core names no provider: it asks `Providers`. The registry and every profile load on every page, the worker and the App Portfolio, ahead of the engine, because a page reads columns and type names of providers whose data it never loads. `provider-boundary-test` fails on a provider name in `src/core`, `features`, `ui` or `shared` outside its short list of values and frozen formats.
+
+### Adding a provider
+
+Write `src/providers/{id}/` (profile, selector, data, filter UI), add the id to `PROVIDERS` in `scripts/pages/page-modules.js`, and run the sync tool. Outside that folder these still need a hand: the four pages' markup and `app-portfolio.html`'s script tags, the sample CSVs, the download names in `page-actions.js`, and the data pipeline under `scripts/data`. The page-parity test fails if the four pages load different provider-independent modules, or load them in a different order.
 
 ## Load order
 

@@ -26,19 +26,13 @@ function readStoredObject(key) {
 
 // Enhanced exclude types data - now references provider-specific data
 /** @type {Record<string, string[]>} */
-const excludeTypesData = {
-  aws: [], // Will be populated from aws-specific.js
-  azure: [], // Will be populated from azure-specific.js
-  gcp: [], // Will be populated from gcp-specific.js
-};
+const excludeTypesData = Object.fromEntries(
+  Providers.ids().map((id) => [id, []]), // filled from {id}-specific.js
+);
 
 // Instance families data - now references provider-specific data
 /** @type {Record<string, string[]>} */
-const familyData = {
-  aws: [], // Will be populated from aws-specific.js
-  azure: [], // Will be populated from azure-specific.js
-  gcp: [], // Will be populated from gcp-specific.js
-};
+const familyData = Object.fromEntries(Providers.ids().map((id) => [id, []]));
 
 // Hardcoded column mappings
 const COLUMN_MAPPINGS = {
@@ -83,9 +77,9 @@ const COLUMN_MAPPINGS = {
   // there; nothing sizes on them.
   expectedUseMin: "Expected Use Min",
   expectedUseMax: "Expected Use Max",
-  awsRegion: "AWS Region",
-  azureRegion: "Azure Region",
-  gcpRegion: "GCP Region",
+  ...Object.fromEntries(
+    Providers.all().map((p) => [p.regionKey, p.regionColumn]),
+  ),
   // These 7 fields are canonicals so each gets a synonym match and a manual-mapping
   // row: a field missing from this table is read literally by rule-engine callers,
   // and a header named anything but the exact string would silently fall through to
@@ -98,9 +92,9 @@ const COLUMN_MAPPINGS = {
   workload: "Workload",
   compliance: "Compliance",
   criticality: "Criticality",
-  minGenAws: "AWS Min Gen",
-  minGenAzure: "Azure Min Gen",
-  minGenGcp: "GCP Min Gen",
+  ...Object.fromEntries(
+    Providers.all().map((p) => [p.minGenKey, p.minGenColumn]),
+  ),
   exclude: "Exclude",
   includeOnly: "Include Only",
 };
@@ -357,11 +351,9 @@ const COLUMN_SYNONYMS = {
     "existinginstancetype",
     "sourceinstancetype",
   ],
-  "AWS Region": ["awsregion", "amazonregion"],
-  "Azure Region": ["azureregion"],
-  // "gcpzone": zones ("us-central1-a") are the expected GCP Region input;
-  // normalizeRegionForJS strips the zone suffix before lookup.
-  "GCP Region": ["gcpregion", "googleregion", "googlecloudregion", "gcpzone"],
+  ...Object.fromEntries(
+    Providers.all().map((p) => [p.regionColumn, p.regionSynonyms]),
+  ),
 };
 
 // Matched on the header itself only, never a near spelling: exports from other tools
@@ -399,7 +391,7 @@ const APP_WORKLOAD_OPTIONS = [
 // row on the AWS page, etc. Columns of other providers pass through
 // untouched, just never shown here.
 function keepOnlyThisPagesProviderColumns(getColumnForProvider) {
-  const allCols = new Set(["aws", "azure", "gcp"].map(getColumnForProvider));
+  const allCols = new Set(Providers.ids().map(getColumnForProvider));
   const pageCols = new Set(getPageProviders().map(getColumnForProvider));
   return (c) => !allCols.has(c) || pageCols.has(c);
 }
@@ -423,11 +415,9 @@ function pageCanonicals() {
 // before the manifest loads is queued and auto-run once data is ready.
 
 /** @type {Record<string, string>} */
-const DATA_READY_FLAGS = {
-  aws: "AWS_DATA_READY",
-  azure: "AZURE_DATA_READY",
-  gcp: "GCP_DATA_READY",
-};
+const DATA_READY_FLAGS = Object.fromEntries(
+  Providers.ids().map((id) => [id, `${Providers.prefix(id)}_DATA_READY`]),
+);
 let _generateQueued = false;
 const DATA_POLL_MS = 500;
 const DATA_LOAD_GIVE_UP_TICKS = 60; // 30 seconds
@@ -634,9 +624,9 @@ function resolveRegion(provider, raw) {
   }
 }
 
-// Manifest keys use underscores (AWS/GCP) or are already compact (Azure)
+// A manifest's region key as the user would write it.
 function formatRegionKey(provider, key) {
-  return provider === "azure" ? key : String(key).replace(/_/g, "-");
+  return Providers.find(provider).regionName(key);
 }
 
 // Validates every region string in the uploaded CSV against ALL page
@@ -691,7 +681,6 @@ function renderRegionValidation(validation, section) {
     fuzzy: { background: "var(--warning-bg)", color: "var(--warning-text)" },
     unknown: { background: "var(--danger-bg)", color: "var(--danger-text)" },
   };
-  const PROVIDER_LABELS = { aws: "AWS", azure: "Azure", gcp: "GCP" };
   const chipBase = {
     display: "inline-block",
     padding: "2px 10px",
@@ -724,7 +713,7 @@ function renderRegionValidation(validation, section) {
           }">${label}</span>`;
         })
         .join("");
-      return `<p class="inl-eb1458a5"><strong>${PROVIDER_LABELS[provider] || provider}:</strong> ${chips}</p>`;
+      return `<p class="inl-eb1458a5"><strong>${Providers.label(provider)}:</strong> ${chips}</p>`;
     })
     .join("");
 
@@ -1278,11 +1267,13 @@ const PORTFOLIO_STORAGE_KEY = STORAGE_KEYS.portfolioData;
 // A specs-only refresh advances the data date and keeps the prices. "" while the
 // two agree, so the price date is mentioned only when it says something new.
 function priceDateLabel() {
-  const loaded = [
-    ["AWS", window.AWS_DATA_DATE, window.AWS_PRICE_DATE],
-    ["Azure", window.AZURE_DATA_DATE, window.AZURE_PRICE_DATE],
-    ["GCP", window.GCP_DATA_DATE, window.GCP_PRICE_DATE],
-  ].filter(([, data]) => data);
+  const loaded = Providers.all()
+    .map((p) => [
+      p.label,
+      Providers.data(p.id, "DATA_DATE"),
+      Providers.data(p.id, "PRICE_DATE"),
+    ])
+    .filter(([, data]) => data);
   if (loaded.every(([, data, price]) => !price || price === data)) return "";
   const dates = loaded.map(([name, data, price]) => [name, price || data]);
   return new Set(dates.map(([, date]) => date)).size === 1

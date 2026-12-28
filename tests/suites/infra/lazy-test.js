@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 const requestedSrcs = [];
 
 const sandbox = {
@@ -55,6 +55,7 @@ function load(rel) {
 for (const p of ["aws", "azure", "gcp"])
   load(`src/providers/${p}/${p}-data.js`);
 for (const f of [
+  ...PROFILES,
   "src/core/rules/rule-engine.js",
   "src/core/engine/base-instance-selector.js",
   "src/providers/aws/aws-instance-selector.js",

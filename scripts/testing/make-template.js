@@ -16,6 +16,8 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
+const { PROFILES } = require("../pages/page-modules.js");
+
 const REPO = path.resolve(__dirname, "..", "..");
 const TEMPLATE_PATH = path.join(
   REPO,
@@ -130,11 +132,11 @@ function loadRecognized() {
   const sandbox = { console: { log() {}, warn() {}, error() {} } };
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(
-    fs.readFileSync(path.join(REPO, "src/core/rules/rule-engine.js"), "utf8"),
-    ctx,
-    { filename: "rule-engine.js" },
-  );
+  for (const rel of [...PROFILES, "src/core/rules/rule-engine.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(REPO, rel), "utf8"), ctx, {
+      filename: rel,
+    });
+  }
   return vm.runInContext("RuleEngine.RECOGNIZED", ctx);
 }
 

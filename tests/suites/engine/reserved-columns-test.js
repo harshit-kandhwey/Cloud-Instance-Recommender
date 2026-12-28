@@ -78,6 +78,14 @@ const ENGINE_SCRIPTS = [
       (m) => m[1],
     ),
   );
+  // A provider's custom-fit column is written under the name its profile declares.
+  if (source.includes("result[customFitColumn]")) {
+    for (const name of run(
+      "Providers.all().flatMap((p) => p.customFitColumn || [])",
+    )) {
+      singles.add(name);
+    }
+  }
   check(
     "the scan found the single-name columns the factory writes",
     singles.has("Sized On") &&

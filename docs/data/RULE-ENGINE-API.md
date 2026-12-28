@@ -6,13 +6,13 @@ This is 3.20's groundwork step for treating the rule engine as a product surface
 
 ## How to load it
 
-There is no build step in this project (classic scripts sharing one global scope, and `connect-src 'none'`). `rule-engine.js` is a plain `<script>` that assigns `window.RuleEngine` once loaded; nothing else it depends on beyond the browser global object. Loading it standalone (without the rest of the app) is sufficient to call every function documented below — it reads no other global and touches no DOM.
+There is no build step in this project (classic scripts sharing one global scope, and `connect-src 'none'`). `rule-engine.js` is a plain `<script>` that assigns `window.RuleEngine` once loaded. It reads one other global, the provider registry, so load these first, in this order: `src/providers/provider-registry.js`, then each `src/providers/{id}/{id}-profile.js`. With those (and without the rest of the app) every function documented below works; none touches the DOM. A provider the registry does not know gets the neutral default of every rule.
 
 ## Version
 
 `RuleEngine.apiVersion` — a SemVer string. See [API changelog](#api-changelog) below for what each version changed. This tracks the shape of the surface documented here, independently of the app's own `CHANGELOG.md` version map (an app patch can ship with no change to this surface at all, and vice versa is not expected but not architecturally prevented).
 
-Current: **1.1.0**
+Current: **2.0.0**
 
 ## Stable surface
 
@@ -34,7 +34,7 @@ Never throws on a malformed VALUE within `options`: an unrecognised ENV/OS/Workl
 
 ### `WORKLOAD_FAMILIES`
 
-`{ aws: {...}, azure: {...}, gcp: {...} }` — per-provider workload-name → preferred-family-prefix-list map. `RECOGNIZED.workload` is derived from `WORKLOAD_FAMILIES.aws`'s keys; all three providers' key sets are pinned identical by `tests/suites/engine/workload-vocabulary-parity-test.js`, so reading any one provider's keys is equivalent to reading the recognised workload vocabulary.
+`{ aws: {...}, azure: {...}, gcp: {...} }` — per-provider workload-name → preferred-family-prefix-list map. Each table is declared in that provider's profile (`rules.workloadFamilies`). `RECOGNIZED.workload` is derived from the first registered provider's keys; all three providers' key sets are pinned identical by `tests/suites/engine/workload-vocabulary-parity-test.js`, so reading any one provider's keys is equivalent to reading the recognised workload vocabulary.
 
 ### `getPreferredFamilies(workload, provider)`
 
@@ -42,7 +42,7 @@ Never throws on a malformed VALUE within `options`: an unrecognised ENV/OS/Workl
 
 ### `meetsMinGeneration(inst, minGen, provider)`
 
-`(Instance, string, Provider) => boolean`. The single generation-comparison parser both the MinGen filter and the Newest-Generation alternative-pick strategy (`generationRank`, below) use — see the source file's `azureVersion`/`azureRank`/`GCP_GEN_ORDER` for why one parser exists rather than two. `minGen` is native to the given provider for every current caller (an AWS family number, an Azure v-number, or a GCP family name). One documented exception: on the GCP branch, a bare NUMBER (rather than a GCP family name) is read as a value from the legacy pre-per-provider shared "Min Gen" scale and translated (`num - 3`, floored at 0) — kept only for backward compatibility with that retired scale, not a general cross-provider translation. No current UI sends this form to the GCP branch; a caller that does should treat the result as a comparison against that legacy scale, not a native GCP generation.
+`(Instance, string, Provider) => boolean`. The generation comparison the MinGen filter uses; each provider's profile shares its parsing with `generationRank` (below) — see `azureRank` in the Azure profile and `GCP_GEN_ORDER` in the GCP profile. `minGen` is native to the given provider for every current caller (an AWS family number, an Azure v-number, or a GCP family name). One documented exception: on the GCP branch, a bare NUMBER (rather than a GCP family name) is read as a value from the legacy pre-per-provider shared "Min Gen" scale and translated (`num - 3`, floored at 0) — kept only for backward compatibility with that retired scale, not a general cross-provider translation. No current UI sends this form to the GCP branch; a caller that does should treat the result as a comparison against that legacy scale, not a native GCP generation.
 
 ### `generationRank(inst, provider)`
 
@@ -66,5 +66,6 @@ These are real exported functions — every one of them is called from elsewhere
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.0.0 | 2026-12-28 | Loading requires the provider registry and profiles first: what differs per provider moved out of the engine into each profile's `rules`. No member, signature, value or rule outcome changed. |
 | 1.1.0 | 2026-10-06 | `RECOGNIZED` adds `envClasses` (the ENV values grouped as `production`, `staging` and `dev`, read by the sizing policy) and `criticality` (the four Criticality values). Additive: no existing member or value changed. |
 | 1.0.0 | 2026-09-28 | Initial published surface. No behavior change from the pre-existing `RuleEngine` module — this version marks the existing return-object shape as the documented, versioned boundary for the first time (3.20). |

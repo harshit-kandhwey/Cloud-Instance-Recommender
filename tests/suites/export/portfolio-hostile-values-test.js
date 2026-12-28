@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, PROFILES } = require("../harness");
 const els = {};
 const fakeEl = (id) =>
   (els[id] ||= {
@@ -40,6 +40,7 @@ sandbox.document = {
 };
 const ctx = vm.createContext(sandbox);
 for (const rel of [
+  ...PROFILES,
   "src/shared/storage-keys.js",
   "src/core/engine/resource-type.js",
   "src/shared/app-core.js",

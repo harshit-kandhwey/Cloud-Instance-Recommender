@@ -11,7 +11,11 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { engineScripts } = require("../../scripts/pages/page-modules.js");
+const {
+  engineScripts,
+  PROFILES,
+  PROVIDER_APP,
+} = require("../../scripts/pages/page-modules.js");
 
 const REPO = path.resolve(__dirname, "..", "..");
 
@@ -33,6 +37,7 @@ const APP_SCRIPTS = [
   "src/features/preview.js",
   "src/ui/charts.js",
   "src/features/downloads.js",
+  ...Object.values(PROVIDER_APP).flat(),
 ];
 
 /**
@@ -350,7 +355,8 @@ function buildEngineContext({ scripts = [], label = "engine-eval" } = {}) {
       filename: rel,
     });
   const run = (expr) => vm.runInContext(expr, ctx, { filename: label });
-  for (const s of scripts) load(s);
+  // Every engine module asks the provider registry, so it is always there first.
+  for (const s of new Set([...PROFILES, ...scripts])) load(s);
   return { ctx, load, run };
 }
 
@@ -432,6 +438,7 @@ module.exports = {
   REPO,
   buildContext,
   buildEngineContext,
+  PROFILES,
   makeChecker,
   rowsOf,
   headersOf,

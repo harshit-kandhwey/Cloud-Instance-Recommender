@@ -18,6 +18,10 @@ self.window = self;
 importScripts(
   // page-modules:start (generated; edit scripts/pages/page-modules.js)
   "../../shared/storage-keys.js",
+  "../../providers/provider-registry.js",
+  "../../providers/aws/aws-profile.js",
+  "../../providers/azure/azure-profile.js",
+  "../../providers/gcp/gcp-profile.js",
   "../rules/rule-engine.js",
   "../rules/user-rules.js",
   "../rules/sizing-policy.js",

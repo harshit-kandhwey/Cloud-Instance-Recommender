@@ -14,6 +14,13 @@ const PAGES = {
   "multicloud.html": PROVIDERS,
 };
 
+/**
+ * @param {string[]} providers
+ * @param {string} kind
+ */
+const providerFiles = (providers, kind) =>
+  providers.map((p) => `src/providers/${p}/${p}-${kind}.js`);
+
 // Blocking head scripts, hand-written in the pages because they sit above the
 // stylesheets; listed here for the precache and checked against the pages.
 const BOOT = [
@@ -23,8 +30,16 @@ const BOOT = [
 ];
 const PAGE_BOOT = { "multicloud.html": ["src/ui/multicloud-page.js"] };
 
+// The provider registry and what each provider declares. Every page loads all of
+// them: a page sizes from and reads columns of providers whose data it never loads.
+const PROFILES = [
+  "src/providers/provider-registry.js",
+  ...providerFiles(PROVIDERS, "profile"),
+];
+
 // Loaded by the pages, the recommendation worker and the test harness.
 const ENGINE = [
+  ...PROFILES,
   "src/core/rules/rule-engine.js",
   "src/core/rules/user-rules.js",
   "src/core/rules/sizing-policy.js",
@@ -33,6 +48,14 @@ const ENGINE = [
 ];
 
 const FACTORY = "src/core/engine/instance-selector-factory.js";
+
+// A provider's own page-only modules, loaded where its data is.
+/** @type {Record<string, string[]>} */
+const PROVIDER_APP = {
+  aws: ["src/providers/aws/aws-bulk-template.js"],
+};
+const providerApp = (/** @type {string[]} */ providers) =>
+  providers.flatMap((p) => PROVIDER_APP[p] || []);
 
 // Page only.
 const APP = [
@@ -65,13 +88,6 @@ const APP = [
 // Not on a tool page, but app-portfolio.html must work offline too.
 const PRECACHE_ONLY = ["src/features/portfolio.js"];
 
-/**
- * @param {string[]} providers
- * @param {string} kind
- */
-const providerFiles = (providers, kind) =>
-  providers.map((p) => `src/providers/${p}/${p}-${kind}.js`);
-
 /** The deferred scripts of one tool page, in load order. @param {string} page */
 function pageScripts(page) {
   const providers = PAGES[page];
@@ -80,9 +96,10 @@ function pageScripts(page) {
   const selectors = providerFiles(providers, "instance-selector");
   const specific = providerFiles(providers, "specific");
   // The two layouts differ in where the data manifests and the factory sit.
+  const own = providerApp(providers);
   return providers.length === 1
-    ? [...data, ...ENGINE, ...selectors, FACTORY, ...specific, ...APP]
-    : [...ENGINE, ...data, ...selectors, ...specific, FACTORY, ...APP];
+    ? [...data, ...ENGINE, ...selectors, FACTORY, ...specific, ...APP, ...own]
+    : [...ENGINE, ...data, ...selectors, ...specific, FACTORY, ...APP, ...own];
 }
 
 /** What the recommendation worker imports, in order. */
@@ -112,6 +129,8 @@ module.exports = {
   PAGES,
   BOOT,
   PAGE_BOOT,
+  PROFILES,
+  PROVIDER_APP,
   pageScripts,
   engineScripts,
   precacheScripts,

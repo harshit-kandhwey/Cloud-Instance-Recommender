@@ -277,23 +277,19 @@ const SCENARIO_CONFIG_LABELS = {
   ruleDefaultComplianceConfidential: "Compliance: Confidential Computing",
   ruleDefaultComplianceTrustedLaunch: "Compliance: Azure Trusted Launch",
   ruleDefaultMinGen: "Default Min Gen",
-  ruleDefaultMinGenAws: "Default Min Gen (AWS)",
-  ruleDefaultMinGenAzure: "Default Min Gen (Azure)",
-  ruleDefaultMinGenGcp: "Default Min Gen (GCP)",
+  ...Object.fromEntries(
+    Providers.all().map((p) => [
+      p.minGenOption,
+      `Default Min Gen (${p.label})`,
+    ]),
+  ),
 };
 
 // Dynamic filter checkbox id prefixes → readable group names (mirrors
 // PRESET_GROUP_PREFIXES in presets.js; the id remainder is the option value).
 const SCENARIO_GROUP_LABELS = {
   familyName_: "Family name",
-  azureSeries_: "Azure series",
-  gcpFamily_: "GCP series",
-  processor_: "Processor",
-  azureProcessor_: "Azure processor",
-  gcpProcessor_: "GCP processor",
-  mainFamily_: "Instance family",
-  azureFamily_: "Azure VM family",
-  gcpType_: "GCP category",
+  ...Object.fromEntries(Providers.filters().map((f) => [f.idPrefix, f.label])),
   exclude_: "Exclude",
   mc_proc_: "Processor architecture",
   mc_cat_: "Category",

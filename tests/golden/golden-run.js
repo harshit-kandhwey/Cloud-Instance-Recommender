@@ -77,6 +77,7 @@ function load(ctx, rel) {
 }
 
 const CODE_FILES = [
+  ...require("../suites/harness").PROFILES,
   "src/core/rules/rule-engine.js",
   "src/core/engine/base-instance-selector.js",
   "src/providers/aws/aws-instance-selector.js",

@@ -6,35 +6,6 @@
 // match SERVICE in tools/lib/record-schema.js, which is what writes the blob this reads.
 const SPECS_SERVICE = "compute";
 
-// Sizes the vendor says can no longer be deployed, so never recommended. Price
-// feeds still list some of them. Add a name only from a vendor page; sources are
-// in docs/data/DATA-SOURCES.md. Regional extensions are for existing machines and
-// are ignored.
-// Names only the Azure aggregator lists, each carrying the rates of two sizes. The
-// pipeline drops them (fetch-vantage.js); this covers data fetched before it did.
-const AZURE_MIXED_NAMES =
-  "e4 e8 e16 e32 e64 e96 e128 f32 f64 fx4 fx8 fx12 fx16 fx24 fx32 fx48 fx64 fx96 m176";
-
-/** @type {Record<string, Set<string>>} */
-const RETIRED_SIZES = {
-  AWS: new Set([9, 12, 18, 24].map((n) => `u-${n}tb1.112xlarge`)),
-  Azure: new Set(
-    [
-      "a0 a1 a2 a3 a4 a5 a6 a7", // Av1
-      "hb60 hb60rs",
-      "e64iv3 e64isv3",
-      "dc1sv2 dc2sv2 dc4sv2 dc8sv2",
-      "nc6 nc12 nc24 nc24r",
-      "nc6sv2 nc12sv2 nc24sv2 nc24rsv2",
-      "nc6sv3 nc12sv3 nc24sv3 nc24rsv3",
-      "nd6s nd12s nd24s nd24rs",
-      "nv6 nv12 nv24",
-      "nv12sv3 nv24sv3 nv48sv3",
-      AZURE_MIXED_NAMES,
-    ].flatMap((group) => group.split(" ")),
-  ),
-};
-
 // One priced machine in a region's pool. Provider selectors and the sample data add
 // fields of their own, so every field handed in is kept.
 class Candidate {
@@ -499,7 +470,9 @@ class BaseInstanceSelector {
   _poolForOS(rows, os) {
     const byPrice = (list) => list.sort((a, b) => a.price - b.price);
     // Dropped here, not at parse: a row may still be sized FROM a retired machine.
-    const retired = RETIRED_SIZES[this.getProviderName()];
+    const retired = Providers.find(
+      this.getProviderName().toLowerCase(),
+    )?.retiredSizes;
     const pool = retired
       ? rows.filter((i) => !retired.has(String(i.instanceType).toLowerCase()))
       : rows;
@@ -1012,25 +985,10 @@ class BaseInstanceSelector {
           ? RuleEngine.isAccelerator(instance, providerName)
           : familyName.includes("gpu") || familyName.includes("accelerat");
       case "fpga":
-        return providerName === "aws" && familyName
-          ? familyName.includes("fpga")
-          : providerName === "aws" && fam.startsWith("f");
-      // AWS: a real is_bare_metal field, read via originalData (see
-      // rule-engine.js's Instance.originalData). GCP: no dedicated field, but
-      // every bare-metal type's own name ends in "-metal" — checked against
-      // every shipped GCP type, no exceptions. Azure publishes zero bare-metal
-      // instance types at all — checked live 2026-09-04 — so it always
-      // returns false there rather than guessing at a pattern.
-      case "bare metal": {
-        if (providerName === "aws") {
-          const v = instance.originalData?.isBareMetal;
-          return typeof RuleEngine !== "undefined"
-            ? RuleEngine.isFlagTrue(v)
-            : v === 1 || v === "1" || v === "1.0";
-        }
-        if (providerName === "gcp") return instType.endsWith("-metal");
-        return false;
-      }
+        return Boolean(Providers.find(providerName)?.isFpga?.(instance));
+      // A provider with no hook publishes no bare-metal types; never a guess.
+      case "bare metal":
+        return Boolean(Providers.find(providerName)?.isBareMetal?.(instance));
       case "mac":
         return fam.startsWith("mac");
       case "previous generation":
@@ -1038,20 +996,13 @@ class BaseInstanceSelector {
           ? !RuleEngine.isCurrentGen(instance)
           : instance.generation !== 1 && instance.generation !== "1.0";
       default:
-        // A per-row token names a full Azure SERIES ("Dsv3", "Fsv2" — Azure's
-        // own docs' naming, and what the shipped sample data uses), not the
-        // VM Family Filter dropdown's base+storage-flag-only value. A plain
-        // substring test fails because the vCPU-count digit a real instance
-        // type embeds ("Standard_D2s_v3") never appears in the token at all.
-        // See azure-instance-selector.js's azureMatchesSeriesToken.
-        if (
-          providerName === "azure" &&
-          typeof azureMatchesSeriesToken === "function"
-        ) {
-          return azureMatchesSeriesToken(
-            instance.instanceType,
+        {
+          // A provider may read a token as more than a substring of the type name.
+          const own = Providers.find(providerName)?.matchesTypeName?.(
+            instance,
             rawName != null ? rawName : name,
           );
+          if (own !== undefined) return own;
         }
         return instType.includes(name);
     }
@@ -1264,20 +1215,14 @@ class BaseInstanceSelector {
         label: "processor manufacturer",
         opts: pick([
           "restrictProcessorManufacturers",
-          "selectedProcessorManufacturers",
-          "selectedAzureProcessors",
-          "selectedGCPProcessors",
+          ...Providers.filters("processors").map((f) => f.option),
         ]),
       },
       {
         label: "instance family/series",
         opts: pick([
           "restrictMainFamilies",
-          "selectedMainFamilies",
-          "selectedAzureSeries",
-          "selectedAzureVMFamilies",
-          "selectedGCPFamilies",
-          "selectedGCPMachineTypes",
+          ...Providers.filters("families").map((f) => f.option),
         ]),
       },
       {
