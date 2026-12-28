@@ -193,7 +193,9 @@ class BaseInstanceSelector {
       }
     } catch (error) {
       console.error(
-        `Failed to load data for ${this.getProviderName()} ${region}:`,
+        "Failed to load data for %s %s:",
+        this.getProviderName(),
+        region,
         error,
       );
       this._setRegionData(region, this.getFallbackInstances(region));
@@ -395,7 +397,10 @@ class BaseInstanceSelector {
         }
       } catch (error) {
         console.warn(
-          `Error parsing instance ${instanceType} for ${this.getProviderName()} ${region}:`,
+          "Error parsing instance %s for %s %s:",
+          instanceType,
+          this.getProviderName(),
+          region,
           error,
         );
       }

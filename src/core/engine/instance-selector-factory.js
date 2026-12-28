@@ -258,7 +258,7 @@ window.getInstanceRecommendationWithSelector = async function (
         }),
       );
     } catch (error) {
-      console.error(`Failed to create selector for ${provider}:`, error);
+      console.error("Failed to create selector for %s:", provider, error);
     }
   }
 
@@ -822,7 +822,9 @@ window.getInstanceRecommendationWithSelector = async function (
         );
       } catch (error) {
         console.error(
-          `Error processing ${provider} for row ${index + 1}:`,
+          "Error processing %s for row %s:",
+          provider,
+          index + 1,
           error,
         );
         result[`${providerUpper} No Match Reason`] = `Error: ${error.message}`;
