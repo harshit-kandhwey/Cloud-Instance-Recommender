@@ -384,7 +384,7 @@ function simulationRegionControls(run, form) {
         .sort()
         .map((r) => [r, r]);
       return `<label>${sEsc(Providers.label(p))} region
-        <select id="simRegion_${p}" class="scenario-name-input">${simulationOptions([["", none], ...entries], form.regions[p] || "")}</select></label>`;
+        <select id="simRegion_${sEsc(p)}" class="scenario-name-input">${simulationOptions([["", none], ...entries], form.regions[p] || "")}</select></label>`;
     })
     .join("");
 }
