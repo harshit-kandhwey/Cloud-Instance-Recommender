@@ -215,12 +215,13 @@ function writeDatabaseData(
     );
   }
   fs.mkdirSync(path.dirname(dataPath(provider, root)), { recursive: true });
-  writeFileAtomic(dataPath(provider, root), serialize(provider, data));
   writeReport(
     provider,
     `**${provider.toUpperCase()} database data changed**\n\n\`\`\`\n${describeChange(before, data, 40)}\n\`\`\`\n\n`,
     root,
   );
+  // After the report: a failure in either then leaves the old data, as reported.
+  writeFileAtomic(dataPath(provider, root), serialize(provider, data));
   return true;
 }
 

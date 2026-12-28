@@ -485,10 +485,12 @@ async function processRecommendations() {
     }
 
     // These rows were sized as Linux, which looks like any other Linux pick.
-    const unclassed = rowsForRun.filter((row) =>
-      RuleEngine.isUnclassedOS(
-        row["OS"] || row["Operating System"] || options.ruleDefaultOS,
-      ),
+    const unclassed = rowsForRun.filter(
+      (row) =>
+        !rulesSkipped(row) &&
+        RuleEngine.isUnclassedOS(
+          row["OS"] || row["Operating System"] || options.ruleDefaultOS,
+        ),
     ).length;
     if (unclassed) {
       showToast(

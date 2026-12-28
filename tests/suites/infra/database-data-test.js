@@ -272,6 +272,25 @@ for (const provider of ["aws", "azure", "gcp"]) {
     report(),
   );
   await lib.runDatabaseFetch("aws", async () => {}, root);
+  {
+    const held = fs.mkdtempSync(path.join(os.tmpdir(), "cir-db-"));
+    const file = lib.dataPath("aws", held);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "shipped bytes\n");
+    console.error = () => {};
+    await lib.runDatabaseFetch(
+      "aws",
+      async () => {
+        throw new Error("boom");
+      },
+      held,
+    );
+    console.error = said;
+    check(
+      "and the shipped file is left byte for byte",
+      fs.readFileSync(file, "utf8") === "shipped bytes\n",
+    );
+  }
   check("a later good run clears the note", report() === "", report());
 
   // ── A much smaller answer is refused ────────────────────────────────────────
@@ -358,6 +377,28 @@ for (const provider of ["aws", "azure", "gcp"]) {
       true,
     ) && written() !== before,
   );
+  {
+    // A directory where the report goes, so writing it fails.
+    const blocked = fs.mkdtempSync(path.join(os.tmpdir(), "cir-db-"));
+    fs.mkdirSync(lib.reportPath("aws", blocked), { recursive: true });
+    const parts = shipped(40, full);
+    let failed = false;
+    try {
+      lib.writeDatabaseData(
+        "aws",
+        parts.offers,
+        parts.extra,
+        "2026-01-01",
+        blocked,
+      );
+    } catch {
+      failed = true;
+    }
+    check(
+      "a report that cannot be written leaves the data unwritten",
+      failed && !fs.existsSync(lib.dataPath("aws", blocked)),
+    );
+  }
   console.log = log;
 
   const read = (file) => fs.readFileSync(path.join(REPO, file), "utf8");

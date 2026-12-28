@@ -234,7 +234,9 @@ process.exitCode = 1;
   page.ctx.runRecommendationBatch = async () => [{ "VM Name": "a" }];
   page.run(`selectedProviders = ["aws"];
     csvData = [{ OS: "Server 2019" }, { "Operating System": "SQL on Windows" },
-      { OS: "Win2019" }, { OS: "Ubuntu" }];`);
+      { OS: "Win2019" }, { OS: "Ubuntu" },
+      { OS: "Server 2019", "Resource Type": "database" },
+      { OS: "Server 2019", "Resource Type": "serverless" }];`);
   await page.ctx.processRecommendations();
   const said = page.toasts.filter((t) =>
     t.message.includes("not recognised as Windows"),

@@ -323,6 +323,31 @@ function engine() {
       json(r),
     );
   }
+  const prodRow = (extra) => [{ ...pgRow, ENV: "prod", ...extra }];
+  const noArmRule = {
+    userRules: [
+      {
+        dimension: "env",
+        equals: "prod",
+        action: "Exclude",
+        tokens: "Graviton",
+      },
+    ],
+  };
+  const [ruled] = await sized(noArmRule, prodRow({}));
+  check(
+    "a user rule does not change a database pick",
+    ["Like-to-Like", "Optimized"].every(
+      (pass) => ruled[`AWS ${pass} Instance`] === free[`AWS ${pass} Instance`],
+    ),
+    json(ruled),
+  );
+  const [columned] = await sized(noArmRule, prodRow({ Exclude: "Graviton" }));
+  check(
+    "while the row's own Exclude column still does",
+    spec(columned["AWS Like-to-Like Instance"]).isGraviton === 0,
+    json(columned),
+  );
   const [intel] = await sized({
     restrictProcessorManufacturers: true,
     selectedProcessorManufacturers: ["Intel"],

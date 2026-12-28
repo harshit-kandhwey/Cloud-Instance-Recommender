@@ -636,7 +636,14 @@ window.getInstanceRecommendationWithSelector = async function (
             memory,
             util,
             options: rowOptions,
-            restriction: databaseRestriction(selector, rowOptions),
+            // User rules are not applied to a database, so their tokens stay out.
+            restriction: databaseRestriction(selector, {
+              ...rowOptions,
+              excludeTypes: [
+                ...(options.excludeTypes || []),
+                ...rowExcludeExtra,
+              ],
+            }),
             generateLikeToLike,
             generateOptimized,
           });
