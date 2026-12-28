@@ -1,6 +1,9 @@
 // The managed-database refresh: what each parser keeps and drops, the shape written,
 // and that the shipped files hold no price and only picks the sources allow.
-const { makeChecker } = require("../harness");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { REPO, makeChecker } = require("../harness");
 const lib = require("../../../scripts/lib/database-data.js");
 const aws = require("../../../scripts/data/fetch-database-aws.js");
 const azure = require("../../../scripts/data/fetch-database-azure.js");
@@ -233,9 +236,57 @@ for (const provider of ["aws", "azure", "gcp"]) {
   check(`${provider}: every offer resolves`, !bad.length, bad.join());
 }
 
-if (state.failures) {
-  console.error(`\ndatabase-data: ${state.failures} check(s) FAILED`);
-  process.exitCode = 1;
-} else {
-  console.log("\ndatabase-data: all checks passed");
-}
+// ── A failed fetch costs only the database data ────────────────────────────────
+(async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cir-db-"));
+  const report = () => fs.readFileSync(lib.reportPath("aws", root), "utf8");
+  const said = console.error;
+  console.error = () => {};
+  await lib.runDatabaseFetch(
+    "aws",
+    async () => {
+      throw new Error("boom\n```\n@someone");
+    },
+    root,
+  );
+  console.error = said;
+  check(
+    "a failed fetch resolves and reports that the shipped file is kept",
+    report().startsWith(lib.KEPT) && report().includes("kept"),
+    report(),
+  );
+  check(
+    "and feed text cannot leave the report's code block",
+    report().split("```").length === 3 && report().includes("boom @someone"),
+    report(),
+  );
+  await lib.runDatabaseFetch("aws", async () => {}, root);
+  check("a later good run clears the note", report() === "", report());
+
+  const read = (file) => fs.readFileSync(path.join(REPO, file), "utf8");
+  for (const provider of ["aws", "azure", "gcp"]) {
+    check(
+      `${provider}: the fetch script goes through it`,
+      read(`scripts/data/fetch-database-${provider}.js`).includes(
+        `runDatabaseFetch("${provider}", main)`,
+      ),
+    );
+  }
+  const workflow = read(".github/workflows/data-refresh.yml");
+  check(
+    "the workflow carries each report to the PR body",
+    /-database\.md\r?\n\s+if-no-files-found/.test(workflow) &&
+      workflow.includes("cat .refresh-cache/{aws,azure,gcp}-database.md") &&
+      /cat database-report\.md\r?\n\s+fi\r?\n\s+if \[ -f reconcile-report/.test(
+        workflow,
+      ) &&
+      workflow.includes(lib.KEPT.slice(5, -4)),
+  );
+
+  if (state.failures) {
+    console.error(`\ndatabase-data: ${state.failures} check(s) FAILED`);
+    process.exitCode = 1;
+  } else {
+    console.log("\ndatabase-data: all checks passed");
+  }
+})();

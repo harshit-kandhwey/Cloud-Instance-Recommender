@@ -89,12 +89,12 @@ Each refresh is reviewed via pull request (never a bot push to `main`), and the 
 
 ## Managed databases
 
-One file per provider, `src/providers/{p}/database/database-data.js`, written by `scripts/data/fetch-database-{p}.js` on a pricing run. It is loaded only when an inventory has a database row. Prices order each region's classes and are not stored.
+One file per provider, `src/providers/{p}/database/database-data.js`, written by `scripts/data/fetch-database-{p}.js` on a pricing run. It is loaded only when an inventory has a database row. Prices order each region's classes and are not stored. A fetch that fails keeps the shipped file and does not stop the compute refresh; the refresh PR body says which provider was kept and why.
 
 | Provider | Source | Sizes and limits |
 | --- | --- | --- |
 | AWS | RDS price list per region, no key. Current-generation, non-burstable instance hours | vCPU and memory from the same rows. Storage limits from the RDS storage documentation |
-| Azure | Retail Prices API, no key | Hand-kept in `scripts/data/azure-database-specs.js`, each table cited. A compute series that file does not name stops the refresh |
+| Azure | Retail Prices API, no key | Hand-kept in `scripts/data/azure-database-specs.js`, each table cited. A compute series that file does not name stops the Azure database fetch |
 | GCP | Cloud Billing Catalog (`GCP_BILLING_API_KEY`, sent as a header). Says only where Cloud SQL Enterprise custom sizes are sold | Shape limits from the Cloud SQL instance-settings documentation |
 
 Left out, and why:

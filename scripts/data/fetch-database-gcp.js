@@ -10,7 +10,7 @@
 
 const { argValue, fetchJson, resolveDataDate } = require("../lib/build-env");
 const { readShippedRegionKeys } = require("../lib/record-schema");
-const { writeDatabaseData } = require("../lib/database-data");
+const { writeDatabaseData, runDatabaseFetch } = require("../lib/database-data");
 
 const CATALOG_URL = "https://cloudbilling.googleapis.com/v1";
 const SERVICE_NAME = "Cloud SQL";
@@ -126,9 +126,4 @@ async function main() {
 
 module.exports = { parseSkus, SHAPE, MAX_STORAGE, SQL_SERVER_REASON };
 
-if (require.main === module) {
-  main().catch((err) => {
-    console.error(String(err && err.message ? err.message : err));
-    process.exit(1);
-  });
-}
+if (require.main === module) runDatabaseFetch("gcp", main);

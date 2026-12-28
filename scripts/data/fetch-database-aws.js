@@ -9,7 +9,11 @@
 
 const { argValue, fetchJson, resolveDataDate } = require("../lib/build-env");
 const { readShippedRegionKeys } = require("../lib/record-schema");
-const { orderClasses, writeDatabaseData } = require("../lib/database-data");
+const {
+  orderClasses,
+  writeDatabaseData,
+  runDatabaseFetch,
+} = require("../lib/database-data");
 
 const OFFERS_URL =
   "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current";
@@ -121,9 +125,4 @@ async function main() {
 
 module.exports = { parseRdsOffer, buildOffers, MAX_STORAGE };
 
-if (require.main === module) {
-  main().catch((err) => {
-    console.error(String(err && err.message ? err.message : err));
-    process.exit(1);
-  });
-}
+if (require.main === module) runDatabaseFetch("aws", main);

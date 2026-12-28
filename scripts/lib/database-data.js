@@ -128,6 +128,38 @@ function describeChange(before, after) {
   );
 }
 
+// What one provider's fetch has to say to whoever reviews the refresh PR.
+const reportPath = (provider, root = ROOT) =>
+  path.join(root, ".refresh-cache", `${provider}-database.md`);
+
+function writeReport(provider, text, root = ROOT) {
+  fs.mkdirSync(path.dirname(reportPath(provider, root)), { recursive: true });
+  writeFileAtomic(reportPath(provider, root), text);
+}
+
+// Marks a report whose shipped file was kept; data-refresh.yml looks for it.
+const KEPT = "<!-- database: kept -->";
+
+// Database data is its own file, so a feed that fails keeps the shipped one and says
+// so, and does not cost the run its compute prices.
+async function runDatabaseFetch(provider, fetch, root = ROOT) {
+  writeReport(provider, "", root);
+  try {
+    await fetch();
+  } catch (err) {
+    // Feed text reaches the PR body: one line, and nothing that leaves the fence.
+    const why = String((err && err.message) || err)
+      .replace(/[`\r\n]+/g, " ")
+      .slice(0, 500);
+    console.error(`[${provider}] database data not refreshed: ${why}`);
+    writeReport(
+      provider,
+      `${KEPT}\n**${provider.toUpperCase()} database data was not refreshed**; the shipped file is kept.\n\n\`\`\`\n${why}\n\`\`\`\n\n`,
+      root,
+    );
+  }
+}
+
 // Writes the file unless only the date would change, so a refresh that found nothing
 // new leaves no diff.
 function writeDatabaseData(provider, offers, extra, date, root = ROOT) {
@@ -154,4 +186,7 @@ module.exports = {
   readShipped,
   describeChange,
   writeDatabaseData,
+  reportPath,
+  KEPT,
+  runDatabaseFetch,
 };

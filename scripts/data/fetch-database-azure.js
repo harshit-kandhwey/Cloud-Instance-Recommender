@@ -10,7 +10,11 @@
 
 const { argValue, fetchJson, resolveDataDate } = require("../lib/build-env");
 const { readShippedRegionKeys } = require("../lib/record-schema");
-const { orderClasses, writeDatabaseData } = require("../lib/database-data");
+const {
+  orderClasses,
+  writeDatabaseData,
+  runDatabaseFetch,
+} = require("../lib/database-data");
 const specs = require("./azure-database-specs");
 
 const RETAIL_PRICES_URL = "https://prices.azure.com/api/retail/prices";
@@ -229,9 +233,4 @@ module.exports = {
   buildOffers,
 };
 
-if (require.main === module) {
-  main().catch((err) => {
-    console.error(String(err && err.stack ? err.stack : err));
-    process.exit(1);
-  });
-}
+if (require.main === module) runDatabaseFetch("azure", main);

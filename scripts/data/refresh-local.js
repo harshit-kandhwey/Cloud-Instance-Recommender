@@ -41,6 +41,7 @@ const {
   resolveDataDate,
   writeFileAtomic,
 } = require("../lib/build-env");
+const { reportPath } = require("../lib/database-data");
 
 const CACHE = path.join(ROOT, ".refresh-cache");
 
@@ -228,6 +229,14 @@ function main() {
   }
 
   process.stderr.write("\n" + "─".repeat(60) + "\n");
+  // Said again here: a failed database fetch does not stop the run.
+  if (pricing) {
+    for (const p of ["aws", "azure", "gcp"]) {
+      if (fs.existsSync(reportPath(p))) {
+        process.stderr.write(fs.readFileSync(reportPath(p), "utf8"));
+      }
+    }
+  }
   if (!changed) {
     process.stderr.write(
       "No data changes vs the committed region files, so split-data was skipped.\n" +

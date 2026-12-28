@@ -107,7 +107,8 @@ jobs:
           GCP_BILLING_API_KEY: ${{ secrets.GCP_BILLING_API_KEY }}
         run: node scripts/data/fetch-official-${{ matrix.provider }}.js --out ".refresh-cache/${{ matrix.provider }}-pricing.json"
 
-      # Managed database data is its own file, so the assemble job only copies it.
+      # Managed database data is its own file, so the assemble job only copies it. A
+      # fetch that fails exits 0: the shipped file is copied and its report says so.
       - name: Fetch ${{ matrix.provider }} database data
         env:
           GCP_BILLING_API_KEY: ${{ secrets.GCP_BILLING_API_KEY }}
@@ -121,6 +122,7 @@ jobs:
           path: |
             .refresh-cache/${{ matrix.provider }}-pricing.json
             .refresh-cache/${{ matrix.provider }}-database.js
+            .refresh-cache/${{ matrix.provider }}-database.md
           if-no-files-found: error
           retention-days: 7
 
@@ -170,6 +172,12 @@ jobs:
           for p in aws azure gcp; do
             cp ".refresh-cache/$p-database.js" "src/providers/$p/database/database-data.js"
           done
+          cat .refresh-cache/{aws,azure,gcp}-database.md > database-report.md
+          if grep -q 'database: kept' database-report.md; then
+            echo "kept=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::Database data was not refreshed for at least one provider."
+            cat database-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
           if git diff --quiet -- 'src/providers/*/database'; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -222,9 +230,17 @@ jobs:
           cat diff-report.md
 
       # No-op guard: nothing moved upstream → no branch, no PR, no review churn.
+      # With no PR to carry the note, a failed run is what tells the maintainer.
       - name: No changes — stop
         if: ${{ steps.diff.outputs.changed == 'false' && steps.database.outputs.changed != 'true' }}
-        run: echo "No data changes detected; skipping PR."
+        env:
+          KEPT: ${{ steps.database.outputs.kept }}
+        run: |
+          echo "No data changes detected; skipping PR."
+          if [ "$KEPT" = "true" ]; then
+            echo "::error::Database data was not refreshed; see this run's summary."
+            exit 1
+          fi
 
       # Recommendation flips (Phase C2.4): run the engine over the committed data and the
       # fresh monolith for the sample inputs and report any pick that moved. Reads the
@@ -270,7 +286,7 @@ jobs:
       # so this artifact is where a reviewer reads the full report once truncated.
       # Dry-run stops here, before touching git; a real run continues to open the PR.
       - name: Upload diff report
-        if: ${{ steps.diff.outputs.changed == 'true' }}
+        if: ${{ steps.diff.outputs.changed == 'true' || steps.database.outputs.changed == 'true' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: data-diff-report
@@ -278,6 +294,7 @@ jobs:
             diff-report.md
             reconcile-report.md
             rec-flips-report.md
+            database-report.md
           if-no-files-found: ignore
 
       # Open the PR. The PAT (persisted by checkout above) pushes the branch and
@@ -290,6 +307,7 @@ jobs:
           GH_TOKEN: ${{ secrets.DATA_REFRESH_PAT }}
           PRUNED: ${{ steps.split.outputs.pruned }}
           FLIPPED: ${{ steps.flips.outputs.flipped }}
+          GOLDENS: ${{ steps.diff.outputs.changed }}
           REFRESH_PRICING: ${{ needs.scope.outputs.refresh_pricing }}
           DATE: ${{ needs.scope.outputs.date }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -312,8 +330,10 @@ jobs:
             echo
             echo "> [!IMPORTANT]"
             echo "> No CHANGELOG row or annotated tag needed — squash-merge from the"
-            echo "> button is fine (see RELEASING.md's merge-policy exception). The goldens"
-            echo "> in this PR were regenerated from the new data."
+            echo "> button is fine (see RELEASING.md's merge-policy exception)."
+            if [ "$GOLDENS" = "true" ]; then
+              echo "> The goldens in this PR were regenerated from the new data."
+            fi
             if [ "$PRUNED" = "true" ]; then
               echo
               echo "> [!WARNING]"
@@ -329,7 +349,11 @@ jobs:
             echo
           } > pr-header.md
 
+          # The database notes go first: truncation below cuts from the end.
           {
+            if [ -f database-report.md ]; then
+              cat database-report.md
+            fi
             if [ -f reconcile-report.md ]; then
               cat reconcile-report.md
               echo
