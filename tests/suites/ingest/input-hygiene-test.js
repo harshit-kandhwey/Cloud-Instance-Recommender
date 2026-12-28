@@ -128,8 +128,14 @@ web-01,4,16,us-east-1
 db-02,8,32,us-east-1
 web-01,4,16,us-west-2`,
   );
+  const token = ctx.window._ingestToken;
   ctx.mergeDuplicateVmNames();
   check("merged down to two rows", rows(ctx).length === 2);
+  check(
+    "removing rows marks the results on screen as stale",
+    ctx.window._ingestToken === token + 1,
+    `${token} -> ${ctx.window._ingestToken}`,
+  );
   check(
     "and the SOURCE rows were pruned too, not just the view",
     ctx.window._lastIngest.rows.length === 2,

@@ -2659,6 +2659,9 @@ function mergeDuplicateVmNames() {
     );
   }
 
+  // Results on screen still list the removed rows.
+  window._ingestToken = (window._ingestToken || 0) + 1;
+
   showToast(
     `Removed ${removed} duplicate row${removed === 1 ? "" : "s"}`,
     "success",
