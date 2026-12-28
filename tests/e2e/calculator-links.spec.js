@@ -23,6 +23,11 @@ for (const name of ["aws", "azure", "gcp", "multicloud"]) {
     await page.goto(`/${name}.html`);
     const links = page.locator("#calculatorLinks a");
     await expect(links).toHaveCount(expected.length);
+    const steps = await page
+      .locator("a[data-calculator]")
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+    expect(steps.length).toBeGreaterThan(0);
+    expect([...new Set(steps)].sort()).toEqual([...expected].sort());
     // A run with both types rewrites the AWS bulk row; the link must survive it.
     await page.evaluate(() =>
       window.updateDownloadButtons([

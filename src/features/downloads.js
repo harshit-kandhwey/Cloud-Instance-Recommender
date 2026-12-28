@@ -415,8 +415,12 @@ const CALCULATOR_LINKS = {
 };
 
 // A single-provider page names itself on <body>; multicloud names none, so it
-// offers all three.
+// offers all three. The steps panels' links carry no URL of their own.
 function renderCalculatorLinks() {
+  document.querySelectorAll("a[data-calculator]").forEach((a) => {
+    const link = CALCULATOR_LINKS[a.getAttribute("data-calculator")];
+    if (link) a.setAttribute("href", link[1]);
+  });
   const el = document.getElementById("calculatorLinks");
   if (!el) return;
   const own = document.body.getAttribute("data-provider");
