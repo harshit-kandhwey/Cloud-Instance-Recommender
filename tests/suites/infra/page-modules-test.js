@@ -14,12 +14,22 @@ const { check, state } = makeChecker();
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
 const WORKER = "src/core/engine/recommendation-worker.js";
 
-const srcScripts = (page) =>
+// Either quote style and a leading "./" load the same file.
+const srcScriptsIn = (html) =>
   [
-    ...read(page)
+    ...html
       .replace(/<!--[\s\S]*?-->/g, "")
-      .matchAll(/<script\b[^>]*?\ssrc="(src\/[^"]+)"/g),
-  ].map((m) => m[1]);
+      .matchAll(/<script\b[^>]*?\ssrc=(["'])(?:\.\/)?(src\/[^"']+)\1/g),
+  ].map((m) => m[2]);
+const srcScripts = (page) => srcScriptsIn(read(page));
+
+console.log("[a tag is seen however its path is written]");
+check(
+  "single quotes and a leading ./ count",
+  srcScriptsIn(
+    `<script src='src/a.js'></script><script defer src="./src/b.js"></script>`,
+  ).join() === "src/a.js,src/b.js",
+);
 
 console.log("[every generated block matches the manifest]");
 {
