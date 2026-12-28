@@ -20,9 +20,9 @@ const read = (rel) =>
   fs.readFileSync(path.join(REPO, rel), "utf8").replace(/\r\n/g, "\n");
 const decode = (s) =>
   s
-    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 // Every <meta> tag of the page's head, as { key, content } where key is name or property.
 const metas = (html) => {
   const head = html.split("</head>")[0];
@@ -117,6 +117,11 @@ check(
     "the tag reader decodes an escaped ampersand",
     m && m.content === "a & b",
     JSON.stringify(m),
+  );
+  check(
+    "and decodes it once, so an escaped entity stays literal",
+    decode("&amp;quot;") === "&quot;",
+    decode("&amp;quot;"),
   );
 }
 
