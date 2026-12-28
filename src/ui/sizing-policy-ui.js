@@ -48,31 +48,35 @@ function sizingFieldLabel(field) {
   return `${name} (${RuleEngine.RECOGNIZED.envClasses[field.key].join(", ")})`;
 }
 
+// A SQL Server name follows Database when unlisted, so it needs a choice of its own.
+function sizingFollowsDatabase(field) {
+  return (
+    field.group === "workload" && RuleEngine.SQL_WORKLOADS.includes(field.key)
+  );
+}
+
+// What a policy puts in one cell. Drawing and filling the form both ask here.
+function sizingFieldValue(field, policy) {
+  if (field.group === "veto") return String(policy.veto[field.key]);
+  if (field.group === "memoryCeiling") return policy.memoryCeiling;
+  if (Object.prototype.hasOwnProperty.call(policy[field.group], field.key)) {
+    return policy[field.group][field.key];
+  }
+  // A workload the policy does not list raises nothing, which is what the lowest
+  // statistic does too.
+  return sizingFollowsDatabase(field) ? "" : SIZING_STATISTIC_LADDER[0];
+}
+
 function sizingFieldHtml(field, policy) {
   const label = `<label for="${field.id}">${escapeHtml(sizingFieldLabel(field))}</label>`;
   const edited =
     actionAttrs("input", "markSizingPolicyEdited") +
     ' aria-describedby="sizingPolicyStatus"';
+  const current = sizingFieldValue(field, policy);
   if (field.group === "veto") {
-    return `<div class="policy-field">${label}<input type="number" id="${field.id}" class="form-control" min="1" max="100" step="any" value="${escapeHtml(String(policy.veto[field.key]))}"${edited} /></div>`;
+    return `<div class="policy-field">${label}<input type="number" id="${field.id}" class="form-control" min="1" max="100" step="any" value="${escapeHtml(current)}"${edited} /></div>`;
   }
-  // A workload the policy does not list raises nothing, which is what the lowest
-  // statistic does too. A SQL Server name instead follows Database, so it needs a
-  // choice of its own that means "unlisted".
-  const followsDatabase =
-    field.group === "workload" && RuleEngine.SQL_WORKLOADS.includes(field.key);
-  let current = policy.memoryCeiling;
-  if (field.group !== "memoryCeiling") {
-    current = Object.prototype.hasOwnProperty.call(
-      policy[field.group],
-      field.key,
-    )
-      ? policy[field.group][field.key]
-      : followsDatabase
-        ? ""
-        : SIZING_STATISTIC_LADDER[0];
-  }
-  const inherit = followsDatabase
+  const inherit = sizingFollowsDatabase(field)
     ? `<option value=""${current === "" ? " selected" : ""}>Same as Database</option>`
     : "";
   const options = SIZING_STATISTIC_LADDER.map(
@@ -186,6 +190,9 @@ function renderSizingPolicyPanel() {
     <div class="inl-02efed96">
       <button type="button" class="btn btn-primary"${actionAttrs("click", "saveSizingPolicyFromForm")}>Save policy</button>
       <button type="button" class="btn btn-secondary" id="sizingPolicyReset"${actionAttrs("click", "resetSizingPolicyToDefaults")}${actionAttrs("blur", "disarmSizingPolicyReset")}>${SIZING_RESET_LABEL}</button>
+      <button type="button" class="btn btn-secondary"${actionAttrs("click", "exportSizingPolicy")}>Export policy</button>
+      <button type="button" class="btn btn-secondary"${actionAttrs("click", "pickSizingPolicyFile")}>Import policy</button>
+      <input type="file" id="sizingPolicyImportFile" accept=".json,application/json" hidden${actionAttrs("change", "handleSizingPolicyImportFile", [], { self: true })} />
     </div>
     <span class="inl-59fa21c5" id="sizingPolicyStatus" role="status" aria-live="polite"></span>`;
   showSizingPolicySource(found);
@@ -330,6 +337,97 @@ function resetSizingPolicyToDefaults() {
   if (typeof renderStorageManagerPanel === "function") {
     renderStorageManagerPanel();
   }
+}
+
+// Puts a whole policy on the form. Nothing is stored: that stays Save's job.
+function fillSizingPolicyForm(policy) {
+  for (const field of sizingPolicyFields()) {
+    const el = /** @type {HTMLInputElement | null} */ (
+      document.getElementById(field.id)
+    );
+    if (!el) continue;
+    el.value = sizingFieldValue(field, policy);
+    if (field.group === "veto") el.setAttribute("aria-invalid", "false");
+  }
+  sizingFormUnsaved = true;
+  renderSizingPolicyPreview();
+}
+
+// The file holds the policy a run uses, never the unsaved form.
+function exportSizingPolicy() {
+  disarmSizingPolicyReset();
+  const found = inspectSizingPolicy();
+  if (!found.readable) {
+    setSizingPolicyStatus(
+      "Not exported: browser storage cannot be read, so the saved policy is unknown.",
+      false,
+    );
+    return;
+  }
+  const page = sizingPolicyPageKey();
+  const blob = new Blob(
+    [JSON.stringify(buildSizingPolicyFile(page, found.policy), null, 2)],
+    { type: "application/json" },
+  );
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = exportFilename(`sizing_policy_${page}`, "json");
+  a.click();
+  window.URL.revokeObjectURL(url);
+  let what = found.saved
+    ? "the saved policy"
+    : "the shipped defaults (nothing is saved for this page)";
+  if (found.problems.length) what = "the policy a run uses";
+  const unsaved = sizingFormUnsaved
+    ? " Unsaved selections are not in the file."
+    : "";
+  setSizingPolicyStatus(`Exported ${what}.${unsaved}`, true);
+}
+
+function pickSizingPolicyFile() {
+  document.getElementById("sizingPolicyImportFile")?.click();
+}
+
+function refuseSizingPolicyImport(reason) {
+  disarmSizingPolicyReset();
+  setSizingPolicyStatus(
+    `Import refused: ${String(reason).slice(0, 300)}. Nothing was changed.`,
+    false,
+  );
+}
+
+function handleSizingPolicyImportFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  // Cleared so picking the same file again fires the change event.
+  input.value = "";
+  if (file.size > SIZING_POLICY_FILE_MAX_BYTES) {
+    refuseSizingPolicyImport("the file is larger than 64 KB");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => applySizingPolicyFile(String(reader.result || ""));
+  reader.onerror = () => refuseSizingPolicyImport("the file could not be read");
+  reader.readAsText(file);
+}
+
+function applySizingPolicyFile(text) {
+  const parsed = parseSizingPolicyFile(text);
+  if (!parsed.ok) {
+    refuseSizingPolicyImport(parsed.reason);
+    return;
+  }
+  disarmSizingPolicyReset();
+  fillSizingPolicyForm(parsed.policy);
+  const from =
+    parsed.page && parsed.page !== sizingPolicyPageKey()
+      ? ` It was exported from the ${parsed.page} page.`
+      : "";
+  setSizingPolicyStatus(
+    `Imported into the form, not saved yet: check the preview, then press Save policy.${from}`,
+    false,
+  );
 }
 
 if (typeof document !== "undefined" && document.addEventListener) {

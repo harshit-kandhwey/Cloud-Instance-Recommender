@@ -156,6 +156,8 @@ A policy is stored under the `sizingPolicies` key as one entry per tool page, ea
 
 `src/ui/sizing-policy-ui.js` draws the editor into `#sizingPolicyPanel` on the four tool pages, from the same vocabularies. It reads through `inspectSizingPolicy`, which says what of a stored entry was dropped, saves through `saveSizingPolicy`, and resets with `removeSizingPolicy`, so a reset page follows the shipped defaults rather than a copy of them.
 
+A policy file is `{ format: "cir-sizing-policy", v: 1, page, policy }`. `parseSizingPolicyFile` treats it as untrusted: it refuses, with a reason, text over 64 KB, another format or version, an unknown field, a value the validator rejects, and a policy missing any shipped setting, so nothing in a file is completed from the defaults. An accepted file fills the editor form; only Save stores it.
+
 A run records the policy it used on its results array, `results.sizingPolicy`: the validated policy, or `null` when the run did not size on one (another statistic, or no optimized pass). It is never on a row or in a results export. Snapshots and pinned scenarios copy it from there, not from storage, and `readSizingPolicyRecord` reads it back: a record that is absent, incomplete or invalid is "not recorded", and is never filled from the defaults. `compareSizingPolicies` words the difference for snapshot and scenario comparisons, including the comparison CSV.
 
 ## Expected use

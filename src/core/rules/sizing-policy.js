@@ -73,6 +73,11 @@ function lowerSizingStatistic(a, b) {
 
 const _hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
+// A rejected value as a message names it. String() throws on an object whose own
+// toString is not a function, which parsed JSON can hold.
+const _shown = (value) =>
+  value !== null && typeof value === "object" ? "an object" : String(value);
+
 // The vocabularies a policy may name, read live from the engine so a policy can never
 // offer a value the engine does not recognise. Workload keys are lower-cased names.
 function sizingPolicyVocabulary() {
@@ -100,7 +105,7 @@ function normalizeSizingPolicy(raw) {
     return fallback();
   }
   if (raw.v !== SIZING_POLICY_VERSION) {
-    problems.push(`policy version ${String(raw.v)} is not supported`);
+    problems.push(`policy version ${_shown(raw.v)} is not supported`);
     return fallback();
   }
 
@@ -119,7 +124,7 @@ function normalizeSizingPolicy(raw) {
       if (!allowedKeys.includes(k)) {
         problems.push(`${name}: "${k}" is not a recognised ${key}`);
       } else if (!valid(given[k])) {
-        problems.push(`${name}.${k}: "${String(given[k])}" is not a statistic`);
+        problems.push(`${name}.${k}: "${_shown(given[k])}" is not a statistic`);
       } else {
         Object.defineProperty(policy[name], k, {
           value: given[k],
@@ -138,7 +143,7 @@ function normalizeSizingPolicy(raw) {
     if (valid(raw.memoryCeiling)) policy.memoryCeiling = raw.memoryCeiling;
     else
       problems.push(
-        `memoryCeiling: "${String(raw.memoryCeiling)}" is not a statistic`,
+        `memoryCeiling: "${_shown(raw.memoryCeiling)}" is not a statistic`,
       );
   }
 
@@ -153,7 +158,7 @@ function normalizeSizingPolicy(raw) {
           problems.push(`veto: "${k}" is not a recognised threshold`);
         } else if (typeof v !== "number" || !(v > 0 && v <= 100)) {
           problems.push(
-            `veto.${k}: "${String(v)}" must be a number above 0 and at most 100`,
+            `veto.${k}: "${_shown(v)}" must be a number above 0 and at most 100`,
           );
         } else {
           policy.veto[k] = v;
@@ -224,6 +229,74 @@ function resolvePolicyStatistic(row, policy) {
     `${parts.join(" + ")} → ${wanted}${capped}` +
     (notes.length ? ` (${notes.join("; ")})` : "");
   return { cpu, memory, reason };
+}
+
+// ─── The policy file ────────────────────────────────────────────────────────
+const SIZING_POLICY_FILE_FORMAT = "cir-sizing-policy";
+const SIZING_POLICY_FILE_VERSION = 1;
+// A policy is under 1 KB; anything past this is not one.
+const SIZING_POLICY_FILE_MAX_BYTES = 64 * 1024;
+
+function buildSizingPolicyFile(page, policy) {
+  return {
+    format: SIZING_POLICY_FILE_FORMAT,
+    v: SIZING_POLICY_FILE_VERSION,
+    page,
+    policy,
+  };
+}
+
+// Reads an untrusted policy file: { ok: true, policy, page } or { ok: false, reason }.
+// Stricter than the stored-value reader: a file missing a setting, or carrying one
+// this version does not read, is refused rather than completed from the defaults.
+function parseSizingPolicyFile(text) {
+  const refused = (reason) => ({ ok: false, reason });
+  const isMap = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  if (text.length > SIZING_POLICY_FILE_MAX_BYTES) {
+    return refused("the file is larger than 64 KB");
+  }
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch {
+    return refused("the file is not valid JSON");
+  }
+  if (!isMap(doc) || doc.format !== SIZING_POLICY_FILE_FORMAT) {
+    return refused("this is not a sizing policy file");
+  }
+  if (doc.v !== SIZING_POLICY_FILE_VERSION) {
+    return refused("the file was written by a different version of this tool");
+  }
+  const envelope = Object.keys(buildSizingPolicyFile("", null));
+  if (Object.keys(doc).some((k) => !envelope.includes(k))) {
+    return refused("the file has a field this version does not read");
+  }
+  const given = doc.policy;
+  if (!isMap(given)) return refused("the file holds no policy");
+  const checked = normalizeSizingPolicy(given);
+  if (!checked.ok) return refused(checked.problems.slice(0, 3).join("; "));
+
+  const shipped = new Policy(DEFAULT_SIZING_POLICY);
+  if (Object.keys(given).some((k) => !_hasOwn(shipped, k))) {
+    return refused("the policy has a field this version does not read");
+  }
+  const missing = [];
+  for (const [name, value] of Object.entries(shipped)) {
+    if (!_hasOwn(given, name)) missing.push(name);
+    else if (isMap(value)) {
+      for (const k of Object.keys(value)) {
+        if (!_hasOwn(given[name], k)) missing.push(`${name}.${k}`);
+      }
+    }
+  }
+  if (missing.length) {
+    return refused(`the policy is incomplete, missing ${missing.join(", ")}`);
+  }
+  return {
+    ok: true,
+    policy: checked.value,
+    page: typeof doc.page === "string" ? doc.page.slice(0, 64) : "",
+  };
 }
 
 // ─── The record of the policy a run used ────────────────────────────────────

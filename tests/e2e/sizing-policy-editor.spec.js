@@ -77,6 +77,44 @@ for (const name of ["aws", "azure", "gcp", "multicloud"]) {
   });
 }
 
+test("a policy is exported, refused and imported", async ({ page }) => {
+  await page.goto("/aws.html");
+  await openPanel(page);
+  const status = page.locator("#sizingPolicyStatus");
+  const low = page.getByLabel("Low", { exact: true });
+
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export policy" }).click();
+  const file = await (await downloading).createReadStream();
+  const chunks = [];
+  for await (const chunk of file) chunks.push(chunk);
+  const doc = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  expect(doc.format).toBe("cir-sizing-policy");
+
+  const pick = async (content) => {
+    const choosing = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Import policy" }).click();
+    await (
+      await choosing
+    ).setFiles({
+      name: "policy.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(content),
+    });
+  };
+  await pick("{oops");
+  await expect(status).toContainText("Import refused");
+  await expect(low).toHaveValue("p90");
+
+  doc.policy.criticality.low = "peak";
+  await pick(JSON.stringify(doc));
+  await expect(status).toContainText("not saved yet");
+  await expect(low).toHaveValue("peak");
+  expect(await stored(page)).toBe("null");
+  await page.getByRole("button", { name: "Save policy" }).click();
+  expect(JSON.parse(await stored(page)).aws.criticality.low).toBe("peak");
+});
+
 test("the open editor has no axe violations", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "axe runs on Chromium only");
   const { AxeBuilder } = require("@axe-core/playwright");

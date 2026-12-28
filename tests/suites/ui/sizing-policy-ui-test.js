@@ -347,6 +347,236 @@ console.log("[the preview follows the selections, saved or not]");
   );
 }
 
+console.log("[export writes the policy a run uses, not the form]");
+{
+  const t = setup();
+  t.ctx.exportSizingPolicy();
+  const doc = () => JSON.parse(t.downloads.at(-1).blob.content);
+  check(
+    "with nothing saved it says the file holds the defaults",
+    /shipped defaults \(nothing is saved/.test(status(t)) &&
+      plain(doc().policy) === plain(t.run("DEFAULT_SIZING_POLICY")),
+    status(t),
+  );
+  check(
+    "the file is versioned and named for the page",
+    doc().format === "cir-sizing-policy" &&
+      doc().v === 1 &&
+      doc().page === "index" &&
+      /^sizing_policy_index_.*\.json$/.test(t.downloads.at(-1).name),
+    t.downloads.at(-1).name,
+  );
+  field(t, "criticality", "low").value = "peak";
+  t.ctx.markSizingPolicyEdited();
+  t.ctx.exportSizingPolicy();
+  check(
+    "an unsaved selection is left out, and said",
+    doc().policy.criticality.low === "p90" &&
+      /Unsaved selections are not in the file/.test(status(t)),
+    status(t),
+  );
+  t.ctx.saveSizingPolicyFromForm();
+  t.ctx.exportSizingPolicy();
+  check(
+    "a saved policy is what is written",
+    doc().policy.criticality.low === "peak" &&
+      status(t) === "Exported the saved policy.",
+    status(t),
+  );
+}
+{
+  const t = setup({ storageThrows: true });
+  t.ctx.exportSizingPolicy();
+  check(
+    "unreadable storage exports nothing",
+    t.downloads.length === 0 && /^Not exported/.test(status(t)),
+    status(t),
+  );
+}
+
+// A picked file, delivered the way the FileReader stub hands it over.
+function pick(t, text, size) {
+  t.ctx.FileReader = class {
+    /** @type {any} */
+    onload = null;
+    readAsText(file) {
+      this.result = file.text;
+      this.onload();
+    }
+  };
+  const input = { files: [{ text, size: size ?? text.length }], value: "x" };
+  t.ctx.handleSizingPolicyImportFile(input);
+  return input;
+}
+
+console.log("[an accepted file fills the form and stores nothing]");
+{
+  const t = setup();
+  const policy = JSON.parse(plain(t.run("DEFAULT_SIZING_POLICY")));
+  policy.criticality.low = "peak";
+  policy.workload.database = "avg";
+  policy.workload.cache = "p99";
+  policy.veto.p95Max = 70.5;
+  const text = plain({
+    format: "cir-sizing-policy",
+    v: 1,
+    page: "gcp",
+    policy,
+  });
+  const input = pick(t, text);
+  check(
+    "every setting lands on the form",
+    field(t, "criticality", "low").value === "peak" &&
+      field(t, "workload", "database").value === "avg" &&
+      field(t, "workload", "cache").value === "p99" &&
+      field(t, "veto", "p95Max").value === "70.5",
+  );
+  check(
+    "nothing is stored until Save, and it says so",
+    !t.store.has(KEY) && /not saved yet/.test(status(t)),
+    status(t),
+  );
+  check("another page's file is named", /from the gcp page/.test(status(t)));
+  check("the same file can be picked again", input.value === "");
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "Save then stores exactly the file's policy",
+    plain(stored(t).index) === plain(policy),
+    t.store.get(KEY),
+  );
+}
+
+console.log("[a refused file says why and changes nothing]");
+{
+  const good = () => ({
+    format: "cir-sizing-policy",
+    v: 1,
+    page: "aws",
+    policy: {
+      v: 1,
+      criticality: { critical: "p99", high: "p95", medium: "p90", low: "peak" },
+      workload: { database: "p95", batch: "peak" },
+      envCeiling: { production: "peak", staging: "p95", dev: "avg" },
+      memoryCeiling: "p95",
+      veto: { peakMin: 95, p95Max: 85 },
+    },
+  });
+  const edit = (change) => {
+    const doc = good();
+    change(doc);
+    return JSON.stringify(doc);
+  };
+  const seed = {
+    [KEY]: JSON.stringify({ index: { v: 1, memoryCeiling: "avg" } }),
+  };
+  /** @type {[string, string, RegExp][]} */
+  const cases = [
+    ["not JSON", "{oops", /not valid JSON/],
+    ["not an object", "[1]", /not a sizing policy file/],
+    [
+      "another format",
+      edit((d) => (d.format = "x")),
+      /not a sizing policy file/,
+    ],
+    ["another version", edit((d) => (d.v = 2)), /different version/],
+    ["an extra field", edit((d) => (d.extra = 1)), /does not read/],
+    ["no policy", edit((d) => delete d.policy), /holds no policy/],
+    ["an old policy", edit((d) => (d.policy.v = 0)), /version 0/],
+    [
+      "a misspelt field",
+      edit((d) => (d.policy.memoryCieling = "p90")),
+      /does not read/,
+    ],
+    [
+      "a missing cell",
+      edit((d) => delete d.policy.criticality.low),
+      /missing criticality\.low/,
+    ],
+    [
+      "a missing shipped minimum",
+      edit((d) => delete d.policy.workload.batch),
+      /missing workload\.batch/,
+    ],
+    ["a missing group", edit((d) => delete d.policy.veto), /missing veto/],
+    [
+      "an unknown statistic",
+      edit((d) => (d.policy.envCeiling.dev = "p12")),
+      /"p12" is not a statistic/,
+    ],
+    [
+      "a prototype key",
+      edit(() => {}).replace('"low":"peak"', '"low":"peak","__proto__":"p99"'),
+      /"__proto__" is not a recognised/,
+    ],
+    [
+      "an object that cannot be printed",
+      edit((d) => (d.policy.memoryCeiling = { toString: 1 })),
+      /"an object" is not a statistic/,
+    ],
+    [
+      "a version that cannot be printed",
+      edit((d) => (d.policy.v = { toString: 1 })),
+      /version an object/,
+    ],
+    [
+      "a threshold out of range",
+      edit((d) => (d.policy.veto.peakMin = 101)),
+      /veto\.peakMin/,
+    ],
+    ["an oversized text", " ".repeat(65 * 1024), /larger than 64 KB/],
+  ];
+  const t = setup({ seedStorage: seed });
+  pick(
+    t,
+    edit(() => {}),
+  );
+  check("the baseline file is accepted", /^Imported/.test(status(t)));
+  for (const [name, text, why] of cases) {
+    const fresh = setup({ seedStorage: seed });
+    const form = () =>
+      plain(
+        fresh
+          .run("sizingPolicyFields()")
+          .map((f) => fresh.ctx.document.getElementById(f.id).value),
+      );
+    const before = form();
+    let threw = "";
+    try {
+      pick(fresh, text, 10);
+    } catch (e) {
+      threw = String(e);
+    }
+    check(
+      `${name}: refused with the reason`,
+      !threw &&
+        status(fresh).startsWith("Import refused: ") &&
+        status(fresh).endsWith("Nothing was changed.") &&
+        why.test(status(fresh)),
+      threw || status(fresh),
+    );
+    check(
+      `${name}: form and storage untouched`,
+      form() === before && fresh.store.get(KEY) === seed[KEY],
+    );
+  }
+  const big = setup();
+  let read = false;
+  big.ctx.FileReader = class {
+    readAsText() {
+      read = true;
+    }
+  };
+  big.ctx.handleSizingPolicyImportFile({
+    files: [{ size: 65 * 1024 }],
+    value: "",
+  });
+  check(
+    "an oversized file is refused before it is read",
+    !read && /larger than 64 KB/.test(status(big)),
+    status(big),
+  );
+}
+
 // A page without the panel is not an error.
 {
   const t = buildContext({ missingElements: ["sizingPolicyPanel"] });
