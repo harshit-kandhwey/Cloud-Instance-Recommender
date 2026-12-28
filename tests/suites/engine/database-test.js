@@ -237,8 +237,46 @@ function engine() {
         ctx,
       );
       ctx.results = results;
-      return run("computeSizingSavings(results)").every((s) => s.rows === 1);
+      const totals = run("computeSizingSavings(results)");
+      return (
+        totals.length === PROVIDERS.length && totals.every((s) => s.rows === 1)
+      );
     })(),
+  );
+
+  // ── a database row that throws ────────────────────────────────────────────────
+  ctx.rows = [
+    row("pg", {
+      "DB Engine": "PostgreSQL",
+      "High Availability": "No",
+      ENV: "prod",
+    }),
+    row("vm", { "Resource Type": "", ENV: "prod" }),
+  ];
+  ctx.options = {
+    ...OPTIONS,
+    userRules: [
+      { dimension: "env", equals: "prod", action: "Exclude", tokens: "m5" },
+    ],
+  };
+  run("var realSizeDatabaseRow = sizeDatabaseRow");
+  run('sizeDatabaseRow = () => { throw new Error("boom"); }');
+  const thrown = await run(
+    `getInstanceRecommendationWithSelector(rows, ${json(PROVIDERS)}, options)`,
+  );
+  run("sizeDatabaseRow = realSizeDatabaseRow");
+  check(
+    "a database row that throws is marked, and the rows after it are sized",
+    thrown.length === 2 &&
+      thrown[0]["AWS No Match Reason"] === "Error: boom" &&
+      thrown[1]["AWS Like-to-Like Instance"] !== "Error",
+    json(thrown),
+  );
+  check(
+    "and it names no user rule, which a VM row does",
+    !String(thrown[0]["AWS Rules Applied"] || "").includes("m5") &&
+      String(thrown[1]["AWS Rules Applied"]).includes("m5"),
+    json(thrown.map((r) => r["AWS Rules Applied"])),
   );
 
   // ── processor and architecture restrictions ───────────────────────────────────

@@ -552,6 +552,28 @@ process.exitCode = 1;
     );
   }
   {
+    const t = setup();
+    t.seed([A, B]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    up(t);
+    // Another tab damages the record while the database is being read.
+    t.run(
+      `const realGet = SnapshotDB.get;
+      SnapshotDB.get = async (id) => {
+        localStorage.setItem("${RECORD}", "{damaged");
+        return realGet.call(SnapshotDB, id);
+      };`,
+    );
+    await t.names();
+    check(
+      "a record that turns unreadable during a delete is not written over",
+      record(t) === "{damaged",
+      String(record(t)),
+    );
+  }
+  {
     // The content under the id differs: it is another snapshot.
     const Other = entry("a", "Other");
     const t = setup();
@@ -1350,10 +1372,11 @@ process.exitCode = 1;
     let refreshed = 0;
     t.ctx.refreshFromOtherTab = () => refreshed++;
     from(t.run("STORAGE_KEYS.fleetSnapshots"));
+    from(t.run("STORAGE_KEYS.snapshotDeletes"));
     from(t.run("STORAGE_KEYS.theme"));
     check(
-      "a snapshot saved elsewhere to local storage repaints the list, and only then",
-      refreshed === 1,
+      "a snapshot saved or deleted elsewhere repaints the list, and only then",
+      refreshed === 2,
       String(refreshed),
     );
     check(

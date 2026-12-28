@@ -809,8 +809,10 @@ function handleStorageFromOtherTab(event) {
     updateUsageCounters();
   }
   if (document.getElementById("storageManagerPanel")) repaintStoragePanel();
-  // Where there is no BroadcastChannel this is the only word of a local save.
-  if (touched("fleetSnapshots")) refreshFromOtherTab();
+  // Where there is no BroadcastChannel this is the only word of a local save or delete.
+  if (touched("fleetSnapshots") || touched("snapshotDeletes")) {
+    refreshFromOtherTab();
+  }
 }
 
 // Repaints manual entry, keeping what is typed in the form. A row under edit is

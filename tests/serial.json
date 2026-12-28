@@ -2,6 +2,7 @@
   "note": "Suites run-all.js runs one at a time, after the parallel ones. Add a suite only if it asserts an elapsed time, or shares a file, port or other state with another suite; the value says which.",
   "suites": {
     "engine/watchdog-test.js": "bounds how long the worker fallback takes",
-    "ingest/eol-os-test.js": "bounds how long one classification takes"
+    "ingest/eol-os-test.js": "bounds how long one classification takes",
+    "infra/test-runner-test.js": "bounds how long a run with a hung suite takes"
   }
 }

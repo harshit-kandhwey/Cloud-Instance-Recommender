@@ -619,30 +619,30 @@ window.getInstanceRecommendationWithSelector = async function (
         return;
       }
 
-      if (database) {
-        const normalized = selector.normalizeRegionForJS(region);
-        const key = selector._resolveManifestKey(normalized);
-        sizeDatabaseRow(result, providerUpper, {
-          data: Providers.data(provider, "DATABASE"),
-          request: {
-            ...readDatabaseRequest(row),
-            region: key || normalized,
-            // Nothing is known about what a region absent from the list offers.
-            unknownRegion:
-              !key && Providers.data(provider, "REGION_KEYS") ? region : "",
-          },
-          cpu,
-          memory,
-          util,
-          options: rowOptions,
-          restriction: databaseRestriction(selector, rowOptions),
-          generateLikeToLike,
-          generateOptimized,
-        });
-        return;
-      }
-
       try {
+        if (database) {
+          const normalized = selector.normalizeRegionForJS(region);
+          const key = selector._resolveManifestKey(normalized);
+          sizeDatabaseRow(result, providerUpper, {
+            data: Providers.data(provider, "DATABASE"),
+            request: {
+              ...readDatabaseRequest(row),
+              region: key || normalized,
+              // Nothing is known about what a region absent from the list offers.
+              unknownRegion:
+                !key && Providers.data(provider, "REGION_KEYS") ? region : "",
+            },
+            cpu,
+            memory,
+            util,
+            options: rowOptions,
+            restriction: databaseRestriction(selector, rowOptions),
+            generateLikeToLike,
+            generateOptimized,
+          });
+          return;
+        }
+
         // Where the alternative-strategy picks come from: the like-to-like
         // result (computed against the requested size) when present, else the
         // optimized result (against its target) on an optimized-only run.
@@ -863,7 +863,8 @@ window.getInstanceRecommendationWithSelector = async function (
         result[`${providerUpper} Workload Based`] = "Error";
         result[`${providerUpper} Newest Generation`] = "Error";
         result[`${providerUpper} Best Network`] = "Error";
-        applyUserRuleLabels();
+        // User rules are not applied to a database, so a failed one names none.
+        if (!database) applyUserRuleLabels();
       }
     });
 

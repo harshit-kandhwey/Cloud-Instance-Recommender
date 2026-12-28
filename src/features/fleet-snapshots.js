@@ -313,7 +313,11 @@ const FleetSnapshots = (() => {
         if (!removed.ok) continue;
       }
       // Read again: another delete may have been recorded during the await.
-      writeDeletes(readDeletes().marks.filter((m) => !sameMark(m, mark)));
+      const left = readDeletes();
+      // A record that became unreadable during the await is left as it is.
+      if (left.readable) {
+        writeDeletes(left.marks.filter((m) => !sameMark(m, mark)));
+      }
     }
   }
 

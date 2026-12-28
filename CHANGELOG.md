@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.78 | _this commit_ | 2026-12-28 | **Escape the provider in the what-if region control id.** CodeQL reported the dropdown value reaching innerHTML; it could not be exploited. |
+| 4.0.79 | _this commit_ | 2026-12-28 | **Fix five review findings.** A failing database row is marked Error instead of ending the run, an unreadable delete record is left alone, and a delete in another tab refreshes the list without BroadcastChannel. Two tests are tightened. |
+| 4.0.78 | `fc0925c` | 2026-12-28 | **Escape the provider in the what-if region control id.** CodeQL reported the dropdown value reaching innerHTML; it could not be exploited. |
 | 4.0.77 | `f086466` | 2026-12-28 | **List the two accepted limits as Known limitations.** Azure database sizes per region and mixed files on the first load after a deploy are understood and not release blockers; Known issues stays for defects with a fix. |
 | 4.0.76 | `1487410` | 2026-12-28 | **A cross-provider what-if keeps each node pool's cluster.** Same-named pools could be compared with each other once the results changed order. |
 | 4.0.75 | `5bcdf6f` | 2026-12-28 | **The portfolio colour check no longer builds code from strings.** The hostile keys are passed as data. |
