@@ -210,13 +210,17 @@ settles(async () => {
   ];
   for (const [route, choose] of routes) {
     resetUi();
+    // Rows of its own, so a route that loads nothing cannot pass on the last one's.
+    vm.runInContext(`csvData = [{ "VM Name": "baseline-vm" }]`, ctx);
     const slow = ctx.ingestFile(workbook("workbook-vm", 100));
     choose();
     const chosen = firstVm();
     await slow;
     check(
       `${route}: its rows are still loaded after the workbook finishes`,
-      chosen !== undefined && chosen !== "workbook-vm" && firstVm() === chosen,
+      chosen !== undefined &&
+        !["baseline-vm", "workbook-vm"].includes(chosen) &&
+        firstVm() === chosen,
       `${chosen} then ${firstVm()}`,
     );
   }

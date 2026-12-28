@@ -143,11 +143,7 @@ try {
   check("a suite that finishes passes", settled("await 1;").status === 0);
   const suites = path.join(__dirname, "..");
   const unguarded = fs
-    .readdirSync(suites, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .flatMap((d) =>
-      fs.readdirSync(path.join(suites, d.name)).map((f) => `${d.name}/${f}`),
-    )
+    .readdirSync(suites, { recursive: true, encoding: "utf8" })
     .filter(
       (f) =>
         f.endsWith("-test.js") &&

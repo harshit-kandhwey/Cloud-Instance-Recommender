@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.85 | _this commit_ | 2026-12-28 | **Fail a test suite that never settles.** A promise that never settled let the suite exit 0 and count as passed; async suites now run through settles. |
+| 4.0.86 | _this commit_ | 2026-12-28 | **Tighten four tests.** The database data checks now read the written file, the async-suite check reads nested folders, and each upload route is judged against rows of its own. |
+| 4.0.85 | `3dec30a` | 2026-12-28 | **Fail a test suite that never settles.** A promise that never settled let the suite exit 0 and count as passed; async suites now run through settles. |
 | 4.0.84 | `c1bc04c` | 2026-12-28 | **Recognise short Windows names in the portfolio and the end-of-life advisory.** Forms such as Win2012, W2K8R2 and WinXP grouped as their own OS and raised no advisory. |
 | 4.0.83 | `ecf6157` | 2026-12-28 | **Count every node of a pool in the right-sizing verdict.** A pool added one to the downsized, same or upsized figure however many machines it held. |
 | 4.0.82 | `c55942f` | 2026-12-28 | **Fix four more review findings.** A user rule excluding ARM no longer changes a database pick, the unrecognised-OS warning skips database and unsized rows, and a database refresh writes its report before the data. The failed-fetch test checks the shipped file. |

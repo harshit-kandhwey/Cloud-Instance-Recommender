@@ -364,10 +364,20 @@ settles(async () => {
       message,
     );
   }
+  const held = () => lib.readShipped("aws", root);
+  const listings = () => {
+    const { offers, lists } = held();
+    return Object.values(offers)
+      .flatMap((o) => Object.values(o.regions))
+      .flatMap((r) => Object.values(r))
+      .reduce((n, i) => n + lists[i].length, 0);
+  };
   check(
     "a small change is written, and the report lists what went",
     write(shipped(40, (o, r) => (o === "mysql" && r === 0 ? 0 : 10))) &&
-      report().includes("offers removed: 1 (mysql r0 single)"),
+      report().includes("offers removed: 1 (mysql r0 single)") &&
+      !held().offers.mysql.regions.r0 &&
+      listings() === 790,
     report(),
   );
   check(
@@ -375,7 +385,7 @@ settles(async () => {
     write(
       shipped(40, () => 7),
       true,
-    ) && written() !== before,
+    ) && listings() === 560,
   );
   {
     // A directory where the report goes, so writing it fails.
