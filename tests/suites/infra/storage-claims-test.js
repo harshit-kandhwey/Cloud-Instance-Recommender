@@ -35,6 +35,7 @@ const CLASSIFIED = {
   portfolioData: "rows",
   sections: "none",
   sizingPolicies: "none",
+  snapshotDeletes: "none",
   stats: "none",
   theme: "none",
   userRules: "none",

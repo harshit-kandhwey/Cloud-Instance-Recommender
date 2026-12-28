@@ -19,8 +19,8 @@ const names = Object.keys(keys);
 const values = names.map((n) => keys[n]);
 
 check(
-  "registry lists the twelve app keys",
-  names.length === 12,
+  "registry lists the thirteen app keys",
+  names.length === 13,
   `found ${names.length}: ${names.join(", ")}`,
 );
 check(

@@ -103,6 +103,7 @@ Every key the app owns is listed in `src/shared/storage-keys.js` and nowhere els
 | `portfolioData` | `cloudInstanceRecommenderPortfolioData` | `app-core.js`, `downloads.js` | The portfolio copy of the last run; ignored and removed on read once its `generatedAt` is more than 24 hours old or unreadable (`portfolioCopyIsFresh`), or when the stored text is not valid JSON |
 | `sections` | `cloudInstanceRecommenderSections` | `ui-shell.js` | Which sections are collapsed |
 | `sizingPolicies` | `cloudInstanceRecommenderSizingPolicies` | `sizing-policy.js` | The sizing policy, keyed by page and versioned (below) |
+| `snapshotDeletes` | `cloudInstanceRecommenderSnapshotDeletes` | `fleet-snapshots.js` | Snapshots deleted while the database would not open, until it has had the deletion (below) |
 | `stats` | `cloudInstanceRecommenderStats` | `downloads.js` | Local usage counts |
 | `theme` | `cloudInstanceRecommenderTheme` | `theme-init.js` | The light or dark choice; absent means follow the OS |
 | `userRules` | `cloudInstanceRecommenderUserRules` | `user-rules.js` | User-defined rules, keyed by page |
@@ -154,13 +155,15 @@ The caps come from a measured fleet (Chromium, all three providers, both recomme
 
 **When the database is not there.** Without IndexedDB the key is used as before and the panel says so. If it exists but cannot be opened, the list is reported as failed (the panel says storage is unavailable and shows only what the key holds), and a save goes to the key, to be moved later. Any other database failure refuses the save with its reason. A failed list is never shown as "No snapshots saved".
 
+**Deleting while it will not open.** A snapshot held under the key can still be deleted when the database reports `unavailable`, `blocked` or `quota` (not `newer-version` or `failed`). The key's copy is removed and `{ "v": 1, "deleted": [{ "id", "ref" }] }` is written under `snapshotDeletes`, `ref` being `refOf` the entry; if the record cannot be written the copy is put back. The next list that reaches the database applies each record before any move: it removes a matching copy from the key and from the database, never an entry with other content under the same id, then drops the record. Until then a matching entry is not listed. A record that is damaged or of another version is neither applied nor written over. Clearing the snapshot row in this state removes and records the key's snapshots the same way; "Clear all app data" also keeps the record. Clearing the record's own row can bring deleted snapshots back. A build without this record, and a database-using build that has not yet listed, still shows the database's copy.
+
 **Telling entries apart.** A row carries `refOf` (a digest of the whole entry) only when another listed entry has its id, because hashing every large snapshot on each repaint takes seconds.
 
 **Other tabs.** A successful `save`, `remove` or `clear` posts on a `BroadcastChannel` of the lock's name, with no data in the message, and the other tabs re-read their lists (`onRemoteChange`). The panel also listens for the `storage` event and reloads the manual VM list and usage counters, which a tab holds in memory and would otherwise write back.
 
 **Measuring.** `FleetSnapshots.usage()` walks the database by cursor and returns the number of records, those of other versions separately, and their size as UTF-8 JSON, which the Browser Storage section shows on the snapshot row.
 
-**Clearing.** The Browser Storage section's clear of the snapshot row, and of everything, calls `SnapshotDB.clear()` in the same queued step as the key removal and reports a failure. Clearing the snapshot row keeps the key when the database could not be cleared.
+**Clearing.** The Browser Storage section's clear of the snapshot row, and of everything, calls `SnapshotDB.clear()` in the same queued step as the key removal and reports a failure. Clearing the snapshot row keeps the key when the database could not be cleared, unless it could not be opened (above). A successful clear also removes `snapshotDeletes`.
 
 An older build of the app reads only the key, so after a rollback the moved snapshots are still in the database but it does not list them.
 

@@ -496,7 +496,7 @@ process.exitCode = 1;
       JSON.stringify([removed, t.raw()]),
     );
   }
-  for (const reason of ["unavailable", "newer-version", "failed"]) {
+  for (const reason of ["newer-version", "failed"]) {
     const t = setup();
     t.run(`fake.fail.get = '${reason}'`);
     t.put([A]);
@@ -505,6 +505,357 @@ process.exitCode = 1;
       `a ${reason} database does not make a snapshot look local-only`,
       !removed.ok && removed.reason === reason && t.raw() !== null,
       JSON.stringify(removed),
+    );
+  }
+
+  console.log("[deleting while the database will not open]");
+  const down = (t, reason = "unavailable") =>
+    t.run(
+      `["list", "get", "save", "remove", "clear"].forEach((op) => { fake.fail[op] = '${reason}'; })`,
+    );
+  const up = (t) => t.run("fake.fail = {}");
+  const RECORD = "cloudInstanceRecommenderSnapshotDeletes";
+  const record = (t) => t.store.getItem(RECORD);
+  const removeOf = (t, e) =>
+    t.run(
+      `FleetSnapshots.remove("${e.id}", FleetSnapshots.refOf(${JSON.stringify(e)}))`,
+    );
+  for (const reason of ["unavailable", "blocked", "quota"]) {
+    const t = setup();
+    t.put([A, B]);
+    down(t, reason);
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      `a ${reason} database does not stop a local snapshot being deleted`,
+      removed.ok && same(JSON.parse(t.raw()), [B]) && record(t) !== null,
+      JSON.stringify([removed, t.raw(), record(t)]),
+    );
+  }
+  for (const copyInDatabase of [true, false]) {
+    const label = copyInDatabase ? "with" : "without";
+    const t = setup();
+    t.seed(copyInDatabase ? [A, B] : [B]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    up(t);
+    const names = await t.names();
+    check(
+      `the database recovers ${label} a copy: the snapshot stays deleted`,
+      same(names, ["Beta"]) && same(t.db(), [B]) && t.raw() === null,
+      JSON.stringify([names, t.db(), t.raw()]),
+    );
+    check(
+      `and the record is gone once it is ${label} a copy no longer needed`,
+      record(t) === null,
+      String(record(t)),
+    );
+  }
+  {
+    // The content under the id differs: it is another snapshot.
+    const Other = entry("a", "Other");
+    const t = setup();
+    t.seed([Other]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    up(t);
+    check(
+      "recovery never removes a different snapshot under the same id",
+      same(await t.names(), ["Other"]) &&
+        same(t.db(), [Other]) &&
+        record(t) === null,
+      JSON.stringify([t.db(), record(t)]),
+    );
+  }
+  {
+    const Other = entry("a", "Other");
+    const t = setup();
+    t.put([Other, A]);
+    down(t);
+    await removeOf(t, A);
+    check(
+      "one press removes one of two local entries sharing an id",
+      same(JSON.parse(t.raw()), [Other]),
+      t.raw(),
+    );
+    await t.run('FleetSnapshots.remove("a")');
+    check(
+      "and a press naming only the id removes the other",
+      t.raw() === "[]" && JSON.parse(record(t)).deleted.length === 2,
+      String(record(t)),
+    );
+  }
+  {
+    const t = setup();
+    t.put([A, B]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    const again = await t.run('FleetSnapshots.remove("a")');
+    check(
+      "a second tab deleting the same row is told it is deleted",
+      again.ok && same(JSON.parse(t.raw()), [B]),
+      JSON.stringify(again),
+    );
+    const unknown = await t.run('FleetSnapshots.remove("zz")');
+    check(
+      "a snapshot neither held locally nor recorded is not claimed deleted",
+      !unknown.ok,
+      JSON.stringify(unknown),
+    );
+  }
+  {
+    // A tab whose database works, or an old tab writing the copy back.
+    const t = setup();
+    t.seed([A]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    t.put([A, B]);
+    check(
+      "a copy written back is not listed while the database is shut",
+      same(await t.names(), ["Beta"]),
+      JSON.stringify(await t.names()),
+    );
+    up(t);
+    check(
+      "and is removed, not moved, when it opens",
+      same(await t.names(), ["Beta"]) && same(t.db(), [B]) && t.raw() === null,
+      JSON.stringify([t.db(), t.raw()]),
+    );
+  }
+  {
+    // The new snapshot reuses the deleted one's name before the database is back.
+    const t = setup();
+    t.seed([A]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    const C = entry("c", "Alpha");
+    await t.run(`FleetSnapshots.save(${JSON.stringify(C)})`);
+    up(t);
+    await t.list();
+    check(
+      "the deletion is applied before the move, so a reused name moves across",
+      same(t.db(), [C]) && t.raw() === null,
+      JSON.stringify([t.db(), t.raw()]),
+    );
+  }
+  {
+    const t = setup();
+    t.seed([A]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    up(t);
+    t.run("fake.fail.remove = 'failed'");
+    check(
+      "a deletion that cannot be applied yet keeps the snapshot off the list",
+      same(await t.names(), []) && record(t) !== null,
+      JSON.stringify([await t.names(), record(t)]),
+    );
+    t.run("fake.fail.remove = undefined");
+    await t.list();
+    check(
+      "and is applied on a later list",
+      t.db().length === 0 && record(t) === null,
+      JSON.stringify([t.db(), record(t)]),
+    );
+  }
+  {
+    const Other = entry("a", "Other");
+    const t = setup();
+    t.seed([A]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    up(t);
+    t.run("fake.fail.remove = 'failed'");
+    t.put([Other]);
+    await t.run('FleetSnapshots.remove("a")');
+    check(
+      "a delete takes the listed entry, not a hidden deleted one under its id",
+      t.raw() === "[]" || t.raw() === null,
+      JSON.stringify([t.db(), t.raw()]),
+    );
+  }
+  {
+    const t = setup({ locks: false });
+    t.seed([A]);
+    t.put([A]);
+    down(t);
+    await t.run('FleetSnapshots.remove("a")');
+    up(t);
+    await t.list();
+    check(
+      "without Web Locks the deletion is still applied",
+      t.db().length === 0 && record(t) === null,
+      JSON.stringify([t.db(), record(t)]),
+    );
+  }
+  for (const [label, text] of [
+    ["damaged", "{broken"],
+    ["from a newer version", '{"v":2,"deleted":[]}'],
+    ["not a list", '{"v":1,"deleted":{}}'],
+  ]) {
+    const t = setup();
+    t.put([A]);
+    t.store.setItem(RECORD, text);
+    down(t);
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      `a record that is ${label} is not written over, and nothing is deleted`,
+      !removed.ok && same(JSON.parse(t.raw()), [A]) && record(t) === text,
+      JSON.stringify([removed, t.raw(), record(t)]),
+    );
+  }
+  {
+    const t = setup();
+    t.put([A]);
+    const set = t.store.setItem.bind(t.store);
+    t.store.setItem = (key, value) => {
+      if (key === RECORD) throw new Error("blocked");
+      set(key, value);
+    };
+    down(t);
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      "a deletion that cannot be recorded leaves the snapshot in place",
+      !removed.ok && same(JSON.parse(t.raw() || "[]"), [A]),
+      JSON.stringify([removed, t.raw()]),
+    );
+  }
+  {
+    // A full store takes the record only once the snapshot has left it.
+    const t = setup();
+    t.put([A, B]);
+    const set = t.store.setItem.bind(t.store);
+    const room = t.raw().length;
+    t.store.setItem = (key, value) => {
+      const held = key === RECORD ? (t.raw() || "").length : 0;
+      if (held + value.length > room) {
+        throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+      }
+      set(key, value);
+    };
+    down(t);
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      "a full store still lets a snapshot be deleted",
+      removed.ok && same(JSON.parse(t.raw()), [B]) && record(t) !== null,
+      JSON.stringify([removed, t.raw()]),
+    );
+  }
+  {
+    const t = setup();
+    t.put([A]);
+    down(t);
+    t.ctx.localStorage = {
+      getItem() {
+        throw new Error("blocked");
+      },
+    };
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      "storage that cannot be read is not claimed deleted",
+      !removed.ok,
+      JSON.stringify(removed),
+    );
+  }
+  {
+    const t = setup();
+    t.put([A]);
+    down(t);
+    await t.render();
+    const press = () =>
+      t.run("handleFleetSnapshotDelete")(click("[data-snapshot-delete]", "a"));
+    await press();
+    await press();
+    check(
+      "the panel reports the deletion",
+      t.panel().includes("Snapshot deleted.") && !t.panel().includes("Alpha"),
+      t.panel().slice(-500),
+    );
+    t.run("renderStorageManagerPanel()");
+    check(
+      "the storage panel lists the record and what clearing it does",
+      t.els.storageManagerPanel.innerHTML.includes(RECORD) &&
+        t.els.storageManagerPanel.innerHTML.includes(
+          "can bring deleted snapshots back",
+        ),
+    );
+  }
+
+  console.log("[clearing while the database will not open]");
+  {
+    const t = setup();
+    t.seed([A, B]);
+    t.put([A, "junk"]);
+    down(t);
+    await clearTwice(t, "clear", "fleetSnapshots");
+    check(
+      "clearing the row removes the local copies and says the database kept its own",
+      t.raw() === null &&
+        t.els.storageManagerStatus.textContent.includes("could not be opened"),
+      JSON.stringify([t.raw(), t.els.storageManagerStatus.textContent]),
+    );
+    up(t);
+    check(
+      "recovery removes only what was cleared",
+      same(await t.names(), ["Beta"]) && same(t.db(), [B]),
+      JSON.stringify(t.db()),
+    );
+  }
+  {
+    const t = setup();
+    t.seed([A]);
+    t.put([A]);
+    t.store.setItem(t.run("STORAGE_KEYS.theme"), "dark");
+    down(t);
+    await clearTwice(t, "clear-all", null);
+    check(
+      "clear all keeps the record of deletions, and says so",
+      t.raw() === null &&
+        t.store.getItem(t.run("STORAGE_KEYS.theme")) === null &&
+        record(t) !== null &&
+        t.els.storageManagerStatus.textContent.includes("stay deleted"),
+      JSON.stringify([record(t), t.els.storageManagerStatus.textContent]),
+    );
+    up(t);
+    await t.list();
+    check(
+      "so the cleared snapshot does not return",
+      t.db().length === 0 && record(t) === null,
+      JSON.stringify(t.db()),
+    );
+  }
+  for (const [label, action, id] of [
+    ["the snapshot row", "clear", "fleetSnapshots"],
+    ["everything", "clear-all", null],
+  ]) {
+    const t = setup();
+    // Damaged, so no later list can tidy it away: only the clear does.
+    t.store.setItem(RECORD, "{broken");
+    await clearTwice(t, action, id);
+    check(
+      `a clear of ${label} that empties the database drops the record too`,
+      record(t) === null,
+      String(record(t)),
+    );
+  }
+  {
+    const t = setup();
+    t.put([A]);
+    t.store.setItem(RECORD, "{broken");
+    down(t);
+    await clearTwice(t, "clear", "fleetSnapshots");
+    check(
+      "a row clear that cannot be recorded removes nothing",
+      same(JSON.parse(t.raw() || "[]"), [A]) &&
+        t.els.storageManagerStatus.textContent.includes(
+          "No snapshot was removed",
+        ),
+      JSON.stringify([t.raw(), t.els.storageManagerStatus.textContent]),
     );
   }
 

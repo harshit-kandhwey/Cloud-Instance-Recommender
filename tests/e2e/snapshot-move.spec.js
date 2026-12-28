@@ -175,6 +175,69 @@ test("a database that will not open keeps what local storage holds", async ({
   expect(await stored(page)).toBe(JSON.stringify([A]));
 });
 
+// The database refuses to open only while the session flag is set.
+const shutDatabase = (page) =>
+  page.addInitScript(() => {
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (...args) {
+      if (sessionStorage.getItem("shut")) {
+        throw new DOMException("denied", "SecurityError");
+      }
+      return open.apply(this, args);
+    };
+  });
+const shut = (page, on) =>
+  page.evaluate((value) => {
+    if (value) sessionStorage.setItem("shut", "1");
+    else sessionStorage.removeItem("shut");
+  }, on);
+
+for (const [label, action] of [
+  ["its own button", "button"],
+  ["the snapshot row", "row"],
+  ["all app data", "all"],
+]) {
+  test(`a snapshot deleted with ${label} while the database is shut stays deleted`, async ({
+    page,
+  }) => {
+    await shutDatabase(page);
+    await page.goto("/aws.html");
+    await expect(page.locator(PANEL)).toContainText("No snapshots saved.");
+    // A database copy the shut session cannot see, as an interrupted move leaves.
+    await page.evaluate((e) => SnapshotDB.save(e), A);
+    await seed(page, [A]);
+    await shut(page, true);
+    await page.reload();
+    await expect(rows(page)).toContainText("Alpha");
+
+    if (action === "button") {
+      const alpha = rows(page).filter({ hasText: "Alpha" });
+      await alpha.getByRole("button", { name: "Delete", exact: true }).click();
+      await alpha.getByRole("button", { name: "Confirm delete" }).click();
+      await expect(page.locator(PANEL)).toContainText("Snapshot deleted.");
+    } else {
+      const panel = page.locator("#storageManagerPanel");
+      const scope =
+        action === "row"
+          ? panel.locator("tr", { has: page.getByText(KEY, { exact: true }) })
+          : panel;
+      const first = action === "row" ? "Clear" : "Clear all app data";
+      const second = action === "row" ? "Confirm clear" : "Confirm clear all";
+      await scope.getByRole("button", { name: first, exact: true }).click();
+      await scope.getByRole("button", { name: second, exact: true }).click();
+      await expect(page.locator("#storageManagerStatus")).toContainText(
+        "snapshot",
+      );
+    }
+    expect(await stored(page)).toBe(action === "button" ? "[]" : null);
+
+    await shut(page, false);
+    await page.reload();
+    await expect(page.locator(PANEL)).toContainText("No snapshots saved.");
+    expect(await inDatabase(page)).toEqual([]);
+  });
+}
+
 test("without IndexedDB snapshots stay in local storage and the panel says so", async ({
   page,
 }) => {

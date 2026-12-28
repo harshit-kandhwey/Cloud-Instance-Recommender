@@ -50,6 +50,12 @@ function snapshotRowCells(item) {
   };
 }
 
+function storedState(id) {
+  return id === "snapshotDeletes"
+    ? "stored; clearing it can bring deleted snapshots back"
+    : "stored";
+}
+
 function renderStorageRows(usage) {
   return usage.items
     .map((item) => {
@@ -58,7 +64,7 @@ function renderStorageRows(usage) {
         item.id === "fleetSnapshots" && snapshotsInDatabase()
           ? snapshotRowCells(item)
           : {
-              state: item.present ? "stored" : "empty",
+              state: item.present ? storedState(item.id) : "empty",
               size: formatStorageBytes(item.bytes),
               clearable: item.present,
             };
@@ -175,36 +181,46 @@ async function finishStorageClear(target) {
   renderStorageManagerPanel();
   await renderFleetSnapshotsPanel();
   const status = document.getElementById("storageManagerStatus");
-  if (!status) return;
-  if (cleared) {
-    status.textContent =
-      target === "all" ? "All app data cleared." : "Cleared.";
-  } else {
-    status.textContent =
-      target === "all"
-        ? "The snapshot database could not be cleared, so snapshots in it may remain. The other app data was cleared."
-        : "The snapshot database could not be cleared. No snapshot was removed.";
-  }
+  if (status) status.textContent = storageClearMessage(target, cleared);
 }
 
-// Resolves to false when the snapshot database kept its data.
+function storageClearMessage(target, cleared) {
+  if (cleared.ok) {
+    return target === "all" ? "All app data cleared." : "Cleared.";
+  }
+  if (target === "all") {
+    const kept =
+      localStorage.getItem(STORAGE_KEYS.snapshotDeletes) === null
+        ? ""
+        : " The record of deleted snapshots was kept so they stay deleted.";
+    return `The snapshot database could not be cleared, so snapshots in it may remain. The other app data was cleared.${kept}`;
+  }
+  return cleared.localCleared
+    ? "The snapshot database could not be opened, so any snapshots in it remain. None are left in local storage."
+    : "The snapshot database could not be cleared. No snapshot was removed.";
+}
+
+// Resolves to { ok: false } when the snapshot database kept its data.
 async function applyStorageClear(target) {
   if (target !== "all" && target !== "fleetSnapshots") {
     clearStoredData(target);
-    return true;
+    return { ok: true };
   }
-  const cleared = await FleetSnapshots.clear((databaseCleared) => {
+  return FleetSnapshots.clear((databaseCleared) => {
     // Clearing snapshots alone keeps the local copies if the database kept its own.
-    if (target === "all" || databaseCleared) clearStoredData(target);
+    if (target !== "all" && !databaseCleared) return;
+    // While the database keeps its data, the record of deletions is still needed.
+    clearStoredData(target, databaseCleared ? undefined : "snapshotDeletes");
+    if (databaseCleared) AppStorage.clear("snapshotDeletes");
   });
-  return cleared.ok;
 }
 
 // Storage is cleared and the in-memory copies that would write it back are reset
 // first, so a later save cannot restore the data the user just cleared.
-function clearStoredData(target) {
-  if (target === "all") AppStorage.clearAll();
-  else AppStorage.clear(target);
+function clearStoredData(target, keep) {
+  if (target !== "all") AppStorage.clear(target);
+  else
+    AppStorage.OWNED_IDS.filter((id) => id !== keep).forEach(AppStorage.clear);
   if (target === "all" || target === "manualVMs") loadManualVMs();
   if (target === "all" || target === "stats") {
     usageStats = freshUsageStatistics();

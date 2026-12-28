@@ -13,6 +13,9 @@
 // Web Locks nothing is moved: another tab's delete could not be kept out of a move.
 // A snapshot file is read back through the same build and save as a captured
 // run, after the checks in parseImport: nothing reaches storage by another route.
+// A delete made while the database will not open removes the local copy and records
+// the entry's id and content digest; the record is applied before any move, so a
+// database copy cannot bring the snapshot back.
 const FleetSnapshots = (() => {
   const SCHEMA_VERSION = 1;
   // Written when a row is not compute, so an older cached page keeps the entry without
@@ -23,6 +26,7 @@ const FleetSnapshots = (() => {
   const versionFor = (rows) =>
     hasServiceRows(rows) ? SERVICE_SCHEMA_VERSION : SCHEMA_VERSION;
   const MAX_NAME_LENGTH = 60;
+  const DELETES_VERSION = 1;
 
   function readRaw() {
     try {
@@ -212,6 +216,9 @@ const FleetSnapshots = (() => {
 
   // Failures that every later entry would meet too, each after its own timeout.
   const DATABASE_DOWN = ["unavailable", "blocked", "newer-version"];
+  // The database could not be opened. A newer version's database is not one of these:
+  // the reload that gets that version can delete from it.
+  const WONT_OPEN = ["unavailable", "blocked", "quota"];
   const notCopied = (reason) => (DATABASE_DOWN.includes(reason) ? null : false);
 
   // True only once the database has handed back exactly this entry. An identical one
@@ -227,6 +234,87 @@ const FleetSnapshots = (() => {
     }
     if (!found.ok) return notCopied(found.reason);
     return sameData(found.entry, entry);
+  }
+
+  // Deletions the database has not had yet. A record that is damaged or of another
+  // version is neither applied nor written over.
+  function readDeletes() {
+    let raw;
+    try {
+      raw = localStorage.getItem(STORAGE_KEYS.snapshotDeletes);
+    } catch {
+      return { readable: false, marks: [] };
+    }
+    if (raw === null) return { readable: true, marks: [] };
+    try {
+      const record = JSON.parse(raw);
+      if (record.v !== DELETES_VERSION || !Array.isArray(record.deleted)) {
+        return { readable: false, marks: [] };
+      }
+      const marks = record.deleted.filter(
+        (m) => typeof m?.id === "string" && typeof m.ref === "string",
+      );
+      return { readable: true, marks };
+    } catch {
+      return { readable: false, marks: [] };
+    }
+  }
+
+  function writeDeletes(marks) {
+    if (marks.length === 0) {
+      AppStorage.clear("snapshotDeletes");
+      return { ok: true };
+    }
+    return AppStorage.write(
+      "snapshotDeletes",
+      JSON.stringify({ v: DELETES_VERSION, deleted: marks }),
+    );
+  }
+
+  const sameMark = (a, b) => a.id === b.id && a.ref === b.ref;
+
+  // The digest is only worked out for an entry whose id is on record.
+  const isMarked = (e, marks) =>
+    marks.some((m) => m.id === e.id && m.ref === refOf(e));
+
+  function noteDeletes(entries) {
+    if (entries.length === 0) return { ok: true };
+    const { readable, marks } = readDeletes();
+    if (!readable) return { ok: false, reason: "unreadable" };
+    const added = entries
+      .map((e) => ({ id: e.id, ref: refOf(e) }))
+      .filter((mark) => !marks.some((m) => sameMark(m, mark)));
+    return writeDeletes([...marks, ...added]);
+  }
+
+  // Takes copies out of the key and records them: both happen or neither. The copies
+  // go first, so a full quota has room for the record.
+  function forgetLocal(entries, drop) {
+    const before = readRaw();
+    const dropped = drop();
+    if (!dropped.ok) return dropped;
+    const noted = noteDeletes(entries);
+    if (!noted.ok && before !== null) {
+      AppStorage.write("fleetSnapshots", before);
+    }
+    return noted;
+  }
+
+  // A mark is dropped only once neither store holds the snapshot it names. A different
+  // entry under the same id is left alone.
+  async function applyDeletes() {
+    for (const mark of readDeletes().marks) {
+      const named = (e) => e.id === mark.id && refOf(e) === mark.ref;
+      if (!removeLocal(mark.id, named).ok) continue;
+      const found = await SnapshotDB.get(mark.id);
+      if (!found.ok && found.reason !== "missing") continue;
+      if (found.ok && named(found.entry)) {
+        const removed = await SnapshotDB.remove(mark.id);
+        if (!removed.ok) continue;
+      }
+      // Read again: another delete may have been recorded during the await.
+      writeDeletes(readDeletes().marks.filter((m) => !sameMark(m, mark)));
+    }
   }
 
   async function move() {
@@ -252,30 +340,34 @@ const FleetSnapshots = (() => {
     }
     const movable = Boolean(webLocks());
     let listed = await SnapshotDB.list();
+    // Before the move, which would otherwise meet a deleted entry's name or id.
+    if (listed.ok && readDeletes().marks.length) {
+      await applyDeletes();
+      listed = await SnapshotDB.list();
+    }
     if (movable && listed.ok && readRaw() !== null) {
       await move();
       listed = await SnapshotDB.list();
     }
-    const { failed, entries, unread } = readLocal();
+    const local = readLocal();
+    const { failed, unread } = local;
+    // A deletion that could not be applied yet still keeps its snapshot off the list.
+    const { marks } = readDeletes();
+    const live = (e) => !isMarked(e, marks);
+    const entries = local.entries.filter(live);
     if (!listed.ok) {
       return { ok: false, reason: listed.reason, entries, unread };
     }
+    const stored = listed.entries.filter(live);
     if (failed) {
-      return {
-        ok: false,
-        reason: LOCAL_UNREAD,
-        entries: listed.entries,
-        unread,
-      };
+      return { ok: false, reason: LOCAL_UNREAD, entries: stored, unread };
     }
     // What the move could not confirm stays under the key and stays on show.
-    const kept = entries.filter(
-      (e) => !listed.entries.some((d) => sameData(d, e)),
-    );
+    const kept = entries.filter((e) => !stored.some((d) => sameData(d, e)));
     return {
       ok: true,
       store: "database",
-      entries: [...listed.entries, ...kept],
+      entries: [...stored, ...kept],
       unread,
       kept: kept.length,
       movable,
@@ -365,6 +457,24 @@ const FleetSnapshots = (() => {
   const isEntry = (e, id, ref) =>
     e.id === id && (ref === undefined || refOf(e) === ref);
 
+  // The database may hold a copy that cannot be reached, so the delete is recorded.
+  // Only an entry held locally can be named; for any other the failure stands.
+  function removeWhileClosed(id, ref, failure) {
+    const local = readLocal();
+    if (local.failed) return failure;
+    const target = local.entries.find((e) => isEntry(e, id, ref));
+    if (!target) {
+      // Already deleted here, for instance from another tab.
+      const recorded = readDeletes().marks.some(
+        (m) => m.id === id && (ref === undefined || m.ref === ref),
+      );
+      return recorded ? { ok: true } : failure;
+    }
+    return forgetLocal([target], () =>
+      removeLocal(id, (e) => sameData(e, target)),
+    );
+  }
+
   /**
    * @param {string} id
    * @param {string} [ref] refOf the listed entry, where another may share its id
@@ -375,9 +485,20 @@ const FleetSnapshots = (() => {
       const wanted = (e) => isEntry(e, id, ref);
       if (!usesDatabase()) return removeLocal(id, wanted);
       const found = await SnapshotDB.get(id);
-      // Only "missing" shows the database holds no copy that would reappear.
-      if (!found.ok && found.reason !== "missing") return found;
-      if (!found.ok || !wanted(found.entry)) return removeLocal(id, wanted);
+      // Past a failure to open, only "missing" shows no copy would reappear.
+      if (!found.ok && found.reason !== "missing") {
+        return WONT_OPEN.includes(found.reason)
+          ? removeWhileClosed(id, ref, found)
+          : found;
+      }
+      // An entry already recorded as deleted is not the one on the list.
+      if (
+        !found.ok ||
+        !wanted(found.entry) ||
+        isMarked(found.entry, readDeletes().marks)
+      ) {
+        return removeLocal(id, wanted);
+      }
       // The key's copy goes first, or the next move would bring the entry back. A
       // different entry under the same id stays: one press deletes one snapshot.
       const local = removeLocal(id, (e) => sameData(e, found.entry));
@@ -388,19 +509,36 @@ const FleetSnapshots = (() => {
     return announced(removing);
   }
 
+  function clearClosed() {
+    const local = readLocal();
+    if (local.failed) return false;
+    return forgetLocal(local.entries, () => {
+      AppStorage.clear("fleetSnapshots");
+      return { ok: true };
+    }).ok;
+  }
+
   /**
    * Clears the database and hands the outcome to the caller, which clears the
-   * localStorage keys in the same turn so no move can run in between.
+   * localStorage keys in the same turn so no move can run in between. Where the
+   * database will not open, the local copies are still removed and recorded, and
+   * the result says localCleared.
    * @param {(databaseCleared: boolean) => void} clearLocal
    * @returns {Promise<any>}
    */
   function clear(clearLocal) {
     const clearing = exclusive(async () => {
+      /** @type {any} */
       const cleared = usesDatabase() ? await SnapshotDB.clear() : { ok: true };
+      const localCleared =
+        !cleared.ok && WONT_OPEN.includes(cleared.reason) && clearClosed();
       clearLocal(cleared.ok);
-      return cleared;
+      return { ...cleared, localCleared };
     });
-    return announced(clearing);
+    return announced(clearing).then((result) => {
+      if (result.localCleared) tabs()?.postMessage("changed");
+      return result;
+    });
   }
 
   // Same fleet means the same VM names. Below this share of the larger side, the two

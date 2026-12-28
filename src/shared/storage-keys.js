@@ -10,6 +10,7 @@ const STORAGE_KEYS = Object.freeze({
   portfolioData: "cloudInstanceRecommenderPortfolioData",
   sections: "cloudInstanceRecommenderSections",
   sizingPolicies: "cloudInstanceRecommenderSizingPolicies",
+  snapshotDeletes: "cloudInstanceRecommenderSnapshotDeletes",
   stats: "cloudInstanceRecommenderStats",
   theme: "cloudInstanceRecommenderTheme",
   userRules: "cloudInstanceRecommenderUserRules",
