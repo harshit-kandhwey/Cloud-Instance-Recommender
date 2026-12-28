@@ -122,10 +122,11 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │       ├── rule-engine.js
     │       ├── sizing-policy.js            # Sizing policy — statistic per row from ENV, Criticality, Workload; storage
     │       └── user-rules.js               # User-defined conditional rules — model, evaluator, storage
-    ├── providers/
-    │   ├── aws/    # Selector, UI, manifest + regions/ data (35 files)
-    │   ├── azure/  # Selector, UI, manifest + regions/ data (60 files)
-    │   └── gcp/    # Selector, UI, manifest + regions/ data (46 files)
+    ├── providers/  # providers/provider-registry.js: what differs between clouds
+    │   ├── aws/    # Profile, selector, UI, manifest + regions/ data (35 files),
+    │   │           #   database/ data, AWS bulk template
+    │   ├── azure/  # Profile, selector, UI, manifest + regions/ data (60 files), database/
+    │   └── gcp/    # Profile, selector, UI, manifest + regions/ data (46 files), database/
     ├── features/
     │   ├── expected-use.js      # Expected use per Criticality and its overrides; storage
     │   ├── ingest.js            # Upload (incl. drag & drop), parsing, column mapping
@@ -167,10 +168,10 @@ To refresh the data, run the pipeline — never hand-edit a region file:
 
 1. Put `VANTAGE_API_KEY` in a gitignored `.env` at the repo root — always required. Add `GCP_BILLING_API_KEY` too unless running with `--specs-only` (below), which skips the official pricing fetch and needs it not at all. The run fails early, naming any key it is missing
 2. Run `npm run refresh` — add `-- --specs-only` to skip the official pricing fetch and keep the shipped prices, or `-- --date YYYY-MM-DD` to stamp a specific snapshot date. Each step consumes what the one before it produced: `fetch-official-{aws,azure,gcp}` → `fetch-database-{aws,azure,gcp}` → `fetch-vantage` → `reconcile-data` → `data-diff` → `recommendation-diff` → `split-data` → `golden-run`. The `fetch-database-*` steps write the managed-database files straight into `src/providers/`. Of the rest, only `split-data` writes the shipped data; everything upstream reads it and writes to the gitignored `.refresh-cache/`, where the fresh data waits as `{provider}-monolith.js`. That is what lets both diffs read the old data — specs included — while the new data sits beside it. Reports land in `.refresh-cache/` too
-3. Review `.refresh-cache/diff-report.md` and `rec-flips-report.md` plus `reconcile-report.md`, spot-check known instance types, then commit the manifest **and** the regenerated `regions/` files together, with a CHANGELOG row. The run has already re-baselined the goldens; commit those that changed
+3. Review `.refresh-cache/diff-report.md` and `rec-flips-report.md` plus `reconcile-report.md`, spot-check known instance types, then commit the manifest **and** the regenerated `regions/` files (and any changed `database/` files) together, with a CHANGELOG row. The run has already re-baselined the goldens; commit those that changed
 4. **Open a pull request** — refreshed data reaches `main` through review, never a direct push. The scheduled `.github/workflows/data-refresh.yml` runs this same pipeline and opens the same kind of PR, with the goldens already re-baselined, but follows [docs/operations/RELEASING.md](../docs/operations/RELEASING.md#merge-policy-fast-forward-only-never-squash-or-rebase)'s generated-data exception rather than step 3 above: no CHANGELOG row, no annotated tag, and squash-merge from GitHub's button is fine
 
-On a no-op diff nothing downstream runs, so `split-data` never fires and the shipped `src/` tree is left untouched — there is nothing to discard. `scripts/data/split-data.js` can also be run alone against a monolith dropped by hand at `.refresh-cache/{provider}-monolith.js`: it reads that file and writes the manifest and region files, and is idempotent (input and output are different files, so a re-run rebuilds the same manifest). Every validation it performs — the region-set cross-check, the region-invariant specs check, and the full round-trip — runs **before any file is written**, so a rejected monolith changes nothing on disk. That is not the same as a transaction: each file is replaced atomically, but they are replaced one at a time, so an interruption partway (disk full, kill) can still leave some region files new and some old. Re-run it; the result is deterministic.
+On a no-op diff nothing downstream runs, so `split-data` never fires and the shipped compute data is left untouched. A pricing run may still have changed the `database/` files, which the diff does not cover, so check `git status`. `scripts/data/split-data.js` can also be run alone against a monolith dropped by hand at `.refresh-cache/{provider}-monolith.js`: it reads that file and writes the manifest and region files, and is idempotent (input and output are different files, so a re-run rebuilds the same manifest). Every validation it performs — the region-set cross-check, the region-invariant specs check, and the full round-trip — runs **before any file is written**, so a rejected monolith changes nothing on disk. That is not the same as a transaction: each file is replaced atomically, but they are replaced one at a time, so an interruption partway (disk full, kill) can still leave some region files new and some old. Re-run it; the result is deterministic.
 
 Where each field comes from, why the official provider APIs outrank the specs source, and which GCP series stay unverified are documented in [docs/data/DATA-SOURCES.md](../docs/data/DATA-SOURCES.md).
 
@@ -178,7 +179,7 @@ If the refresh **adds** a region, also add it to the hardcoded list the provider
 
 ## Service Worker (offline support)
 
-`sw.js` precaches the app shell (HTML + CSS + manifest + icon) and runtime-caches everything else same-origin with stale-while-revalidate, so code and data changes reach users automatically on their next online visit — ordinary changes need no service-worker action.
+`sw.js` precaches the app shell (pages, stylesheets, scripts, manifest, icon and the Excel template) and runtime-caches everything else same-origin with stale-while-revalidate, so code and data changes reach users automatically on their next online visit — ordinary changes need no service-worker action.
 
 Four cases do need one:
 
@@ -229,13 +230,13 @@ Formatting is Prettier's job, not yours: run `npm run format` before you commit 
 
 ## Input Format
 
-The accepted input format includes these optional columns: `App Name`, `ENV`, `OS`, `Workload`, `Compliance`, `Criticality`, `Min Gen`, `Exclude`, `Include Only`, `Disk (GB)`, `Current Instance Type`, and utilization percentile or peak readings (`… p50`, `… p90`, `… p95`, `… p99`, `… Peak`). The README's column table is the full reference.
+The accepted input format includes these optional columns: `App Name`, `ENV`, `OS`, `Workload`, `Compliance`, `Criticality`, `Min Gen`, `Exclude`, `Include Only`, `Disk (GB)`, `Current Instance Type`, `CPU Architecture`, `Expected Use Min`, `Expected Use Max`, and utilization percentile or peak readings (`… p50`, `… p90`, `… p95`, `… p99`, `… Peak`). `Resource Type` says what a row is; node pools add `Node Count` and `Cluster Name`, and database rows add `DB Engine`, `DB Edition`, `High Availability` and `Storage (GB)`. The README's column table is the full reference.
 
 `App Name` groups VMs by application (App Summary CSV + App Portfolio) and lets VMs inherit a workload from the app→workload mapping panel.
 
-Any sample CSV templates in the repo or in the HTML `<pre>` previews should include all columns.
+Any sample CSV templates in the repo or in the HTML `<pre>` previews should include the columns `tests/suites/ui/sample-templates-test.js` lists.
 
-**Header matching.** Common variants (`vCPUs`, `RAM`, `Hostname`, …) are auto-mapped to the canonical names; the synonym table is `COLUMN_SYNONYMS` in `src/shared/app-core.js`. Anything ambiguous or missing opens the mapping panel rather than being guessed at.
+**Header matching.** Common variants (`vCPUs`, `RAM`, `Hostname`, …) are auto-mapped to the canonical names; the synonym table is `COLUMN_SYNONYMS` in `src/shared/app-core.js`. Anything ambiguous or missing opens the mapping panel rather than being guessed at. `Resource Type` and the database columns are matched on the exact header only.
 
 **Excel.** A multi-sheet workbook opens the sheet whose headers best look like an inventory — scored with `autoMatchHeaders`, see `pickBestSheet` in `src/features/ingest.js` — and a picker lets the user switch.
 

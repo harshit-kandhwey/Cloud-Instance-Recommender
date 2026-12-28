@@ -69,7 +69,7 @@ Beside the exports, every tool page links to its provider's official pricing cal
 
 ### ⚡ Lazy Per-Region Data Loading
 
-Instance data is split into one file per region (141 files across the three providers). A page load fetches only a tiny manifest per provider; the region files your CSV actually references are fetched in the background right after upload, and anything still missing is loaded on demand during generation. A manifest holds every type's specifications (roughly 140–600 KB uncompressed per provider, about 1.2 MB on Multi-Cloud), against ~25 MB for the whole dataset up front. If Generate is clicked before data is ready, the request is queued and fires automatically.
+Instance data is split into one file per region (141 files across the three providers). A page load fetches only a tiny manifest per provider; the region files your CSV actually references are fetched in the background right after upload, and anything still missing is loaded on demand during generation. A manifest holds every type's specifications (roughly 140–600 KB uncompressed per provider, about 1.2 MB on Multi-Cloud), against ~25 MB for the whole dataset up front. If Generate is clicked before data is ready, the request is queued and fires automatically. Managed database data is in separate files, downloaded the first time a file has a database row, so sizing databases offline needs one online run first.
 
 ### 🧵 Web Worker Processing with Real Progress
 
@@ -131,11 +131,13 @@ Add an optional **`App Name`** column and the tool groups your estate by applica
 
 Everything runs client-side. The Overview tab's KPI row includes a relative-only "Optimized ranks ~X% lower than Like-to-Like" figure per provider when both were generated — no absolute dollar amount, and the exported Executive Excel workbook carries none either.
 
+![App Portfolio Overview tab with estate totals and a table of applications](docs/images/portfolio.png)
+
 ### ⭐ Filter Presets
 
 Save the current filter configuration — recommendation type, optimization thresholds, Rule Engine defaults, provider filters, and exclude selections — under a name and re-apply it in two clicks from the bar above the Generate button. Presets are scoped per tool page (an AWS preset won't appear on Azure), stored in your browser's localStorage, and can be updated or deleted in place. **Export / Import** moves a page's presets to another browser or machine as a JSON file (at most 1 MB and 200 presets); importing never overwrites — a colliding name comes in with an "(imported)" suffix. Nothing is applied automatically — a preset takes effect only when you click Apply.
 
-- **Browser Storage and fleet snapshots** — a Browser Storage section on every tool page lists what the tool keeps in your browser, with sizes, and clears it. Save the last run as a named snapshot and compare it with a later run of the same estate: changed VMs and cells are shown, and a different estate is refused rather than paired. Snapshots stay in your browser. A snapshot can also be exported as a JSON file and imported back (nothing is sent anywhere; the file holds the per-VM results, which include the columns you uploaded; an import is validated first and never replaces an existing snapshot). See [user-guide.html](user-guide.html#browser-storage).
+- **Browser Storage and fleet snapshots** — a Browser Storage section on every tool page lists what the tool keeps in your browser, with sizes, and clears it. Save the last run as a named snapshot and compare it with a later run of the same estate: changed VMs and cells are shown, and a different estate is refused rather than paired. Snapshots stay in your browser. A snapshot can also be exported as a JSON file and imported back (nothing is sent anywhere; the file holds the per-VM results, which include the columns you uploaded; an import is validated first and never replaces an existing snapshot). Snapshots are kept in the browser's IndexedDB database, and ones an earlier version saved in local storage are moved there. The move is one way: an earlier version of the tool will not show them. See [user-guide.html](user-guide.html#browser-storage).
 
 Sizes the vendor has retired are never recommended. A row can still be sized from one in cloud-to-cloud mode.
 
@@ -164,6 +166,8 @@ They appear as separate columns in the results grid/CSV and preview (hideable li
 
 Averages hide bursts. A VM averaging 20% CPU looks like an obvious downsize; the same VM with a p95 of 85% is not one, and shipping that downsize under-provisions it in production. **Size against** in Optimization Settings picks which statistic drives the N/2 / N / N+1 rules — **Average** (the default, and the historical behaviour), **p90**, **p95**, **p99**, **Peak**, or **Per-row policy** — reading the matching `… p90` / `… p95` / `… p99` / `… Peak` columns when present. Per-row policy sizes each VM on the statistic its ENV, Criticality and Workload select (a Production critical VM on p99, a Dev VM on the average), and a safety veto holds a downsize, with a `Review Flag`, when the VM's own Peak or p95 says it is saturating. The **Sizing Policy** section on each tool page edits the statistics, the memory cap and the veto thresholds, saved per page in this browser, with a reset to the shipped defaults, previews what each ENV and Criticality would be sized on, and exports and imports a policy as a JSON file. It also offers bundled policy packs, and keeps the memory cap and veto thresholds under advanced settings.
 
+![Sizing Policy panel: a policy pack and the statistic chosen for each Criticality level](docs/images/sizing-policy.png)
+
 Resolution is **per row, not per run**: fleet exports routinely carry p95 for monitored VMs and only an average for the rest, so a row missing the requested statistic falls back to what it does have rather than dropping to "no utilization data". The fallback prefers the _higher_ remaining statistic, because sizing against a lower number than you asked for under-provisions. Every row reports the basis actually used in a **`Sized On`** column (`p95`, `Average (fallback)`, …), so a recommendation can be traced to the number behind it. If you pick p95 or Peak and the upload has no such columns, the control says so at that moment instead of letting the run look like something it isn't.
 
 ### 📗 Downloads — Excel first, CSVs on demand
@@ -183,6 +187,8 @@ Pin a generation run, tweak filters, re-generate, and pin again — runs are **n
 ### 🧪 What-if Simulation
 
 After a run, **Simulate** re-runs the same rows and settings under a growth percentage (vCPU and memory), another region, x86 only or ARM only, or (on the multi-cloud page) a single provider, and shows the difference from the actual run. Every simulated figure states the growth assumption. A simulated result is shown only: it cannot be downloaded, pinned or saved as a snapshot, and the actual results are left as they were.
+
+![What-if simulation panel comparing a growth scenario with the actual run](docs/images/what-if.png)
 
 ### 🖨️ Executive Print Report
 
@@ -301,16 +307,23 @@ Cloud-Instance-Recommender/
     │   ├── aws/
     │   │   ├── aws-instance-selector.js    # AWS-specific logic
     │   │   ├── aws-specific.js             # AWS filter UI and sample CSV
+    │   │   ├── aws-profile.js              # What differs about AWS, declared once
+    │   │   ├── aws-bulk-template.js        # AWS Pricing Calculator bulk template
+    │   │   ├── database/                   # Managed database data
     │   │   ├── aws-data.js                 # Manifest: data date + region key list
     │   │   └── regions/                    # One data file per region (35 files)
     │   ├── azure/
     │   │   ├── azure-instance-selector.js  # Azure-specific logic
     │   │   ├── azure-specific.js           # Azure filter UI and sample CSV
+    │   │   ├── azure-profile.js            # What differs about Azure, declared once
+    │   │   ├── database/                   # Managed database data
     │   │   ├── azure-data.js               # Manifest: data date + region key list
     │   │   └── regions/                    # One data file per region (60 files)
     │   └── gcp/
     │       ├── gcp-instance-selector.js    # GCP-specific logic
     │       ├── gcp-specific.js             # GCP filter UI and sample CSV
+    │       ├── gcp-profile.js              # What differs about GCP, declared once
+    │       ├── database/                   # Managed database data
     │       ├── gcp-data.js                 # Manifest: data date + region key list
     │       └── regions/                    # One data file per region (46 files)
     │
@@ -405,6 +418,9 @@ Download the sample CSV from any provider page and fill in your VM inventory. `.
 | `AWS Min Gen` `Azure Min Gen` `GCP Min Gen` | as above, per cloud | Multi-cloud sheets: one column per provider, each in that cloud's own scale |
 | `Exclude` | Comma-separated type names (e.g. `Burstable,GPU`) | Exclude specific instance types for this row only |
 | `Include Only` | Comma-separated families or types (e.g. `r5,r6` or `burstable`) | Allow-list for this row: only matching instances are considered |
+| `Resource Type` | compute / vm / database / kubernetes / storage / serverless | Says what the row is; see [Resource Type](#-resource-type) |
+| `Node Count` `Cluster Name` | Whole number; any text | Kubernetes node pool rows |
+| `DB Engine` `DB Edition` `High Availability` `Storage (GB)` | See [Resource Type](#-resource-type) | Managed database rows |
 
 #### Expected use
 
@@ -479,11 +495,15 @@ The Excel workbook's **Run Details** sheet and the print report record what the 
 
 The in-browser **results preview** table includes sortable columns, a live search filter, a per-row copy button, vCPU diff highlighting (green = smaller / amber = larger vs Like-to-Like), a **fit/headroom flag** (a ▲% beside a like-for-like match, showing how far the chosen instance over-provisions its worst axis versus the requested size — the discrete-sizing and ratio-mismatch waste), and a stats bar showing match rate, rules fired, a relative cost figure when both recommendation types were generated, and data freshness date. Rows that got no recommendation from any provider can be exported separately via the **CSV ▾** menu's **No-Match Rows** item for fix-and-re-upload remediation. The grid downloads primarily as a styled Excel workbook (**📊 Download Results (Excel)**, with a sheet per alternative strategy) — with the flat CSVs behind the **CSV ▾** checklist — and any two runs can be pinned and diffed with **Scenario comparison** to see exactly what a filter change did — including a one-click **Export comparison CSV** that writes the configuration changes and the changed recommendation rows to a single file. A **🖨️ Print Report** button opens a print-ready one-page executive summary (headline stats plus the match-rate, family, relative cost, and before → after charts) to print or save as PDF.
 
+![Results preview table after a run, with the recommended instances beside each VM](docs/images/results.png)
+
 > **No absolute pricing appears anywhere in output — a relative estimate does, since 3.17.** Cloud pricing depends on region, OS, discounts, Reserved Instances, Savings Plans, and enterprise agreements, so a static dollar figure in a CSV would be misleading within weeks — that has not changed, and no export, column, or sheet carries one. What the stats bar, the App Portfolio Overview, and the Executive Print Report now show instead is a single aggregate, per-provider **relative** figure — "Optimized ranks ~X% lower than Like-to-Like" — computed from the same internal ranking data the engine always used, shown only when both recommendation types were generated, and always paired with the data-freshness date and a reminder to use the provider's pricing calculator for an actual quote.
 
 ### AWS Bulk Template
 
 Available only on the AWS page. Produces a CSV matching the Amazon EC2 Instances worksheet format for [AWS Pricing Calculator Bulk Import](https://calculator.aws/#/bulk-import). When both L2L and Optimized are generated, two separate files appear — import only one per estimate to avoid double-counting.
+
+Rows with no AWS match and rows that are not compute are left out, and the page says how many. A row with no `OS` value is written with the run's default OS.
 
 If your upload carried a `Disk (GB)` column, a positive value is written to **Storage amount per Instance (GB)**, rounded up to a whole GB (minimum 1 GB); missing, zero, negative, and non-numeric values are left blank. **Storage Type, IOPS and throughput are always left blank** for the calculator to default — the bulk importer parses this file strictly, and a wrong value in those fields fails the whole import rather than one column.
 

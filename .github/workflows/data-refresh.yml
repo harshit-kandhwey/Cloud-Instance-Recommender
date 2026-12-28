@@ -303,7 +303,7 @@ jobs:
           if-no-files-found: ignore
 
       # Open the PR. The PAT (persisted by checkout above) pushes the branch and
-      # files the PR, so the six CI checks run on PR open. Per RELEASING.md's
+      # files the PR, so the CI checks run on PR open. Per RELEASING.md's
       # merge-policy exception, this PR carries no per-commit CHANGELOG row or
       # annotated tag to orphan, so it's fine to squash-merge from GitHub's button.
       - name: Open refresh PR

@@ -7,7 +7,7 @@ Planned improvements for Cloud Instance Recommender, organized by release. This 
 The project follows [Semantic Versioning](https://semver.org). This roadmap plans **feature releases only**:
 
 - **Minor releases** (`3.10`, `3.11`, …) group related features under a theme.
-- The **next major** (`4.0`) collects the platform-defining changes — the ones that alter what the tool fundamentally does or how it is built.
+- A **major** (`4.0`) collects the platform-defining changes — the ones that alter what the tool fundamentally does or how it is built.
 - **Patches** — individual fixes, small tweaks, and review rounds — are not scheduled here; they land continuously between releases and are recorded in the [changelog](CHANGELOG.md).
 
 Effort is a rough t-shirt size: **S** (hours), **M** (a few days), **L** (a week or more). Dependencies are called out where one item needs another first.
@@ -16,10 +16,10 @@ Effort is a rough t-shirt size: **S** (hours), **M** (a few days), **L** (a week
 
 A priority view over the sections below. The order is deliberate: the test and accessibility scaffolding comes **before** the feature-heavy minors, because this project's dominant, documented failure mode is a silent defect that only a test catches — so the safety net is built first and every later release lands on top of it.
 
-- **Shipped** — _3.10 Test foundation & CI gates_ · _3.11 Accessibility, hardening & docs_ · _3.12 Input authoring & rules_ · _3.13 Cross-provider sizing_ · _3.14 Data & pricing freshness_ · _3.15 Data model & catalogue fidelity_ · _3.16 Attribute filters & rule fidelity_ · _3.17 Positioning, trust & pricing transparency_ · _3.18 Filter reachability cleanup_ · _3.19 Function hardening_ · _3.20 Rule engine as the product surface_ · _3.21 Fleet history & drift, client-side only_ · _3.22 Closing out 3.x_ · _3.23 Post-3.x follow-ups_ · _3.24 Hands-off data refresh_ · _3.25 Azure tier prices_ · _3.26 Remaining known issues_ · _3.27 Closing 3.x_. The safety net first — real-browser end-to-end coverage, an accessibility regression gate, property-based engine invariants and a mutation-testing gate that proves the guards actually catch defects — then the capability jumps that did not need the 4.0 engine: better inputs and rule expression, cloud-to-cloud sizing and GCP custom shapes, data the pipeline keeps current on its own, the specs/prices split that makes every field added since cheap rather than per-region, turning the engine's remaining proxies into real published measurements, and a deliberate edge/corner/malformed-input sweep over every shipped function before the major.
-- **Now** — _[4.0](#40--sizing-policy-fleet-history-and-new-dimensions)_, everything left in one release. [Known issues](#known-issues-patch-level) has no open entry; two [Known limitations](#known-limitations) are accepted.
-- **Next** — nothing is scheduled beyond 4.0.
-- **Later** — Further out, and deliberately unscheduled: the engine-licensing candidate track under [Candidate — Rule engine as licensed infrastructure](#candidate--rule-engine-as-licensed-infrastructure).
+- **Shipped** — _3.10 Test foundation & CI gates_ · _3.11 Accessibility, hardening & docs_ · _3.12 Input authoring & rules_ · _3.13 Cross-provider sizing_ · _3.14 Data & pricing freshness_ · _3.15 Data model & catalogue fidelity_ · _3.16 Attribute filters & rule fidelity_ · _3.17 Positioning, trust & pricing transparency_ · _3.18 Filter reachability cleanup_ · _3.19 Function hardening_ · _3.20 Rule engine as the product surface_ · _3.21 Fleet history & drift, client-side only_ · _3.22 Closing out 3.x_ · _3.23 Post-3.x follow-ups_ · _3.24 Hands-off data refresh_ · _3.25 Azure tier prices_ · _3.26 Remaining known issues_ · _3.27 Closing 3.x_ · _4.0 Sizing policy, fleet history and new dimensions_. The safety net first — real-browser end-to-end coverage, an accessibility regression gate, property-based engine invariants and a mutation-testing gate that proves the guards actually catch defects — then the capability jumps that did not need the 4.0 engine: better inputs and rule expression, cloud-to-cloud sizing and GCP custom shapes, data the pipeline keeps current on its own, the specs/prices split that makes every field added since cheap rather than per-region, turning the engine's remaining proxies into real published measurements, and a deliberate edge/corner/malformed-input sweep over every shipped function before the major.
+- **Now** — no release open. _[4.0](#40--sizing-policy-fleet-history-and-new-dimensions)_ closed on 2026-12-28, and [Known issues](#known-issues-patch-level) has no open entry; two [Known limitations](#known-limitations) are accepted.
+- **Next** — nothing is scheduled.
+- **Later** — Further out, and deliberately unscheduled: the parts of [beyond compute](#later--beyond-compute) and the advisories that wait for [external input](#blocked--awaiting-external-input), and the engine-licensing candidate track under [Candidate — Rule engine as licensed infrastructure](#candidate--rule-engine-as-licensed-infrastructure).
 
 **Where this sequencing came from.** 2026-09-14: a five-advisor strategic review (Contrarian, First Principles, Expansionist, Outsider, Executor — full method in the project's LLM-council process) was run against this roadmap, peer-reviewed itself, and produced a verdict the maintainer adopted in full — every point kept, nothing discarded, restructured into the sequence above rather than argued down to a subset. The individual attributions below exist so a future reader can trace an item back to the reasoning that produced it, not to imply the advisors are a citable source of truth.
 
@@ -44,7 +44,7 @@ Not tied to any release — adopted once, then maintained every cycle:
   Definition of done (met in 3.19): extend the surface walk to `scripts/` with its own tier — a tool's `main()` and its exported functions are the reachable set — hold every pipeline tool to covered-or-waived-with-a-reason, and pin each tool's CLI wiring as well as its helpers, since a green suite for a function nothing calls has already shipped here once. Landed in 3.19 rather than in [3.18](#318--filter-reachability-cleanup), whose charter admitted only open [Known issues](#known-issues-patch-level), because a gate that under-claims is a practice gap rather than a product defect. What the tier deliberately leaves out (a tool's private helpers, and the generator itself) is stated under "What is NOT covered" in [tests/README.md](tests/README.md). _Partly paid down in [3.15](#315--data-model--catalogue-fidelity), which gave the splitter and the shared record contract their first suites — but by hand, which is precisely the mechanism this item exists to replace._ (M)
 
 - **Dependency-CVE watch, and general tooling currency.** _Broadened 2026-09-14 from a repo-optimization-roadmap candidate._ Monthly, and before each release: check the vendored SheetJS builds under `js/vendor/` for advisories, treating the versions embedded in those artifacts as the source of truth (today `xlsx.full` 0.20.3 and `write-excel-file` 4.1.23); refresh `SECURITY.md`; keep an explicit "nothing leaves your browser" privacy statement current on the landing page; and on the same cadence, check whether the pinned devDependency versions (Playwright, Stryker, TypeScript, Prettier, axe-core) and `npm audit`'s output are still the right call, not just left pinned from whenever they were first adopted. (S)
-- **Deliberate logging policy** — the base and provider modules carry many `console.log` calls that clutter a normal user's console and make a real diagnostic hard to spot. Route diagnostics through one central logger gated by a `debug` flag (querystring or localStorage), silent by default, so logs are enabled intentionally rather than shipped on. Adopt once, then hold the line in review. (S)
+- **Deliberate logging policy** — the debug `console.log` tracing was removed from `src/` in 3.19, and 4.0 put a rule trace behind `?debug`. What is left is routing the remaining warnings and errors through one central logger, so diagnostics stay opt-in as code is added. (S)
 - **CI/CD pipeline efficiency.** _New, 2026-09-14, from the repo-optimization roadmap's candidate list._ Periodically re-check `.github/workflows/ci.yml`'s job count, `node_modules`/Playwright-browser caching, and matrix strategy — not because anything is known to be slow today, but because a job list that only ever grows (this project has added a job with nearly every safety-net minor: Playwright, axe, property-based, mutation, visual) never gets the same scrutiny its growth deserved. (S)
 - **Data-refresh pipeline resilience.** _New, 2026-09-14._ `scripts/data/*.js` already has real atomicity guarantees (`writeFileAtomic`, the specs/prices split's all-or-nothing write) but no monitoring or alerting when a scheduled refresh fails partway — today a failure is only found by a human noticing the PR never showed up. Add a cheap failure signal (a workflow-level notification on the refresh job's own failure is enough; this does not need new infrastructure) so a broken pipeline doesn't sit silent for a month before anyone checks. (S)
 - **Visual-regression reliability.** _New, 2026-09-14._ `npm run test:visual` writes `-win32` baselines on this Windows box instead of comparing the committed `-linux` ones, so it verifies nothing locally and is effectively CI-only today — a known, accepted gap, not a discovered one, but one that has never been explicitly decided as permanent versus worth closing (e.g. via a Linux container/WSL run for local parity). Decide on purpose rather than by default. (S)
@@ -341,46 +341,53 @@ Specific design references discussed for this stay in local maintainer notes, no
 Not scheduled to a release because they cannot proceed on anything in this repo. Each reopens the day its external dependency arrives.
 
 - **Azure Migrate import preset** — needs a real Azure Migrate export to build against, and there is no subscription to produce one. A mapping table written from memory would mis-map silently, which is worse than the mapping panel — the panel already handles these files correctly and remembers the answer. Reopen the day someone can supply a genuine export. (M)
+- **Serverless sizing and storage advice** — need real measurement exports: function durations and memory use, and stored and retrieved volumes. No importer or rule is written against a guess. (L each)
+- **Disk and network advisories** — the disk advisory needs a real export carrying IOPS and throughput and a sourced disk-tier dataset; the network advisory needs a vetted source for network class. (L each)
 - **Metadata enrichment** — a network class and a SAP-certified flag are in none of the region files and cannot be derived from them, so both need a vetted third-party source. (ARM and accelerator detection, once bundled under this heading, already exist: `isGraviton` / `isARM` / `processorArchitecture` and the `familyName` accelerator classification. What is genuinely missing is GPU _detail_ — model, count, VRAM — which only a per-GPU-model rule would use.) (M)
 
-## Next major
+## Major releases
 
 ### 4.0 — Sizing policy, fleet history and new dimensions
 
-Opened 2026-12-28. Most of the sizing engine this major was first planned around (the `Criticality` column, percentile statistics, the per-row policy and its safety veto, the confidence report, the scale-out advisory, the validated template) shipped in [3.21](#321--fleet-history--drift-client-side-only). Everything that remains ships in **one release**, built in the phases below. There is still no backend, nothing leaves the browser, there is no build step, the CSP stays strict, and no dollar figure, per-row price column or price export field is added.
+Opened 2026-12-28, closed 2026-12-28. Most of the sizing engine this major was first planned around (the `Criticality` column, percentile statistics, the per-row policy and its safety veto, the confidence report, the scale-out advisory, the validated template) had already shipped in [3.21](#321--fleet-history--drift-client-side-only). The rest shipped as one release. There is still no backend, nothing leaves the browser, there is no build step, the CSP stays strict, and no dollar figure, per-row price column or price export field was added.
 
-| Phase | Work |
+| Phase | Shipped |
 | --- | --- |
-| Foundation | Engine domain objects (`Recommendation`, `Candidate`, `Policy`, `ValidationResult`) with unchanged recommendations (L) · one module list shared by the four tool pages (M) |
-| Sizing policy | Record the policy used on results, snapshots and pinned scenarios, before any editor exists (M) · policy editor on all four pages (M) · preview table (S) · policy export and import (S) · bundled policy packs (M) |
-| Fleet history storage | IndexedDB adapter for snapshots (M) · async callers and a verified move of existing snapshots (M) · storage panel, two-tab safety, import caps measured on a large fleet (M) |
-| Trust and explanation | Data-quality checks that ask and never correct (M) · explanation columns (L) · rule trace in a debug mode (M) · report metadata block (S) · CPU and memory impact columns (M) · workload signatures (M) |
-| New dimensions | x86 and ARM compatibility verdict (M) · growth, region, architecture and provider simulation (L) · link to the provider's pricing calculator (S) · storage and network advisories (L each) |
-| Structure | A provider plugin boundary, with no provider-specific branch left in the core and no new provider added (L) |
-| Beyond compute | Record format with a `service` field (design approved first) (M) · managed relational databases, Kubernetes node groups, serverless functions, object storage (L each) |
-| Finish | Replace `xlsx-js-style` if a maintained, clean writer exists (M) · README and user-guide screenshots (S) |
+| Foundation | Engine domain objects (`Recommendation`, `Candidate`, `Policy`, `ValidationResult`) · one module list shared by the four tool pages |
+| Sizing policy | The policy used is recorded on results, snapshots and pinned scenarios · a policy editor on all four pages with a preview table, export and import, bundled policy packs and expected-use limits |
+| Fleet history storage | Snapshots in IndexedDB, with existing ones copied and verified before removal · storage panel, two-tab safety and larger import caps |
+| Trust and explanation | Data-quality checks that ask and never correct · explanation columns · rule trace under `?debug` · run details in the reports · CPU and memory impact columns · utilization shape |
+| New dimensions | x86 and ARM compatibility verdict · growth, region, architecture and provider what-if · links to the providers' pricing calculators |
+| Structure | A provider boundary with no provider-specific branch left in the core, and no new provider |
+| Beyond compute | A `Resource Type` column that says what a row is · Kubernetes node pools · managed PostgreSQL, MySQL and SQL Server |
+| Finish | `xlsx-js-style` replaced by `write-excel-file` · screenshots in the README and user guide |
 
-Two items start only when their input exists: the storage advisory needs a real export carrying IOPS and throughput and a sourced disk-tier dataset, and the network advisory needs a vetted source for network class. A waiting item moves to a later release instead of holding this one open.
+**Snapshots move one way.** An older version cannot read snapshots once they are in the browser's database, so a problem there is fixed forward, not rolled back.
 
-- **Not in this major: predictive / ML sizing.** `connect-src 'none'` means no model can be called over the network, and prediction needs a time series, while the input is one snapshot per VM.
-- **Not in this major: benchmark normalisation.** A measured-throughput score is published for most AWS types only, so sizing on it would make multicloud rows silently incomparable.
+**Record shape.** Compute region files are unchanged; databases have data files of their own, and a row without `Resource Type` is compute.
+
+**Left out, and why:**
+
+- **Serverless functions and storage advice.** Both were to be built from real measurement exports, and none was available. `serverless` and `storage` rows are listed as not sized.
+- **Disk and network advisories.** Each waits for its data; see [Blocked](#blocked--awaiting-external-input).
+- **SQL Server on Google Cloud.** Google's published size limits for it cannot be relied on.
+- **Predictive / ML sizing.** `connect-src 'none'` means no model can be called over the network, and prediction needs a time series, while the input is one snapshot per VM.
+- **Benchmark normalisation.** A measured-throughput score is published for most AWS types only, so sizing on it would make multicloud rows silently incomparable.
 
 ## Later — beyond compute
 
-**Planned for 4.0**, see [4.0](#40--sizing-policy-fleet-history-and-new-dimensions). The shape of the decision is written down here before anyone starts, rather than discovered halfway through.
+**Partly shipped in [4.0](#40--sizing-policy-fleet-history-and-new-dimensions):** managed relational databases and Kubernetes node pools. Serverless functions and object storage are not built.
 
-Today the tool sizes **virtual machines**. The natural expansion is the managed services alongside them, each with a cross-provider equivalent:
+The managed services alongside virtual machines, each with a cross-provider equivalent:
 
-| Compute-adjacent | AWS | Azure | GCP |
-| --- | --- | --- | --- |
-| Relational database | RDS | Azure SQL / Database for PostgreSQL | Cloud SQL |
-| Managed Kubernetes | EKS | AKS | GKE |
-| Serverless functions | Lambda | Functions | Cloud Run functions |
-| Object storage | S3 | Blob Storage | Cloud Storage |
+| Compute-adjacent | AWS | Azure | GCP | State |
+| --- | --- | --- | --- | --- |
+| Relational database | RDS | Azure SQL / Database for PostgreSQL or MySQL | Cloud SQL | Shipped in 4.0 |
+| Managed Kubernetes | EKS | AKS | GKE | Node pools shipped in 4.0 |
+| Serverless functions | Lambda | Functions | Cloud Run functions | Waits for measurement exports |
+| Object storage | S3 | Blob Storage | Cloud Storage | Waits for measurement exports |
 
-**What makes this a structural change rather than more data.** Every layer assumes one record shape — a type with vCPU, memory and a price, offered in a region — and that assumption reaches further than the data layer: the upload's column vocabulary, the rule engine's ENV/OS/Workload axes, the family-equivalence fold, and the exports all speak it. The managed services do not fit it. A database is sized on engine, storage and IOPS with a Multi-AZ multiplier; Kubernetes splits a control plane from node groups that are themselves VMs; serverless has no instance at all and prices on memory × duration. Sizing rules that assume "pick a machine that fits the CPU and memory" do not carry across.
-
-⚠ **The cheapest moment to leave room is [3.15](#315--data-model--catalogue-fidelity)**, the one release that deliberately reopens the record format. Deciding there whether a record is keyed `{type → specs}` or `{service, type → specs}` costs almost nothing during a rewrite that is happening anyway, and is expensive to retrofit afterwards. That is a decision to take knowingly in 3.15 — not a commitment to build any of this.
+**Why the two that remain are different.** Serverless has no instance at all and prices on memory × duration, and one duration figure cannot support a resize. Object storage is answered with a storage class, not a size, and depends on retrieval and retention figures few inventories carry. Sizing rules that assume "pick a machine that fits the CPU and memory" do not carry across.
 
 ## Known issues (patch-level)
 

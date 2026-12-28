@@ -6,7 +6,7 @@ How the tool is put together: where code lives, what loads in what order, how th
 
 Cloud Instance Recommender is a static, client-side application. There is no server and no build step. Every script is a classic `<script>` sharing one global scope, and the Content Security Policy sets `connect-src 'none'`, so page code cannot call the network. Region and pricing data ship as static files and are injected as same-origin scripts.
 
-Nothing a user uploads leaves the browser. The persisted data is preferences, manually entered VMs, saved mappings, rules, presets, sizing policies, fleet snapshots, and a copy of the last results for the App Portfolio page (removed the next time that page is opened after it is a day old), all in the browser's own storage. Snapshots and that copy include the uploaded columns, not the original file. The Browser Storage section on every tool page shows what is stored and lets the user clear it.
+Nothing a user uploads leaves the browser. The persisted data is preferences, manually entered VMs, saved mappings, rules, presets, sizing policies, expected-use limits, fleet snapshots, and a copy of the last results for the App Portfolio page (removed the next time that page is opened after it is a day old), all in the browser's own storage. Snapshots and that copy include the uploaded columns, not the original file. The Browser Storage section on every tool page shows what is stored and lets the user clear it.
 
 ## Module map
 
@@ -29,7 +29,8 @@ src/
                recommendation-worker.js  runs a batch off the main thread
                base-instance-selector.js, instance-selector-factory.js, provider selectors
   providers/   provider-registry.js  what differs between clouds, behind one object (Providers)
-               aws/ azure/ gcp/   profile (the declaration), data files, selector, filter UI
+               aws/ azure/ gcp/   profile (the declaration), data files, selector, filter UI,
+                                  database/ (managed database data); aws/ also has the bulk template
   features/    expected-use.js, ingest.js, manual-entry.js, presets.js, portfolio.js, downloads.js,
                preview.js, scenario-compare.js, simulation.js, fleet-snapshots.js, snapshot-db.js,
                xlsx-export.js, xlsx-writer.js
@@ -66,7 +67,7 @@ Messages from the page:
 
 | Message | Fields | Meaning |
 | --- | --- | --- |
-| `run` | `csvData`, `providers`, `options`, `regionData`, `flags` | Generate for these rows. `regionData` carries the region globals the main thread resolved. |
+| `run` | `csvData`, `providers`, `options`, `regionData`, `flags` | Generate for these rows. `regionData` carries the region globals the main thread resolved; `flags` carries each provider's readiness flag, region keys, data date, specs and database data. |
 
 Messages back to the page:
 
@@ -123,13 +124,13 @@ Every key the app owns is listed in `src/shared/storage-keys.js` and nowhere els
 
 The storage quota is set by the browser, typically about 5 MB per site. The app measures usage rather than assuming a budget.
 
-### Fleet snapshot, schema version 1
+### Fleet snapshot entry
 
 `FleetSnapshots` (`src/features/fleet-snapshots.js`) owns the entries and decides where they are kept (see Snapshot database below); under the `fleetSnapshots` key they are one JSON array. Each entry:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `v` | number | `1` when every row is compute, `2` when any is not, so a build that predates Resource Type keeps the entry without reading it. Entries with any other version are ignored on read, not migrated, and left untouched in storage by a save or delete. |
+| `v` | number | `1` when every row is compute, `2` when any is not, so a build that predates Resource Type keeps the entry without reading it. Entries with a version other than these two are ignored on read, not migrated, and left untouched in storage by a save or delete. |
 | `id` | string | Unique within the list. |
 | `name` | string | Trimmed, 1 to 60 characters, unique within the list. |
 | `takenAt` | string | ISO 8601 time the snapshot was built. |
@@ -144,13 +145,13 @@ Drift comparison (`FleetSnapshots.compareFleet`) treats two runs as the same est
 
 ### Snapshot file (3.22)
 
-`exportEntry` writes one stored snapshot as JSON (`format: "cir-fleet-snapshot"`, `v: 1`, name, `takenAt`, providers, rules, `sizingPolicy` when recorded, rows) and `importText` reads such a file back through the same `build` and `save` as a captured run, so the quota check and the two-tab guard apply. `parseImport` refuses, with a named reason and without storing anything: text over 192 MB, anything that is not JSON, a file of another format or version, more than 20,000 rows, a row holding anything but plain values, a key that would reach an object's prototype (`__proto__`, `constructor`, `prototype`), more than 8 providers or 500 rules, a sizing policy that is present but not complete and valid, and a missing date or name. A name already in use is a refusal that carries a suggested rename; an import never replaces an existing snapshot. `exportEntry` flags a file that is over the row or size cap (`overCap`), since this build would refuse it.
+`exportEntry` writes one stored snapshot as JSON (`format: "cir-fleet-snapshot"`, `v` as for the stored entry, name, `takenAt`, providers, rules, `sizingPolicy` when recorded, rows) and `importText` reads such a file back through the same `build` and `save` as a captured run, so the quota check and the two-tab guard apply. `parseImport` refuses, with a named reason and without storing anything: text over 192 MB, anything that is not JSON, a file of another format or version, more than 20,000 rows, a row holding anything but plain values, a key that would reach an object's prototype (`__proto__`, `constructor`, `prototype`), more than 8 providers or 500 rules, a sizing policy that is present but not complete and valid, and a missing date or name. A name already in use is a refusal that carries a suggested rename; an import never replaces an existing snapshot. `exportEntry` flags a file that is over the row or size cap (`overCap`), since this build would refuse it.
 
 The caps come from a measured fleet (Chromium, all three providers, both recommendation types, policy sizing): without the explanation columns a VM is about 3.1 KB of JSON; with them (101 columns) about 6.4 KB, so 20,000 VMs make 122 MB, 160 MB with 60 extra uploaded columns, and 159 MB on a `?debug` run. At 20,000 VMs an import takes 7 to 23 seconds and the page holds 1.1 to 1.6 GB of heap. Re-measure before raising them.
 
 ### Snapshot database (IndexedDB)
 
-`SnapshotDB` (`src/features/snapshot-db.js`) stores the same version 1 entries in IndexedDB: database `cir-fleet-snapshots`, version 1, object store `snapshots` with generated keys (so entries list in save order), a unique index on `id` and an index on `name`. The tool pages load it, and it is the store for snapshots; callers reach it only through `FleetSnapshots`, whose `list`, `save`, `remove`, `exportEntry`, `importText` and `clear` are asynchronous.
+`SnapshotDB` (`src/features/snapshot-db.js`) stores the same entries in IndexedDB: database `cir-fleet-snapshots`, version 1, object store `snapshots` with generated keys (so entries list in save order), a unique index on `id` and an index on `name`. The tool pages load it, and it is the store for snapshots; callers reach it only through `FleetSnapshots`, whose `list`, `save`, `remove`, `exportEntry`, `importText` and `clear` are asynchronous.
 
 `list`, `get`, `save`, `remove` and `clear` are asynchronous and never reject. Each resolves to `{ ok: true, ... }` or `{ ok: false, reason, detail }`, and a failed `list` carries no `entries`. The reasons are `unavailable` (no IndexedDB, a refused open, or one that does not answer within 10 seconds), `blocked`, `newer-version` (a later build wrote the database), `quota`, `invalid`, `duplicate`, `duplicate-id`, `missing` and `failed`. A write is reported only after its transaction commits, `save` never overwrites, and an entry of another version is left in place by `save` and `remove`.
 

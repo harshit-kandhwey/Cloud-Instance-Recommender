@@ -18,11 +18,12 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
-### 4.0 — Foundation (2026-12-28 → )
+### 4.0 — Sizing policy, fleet history and new dimensions (2026-12-28 → 2026-12-28)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.90 | _this commit_ | 2026-12-28 | **Show the App Portfolio headline numbers and lay out the what-if warning.** The summary tiles drew white text on no background, and the warning bullets overlapped its text. |
+| 4.0.91 | _this commit_ | 2026-12-28 | **Close 4.0.** The roadmap, README, user guide and release notes describe what shipped: managed serverless and storage advice moved out, and fleet snapshots move to the browser's database one way. The README and user guide gain screenshots. |
+| 4.0.90 | `8145c99` | 2026-12-28 | **Show the App Portfolio headline numbers and lay out the what-if warning.** The summary tiles drew white text on no background, and the warning bullets overlapped its text. |
 | 4.0.89 | `d2ebaf9` | 2026-12-28 | **Regenerate the coverage inventory.** Brought up to date with the functions and suites added in 4.0. |
 | 4.0.88 | `eaab2d7` | 2026-12-28 | **Cover the seven functions the coverage gate reported.** The three database fetches run end to end against a stubbed feed, and the two new buttons are pressed. |
 | 4.0.87 | `ba16b7b` | 2026-12-28 | **Regenerate the visual baselines for 4.0.** The tool pages have new panels and columns. |
@@ -888,6 +889,31 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 4.0 — 2026-12-28 → 2026-12-28
+
+The major that finishes the sizing policy, moves fleet history into the browser's database, explains every pick and sizes more than virtual machines. There is still no backend, no build step and no way for your inventory to leave the browser, and no price is shown per row or exported.
+
+**Before you upgrade: fleet snapshots move one way.** Saved snapshots are copied from local storage into the browser's database (IndexedDB), read back and compared, and only then removed from the old place. An older version of the tool cannot read them there, so going back is not a way to recover: a problem is fixed forward. A snapshot that cannot be copied stays where it was and stays listed, and a browser without a database keeps using local storage. Saved column mappings are also asked for once more.
+
+- **A sizing policy you can edit.** Each tool page has a Sizing Policy section for the statistic each Criticality, Workload and ENV selects, the memory cap, the veto thresholds and the expected-use limits, with a preview of what it does before you save, bundled starting packs, and export and import as a file. Results, snapshots and pinned scenarios record the policy used, and say so when a saved one could not be used. SQL Server workload names now take the database minimum statistic, so a policy run can recommend a larger size for them than before.
+- **More than virtual machines.** An optional `Resource Type` column says what each row is. Kubernetes node pools are sized per node, with the node count carried into totals and never changed. PostgreSQL, MySQL and SQL Server rows get a managed database class where the provider's data can be trusted, with CPU resized and memory matched as it is; SQL Server is not sized on Google Cloud. A row that is not sized is listed with the reason, never treated as a virtual machine.
+- **Picks that explain themselves.** New columns show how many sizes were considered, what each filter and rule removed, why the pick won, the CPU and memory reduction, whether the source machine's CPU architecture matches and what shape its utilization has. Excel and print reports record what the run used, adding `?debug` to a page's address traces every rule, and each page links to the provider's pricing calculator.
+- **What-if before you act.** Re-size the same inventory under a growth percentage, another region, x86 or ARM only, or one cloud, and see what differs. It states its assumption and cannot be exported, pinned or saved.
+- **Questions, never corrections.** The upload check now asks about percentile readings that run backwards, use that does not fit a machine's Criticality, unrecognised `Resource Type` values and operating systems it cannot class.
+- **Wrong answers fixed.** Windows Server product names and short forms are sized as Windows, unknown region names are no longer priced as a similar region, excluding Azure or GCP ARM leaves AWS Graviton available, Azure series names work in Include Only and Exclude, and a slower earlier run or upload can no longer replace a newer one. The App Portfolio's headline numbers, drawn white on white, show again.
+- **A new Excel writer.** `write-excel-file` replaces the unmaintained `xlsx-js-style`, which sat below two published security fixes. The workbooks look the same and are much smaller.
+- **Screenshots.** The README and user guide now show the results, the Sizing Policy section, the what-if and the App Portfolio.
+- **Easier to build on.** Each cloud provider now sits behind one boundary, the four tool pages share one module list, and the rule engine API is 2.0.0 because it now needs the provider files loaded first.
+
+**Moved out of this release:** managed serverless sizing and storage advice. Both were to be built from real measurement exports, and none was available. Disk and network advice still wait for their data, and `storage` and `serverless` rows are listed as not sized.
+
+**Known limitations, accepted:**
+
+- Azure database sizes per region come from a per-vCore price meter, so a very large size may be offered for a region that does not sell it.
+- The first load after a deploy can mix new pages with old scripts; a reload fixes it.
+
+**Re-baseline:** the golden outputs gained the new columns, and every column they already had is unchanged.
 
 ### 3.27 — 2026-12-27 → 2026-12-28
 

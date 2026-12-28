@@ -118,6 +118,8 @@ Only once all four are done is the line ready to land.
    gh workflow run data-refresh.yml --ref main -f dry_run=true
    ```
 
+   Add `-f refresh_pricing=true` if the change reaches the pricing or database fetches; a manual run skips them without it.
+
    This must come **after** the merge, not before — `workflow_dispatch` can only target a branch the workflow file already exists on, and until the fast-forward lands, `main` doesn't have this minor's version of it.
 
 7. **Publish the release**, from the highest tag of the line, with notes drawn from the **Release notes** section written while [closing the line](#closing-a-line):

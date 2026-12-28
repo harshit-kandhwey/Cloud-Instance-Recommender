@@ -280,6 +280,17 @@ tr:last-child td {
   background: var(--accent);
 }
 
+/* ── Screenshots ──────────────────────────────────────────────────────── */
+.guide-shot {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px auto;
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  page-break-inside: avoid;
+}
+
 /* ── Callout boxes ────────────────────────────────────────────────────── */
 .callout {
   border-left: 4px solid;

@@ -77,6 +77,43 @@
       </div>
       <ul class="check">
         <li>
+          <strong>Managed databases and Kubernetes node pools</strong> — a new
+          optional Resource Type column sizes PostgreSQL, MySQL and SQL Server
+          rows as managed database classes, and node pools per node. Storage and
+          serverless rows are listed as not sized.
+        </li>
+        <li>
+          <strong>Sizing policy editor</strong> — edit which statistic each
+          Criticality, Workload and ENV selects, preview the result, start from
+          a policy pack and move a policy between browsers as a file.
+        </li>
+        <li>
+          <strong>Explained picks</strong> — new columns show why each size won,
+          what was ruled out, the impact of the Optimized pick, the shape of the
+          utilization readings and whether the CPU architecture matches.
+        </li>
+        <li>
+          <strong>What-if simulation</strong> — re-size the same inventory under
+          growth, another region, another architecture or one cloud, without
+          touching your results.
+        </li>
+        <li>
+          <strong>Expected use checks</strong> — the input check asks about VMs
+          whose p95 does not fit their Criticality, and about percentile
+          readings that run backwards.
+        </li>
+        <li>
+          <strong>Snapshots in the browser's database</strong> — fleet snapshots
+          move to IndexedDB, with a much larger import limit. The move is one
+          way: an earlier version of the tool will not show them.
+        </li>
+      </ul>
+
+      <div class="section-heading" id="whats-new-earlier">
+        <h2>🕓 Recent Updates</h2>
+      </div>
+      <ul class="check">
+        <li>
           <strong>Size against p90, p99 or a per-row policy</strong> — each VM
           can be sized on a statistic chosen from its ENV, Criticality and
           Workload, and a safety veto holds a downsize when the VM's own Peak or
@@ -113,8 +150,8 @@
         </li>
       </ul>
 
-      <div class="section-heading" id="whats-new-earlier">
-        <h2>🕓 Recent Updates</h2>
+      <div class="section-heading" id="whats-new-previous">
+        <h2>🕘 Earlier Updates</h2>
       </div>
       <ul class="check">
         <li>
@@ -147,12 +184,6 @@
           loads the current version when you're online, and everything else
           updates automatically in the background.
         </li>
-      </ul>
-
-      <div class="section-heading" id="whats-new-previous">
-        <h2>🕘 Earlier Updates</h2>
-      </div>
-      <ul class="check">
         <li>
           <strong>App Portfolio &amp; executive Excel</strong> — add an
           <code>App Name</code> column and group your estate by application: a
@@ -251,6 +282,9 @@
             >
             <a href="#current-instance-col">Current Instance Type (optional)</a>
             <a href="#cpu-architecture-col">CPU Architecture (optional)</a>
+            <a href="#resource-type-col">Resource Type (optional)</a>
+            <a href="#node-pools">Kubernetes node pools</a>
+            <a href="#databases">Managed databases</a>
             <a href="#sample-csv">Sample CSV Structure</a>
             <a href="#data-tips">Data Collection Tips</a>
           </div>
@@ -292,6 +326,7 @@
             <a href="#scenario-compare"
               >Comparing Two Runs (Scenario Comparison)</a
             >
+            <a href="#what-if-simulation">What-if Simulation</a>
           </div>
         </div>
         <div class="toc-section">
@@ -773,6 +808,12 @@
           named so you can fix it, and <em>Reset to shipped defaults</em> (press
           twice) returns that page to the defaults above.
         </p>
+
+        <img
+          class="guide-shot"
+          src="docs/images/sizing-policy.png"
+          alt="Sizing Policy panel: a policy pack and the statistic chosen for each Criticality level"
+        />
 
         <p>
           <strong>Packs and advanced settings.</strong> <em>Policy packs</em>
@@ -1918,6 +1959,19 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         recommendation columns for each selected provider.
       </p>
 
+      <p>
+        The results preview on the page shows these columns too. To see every
+        filter and rule in the order it ran, add <code>?debug</code> to a tool
+        page's address and generate: each pass then has a
+        <span class="col-pill">Trace</span> column.
+      </p>
+
+      <img
+        class="guide-shot"
+        src="docs/images/results.png"
+        alt="Results preview table after a run, with the recommended instances beside each VM"
+      />
+
       <h3>Original Input Columns (preserved)</h3>
       <p>
         VM Name, CPU Count, Memory (GB), CPU Utilization, Memory Utilization,
@@ -2219,6 +2273,13 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           spreadsheet engine loads on first click; everything runs in the
           browser.
         </p>
+        <p>
+          The workbook's <strong>Run Details</strong> sheet, and the print
+          report, record what the run used: providers, sizing basis, filters,
+          page defaults, regions and data dates. A value longer than Excel's
+          32,767-character cell limit is cut, and the cell says so; CSV exports
+          keep the full text.
+        </p>
       </div>
 
       <div id="bulk-export">
@@ -2267,7 +2328,10 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             </tr>
             <tr>
               <td>Operating System</td>
-              <td>OS column (Windows → "Windows Server", else "Linux")</td>
+              <td>
+                OS column, or the run's default OS when a row has none (Windows
+                → "Windows Server", else "Linux")
+              </td>
               <td>Linux</td>
             </tr>
             <tr>
@@ -2418,6 +2482,12 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <strong>Open App Portfolio</strong> button appears in the download
           section on every provider page.
         </p>
+
+        <img
+          class="guide-shot"
+          src="docs/images/portfolio.png"
+          alt="App Portfolio Overview tab with estate totals and a table of applications"
+        />
 
         <h4>App → Workload mapping</h4>
         <p>
@@ -2572,6 +2642,12 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           the actual run; a simulation is not saved and is cleared by the next
           Generate. Printing the page leaves the simulation out.
         </p>
+
+        <img
+          class="guide-shot"
+          src="docs/images/what-if.png"
+          alt="What-if simulation panel comparing a growth scenario with the actual run"
+        />
       </div>
 
       <!-- ══════════════════════════════════════════════════════════════════════
@@ -3002,10 +3078,12 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           Snapshots are kept in your browser's database (IndexedDB). Snapshots
           saved by an earlier version were kept in local storage; the first time
           a tool page lists them they are copied to the database, read back and
-          compared, and only then removed from local storage. Any that cannot be
-          copied stay where they are, are still listed, and the panel says so.
-          If the browser has no database, snapshots stay in local storage and
-          the panel says so. If the database cannot be read, the panel says
+          compared, and only then removed from local storage. The move is one
+          way: an earlier version of the tool, such as an older self-hosted
+          copy, reads only local storage and will not show them. Any that cannot
+          be copied stay where they are, are still listed, and the panel says
+          so. If the browser has no database, snapshots stay in local storage
+          and the panel says so. If the database cannot be read, the panel says
           <em>Storage unavailable</em>: your snapshots have not been deleted.
           Reload the page, and close other tabs of this tool if it persists.
         </p>
@@ -3475,7 +3553,9 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
         you have several that are alike, set <em>Copies</em> and they are added
         numbered from the name you gave (<code>web</code> →
         <code>web-01…web-05</code>); any row can be corrected afterwards with
-        the ✏️ button rather than deleted and retyped.
+        the ✏️ button rather than deleted and retyped. The form also takes
+        Resource Type, with Node Count and Cluster Name for a node pool, and DB
+        Engine, DB Edition and High Availability for a database.
         <em>Paste rows from a spreadsheet</em> takes them straight from Excel.
         And under the sample template there are three ready-made datasets to
         load — a clean one, a 500-VM one, and a deliberately messy one that

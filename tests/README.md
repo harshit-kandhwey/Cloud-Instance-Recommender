@@ -16,7 +16,7 @@ Six CI jobs run on every pull request and every push to `main`. A PR is green on
 | `npm run coverage:check` | no user-reachable name is untested and unwaived | `test` |
 | `npm run typecheck` | `tsc --noEmit` over `src/` (`checkJs` on; `ts-ratchet-test` forbids a `// @ts-nocheck` opt-out) and `tsc -p tsconfig.node.json` over every file in `scripts/` and `tests/` | `typecheck` |
 | `npm run test:property` | the engine invariants hold over randomised input | `property` |
-| `npm run test:e2e` | the real flow works in a real browser (Chromium + WebKit) | `e2e` |
+| `npm run test:e2e` | the real flow works in a real browser (Chromium + WebKit, one CI run each, side by side) | `e2e` |
 | `npm run test:visual` | the rendered pages still look right (Chromium) | `visual` |
 
 `npm run test:mutation` is the one gate **outside** CI — periodic and manual, because a legitimate refactor can move the score. See [Mutation](#mutation).
@@ -67,7 +67,7 @@ Baseline score at introduction was 53%; it measured 40.24% in 3.19 and 43.18% in
 
 ### Visual gate
 
-`tests/visual/` + `playwright-visual.config.js` pin the rendered look of the four provider pages in their empty, pre-upload state (`pages.visual.spec.js`) plus three richer states (`states.visual.spec.js`): the dark theme, the region-validation chips after an upload, and the populated results preview table. So an accidental CSS/layout/token regression fails even when every functional assertion still passes.
+`tests/visual/` + `playwright-visual.config.js` pin the rendered look of the four provider pages in their empty, pre-upload state (`pages.visual.spec.js`) plus three richer states (`states.visual.spec.js`): the dark theme, the region-validation chips after an upload, and the populated results preview table. `portfolio.visual.spec.js` adds the App Portfolio overview. So an accidental CSS/layout/token regression fails even when every functional assertion still passes.
 
 The catch with pixel baselines is that they are **OS- and engine-specific**: a screenshot taken on Windows or macOS differs from ubuntu on font hinting alone. So the committed baselines are the `-linux` set, generated on the ubuntu CI runner — never on a contributor's machine. Every job names its runner image (`ubuntu-24.04`) rather than `ubuntu-latest`, so a change of the default image can neither move every baseline at once nor break the browser install; moving to a newer image is its own step, which regenerates the baselines. The baselines are committed under `tests/visual/__screenshots__/`, and the `visual` job compares against them on every push and pull request, provided at least one `-linux` baseline is committed (with none, the job skips the compare). To regenerate them after an intended visual change, run the CI workflow manually with `update_baselines=true` (Actions → CI → Run workflow): the `visual` job regenerates the PNGs and uploads them as the `visual-baselines-linux` artifact; review every changed PNG by eye, then commit them.
 
@@ -106,10 +106,10 @@ Suites are grouped by feature area. `run-all.js` and the coverage ledger both re
 | Folder | What it covers |
 | --- | --- |
 | `suites/ingest/` | file upload, CSV/xlsx parsing, sheet & column mapping, paste, input hygiene |
-| `suites/engine/` | core sizing — fit, families, generations, nearest-miss, the worker protocol & watchdog |
+| `suites/engine/` | core sizing — fit, families, generations, nearest-miss, node pools, databases, sizing policy, the worker protocol & watchdog |
 | `suites/workload/` | workload-class rules (burstable, GPU, SQL) and app→workload grouping |
 | `suites/preview/` | the results preview table — filters, visibility, pagination, search, staleness |
-| `suites/export/` | downloads — CSV, xlsx, report, scenario compare, portfolio, no-match export |
+| `suites/export/` | downloads — CSV, xlsx, report, scenario compare, portfolio, no-match export; fleet snapshots and the what-if |
 | `suites/manual-entry/` | the manual VM entry form and its bulk edit |
 | `suites/ui/` | theme, accessibility, charts, presets, region validation, samples, ranges |
 | `suites/infra/` | lazy region loading, monolith fallback, page parity, PWA, vendor integrity, data/manifest integrity, and the build tools |
