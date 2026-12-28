@@ -263,6 +263,92 @@ for (const provider of ["aws", "azure", "gcp"]) {
   await lib.runDatabaseFetch("aws", async () => {}, root);
   check("a later good run clears the note", report() === "", report());
 
+  // ── A much smaller answer is refused ────────────────────────────────────────
+  // Forty regions with ten classes each, so each limit can be crossed alone.
+  const shipped = (regions, classes, engines = ["mysql", "postgresql"]) => {
+    const records = [];
+    for (const offer of engines) {
+      for (let r = 0; r < regions; r++) {
+        for (let c = 0; c < classes(offer, r); c++) {
+          records.push({
+            offer,
+            region: `r${r}`,
+            ha: /** @type {const} */ ("single"),
+            name: `db.x.${c}`,
+            vcpus: c + 1,
+            memory: 8,
+            price: c + 1,
+          });
+        }
+      }
+    }
+    const built = lib.orderClasses(records);
+    const offers = {};
+    for (const [key, value] of Object.entries(built.regions)) {
+      offers[key] = { maxStorage: 1, regions: value };
+    }
+    return { offers, extra: { classes: built.classes, lists: built.lists } };
+  };
+  const full = () => 10;
+  const written = () => fs.readFileSync(lib.dataPath("aws", root), "utf8");
+  const write = (parts, allow = false) =>
+    lib.writeDatabaseData(
+      "aws",
+      parts.offers,
+      parts.extra,
+      "2026-01-01",
+      root,
+      allow,
+    );
+  const log = console.log;
+  console.log = () => {};
+  write(shipped(40, full));
+  const before = written();
+  const refused = (parts) => {
+    try {
+      write(parts);
+      return "";
+    } catch (err) {
+      return err.message;
+    }
+  };
+  const drops = [
+    ["an engine", shipped(40, full, ["mysql"]), "no postgresql offer left"],
+    ["a region", shipped(39, full), "nothing left in r39"],
+    [
+      "many offers",
+      shipped(40, (o, r) => (o === "mysql" && r < 5 ? 0 : 10)),
+      "5 of 80 engine/region offers removed",
+    ],
+    [
+      "many classes",
+      shipped(40, () => 7),
+      "class listings down from 800 to 560",
+    ],
+  ];
+  for (const [what, parts, why] of drops) {
+    const message = refused(parts);
+    check(
+      `losing ${what} is refused, and the shipped file is kept`,
+      message.includes(why) && written() === before,
+      message,
+    );
+  }
+  check(
+    "a small change is written, and the report lists what went",
+    write(shipped(40, (o, r) => (o === "mysql" && r === 0 ? 0 : 10))) &&
+      report().includes("offers removed: 1 (mysql r0 single)"),
+    report(),
+  );
+  check(
+    "a large one can be accepted on purpose",
+    write(
+      shipped(40, () => 7),
+      true,
+    ) && written() !== before,
+  );
+  console.log = log;
+
   const read = (file) => fs.readFileSync(path.join(REPO, file), "utf8");
   for (const provider of ["aws", "azure", "gcp"]) {
     check(

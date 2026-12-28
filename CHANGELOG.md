@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.66 | _this commit_ | 2026-12-28 | **A failed database feed no longer blocks the price refresh.** The refresh PR says the old database data was kept. |
+| 4.0.67 | _this commit_ | 2026-12-28 | **A data refresh reports database changes.** It refuses to drop many database offers unless told to. |
+| 4.0.66 | `0441cd3` | 2026-12-28 | **A failed database feed no longer blocks the price refresh.** The refresh PR says the old database data was kept. |
 | 4.0.65 | `bcd03cb` | 2026-12-28 | **Database picks follow processor and ARM restrictions.** They apply to the what-if too where the class's processor is known, and the row says when they cannot. |
 | 4.0.64 | `53589a7` | 2026-12-28 | **A second Generate is not overwritten by the first.** An earlier run finishing later replaced the newer results. |
 | 4.0.63 | `e34f471` | 2026-12-28 | **Exclude ticks are kept when providers change.** The next run could include excluded types. |

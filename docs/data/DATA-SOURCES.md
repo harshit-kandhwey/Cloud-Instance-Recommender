@@ -89,7 +89,7 @@ Each refresh is reviewed via pull request (never a bot push to `main`), and the 
 
 ## Managed databases
 
-One file per provider, `src/providers/{p}/database/database-data.js`, written by `scripts/data/fetch-database-{p}.js` on a pricing run. It is loaded only when an inventory has a database row. Prices order each region's classes and are not stored. A fetch that fails keeps the shipped file and does not stop the compute refresh; the refresh PR body says which provider was kept and why.
+One file per provider, `src/providers/{p}/database/database-data.js`, written by `scripts/data/fetch-database-{p}.js` on a pricing run. It is loaded only when an inventory has a database row. Prices order each region's classes and are not stored. A fetch that fails keeps the shipped file and does not stop the compute refresh; the refresh PR body says which provider was kept and why, or what changed. New data is refused the same way when an engine or a whole region disappears, more than 5% of engine/region offers are removed, or class listings fall by more than 20%; `DATABASE_ALLOW_DROP=1` (the workflow's `allow_database_drop` input) accepts it.
 
 | Provider | Source | Sizes and limits |
 | --- | --- | --- |

@@ -33,6 +33,10 @@ on:
         description: "Also refresh pricing from the official catalogues (Phase D)"
         type: boolean
         default: false
+      allow_database_drop:
+        description: "Accept database data that offers much less than the shipped file"
+        type: boolean
+        default: false
       dry_run:
         description: "Generate the diff report only; do not open a PR"
         type: boolean
@@ -112,6 +116,7 @@ jobs:
       - name: Fetch ${{ matrix.provider }} database data
         env:
           GCP_BILLING_API_KEY: ${{ secrets.GCP_BILLING_API_KEY }}
+          DATABASE_ALLOW_DROP: ${{ github.event.inputs.allow_database_drop == 'true' && '1' || '0' }}
         run: |
           node scripts/data/fetch-database-${{ matrix.provider }}.js --date "${{ needs.scope.outputs.date }}"
           cp "src/providers/${{ matrix.provider }}/database/database-data.js" ".refresh-cache/${{ matrix.provider }}-database.js"

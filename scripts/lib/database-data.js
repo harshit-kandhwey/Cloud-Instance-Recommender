@@ -11,6 +11,11 @@ const { ROOT, writeFileAtomic, loadGlobals } = require("./build-env");
 
 const FORMAT = 1;
 
+// A feed that answers with less than before is likelier broken than the vendor
+// retiring this much in one refresh.
+const MAX_REMOVED_SHARE = 0.05;
+const MAX_LISTED_DROP = 0.2;
+
 const dataPath = (provider, root = ROOT) =>
   path.join(root, "src", "providers", provider, "database", "database-data.js");
 
@@ -109,7 +114,7 @@ function availability(data) {
   return out;
 }
 
-function describeChange(before, after) {
+function describeChange(before, after, shown = 5) {
   const was = availability(before);
   const now = availability(after);
   const added = [...now.keys()].filter((k) => !was.has(k));
@@ -119,7 +124,7 @@ function describeChange(before, after) {
   );
   const list = (keys) =>
     keys.length
-      ? `${keys.length} (${keys.slice(0, 5).join("; ")}${keys.length > 5 ? "; …" : ""})`
+      ? `${keys.length} (${keys.slice(0, shown).join("; ")}${keys.length > shown ? "; …" : ""})`
       : "none";
   return (
     `engine/region offers added: ${list(added)}\n` +
@@ -160,9 +165,39 @@ async function runDatabaseFetch(provider, fetch, root = ROOT) {
   }
 }
 
+// Why the new data is too much smaller than the shipped data to be written, or "".
+function unexplainedDrop(before, after) {
+  const was = availability(before);
+  const now = availability(after);
+  const regionsOf = (map) =>
+    new Set([...map.keys()].map((k) => k.split(" ")[1]));
+  const total = (map) => [...map.values()].reduce((sum, n) => sum + n, 0);
+  const reasons = [];
+  const offers = Object.keys(before.offers).filter((o) => !after.offers[o]);
+  if (offers.length) reasons.push(`no ${offers.join(", ")} offer left`);
+  const kept = regionsOf(now);
+  const regions = [...regionsOf(was)].filter((r) => !kept.has(r));
+  if (regions.length) reasons.push(`nothing left in ${regions.join(", ")}`);
+  const removed = [...was.keys()].filter((k) => !now.has(k)).length;
+  if (removed > was.size * MAX_REMOVED_SHARE) {
+    reasons.push(`${removed} of ${was.size} engine/region offers removed`);
+  }
+  if (total(now) < total(was) * (1 - MAX_LISTED_DROP)) {
+    reasons.push(`class listings down from ${total(was)} to ${total(now)}`);
+  }
+  return reasons.join("; ");
+}
+
 // Writes the file unless only the date would change, so a refresh that found nothing
 // new leaves no diff.
-function writeDatabaseData(provider, offers, extra, date, root = ROOT) {
+function writeDatabaseData(
+  provider,
+  offers,
+  extra,
+  date,
+  root = ROOT,
+  allowDrop = process.env.DATABASE_ALLOW_DROP === "1",
+) {
   if (!Object.keys(offers).length) {
     throw new Error(`[${provider}] no database offers — refusing to write`);
   }
@@ -173,8 +208,19 @@ function writeDatabaseData(provider, offers, extra, date, root = ROOT) {
     console.log(`[${provider}] database data unchanged`);
     return false;
   }
+  const drop = before && !allowDrop ? unexplainedDrop(before, data) : "";
+  if (drop) {
+    throw new Error(
+      `refusing a large drop: ${drop}. If the vendor really withdrew these, rerun with DATABASE_ALLOW_DROP=1 (workflow input allow_database_drop)`,
+    );
+  }
   fs.mkdirSync(path.dirname(dataPath(provider, root)), { recursive: true });
   writeFileAtomic(dataPath(provider, root), serialize(provider, data));
+  writeReport(
+    provider,
+    `**${provider.toUpperCase()} database data changed**\n\n\`\`\`\n${describeChange(before, data, 40)}\n\`\`\`\n\n`,
+    root,
+  );
   return true;
 }
 
@@ -185,6 +231,7 @@ module.exports = {
   serialize,
   readShipped,
   describeChange,
+  unexplainedDrop,
   writeDatabaseData,
   reportPath,
   KEPT,
