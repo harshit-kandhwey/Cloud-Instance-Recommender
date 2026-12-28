@@ -105,6 +105,61 @@ function showSizingPolicySource(found) {
       : "var(--text-soft)";
 }
 
+function sizingChoiceText({ cpu, memory }) {
+  return `CPU ${sizingStatisticLabel(cpu)}, memory ${sizingStatisticLabel(memory)}`;
+}
+
+// What each ENV and Criticality would be sized on with the values on screen. A cell
+// that differs from the stored policy also says what a run uses now.
+function renderSizingPolicyPreview() {
+  const host = document.getElementById("sizingPolicyPreview");
+  if (!host) return;
+  const draft = normalizeSizingPolicy(readSizingPolicyForm()).value;
+  const saved = loadSizingPolicy();
+  const workload =
+    /** @type {HTMLSelectElement | null} */ (
+      document.getElementById("sp-previewWorkload")
+    )?.value || "";
+  const vocab = sizingPolicyVocabulary();
+  const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
+  let changed = false;
+  const cell = (criticality, envClass) => {
+    const row = {
+      env: RuleEngine.RECOGNIZED.envClasses[envClass][0],
+      criticality,
+      workload,
+    };
+    const next = sizingChoiceText(resolvePolicyStatistic(row, draft));
+    const now = sizingChoiceText(resolvePolicyStatistic(row, saved));
+    if (next === now) return `<td>${escapeHtml(next)}</td>`;
+    changed = true;
+    return `<td>${escapeHtml(next)}<span class="policy-preview-now">a run uses ${escapeHtml(now)}</span></td>`;
+  };
+  const head = vocab.envClasses
+    .map((e) => `<th scope="col">${escapeHtml(title(e))}</th>`)
+    .join("");
+  const body = vocab.criticality
+    .map(
+      (c) =>
+        `<tr><th scope="row">${escapeHtml(title(c))}</th>${vocab.envClasses.map((e) => cell(c, e)).join("")}</tr>`,
+    )
+    .join("");
+  const note = changed
+    ? "Includes unsaved selections. Where a cell also says what a run uses, that applies until you save."
+    : "These are also what a run uses now.";
+  host.innerHTML = `<p class="inl-9e383735">${note}</p><table class="policy-preview"><thead><tr><th scope="col">Criticality</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function sizingPreviewHtml() {
+  const options = sizingPolicyVocabulary()
+    .workload.map(
+      (w) =>
+        `<option value="${escapeHtml(w)}">${escapeHtml(w.charAt(0).toUpperCase() + w.slice(1))}</option>`,
+    )
+    .join("");
+  return `<fieldset class="policy-group"><legend>Preview</legend><p class="inl-9e383735">The statistic a row would be sized on with the selections above, saved or not. A row with no reading for it falls back, and its <strong>Sized On</strong> says so.</p><div class="policy-field"><label for="sp-previewWorkload">Preview for workload</label><select id="sp-previewWorkload" class="form-control"${actionAttrs("change", "renderSizingPolicyPreview")}><option value="">None given</option>${options}</select></div><div id="sizingPolicyPreview"></div></fieldset>`;
+}
+
 function renderSizingPolicyPanel() {
   const host = document.getElementById("sizingPolicyPanel");
   if (!host) return;
@@ -127,12 +182,14 @@ function renderSizingPolicyPanel() {
     ${group("envCeiling", "ENV cap", "A blank or unrecognised ENV is capped like production.")}
     ${group("memoryCeiling", "Memory", "Memory is rarely bursty, so it can be held below CPU.")}
     ${group("veto", "Safety veto", "Holds a downsize for review when that dimension's readings reach these.")}
+    ${sizingPreviewHtml()}
     <div class="inl-02efed96">
       <button type="button" class="btn btn-primary"${actionAttrs("click", "saveSizingPolicyFromForm")}>Save policy</button>
       <button type="button" class="btn btn-secondary" id="sizingPolicyReset"${actionAttrs("click", "resetSizingPolicyToDefaults")}${actionAttrs("blur", "disarmSizingPolicyReset")}>${SIZING_RESET_LABEL}</button>
     </div>
     <span class="inl-59fa21c5" id="sizingPolicyStatus" role="status" aria-live="polite"></span>`;
   showSizingPolicySource(found);
+  renderSizingPolicyPreview();
 }
 
 function setSizingPolicyStatus(msg, ok) {
@@ -155,6 +212,7 @@ function markSizingPolicyEdited() {
   sizingFormUnsaved = true;
   disarmSizingPolicyReset();
   setSizingPolicyStatus(SIZING_UNSAVED_TEXT, false);
+  renderSizingPolicyPreview();
 }
 
 function readSizingPolicyForm() {
@@ -235,6 +293,7 @@ function saveSizingPolicyFromForm() {
   // The fields are not redrawn, so keyboard focus stays on Save.
   sizingFormUnsaved = false;
   showSizingPolicySource(inspectSizingPolicy());
+  renderSizingPolicyPreview();
   setSizingPolicyStatus(
     "Saved for this page. It applies on the next Generate with Size against set to the per-row policy.",
     true,

@@ -30,6 +30,16 @@ for (const name of ["aws", "azure", "gcp", "multicloud"]) {
     await expect(page.locator("#sizingPolicyStatus")).toContainText(
       "Not saved yet",
     );
+    const lowProduction = page
+      .locator(".policy-preview tr", { hasText: "Low" })
+      .locator("td")
+      .first();
+    await expect(lowProduction).toContainText("CPU Peak, memory p95");
+    await expect(lowProduction).toContainText("a run uses CPU p90, memory p90");
+    await page.getByLabel("Preview for workload").selectOption("database");
+    await expect(
+      page.locator(".policy-preview tr", { hasText: "Medium" }),
+    ).toContainText("CPU p95, memory p95");
 
     await peak.fill("0");
     await page.getByRole("button", { name: "Save policy" }).click();

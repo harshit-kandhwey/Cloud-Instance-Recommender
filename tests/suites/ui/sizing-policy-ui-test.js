@@ -284,6 +284,69 @@ console.log("[an unsaved edit is said]");
   );
 }
 
+console.log("[the preview follows the selections, saved or not]");
+{
+  const t = setup();
+  t.ctx.renderSizingPolicyPreview();
+  const preview = () => t.elements.sizingPolicyPreview.innerHTML;
+  // Cells by Criticality row, in ENV order: production, staging, dev.
+  const cells = (name) =>
+    [
+      ...(
+        preview().match(
+          new RegExp(`<th scope="row">${name}</th>(.*?)</tr>`),
+        )?.[1] || ""
+      ).matchAll(/<td>(.*?)<\/td>/g),
+    ].map((m) => m[1]);
+  check(
+    "one row per Criticality, one column per ENV class",
+    (preview().match(/<th scope="row">/g) || []).length === 4 &&
+      (preview().match(/<th scope="col">/g) || []).length === 4,
+    preview(),
+  );
+  check(
+    "the shipped policy resolves through ENV cap and memory cap",
+    plain(cells("Critical")) ===
+      plain([
+        "CPU p99, memory p95",
+        "CPU p95, memory p95",
+        "CPU Average, memory Average",
+      ]),
+    plain(cells("Critical")),
+  );
+  check(
+    "and says it is what a run uses",
+    /also what a run uses/.test(preview()),
+  );
+
+  t.ctx.document.getElementById("sp-previewWorkload").value = "batch";
+  t.ctx.renderSizingPolicyPreview();
+  check(
+    "a workload minimum raises the cell",
+    cells("Low")[0] === "CPU Peak, memory p95",
+    plain(cells("Low")),
+  );
+
+  t.ctx.document.getElementById("sp-previewWorkload").value = "";
+  field(t, "criticality", "low").value = "peak";
+  t.ctx.markSizingPolicyEdited();
+  check(
+    "an unsaved selection shows, beside what a run still uses",
+    cells("Low")[0] ===
+      'CPU Peak, memory p95<span class="policy-preview-now">a run uses CPU p90, memory p90</span>' &&
+      /Includes unsaved selections/.test(preview()),
+    plain(cells("Low")),
+  );
+  check("nothing was stored to show it", !t.store.has(KEY));
+  t.ctx.saveSizingPolicyFromForm();
+  check(
+    "once saved it is the only figure",
+    cells("Low")[0] === "CPU Peak, memory p95" &&
+      /also what a run uses/.test(preview()),
+    plain(cells("Low")),
+  );
+}
+
 // A page without the panel is not an error.
 {
   const t = buildContext({ missingElements: ["sizingPolicyPanel"] });

@@ -118,6 +118,7 @@ const PAGE_ACTION_NAMES = new Set([
   "printExecutiveReport",
   "removeScenario",
   "renameScenario",
+  "renderSizingPolicyPreview",
   "resetSizingPolicyToDefaults",
   "savePresetAs",
   "saveSizingPolicyFromForm",

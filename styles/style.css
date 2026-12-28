@@ -323,6 +323,28 @@ body {
   border-color: var(--red-strong);
 }
 
+.policy-preview {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  color: var(--text-body);
+}
+
+.policy-preview th,
+.policy-preview td {
+  padding: 6px;
+  border: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.policy-preview-now {
+  display: block;
+  color: var(--text-soft);
+}
+
 /* Filter presets bar */
 .preset-bar {
   display: flex;
