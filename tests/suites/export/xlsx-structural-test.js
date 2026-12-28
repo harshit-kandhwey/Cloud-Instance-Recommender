@@ -341,6 +341,16 @@ check(
     "the handoff payload carries the price date",
     inPage("buildPortfolioPayload().priceDates.AWS") === "2026-06-01",
   );
+
+  // The provider boxes can be changed after a run; the rows cannot.
+  inPage('window._resultsProviders = ["aws", "azure"]');
+  inPage('selectedProviders = ["azure"]');
+  const sent = inPage("JSON.stringify(buildPortfolioPayload().providers)");
+  check(
+    "the handoff names the run's providers, not the current selection",
+    sent === '["aws","azure"]',
+    sent,
+  );
 }
 
 // A build that never settles must not pass by letting the process drain.

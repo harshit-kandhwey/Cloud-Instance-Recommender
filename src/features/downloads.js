@@ -330,7 +330,8 @@ function buildPortfolioPayload() {
     version: 1,
     generatedAt: new Date().toISOString(),
     sourcePage: currentSourcePage(),
-    providers: selectedProviders.slice(),
+    // The run's providers: the boxes can change after it, the rows cannot.
+    providers: (window._resultsProviders || selectedProviders).slice(),
     columnHeaders: columnHeaders.slice(),
     dataDates,
     priceDates,
