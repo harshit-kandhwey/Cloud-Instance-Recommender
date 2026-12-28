@@ -117,7 +117,7 @@ test("an entry that is not the current shape is refused", async ({ page }) => {
     const make = (extra) =>
       /** @type {any} */ (window).makeEntry("Base", "b", extra);
     const bad = {
-      version: make({ v: 2 }),
+      version: make({ v: 3 }),
       noId: make({ id: undefined }),
       noRows: make({ rows: undefined }),
       empty: make({ name: "" }),
@@ -169,7 +169,7 @@ test("remove takes one entry and leaves another version alone", async ({
     await new Promise((resolve) => {
       const tx = db.transaction(SnapshotDB.STORE, "readwrite");
       tx.objectStore(SnapshotDB.STORE).add({
-        v: 2,
+        v: 3,
         id: "future",
         name: "Future",
         rows: [],

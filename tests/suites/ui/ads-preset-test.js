@@ -185,7 +185,7 @@ console.log("[a mapping saved before the preset existed still derives]");
     "cloudInstanceRecommenderColumnMaps",
     JSON.stringify({
       [signature]: {
-        v: 2,
+        v: 3,
         mapping: {
           HostName: "VM Name",
           "CPU.NumberOfLogicalCores": "CPU Count",

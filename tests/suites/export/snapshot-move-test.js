@@ -79,6 +79,7 @@ function setup({ database = true, locks = true } = {}) {
     scripts: [
       "src/shared/storage-keys.js",
       "src/shared/storage-manager.js",
+      "src/core/engine/resource-type.js",
       "src/shared/app-core.js",
       "src/core/rules/rule-engine.js",
       "src/core/rules/sizing-policy.js",
@@ -278,7 +279,7 @@ process.exitCode = 1;
   await keeps("the text is not JSON", { value: "{broken", listed: [] });
   await keeps("the text is not a list", { value: '{"v":1}', listed: [] });
   await keeps("an entry is from another version", {
-    value: [A, { ...B, v: 2 }],
+    value: [A, { ...B, v: 3 }],
     listed: ["Alpha"],
     stored: (t) => same(t.db(), [A]),
   });
@@ -864,7 +865,7 @@ process.exitCode = 1;
         t.els.storageManagerPanel.innerHTML.includes("in 2 snapshots"),
       two,
     );
-    t.seed([entry("f", "Future", { v: 2 })]);
+    t.seed([entry("f", "Future", { v: 3 })]);
     const other = await measured(t);
     check(
       "a record of another version is counted, since a clear removes it",

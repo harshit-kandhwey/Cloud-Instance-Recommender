@@ -111,6 +111,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   │   ├── base-instance-selector.js   # + lazy region loading
     │   │   ├── instance-selector-factory.js
     │   │   ├── generate.js                 # Worker batch runner
+    │   │   ├── resource-type.js            # What kind of resource a row is
     │   │   └── recommendation-worker.js    # Web Worker batch processing
     │   └── rules/
     │       ├── rule-engine.js

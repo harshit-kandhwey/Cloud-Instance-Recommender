@@ -82,6 +82,7 @@ const CODE_FILES = [
   "src/providers/aws/aws-instance-selector.js",
   "src/providers/azure/azure-instance-selector.js",
   "src/providers/gcp/gcp-instance-selector.js",
+  "src/core/engine/resource-type.js",
   "src/core/engine/instance-selector-factory.js",
 ];
 

@@ -145,12 +145,18 @@ function sheetFromResultsModel(model, styled, XLSX) {
 
 // Neutral model → SheetJS workbook. The main "Recommendations" sheet, then one
 // sheet per alternative strategy (extraSheets = [{ name, model }]).
-function buildResultsWorkbook(model, styled, XLSX, extraSheets) {
+function buildResultsWorkbook(
+  model,
+  styled,
+  XLSX,
+  extraSheets,
+  mainName = "Recommendations",
+) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(
     wb,
     sheetFromResultsModel(model, styled, XLSX),
-    "Recommendations",
+    mainName,
   );
   (extraSheets || []).forEach(({ name, model: m }) => {
     XLSX.utils.book_append_sheet(
@@ -160,6 +166,32 @@ function buildResultsWorkbook(model, styled, XLSX, extraSheets) {
     );
   });
   return wb;
+}
+
+const SERVICE_SHEET_NAMES = {
+  compute: "Recommendations",
+  database: "Database",
+  kubernetes: "Kubernetes",
+  storage: "Storage",
+  serverless: "Serverless",
+  "": "Unrecognised type",
+};
+
+// One sheet per kind of resource, compute first. A compute-only run is one
+// "Recommendations" sheet of every row.
+function buildServiceSheets(results) {
+  if (!hasServiceRows(results)) {
+    return [
+      { name: "Recommendations", model: buildResultsSheetModel(results) },
+    ];
+  }
+  return Object.entries(SERVICE_SHEET_NAMES)
+    .map(([type, name]) => ({
+      name,
+      rows: results.filter((row) => resourceTypeOf(row) === type),
+    }))
+    .filter(({ rows }) => rows.length)
+    .map(({ name, rows }) => ({ name, model: buildResultsSheetModel(rows) }));
 }
 
 // Lazy engine load: styling fork first, plain community build as fallback.
@@ -234,17 +266,22 @@ function downloadResultsXlsx() {
       const XLSXW = window._xlsxWriter || window.XLSX;
       if (!XLSXW) throw new Error("spreadsheet engine unavailable");
       const ordered = resultsInPreviewOrder(processedResults);
-      const extraSheets = STRATEGY_SHEET_NAMES.map((name) => {
-        const model = buildStrategySheetModel(ordered, name);
+      // The alternative picks are machine picks, so only sized rows are listed.
+      const sized = ordered.filter((row) => !unsizedServiceReason(row));
+      const strategySheets = STRATEGY_SHEET_NAMES.map((name) => {
+        const model = buildStrategySheetModel(sized, name);
         return model ? { name, model } : null;
       }).filter(Boolean);
+      const [main, ...others] = buildServiceSheets(ordered);
+      const extraSheets = [...others, ...strategySheets];
       const details = buildRunDetailsSheetModel(processedResults.runInfo);
       if (details) extraSheets.push({ name: "Run Details", model: details });
       const wb = buildResultsWorkbook(
-        buildResultsSheetModel(ordered),
+        main.model,
         !!info.styled,
         XLSXW,
         extraSheets,
+        main.name,
       );
       const fname = exportFilename("instance_recommendations", "xlsx");
       XLSXW.writeFile(wb, fname);

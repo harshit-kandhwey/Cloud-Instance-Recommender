@@ -83,6 +83,7 @@ function _rightsizeVerdictHtml(row, col) {
 // neutral classification, never the verdict's good/amber meaning.
 function _workloadShapeHtml(row) {
   if (typeof classifyWorkloadShape !== "function") return "";
+  if (!isComputeRow(row)) return "";
   const s = classifyWorkloadShape(
     row[COLUMN_MAPPINGS.cpu],
     row[COLUMN_MAPPINGS.memory],
@@ -171,11 +172,17 @@ function _buildStatsHtml(results) {
   // percentage: always paired with which providers and how many rows it covers,
   // and the disclaimer belongs next to it, not assumed understood.
   const priceEntries = Object.entries(results.priceSavings || {});
+  const serviceCounts = countServiceRows(results);
+  const services = describeServiceCounts(serviceCounts);
+  const serviceChip = services
+    ? `<span class="inl-6efaeb5e">🧱 Not compute: <strong>${escapeHtml(services)}</strong></span>`
+    : "";
+  const priceScope = services ? ", compute rows only" : "";
   const priceSummary = priceEntries.length
     ? `<span class="inl-6efaeb5e" title="Relative ranking only, not a quote — use your provider's pricing calculator for actual cost">💲 ${priceEntries
         .map(
           ([provider, s]) =>
-            `${escapeHtml(provider)} Optimized ranks <strong>${s.pct === 0 ? "the same as" : s.pct > 0 ? "~" + s.pct + "% lower than" : "~" + Math.abs(s.pct) + "% higher than"}</strong> Like-to-Like (${s.rows} row${s.rows === 1 ? "" : "s"})`,
+            `${escapeHtml(provider)} Optimized ranks <strong>${s.pct === 0 ? "the same as" : s.pct > 0 ? "~" + s.pct + "% lower than" : "~" + Math.abs(s.pct) + "% higher than"}</strong> Like-to-Like (${s.rows} row${s.rows === 1 ? "" : "s"}${priceScope})`,
         )
         .join(" · ")}</span>`
     : "";
@@ -203,6 +210,7 @@ function _buildStatsHtml(results) {
           : `<span class="inl-a2aae0fb" title="These results carry no Like-to-Like or Optimized Instance column, so there is no match rate to report">No recommendation columns</span>`
       }
       ${appCount > 0 ? `<span class="inl-6efaeb5e">🧩 <strong>${appCount}</strong> apps</span>` : ""}
+      ${serviceChip}
       ${savingsChips}
       ${priceSummary}
       ${rulesSummary ? `<span class="inl-a2aae0fb">Rules fired: ${rulesSummary}</span>` : ""}
@@ -268,6 +276,10 @@ function showResultsPreview(results) {
     // over-provisions. Named here or it won't render.
     "GCP Custom Fit",
   ].filter((c) => allKeys.includes(c));
+  // Service columns are shown only when a row is something other than compute.
+  if (allKeys.includes(RESOURCE_TYPE_COLUMN) && hasServiceRows(results)) {
+    inputCols.unshift(RESOURCE_TYPE_COLUMN);
+  }
 
   const displayCols = [...inputCols];
   instanceCols.forEach((instCol) => {

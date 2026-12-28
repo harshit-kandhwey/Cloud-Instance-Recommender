@@ -237,6 +237,9 @@ function computeAppStats(app, rows, meta) {
   const stats = {
     app,
     vms: rows.length,
+    // Machines in the CPU and memory totals, and the rows left out of them by kind.
+    machines: 0,
+    services: countServiceRows(rows),
     vcpus: 0,
     memory: 0,
     avgVcpus: 0,
@@ -280,8 +283,10 @@ function computeAppStats(app, rows, meta) {
         reasons: scaleOut.reasons,
       });
     }
-    stats.vcpus += toNum(row["CPU Count"], true);
-    stats.memory += toNum(row["Memory (GB)"], false);
+    const machines = machineCount(row);
+    stats.machines += machines;
+    stats.vcpus += toNum(row["CPU Count"], true) * machines;
+    stats.memory += toNum(row["Memory (GB)"], false) * machines;
     tally(stats.envMix, normEnv(row["ENV"]));
     tally(stats.osMix, normOS(row["OS"]));
     tally(stats.workloadMix, normWorkload(row["Workload"]));
@@ -289,7 +294,7 @@ function computeAppStats(app, rows, meta) {
     // app-core.js). Rows without a valid CPU and memory pair classify to null and
     // are simply left out — they carry no shape to attribute.
     const shape =
-      typeof classifyWorkloadShape === "function"
+      machines && typeof classifyWorkloadShape === "function"
         ? classifyWorkloadShape(row["CPU Count"], row["Memory (GB)"])
         : null;
     if (shape) tally(stats.shapeMix, shape.shape);
@@ -340,11 +345,11 @@ function computeAppStats(app, rows, meta) {
   stats.matchRate = stats.vms
     ? Math.round((stats.matched / stats.vms) * 100)
     : 0;
-  stats.avgVcpus = stats.vms
-    ? Math.round((stats.vcpus / stats.vms) * 100) / 100
+  stats.avgVcpus = stats.machines
+    ? Math.round((stats.vcpus / stats.machines) * 100) / 100
     : 0;
-  stats.avgMemory = stats.vms
-    ? Math.round((stats.memory / stats.vms) * 100) / 100
+  stats.avgMemory = stats.machines
+    ? Math.round((stats.memory / stats.machines) * 100) / 100
     : 0;
   stats.noMatchReasons = Object.entries(reasonCounts)
     .map(([reason, count]) => ({ reason, count }))
@@ -422,6 +427,7 @@ function buildPortfolioModel(payload) {
   const estate = {
     apps: apps.length,
     vms: results.length,
+    services: countServiceRows(results),
     vcpus: allStats.reduce((s, a) => s + a.vcpus, 0),
     memory: Math.round(allStats.reduce((s, a) => s + a.memory, 0) * 100) / 100,
     matched: allStats.reduce((s, a) => s + a.matched, 0),
@@ -897,10 +903,19 @@ function sortableTh(label, key) {
   return `<th class="pf-th-sort" scope="col" tabindex="0" data-sort="${key}" aria-sort="${ariaSortFor(key)}"${actionAttrs("click", "sortPortfolioApps", [key])}${actionAttrs("keydown", "sortPortfolioApps", [key], { keys: ["Enter", " "], prevent: true })} title="Sort by ${esc(label)}"><span>${esc(label)}</span><span class="pf-sort-ind" data-ind="${key}"></span></th>`;
 }
 
+// Says what the CPU and memory totals leave out; empty when they cover every row.
+function serviceNote(services) {
+  const text = describeServiceCounts(services);
+  return text
+    ? `<p class="pf-note">CPU and memory totals cover compute rows only. Also in this list: ${esc(text)}.</p>`
+    : "";
+}
+
 // One aggregate relative-savings tile per provider that has one, appended after
 // the fixed KPI set. Not `kpiTile()` — needs a title attribute carrying the
 // disclaimer, which the shared helper's 3-arg signature has no room for.
-function priceSavingsKpiTiles(priceSavings) {
+function priceSavingsKpiTiles(priceSavings, services = "") {
+  const scope = services ? ", compute rows only" : "";
   return Object.entries(priceSavings || {})
     .map(([provider, s]) => {
       const label =
@@ -911,7 +926,7 @@ function priceSavingsKpiTiles(priceSavings) {
             : `~${Math.abs(s.pct)}% higher ranked cost`;
       return `<div class="counter-card" title="Relative ranking only, not a quote — use ${esc(provider)}'s own pricing calculator for actual cost">
         <div class="counter-number">${esc(label)}</div>
-        <div class="counter-title">💲 ${esc(provider)} Optimized vs Like-to-Like (${esc(String(s.rows))} row${s.rows === 1 ? "" : "s"})</div>
+        <div class="counter-title">💲 ${esc(provider)} Optimized vs Like-to-Like (${esc(String(s.rows))} row${s.rows === 1 ? "" : "s"}${scope})</div>
       </div>`;
     })
     .join("");
@@ -921,12 +936,12 @@ function renderOverview(m) {
   const est = m.estate;
   const kpis = `<div class="pf-kpis">
     ${kpiTile("🧩", est.apps, "Applications")}
-    ${kpiTile("🖥️", est.vms, "VMs")}
+    ${kpiTile("🖥️", est.vms, describeServiceCounts(est.services) ? "Resources" : "VMs")}
     ${kpiTile("⚙️", est.vcpus, "vCPUs")}
     ${kpiTile("💾", fmtNum(est.memory), "Memory (GB)")}
     ${kpiTile("✅", est.matchRate + "%", "Match rate")}
-    ${priceSavingsKpiTiles(est.priceSavings)}
-  </div>`;
+    ${priceSavingsKpiTiles(est.priceSavings, describeServiceCounts(est.services))}
+  </div>${serviceNote(est.services)}`;
 
   const table = `<div class="pf-section">
     <div class="pf-section-head">
@@ -1155,11 +1170,11 @@ function updateSortIndicators() {
 function renderAppPanel(a, m, idx) {
   const title = a.app || "Unassigned (no App Name)";
   const kpis = `<div class="pf-kpis">
-    ${kpiTile("🖥️", a.vms, "VMs")}
+    ${kpiTile("🖥️", a.vms, describeServiceCounts(a.services) ? "Resources" : "VMs")}
     ${kpiTile("⚙️", a.vcpus, `vCPUs (avg ${fmtNum(a.avgVcpus)})`)}
     ${kpiTile("💾", fmtNum(a.memory), `Memory GB (avg ${fmtNum(a.avgMemory)})`)}
     ${kpiTile("✅", a.matchRate + "%", `Matched ${a.matched}/${a.vms}`)}
-  </div>`;
+  </div>${serviceNote(a.services)}`;
 
   const mixes = `<div class="pf-mixes">
     <div class="pf-mix"><h4>ENV</h4>${pfBar(a.envMix, pfEnvColor)}</div>
@@ -1420,6 +1435,8 @@ function buildAppSheet(stat, sheetName, title, detailCols) {
   rows.push([]);
   const kpi = (k, v) => rows.push([{ v: k, s: "kpiKey" }, v]);
   kpi("VMs", num(stat.vms));
+  const services = describeServiceCounts(stat.services);
+  if (services) kpi("Not in CPU/Memory totals", services);
   kpi("vCPUs (total)", num(stat.vcpus));
   kpi("vCPUs (avg)", num(stat.avgVcpus, "#,##0.00"));
   kpi("Memory GB (total)", num(stat.memory, "#,##0.00"));

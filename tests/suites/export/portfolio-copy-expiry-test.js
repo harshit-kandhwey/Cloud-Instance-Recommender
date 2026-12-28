@@ -45,6 +45,7 @@ sandbox.document = {
 const ctx = vm.createContext(sandbox);
 for (const rel of [
   "src/shared/storage-keys.js",
+  "src/core/engine/resource-type.js",
   "src/shared/app-core.js",
   "src/features/portfolio.js",
 ]) {

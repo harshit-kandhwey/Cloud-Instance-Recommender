@@ -217,12 +217,15 @@ function getAppSummary(results) {
         noMatch: 0,
         scaleOut: 0,
         scaleOutEvaluated: 0,
+        outsideTotals: [],
       });
     }
     const s = byApp.get(app);
     s.vms++;
-    s.vcpus += parseInt(row["CPU Count"], 10) || 0;
-    s.memory += parseFloat(row["Memory (GB)"]) || 0;
+    const machines = machineCount(row);
+    s.vcpus += (parseInt(row["CPU Count"], 10) || 0) * machines;
+    s.memory += (parseFloat(row["Memory (GB)"]) || 0) * machines;
+    if (!machines) s.outsideTotals.push(row);
     const advisory = classifyScaleOut(row);
     if (advisory.evaluated) s.scaleOutEvaluated++;
     if (advisory.candidate) s.scaleOut++;
@@ -260,6 +263,10 @@ function downloadAppSummary() {
     "No-Match VMs",
     "Scale-Out Candidates",
   ];
+  // Only when a row is outside the CPU and memory totals, so a compute-only export
+  // is unchanged.
+  const anyOutside = summary.some((s) => s.outsideTotals.length);
+  if (anyOutside) headers.push("Not in CPU/Memory Totals");
   const csvContent = [
     headers.map(escapeCsvCell).join(","),
     ...summary.map((s) =>
@@ -273,6 +280,9 @@ function downloadAppSummary() {
         // Blank, not 0, when no VM in the app carried both a median and a peak:
         // 0 would read as "judged, none found".
         s.scaleOutEvaluated ? s.scaleOut : "",
+        ...(anyOutside
+          ? [describeServiceCounts(countServiceRows(s.outsideTotals))]
+          : []),
       ]
         .map(escapeCsvCell)
         .join(","),
@@ -496,7 +506,13 @@ function downloadAWSBulkTemplate(type) {
 
   const rows = [];
 
+  let notCompute = 0;
   resultsInPreviewOrder(processedResults).forEach((row) => {
+    // The bulk template is an EC2 VM list, so other resources are left out and counted.
+    if (!isComputeRow(row)) {
+      notCompute++;
+      return;
+    }
     const vmName = row["VM Name"] || row["Server Name"] || "VM";
     const region = row["AWS Region"] || "";
     const env = row["ENV"] || row["Environment"] || "Default";
@@ -557,6 +573,13 @@ function downloadAWSBulkTemplate(type) {
       if (r) rows.push(r);
     }
   });
+
+  if (notCompute > 0) {
+    showToast(
+      `${notCompute} row${notCompute === 1 ? " that is" : "s that are"} not compute ${notCompute === 1 ? "was" : "were"} left out of the bulk template.`,
+      "info",
+    );
+  }
 
   if (rows.length === 0) {
     showToast(

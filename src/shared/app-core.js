@@ -62,6 +62,8 @@ const COLUMN_MAPPINGS = {
   memoryUtilizationP50: "Memory Utilization p50",
   cpuUtilizationPeak: "CPU Utilization Peak",
   memoryUtilizationPeak: "Memory Utilization Peak",
+  // Absent or blank means compute (resource-type.js).
+  resourceType: "Resource Type",
   vmName: "VM Name",
   appName: "App Name",
   // Provisioned disk, carried into outputs and the AWS bulk template's storage
@@ -358,6 +360,10 @@ const COLUMN_SYNONYMS = {
   // normalizeRegionForJS strips the zone suffix before lookup.
   "GCP Region": ["gcpregion", "googleregion", "googlecloudregion", "gcpzone"],
 };
+
+// Matched on the header itself only, never a near spelling: exports from other tools
+// use similar names for something else.
+const EXACT_HEADER_CANONICALS = new Set([COLUMN_MAPPINGS.resourceType]);
 
 // The fields eligible for auto-matching and the mapping panel. Uploaded
 // columns outside this list (ENV, OS, Workload, Compliance, Min Gen,
@@ -902,6 +908,7 @@ const NO_MATCH_VALUES = new Set([
   "Missing data",
   "Error",
   "No utilization data",
+  "Not sized",
 ]);
 function isNoMatchValue(v) {
   return !v || NO_MATCH_VALUES.has(String(v)) || String(v).startsWith("No ");
@@ -1150,6 +1157,9 @@ const SCALE_OUT_DIMENSIONS = [
 // reasoning, never an action: it names no autoscaling group because the tool sizes
 // instances and configures nothing.
 function classifyScaleOut(row) {
+  if (!isComputeRow(row)) {
+    return { candidate: false, evaluated: false, reasons: [] };
+  }
   const reasons = [];
   let evaluated = false;
   const reading = (col) => {

@@ -1313,6 +1313,7 @@ function autoMatchHeaders(headers, preset = detectImportPreset(headers)) {
       if (claimed.has(h)) return false;
       const norm = normalizeHeader(h);
       if (h.toLowerCase() === canonical.toLowerCase()) return true;
+      if (EXACT_HEADER_CANONICALS.has(canonical)) return false;
       if (norm === canonNorm) return true;
       if (synonyms.includes(norm)) return true;
       // Bare "Region": unambiguous only when the page has one provider
@@ -1412,7 +1413,7 @@ function detectSizeUnits(mapping) {
   return units;
 }
 
-// Saved mappings: { headerSignature: { v: 2, mapping: {source: canonical},
+// Saved mappings: { headerSignature: { v: 3, mapping: {source: canonical},
 // units: {canonical: "MB"|"GB"} } }.
 //
 // A saved mapping short-circuits the preset, synonym table, and unit inference
@@ -1422,7 +1423,7 @@ function detectSizeUnits(mapping) {
 // it. So entries are versioned and anything older is dropped — the file asks
 // again. Units are recorded explicitly (GB included) so "no unit recorded" can't
 // be mistaken for "GB".
-const SAVED_MAPPING_VERSION = 2;
+const SAVED_MAPPING_VERSION = 3;
 
 function loadColumnMappings() {
   return readStoredObject(STORAGE_KEYS.columnMaps);
@@ -1683,9 +1684,19 @@ function presetUnits(preset, mapping) {
 
 // Applies a mapping and runs the normal post-upload pipeline
 function applyIngest(headers, rows, mapping, units = {}) {
-  const finalHeaders = headers.map((h) => safeMapGet(mapping, h) || h);
+  // The engine reads "Resource Type" by name, so a column of that name the user
+  // unmapped is renamed out of its way.
+  const unused = `${RESOURCE_TYPE_COLUMN} (not used)`;
+  const applied = { ...mapping };
+  if (
+    headers.includes(RESOURCE_TYPE_COLUMN) &&
+    !safeMapGet(applied, RESOURCE_TYPE_COLUMN)
+  ) {
+    applied[RESOURCE_TYPE_COLUMN] = unused;
+  }
+  const finalHeaders = headers.map((h) => safeMapGet(applied, h) || h);
   columnHeaders = finalHeaders;
-  csvData = rewriteRowKeys(rows, mapping);
+  csvData = rewriteRowKeys(rows, applied);
 
   // Unit conversion: MB (RVTools-style) → GB, same for every size column; collect
   // the ones that converted so the note can name each. Keyed on every size column,
@@ -1711,6 +1722,7 @@ function applyIngest(headers, rows, mapping, units = {}) {
   // "these really are GB" for one upload must not silence the question for the next.
   window._duplicatesAcknowledged = false;
   window._memoryUnitAcknowledged = false;
+  window._resourceTypesAcknowledged = false;
   // Keep the pre-rewrite originals so the mapping stays editable afterwards
   window._lastIngest = { headers, rows, mapping, units: units || {} };
 
@@ -1984,9 +1996,12 @@ function analyzeInputHygiene(rows) {
     rows.length > 0 && Object.prototype.hasOwnProperty.call(rows[0], col);
 
   // Row numbers whose value in `col` satisfies `test(numeric, raw)`
-  const rowsWhere = (col, test) =>
+  const rowsWhere = (col, test, only = (_row) => true) =>
     rows.reduce((hits, row, i) => {
-      if (test(parseFloat(row[col]), String(row[col] ?? "").trim()))
+      if (
+        only(row) &&
+        test(parseFloat(row[col]), String(row[col] ?? "").trim())
+      )
         hits.push(dataRowNumber(i));
       return hits;
     }, []);
@@ -2000,29 +2015,33 @@ function analyzeInputHygiene(rows) {
     note(
       "error",
       "CPU count is missing or zero",
-      rowsWhere(CPU, (v) => isNaN(v) || v <= 0),
+      rowsWhere(CPU, (v) => isNaN(v) || v <= 0, isMachineSized),
     );
     note(
       "error",
       `CPU count above ${IMPLAUSIBLE_CPU}`,
-      rowsWhere(CPU, (v) => v > IMPLAUSIBLE_CPU),
+      rowsWhere(CPU, (v) => v > IMPLAUSIBLE_CPU, isMachineSized),
     );
     note(
       "warning",
       "CPU count is not a whole number",
-      rowsWhere(CPU, (v) => !isNaN(v) && v > 0 && !Number.isInteger(v)),
+      rowsWhere(
+        CPU,
+        (v) => !isNaN(v) && v > 0 && !Number.isInteger(v),
+        isMachineSized,
+      ),
     );
   }
   if (present(MEM)) {
     note(
       "error",
       "Memory is missing or zero",
-      rowsWhere(MEM, (v) => isNaN(v) || v <= 0),
+      rowsWhere(MEM, (v) => isNaN(v) || v <= 0, isMachineSized),
     );
     note(
       "error",
       `Memory above ${IMPLAUSIBLE_MEMORY_GB} GB — check the unit`,
-      rowsWhere(MEM, (v) => v > IMPLAUSIBLE_MEMORY_GB),
+      rowsWhere(MEM, (v) => v > IMPLAUSIBLE_MEMORY_GB, isMachineSized),
     );
   }
   for (const [col, label] of [
@@ -2167,9 +2186,7 @@ function analyzeInputHygiene(rows) {
   if (present(NAME)) {
     const byName = new Map();
     rows.forEach((row, i) => {
-      const key = String(row[NAME] ?? "")
-        .trim()
-        .toLowerCase();
+      const key = duplicateNameKey(row);
       if (!key) return;
       if (!byName.has(key)) byName.set(key, []);
       byName.get(key).push(dataRowNumber(i));
@@ -2187,10 +2204,21 @@ function analyzeInputHygiene(rows) {
   // Not a defect, and NOT to act on unasked: a fleet of 512 GB–1 TB machines is
   // real, and dividing it by 1024 corrupts it as surely as leaving a MiB column
   // alone. Only the user knows which they have.
+  const machines = rows.filter(isMachineSized);
   const memoryUnit =
-    present(MEM) && (medianMemory(rows, MEM) || 0) >= MEMORY_LOOKS_LIKE_MB
-      ? { median: medianMemory(rows, MEM) }
+    present(MEM) && (medianMemory(machines, MEM) || 0) >= MEMORY_LOOKS_LIKE_MB
+      ? { median: medianMemory(machines, MEM) }
       : null;
+
+  // One question per distinct unrecognised value, however many rows carry it.
+  const byType = new Map();
+  rows.forEach((row, i) => {
+    if (resourceTypeOf(row)) return;
+    const value = resourceTypeText(row);
+    const key = value.toLowerCase();
+    if (!byType.has(key)) byType.set(key, { value, rowNumbers: [] });
+    byType.get(key).rowNumbers.push(dataRowNumber(i));
+  });
 
   // Uploaded columns the engine would overwrite or misread as its own output. They are
   // left in the data and ignored by a run, so the user is told rather than surprised.
@@ -2206,7 +2234,21 @@ function analyzeInputHygiene(rows) {
     expectedUse,
     confidence: confidenceNotice(rows),
     reservedColumns,
+    unknownResourceTypes: [...byType.values()],
   };
+}
+
+// Whether the engine sizes the row from its CPU Count and Memory (GB).
+const isMachineSized = (row) => isComputeRow(row);
+
+// What makes two rows the same machine. A VM keys on its name; a database or other
+// service of the same name is a different thing, not a second copy of the VM.
+function duplicateNameKey(row) {
+  const name = String(row[COLUMN_MAPPINGS.vmName] ?? "")
+    .trim()
+    .toLowerCase();
+  if (!name || isComputeRow(row)) return name;
+  return `${resourceTypeText(row).toLowerCase()}\u0000${name}`;
 }
 
 // Documented defaults, not tuned constants: a fleet this small is one unusual VM
@@ -2223,7 +2265,7 @@ const CONFIDENCE_TAIL_STATISTICS = ["p90", "p95", "p99", "peak"];
 // percentile or peak reading → High; some → Medium; none → Low (average only, or
 // nothing at all). It describes what the file carries, not what a run will size on.
 function assessInputConfidence(rows) {
-  const total = rows.length;
+  const total = rows.filter(isMachineSized).length;
   const tiers = {
     high: /** @type {number[]} */ ([]),
     medium: /** @type {number[]} */ ([]),
@@ -2232,6 +2274,7 @@ function assessInputConfidence(rows) {
   let carriesTail = false;
   const reads = (row, stat, dim) => readUtilizationReading(row, stat, dim) > 0;
   rows.forEach((row, i) => {
+    if (!isMachineSized(row)) return;
     let dimsWithReading = 0;
     let dimsWithTail = 0;
     for (const dim of ["cpu", "memory"]) {
@@ -2288,6 +2331,7 @@ function convertMemoryToGb() {
   // still holds — re-asking would look like it hadn't registered. Re-mapping
   // columns correctly does reset it (a different VM-name column changes duplicates).
   const duplicatesAnswered = window._duplicatesAcknowledged;
+  const resourceTypesAnswered = window._resourceTypesAcknowledged;
 
   applyIngest(last.headers, last.rows, last.mapping, {
     ...(last.units || {}),
@@ -2295,6 +2339,7 @@ function convertMemoryToGb() {
   });
 
   window._duplicatesAcknowledged = duplicatesAnswered;
+  window._resourceTypesAcknowledged = resourceTypesAnswered;
   reportInputHygiene();
   showToast("Memory values converted from MB to GB", "success");
 }
@@ -2322,6 +2367,7 @@ function reportInputHygiene() {
   // live outside it — clearing the list in place would just be regenerated.
   if (window._duplicatesAcknowledged) report.duplicates = [];
   if (window._memoryUnitAcknowledged) report.memoryUnit = null;
+  if (window._resourceTypesAcknowledged) report.unknownResourceTypes = [];
   window._inputHygiene = report;
 
   if (
@@ -2332,7 +2378,8 @@ function reportInputHygiene() {
     !report.expectedUse.outside.length &&
     !report.expectedUse.averageOnly.length &&
     !report.confidence &&
-    !report.reservedColumns.length
+    !report.reservedColumns.length &&
+    !report.unknownResourceTypes.length
   ) {
     el.classList.add("hidden");
     el.innerHTML = "";
@@ -2482,9 +2529,30 @@ function reportInputHygiene() {
       uploaded again. Rename ${one ? "it" : "them"} in the file to keep ${one ? "its values" : "their values"} next to the results.</p>`;
   }
 
+  // The value is the file's own text, so the buttons carry its index, never the text.
+  let typeBlock = "";
+  window._unknownResourceTypes = report.unknownResourceTypes;
+  if (report.unknownResourceTypes.length) {
+    const items = report.unknownResourceTypes
+      .map(
+        (q, index) =>
+          `<li>“${escapeHtml(q.value)}” — ${q.rowNumbers.length} row${
+            q.rowNumbers.length === 1 ? "" : "s"
+          } (${escapeHtml(formatRowNumbers(q.rowNumbers))})
+          <button${actionAttrs("click", "treatResourceTypeAsCompute", [index])} title="Set these rows to compute and size them as VMs">These are VMs: size them</button></li>`,
+      )
+      .join("");
+    typeBlock = `
+      <p class="inl-54d32d80"><strong>🧩 What are these resources?</strong>
+      These ${COLUMN_MAPPINGS.resourceType} values are not recognised. The known ones are
+      compute (or vm), database, kubernetes, storage and serverless. Rows left as they are will not be sized.</p>
+      <ul class="inl-4e824bb5">${items}</ul>
+      <button${actionAttrs("click", "keepResourceTypesUnsized")} title="Leave these rows unsized">Leave them unsized</button>`;
+  }
+
   const headline = lines
     ? "the file loaded, but some rows look wrong."
-    : unitBlock || dupBlock || orderBlock || outside.length
+    : unitBlock || dupBlock || orderBlock || typeBlock || outside.length
       ? "the file loaded. One thing is worth confirming."
       : averageOnly.length && !confidenceBlock && !reservedBlock
         ? "the file loaded. Some rows could not be checked against their Criticality."
@@ -2494,6 +2562,7 @@ function reportInputHygiene() {
     <strong>🩺 Input check</strong> — ${headline}
     ${errors.length ? "Rows with a ❌ will not size sensibly." : ""}
     ${lines ? `<ul class="inl-8c01764b">${lines}</ul>` : ""}
+    ${typeBlock}
     ${unitBlock}
     ${dupBlock}
     ${orderBlock}
@@ -2503,20 +2572,54 @@ function reportInputHygiene() {
   el.classList.remove("hidden");
 }
 
+// The user says an unrecognised value means a VM. Written into the rows, so the run,
+// the exports and a later unit conversion all read the answer.
+function treatResourceTypeAsCompute(index) {
+  const question = (window._unknownResourceTypes || [])[index];
+  if (!question) return;
+  const wanted = question.value.toLowerCase();
+  const answer = (column) => (row) =>
+    String(row[column] ?? "")
+      .trim()
+      .toLowerCase() === wanted
+      ? { ...row, [column]: "compute" }
+      : row;
+
+  csvData = csvData.map(answer(RESOURCE_TYPE_COLUMN));
+  const last = window._lastIngest;
+  const source =
+    last &&
+    Object.keys(last.mapping).find(
+      (s) => last.mapping[s] === RESOURCE_TYPE_COLUMN,
+    );
+  if (source) last.rows = last.rows.map(answer(source));
+
+  window._ingestToken = (window._ingestToken || 0) + 1;
+  reportInputHygiene();
+  updateStaleResultsNotice();
+  showToast(
+    `${question.rowNumbers.length} row${question.rowNumbers.length === 1 ? "" : "s"} set to compute`,
+    "success",
+  );
+}
+
+function keepResourceTypesUnsized() {
+  window._resourceTypesAcknowledged = true;
+  reportInputHygiene();
+  showToast("Those rows will be listed as not sized", "info");
+}
+
 // Same VM listed twice: keep the first occurrence of each name.
 //
 // csvData and _lastIngest.rows are parallel (the former is the latter mapped), so
 // both must be pruned by the same indexes — pruning only csvData left the source
 // rows intact, and re-deriving from them resurrected every duplicate.
 function mergeDuplicateVmNames() {
-  const NAME = COLUMN_MAPPINGS.vmName;
   const seen = new Set();
   const keep = [];
 
   csvData.forEach((row, index) => {
-    const key = String(row[NAME] ?? "")
-      .trim()
-      .toLowerCase();
+    const key = duplicateNameKey(row);
     if (!key) {
       keep.push(index); // blank names are reported separately, not merged
       return;

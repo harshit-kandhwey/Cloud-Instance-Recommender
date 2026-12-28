@@ -16,6 +16,7 @@ const { ctx, run } = buildEngineContext({
     "src/shared/storage-manager.js",
     "src/core/rules/rule-engine.js",
     "src/core/rules/sizing-policy.js",
+    "src/core/engine/resource-type.js",
     "src/features/fleet-snapshots.js",
   ],
   label: "fleet-snapshots",
@@ -123,7 +124,7 @@ process.exitCode = 1;
       KEY,
       JSON.stringify([
         { v: 1, id: "ok", name: "Current", rows: [] },
-        { v: 2, id: "future", name: "From a newer build", rows: [] },
+        { v: 3, id: "future", name: "From a newer build", rows: [] },
         { id: "unversioned", name: "No version", rows: [] },
       ]),
     );
@@ -138,7 +139,7 @@ process.exitCode = 1;
   {
     const store = fresh();
     const future = {
-      v: 2,
+      v: 3,
       id: "future",
       name: "From a newer build",
       rows: [],
@@ -395,7 +396,7 @@ process.exitCode = 1;
           FILE({ format: "something-else" }),
           "not-snapshot",
         ],
-        ["a future schema version", FILE({ v: 2 }), "version"],
+        ["a future schema version", FILE({ v: 3 }), "version"],
         ["no rows", FILE({ rows: [] }), "no-rows"],
         ["rows that are not an array", FILE({ rows: "web-01" }), "no-rows"],
         ["text over the size cap", bigText, "too-large"],

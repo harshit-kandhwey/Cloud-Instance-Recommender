@@ -128,10 +128,10 @@ function getHeaders(ctx) {
   {
     const { ctx, elements, storage } = buildContext();
     // Seed storage as if the user confirmed before: same signature as below.
-    // v:2 is required — entries without it were written by a version whose
+    // v:3 is required — entries without it were written by a version whose
     // mapping rules have since been fixed, and are dropped rather than replayed.
     const saved = {
-      v: 2,
+      v: 3,
       mapping: { Puestos: "CPU Count", Memoria: "Memory (GB)" },
       units: { "Memory (GB)": "GB" },
     };

@@ -74,6 +74,7 @@ const load = (rel) =>
     filename: rel,
   });
 load("src/shared/storage-keys.js");
+load("src/core/engine/resource-type.js");
 load("src/shared/app-core.js");
 load("src/features/portfolio.js");
 

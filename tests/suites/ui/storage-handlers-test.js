@@ -14,6 +14,7 @@ function setup({ removeThrows, quotaFull } = {}) {
     scripts: [
       "src/shared/storage-keys.js",
       "src/shared/storage-manager.js",
+      "src/core/engine/resource-type.js",
       "src/shared/app-core.js",
       "src/core/rules/rule-engine.js",
       "src/core/rules/sizing-policy.js",

@@ -103,6 +103,8 @@ const PAGE_ACTION_NAMES = new Set([
   "ingestPastedData",
   "keepDuplicateVmNames",
   "keepMemoryAsGb",
+  "keepResourceTypesUnsized",
+  "treatResourceTypeAsCompute",
   "loadSampleDataset",
   "manualAddVM",
   "manualApplyVMs",

@@ -24,6 +24,7 @@ src/
                sizing-policy.js   sizing policy: statistic per row from ENV, Criticality and Workload, with storage
                user-rules.js      user-defined rule model, evaluator and storage
     engine/    generate.js        builds a run and calls the batch runner
+               resource-type.js   what a row is (Resource Type) and whether it is sized
                recommendation-worker.js  runs a batch off the main thread
                base-instance-selector.js, instance-selector-factory.js, provider selectors
   providers/   aws/ azure/ gcp/   data files and provider-specific selectors
@@ -117,7 +118,7 @@ The storage quota is set by the browser, typically about 5 MB per site. The app 
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `v` | number | Always `1`. Entries with any other version are ignored on read, not migrated, and left untouched in storage by a save or delete. |
+| `v` | number | `1` when every row is compute, `2` when any is not, so a build that predates Resource Type keeps the entry without reading it. Entries with any other version are ignored on read, not migrated, and left untouched in storage by a save or delete. |
 | `id` | string | Unique within the list. |
 | `name` | string | Trimmed, 1 to 60 characters, unique within the list. |
 | `takenAt` | string | ISO 8601 time the snapshot was built. |

@@ -21,6 +21,7 @@ importScripts(
   "../rules/rule-engine.js",
   "../rules/user-rules.js",
   "../rules/sizing-policy.js",
+  "resource-type.js",
   "base-instance-selector.js",
   "../../providers/aws/aws-instance-selector.js",
   "../../providers/azure/azure-instance-selector.js",

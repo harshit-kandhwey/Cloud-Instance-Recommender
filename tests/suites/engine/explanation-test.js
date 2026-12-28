@@ -13,6 +13,7 @@ const SCRIPTS = [
   "src/providers/aws/aws-instance-selector.js",
   "src/providers/azure/azure-instance-selector.js",
   "src/providers/gcp/gcp-instance-selector.js",
+  "src/core/engine/resource-type.js",
   "src/core/engine/instance-selector-factory.js",
   "src/providers/aws/aws-data.js",
   "src/providers/aws/regions/us_east_1.js",

@@ -10,6 +10,7 @@ const { run, ctx } = buildEngineContext({
     "src/core/rules/rule-engine.js",
     "src/core/engine/base-instance-selector.js",
     "src/providers/aws/aws-instance-selector.js",
+    "src/core/engine/resource-type.js",
     "src/core/engine/instance-selector-factory.js",
     "src/providers/aws/aws-data.js",
     "src/providers/aws/regions/us_east_1.js",

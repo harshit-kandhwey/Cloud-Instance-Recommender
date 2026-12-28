@@ -266,7 +266,7 @@ window.getInstanceRecommendationWithSelector = async function (
     // column position; the value is set once the row's rule inputs are known.
     if (generateOptimized) {
       result["Sized On"] = "";
-      result["Workload Signature"] = describeWorkloadSignature(row);
+      result["Workload Signature"] = "";
     }
     if (generateOptimized && sizingPolicyForRun) {
       result["Review Flag"] = "";
@@ -299,6 +299,9 @@ window.getInstanceRecommendationWithSelector = async function (
     // once per row and shared by every provider's optimized pass. Under the policy
     // each row's statistic comes from its ENV, Criticality and Workload, so this runs
     // after those are resolved.
+    // A row that is not sized here keeps every column, so the schema is the same on
+    // every row, and says why in each provider's reason.
+    const notSized = unsizedServiceReason(row);
     const util =
       options.utilizationStatistic === "policy"
         ? resolvePolicyUtilization(row, sizingPolicyForRun, {
@@ -307,22 +310,24 @@ window.getInstanceRecommendationWithSelector = async function (
             workload: rowWorkload,
           })
         : resolveUtilization(row, options.utilizationStatistic);
-    if (generateOptimized) {
+    if (generateOptimized && !notSized) {
+      result["Workload Signature"] = describeWorkloadSignature(row);
       result["Sized On"] =
         describeSizedOn(util) +
         describePolicyBasis(util) +
         (policyProblems.length ? " · saved policy not used in full" : "");
     }
-    if (generateOptimized && sizingPolicyForRun) {
+    if (generateOptimized && !notSized && sizingPolicyForRun) {
       result["Policy Chain"] = `${util.policyChain}. Read: ${
         describeSizedOn(util) || "no utilization reading"
       }`;
     }
     // The safety veto: a second metric that stops a downsize the sizing statistic
     // would make against a VM whose own readings show it saturating. Policy runs only.
-    const veto = sizingPolicyForRun
-      ? evaluateDownsizeVeto(row, util, options, sizingPolicyForRun.veto)
-      : null;
+    const veto =
+      sizingPolicyForRun && !notSized
+        ? evaluateDownsizeVeto(row, util, options, sizingPolicyForRun.veto)
+        : null;
     if (generateOptimized && veto) result["Review Flag"] = veto.text;
     const rowUserRules =
       userRulesNorm.length && typeof _matchUserRules === "function"
@@ -493,25 +498,31 @@ window.getInstanceRecommendationWithSelector = async function (
 
       // `!(x > 0)`, not `=== 0`: a negative size is a requirement every instance
       // meets, so it would silently size the row to the smallest one.
-      if (!region || !(cpu > 0) || !(memory > 0)) {
-        const noMatchReason = !region
-          ? `No ${providerUpper} region specified in CSV`
-          : c2cUnresolvedType
-            ? `Current Instance Type "${c2cUnresolvedType}" not recognised — provide CPU Count / Memory (GB)`
-            : cpu < 0
-              ? "CPU Count is negative"
-              : cpu === 0
-                ? "CPU Count is 0 or missing"
-                : memory < 0
-                  ? "Memory (GB) is negative"
-                  : "Memory (GB) is 0 or missing";
-        console.warn(
-          `Missing data for ${provider} in row ${index + 1}: ${noMatchReason}`,
-        );
+      if (notSized || !region || !(cpu > 0) || !(memory > 0)) {
+        const placeholder = notSized ? "Not sized" : "Missing data";
+        const noMatchReason = notSized
+          ? notSized
+          : !region
+            ? `No ${providerUpper} region specified in CSV`
+            : c2cUnresolvedType
+              ? `Current Instance Type "${c2cUnresolvedType}" not recognised — provide CPU Count / Memory (GB)`
+              : cpu < 0
+                ? "CPU Count is negative"
+                : cpu === 0
+                  ? "CPU Count is 0 or missing"
+                  : memory < 0
+                    ? "Memory (GB) is negative"
+                    : "Memory (GB) is 0 or missing";
+        // An unsized row is expected, not a fault in the file.
+        if (!notSized) {
+          console.warn(
+            `Missing data for ${provider} in row ${index + 1}: ${noMatchReason}`,
+          );
+        }
         result[`${providerUpper} No Match Reason`] = noMatchReason;
 
         if (generateLikeToLike) {
-          result[`${providerUpper} Like-to-Like Instance`] = "Missing data";
+          result[`${providerUpper} Like-to-Like Instance`] = placeholder;
           result[`${providerUpper} Like-to-Like Family`] = "N/A";
           result[`${providerUpper} Like-to-Like vCPUs`] = "N/A";
           result[`${providerUpper} Like-to-Like Memory (GiB)`] = "N/A";
@@ -526,7 +537,7 @@ window.getInstanceRecommendationWithSelector = async function (
         }
 
         if (generateOptimized) {
-          result[`${providerUpper} Optimized Instance`] = "Missing data";
+          result[`${providerUpper} Optimized Instance`] = placeholder;
           result[`${providerUpper} Optimized Family`] = "N/A";
           result[`${providerUpper} Optimized vCPUs`] = "N/A";
           result[`${providerUpper} Optimized Memory (GiB)`] = "N/A";
@@ -545,7 +556,8 @@ window.getInstanceRecommendationWithSelector = async function (
         result[`${providerUpper} Workload Based`] = "";
         result[`${providerUpper} Newest Generation`] = "";
         result[`${providerUpper} Best Network`] = "";
-        applyUserRuleLabels();
+        // No rule was evaluated for a row of a service that is not sized.
+        if (!notSized) applyUserRuleLabels();
         return;
       }
 

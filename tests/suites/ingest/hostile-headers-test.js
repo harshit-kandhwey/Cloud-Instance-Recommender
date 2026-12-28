@@ -58,7 +58,7 @@ console.log("[readSavedMapping ignores a wrong-shaped entry]");
   check(
     "a well-formed entry is read",
     read({
-      v: 2,
+      v: 3,
       mapping: { A: "VM Name" },
       units: { "Memory (GB)": "MB" },
     }) ===
@@ -68,8 +68,8 @@ console.log("[readSavedMapping ignores a wrong-shaped entry]");
       }),
   );
   for (const [label, entry] of [
-    ["a string mapping", { v: 2, mapping: "abc" }],
-    ["an array mapping", { v: 2, mapping: ["VM Name"] }],
+    ["a string mapping", { v: 3, mapping: "abc" }],
+    ["an array mapping", { v: 3, mapping: ["VM Name"] }],
     ["an older version", { v: 1, mapping: { A: "VM Name" } }],
   ]) {
     check(`${label} is ignored`, read(entry) === "null", read(entry));
@@ -78,7 +78,7 @@ console.log("[readSavedMapping ignores a wrong-shaped entry]");
     "a non-object units field falls back to empty",
     JSON.stringify(
       run(
-        `readSavedMapping({ v: 2, mapping: { A: "VM Name" }, units: "MB" }).units`,
+        `readSavedMapping({ v: 3, mapping: { A: "VM Name" }, units: "MB" }).units`,
       ),
     ) === "{}",
   );

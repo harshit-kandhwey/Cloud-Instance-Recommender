@@ -484,6 +484,12 @@ async function processRecommendations() {
     window._resultsProviders = providersForRun;
     window._resultsIngestToken = ingestTokenForRun;
     updateStaleResultsNotice();
+    if (userRules.length && rowsForRun.some(unsizedServiceReason)) {
+      showToast(
+        "Your rules were not applied to rows that are not sized (see No Match Reason).",
+        "warning",
+      );
+    }
 
     // Kept until dismissed: the results look like any other policy run's.
     if (policyProblems.length) {

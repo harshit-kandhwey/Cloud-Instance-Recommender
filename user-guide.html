@@ -975,6 +975,22 @@
         </p>
       </div>
 
+      <div id="resource-type-col">
+        <h3>🧱 Resource Type (optional)</h3>
+        <p>
+          A <span class="col-pill">Resource Type</span> column says what a row
+          is: <code>compute</code> (also <code>vm</code>, or blank),
+          <code>database</code>, <code>kubernetes</code>,
+          <code>storage</code> or <code>serverless</code>. Without the column
+          every row is compute. Only this header is matched, and the mapping
+          panel can unmap it. The input check asks about any other value. A row
+          that is not sized is listed as <code>Not sized</code> with the reason,
+          stays out of CPU and memory totals, the savings percentage, the
+          calculator bulk template and snapshot drift, and your own rules are
+          not applied to it. The Excel download puts each kind on its own sheet.
+        </p>
+      </div>
+
       <div id="sample-csv">
         <h3>📄 Sample CSV Structure</h3>
         <pre>
@@ -2061,6 +2077,13 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <tr>
             <td><code>m6i.xlarge</code> (etc.)</td>
             <td>Successful recommendation</td>
+          </tr>
+          <tr>
+            <td><code>Not sized</code></td>
+            <td>
+              The row's Resource Type is one this tool does not size; No Match
+              Reason says which
+            </td>
           </tr>
           <tr>
             <td><code>Missing data</code></td>

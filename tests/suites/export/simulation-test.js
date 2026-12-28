@@ -124,6 +124,37 @@ const whatIf = (over) => ({
     );
   }
 
+  console.log("[a row that is not a VM stays unsized under a what-if]");
+  {
+    const rows = [
+      ...ROWS,
+      { ...ROWS[0], "VM Name": "orders", "Resource Type": "database" },
+    ];
+    const built = await actualRun({ rows });
+    const actual = built.run("processedResults");
+    const run = actual.runInput;
+    const plan = built.ctx.buildSimulation(run, whatIf({ cpuGrowth: 100 }));
+    const simulated = await built.ctx.runRecommendationBatch(
+      plan.rows,
+      plan.providers,
+      plan.options,
+    );
+    const [diff] = built.ctx.compareSimulation(
+      run,
+      actual,
+      simulated,
+      whatIf({ cpuGrowth: 100 }),
+    );
+    const totals = built.ctx.simulationTotals(diff);
+    check(
+      "it is not sized and its cores are in no total",
+      simulated[2][L2L] === "Not sized" &&
+        totals.length > 0 &&
+        totals.every((total) => total.machines === 2),
+      JSON.stringify([simulated[2][L2L], totals]),
+    );
+  }
+
   console.log("[the actual run is left alone]");
   {
     const built = await actualRun();

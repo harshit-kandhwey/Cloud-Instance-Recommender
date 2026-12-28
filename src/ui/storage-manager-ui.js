@@ -637,7 +637,13 @@ function vmList(names) {
 function fleetCompareMessage(result) {
   const pct = Math.round(result.overlap * 100);
   if (result.ok) {
-    return `Same estate (${pct}% of VMs in common): ${result.added.length} added, ${result.removed.length} removed.`;
+    const left = result.skipped
+      ? ` Rows that are not compute were not compared (${result.skipped} across both).`
+      : "";
+    return `Same estate (${pct}% of VMs in common): ${result.added.length} added, ${result.removed.length} removed.${left}`;
+  }
+  if (result.reason === "no-vms") {
+    return "Neither side has compute rows, so there are no VMs to compare.";
   }
   if (result.reason === "not-keyed") {
     return "This comparison needs every VM to have a unique, non-blank VM Name.";
@@ -687,8 +693,12 @@ async function compareWithSnapshot(id, ref, results, providers) {
     ? (policy ? `<p>${escapeHtml(policy.text)}</p>` : "") +
       renderSnapshotDiffHtml(
         diffScenarios(
-          { results: entry.rows, providers: entry.providers, config: null },
-          { results, providers, config: null },
+          {
+            results: entry.rows.filter(isComputeRow),
+            providers: entry.providers,
+            config: null,
+          },
+          { results: results.filter(isComputeRow), providers, config: null },
         ),
       )
     : "";

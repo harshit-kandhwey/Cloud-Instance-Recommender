@@ -329,13 +329,14 @@ function _reportHeadline(results) {
   // see CANONICAL-SOURCES.md). `results` is the live in-page array here (this
   // report is never sent through postMessage/localStorage), so the array
   // property is read directly rather than a copied plain field.
+  const priceScope = hasServiceRows(results) ? ", compute rows only" : "";
   const priceLines = Object.entries(results.priceSavings || {})
     .map(
       ([provider, s]) => `
         <div class="inl-cc77be06">
           <strong class="inl-e0b98047">${escapeHtml(provider)}</strong>
           <span class="inl-758a8873"> ${s.pct === 0 ? "same" : (s.pct > 0 ? "−" : "+") + Math.abs(s.pct) + "%"}</span>
-          <span class="inl-a2aae0fb"> ranked cost, Optimized vs Like-to-Like (${s.rows} row${s.rows === 1 ? "" : "s"})</span>
+          <span class="inl-a2aae0fb"> ranked cost, Optimized vs Like-to-Like (${s.rows} row${s.rows === 1 ? "" : "s"}${priceScope})</span>
         </div>`,
     )
     .join("");

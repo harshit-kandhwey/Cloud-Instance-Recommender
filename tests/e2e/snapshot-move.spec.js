@@ -120,7 +120,7 @@ test("entries the database refuses stay in local storage and on show", async ({
   page,
 }) => {
   await page.goto("/aws.html");
-  const list = [A, entry("p", " Padded "), entry("f", "Future", { v: 2 })];
+  const list = [A, entry("p", " Padded "), entry("f", "Future", { v: 3 })];
   await seed(page, list);
   await page.reload();
   await expect(rows(page)).toHaveCount(2);

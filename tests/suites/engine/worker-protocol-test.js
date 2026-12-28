@@ -310,6 +310,7 @@ vm.runInContext(
     "src/providers/aws/aws-instance-selector.js",
     "src/providers/azure/azure-instance-selector.js",
     "src/providers/gcp/gcp-instance-selector.js",
+    "src/core/engine/resource-type.js",
     "src/core/engine/instance-selector-factory.js",
   ]) {
     vm.runInContext(fs.readFileSync(path.join(REPO, f), "utf8"), mainCtx, {

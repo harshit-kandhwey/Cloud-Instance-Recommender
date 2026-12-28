@@ -16,6 +16,7 @@ const { run, ctx } = buildEngineContext({
     "src/shared/storage-keys.js",
     "src/core/rules/rule-engine.js",
     "src/core/engine/base-instance-selector.js",
+    "src/core/engine/resource-type.js",
     "src/core/engine/instance-selector-factory.js",
   ],
   label: "signature",

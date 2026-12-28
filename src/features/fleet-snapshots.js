@@ -15,6 +15,13 @@
 // run, after the checks in parseImport: nothing reaches storage by another route.
 const FleetSnapshots = (() => {
   const SCHEMA_VERSION = 1;
+  // Written when a row is not compute, so an older cached page keeps the entry without
+  // reading a database or a node pool as a VM.
+  const SERVICE_SCHEMA_VERSION = 2;
+  const isReadableVersion = (v) =>
+    v === SCHEMA_VERSION || v === SERVICE_SCHEMA_VERSION;
+  const versionFor = (rows) =>
+    hasServiceRows(rows) ? SERVICE_SCHEMA_VERSION : SCHEMA_VERSION;
   const MAX_NAME_LENGTH = 60;
 
   function readRaw() {
@@ -39,7 +46,7 @@ const FleetSnapshots = (() => {
   const isCurrent = (e) =>
     e !== null &&
     typeof e === "object" &&
-    e.v === SCHEMA_VERSION &&
+    isReadableVersion(e.v) &&
     typeof e.id === "string" &&
     typeof e.name === "string" &&
     Array.isArray(e.rows);
@@ -50,7 +57,7 @@ const FleetSnapshots = (() => {
     e !== null &&
     typeof e === "object" &&
     e.v !== undefined &&
-    e.v !== SCHEMA_VERSION;
+    !isReadableVersion(e.v);
 
   // What a write keeps: the readable entries and the other-version ones, in stored order.
   // Anything else is malformed and is dropped.
@@ -94,7 +101,7 @@ const FleetSnapshots = (() => {
     if (checked.error) return { ok: false, reason: checked.error };
     if (!Array.isArray(rows)) return { ok: false, reason: "no-rows" };
     const entry = {
-      v: SCHEMA_VERSION,
+      v: versionFor(rows),
       id:
         id ||
         `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
@@ -400,9 +407,17 @@ const FleetSnapshots = (() => {
   // runs are different estates and a diff between them would pair unrelated VMs.
   const MIN_OVERLAP = 0.9;
 
+  // Drift is between VMs: other resources are left out of both sides and counted.
   function compareFleet(entry, freshResults) {
-    const before = scenarioRowKeys(entry.rows);
-    const after = scenarioRowKeys(freshResults);
+    const then = entry.rows.filter(isComputeRow);
+    const now = freshResults.filter(isComputeRow);
+    const skipped =
+      entry.rows.length - then.length + (freshResults.length - now.length);
+    if (skipped && !then.length && !now.length) {
+      return { ok: false, reason: "no-vms" };
+    }
+    const before = scenarioRowKeys(then);
+    const after = scenarioRowKeys(now);
     if (before === null || after === null) {
       return { ok: false, reason: "not-keyed" };
     }
@@ -416,7 +431,13 @@ const FleetSnapshots = (() => {
     if (overlap < MIN_OVERLAP) {
       return { ok: false, reason: "low-overlap", overlap, added, removed };
     }
-    return { ok: true, overlap, added, removed };
+    return {
+      ok: true,
+      overlap,
+      added,
+      removed,
+      ...(skipped ? { skipped } : {}),
+    };
   }
 
   // ── Snapshot file ──────────────────────────────────────────────────────
@@ -468,7 +489,7 @@ const FleetSnapshots = (() => {
     }
     const text = JSON.stringify({
       format: FILE_FORMAT,
-      v: SCHEMA_VERSION,
+      v: versionFor(entry.rows),
       exportedAt: new Date().toISOString(),
       name: entry.name,
       takenAt: entry.takenAt,
@@ -528,7 +549,7 @@ const FleetSnapshots = (() => {
     }
     if (doc.format !== FILE_FORMAT)
       return { ok: false, reason: "not-snapshot" };
-    if (doc.v !== SCHEMA_VERSION) return { ok: false, reason: "version" };
+    if (!isReadableVersion(doc.v)) return { ok: false, reason: "version" };
     if (!Array.isArray(doc.rows) || doc.rows.length === 0) {
       return { ok: false, reason: "no-rows" };
     }

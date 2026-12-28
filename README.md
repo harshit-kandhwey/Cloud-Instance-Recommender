@@ -112,6 +112,10 @@ Uploads are routed by their **content**, not their file extension: a workbook sa
 
 For small inventories, skip the file entirely: "Or enter VMs manually" opens a form (name, CPU, memory, utilization, region with autocomplete) where you add and remove VMs one by one. The list persists across reloads and feeds the exact same pipeline as uploads — region validation, worker processing, preview, and exports all behave identically. Enterprise-scale bulk upload via CSV/xlsx remains the primary path.
 
+### 🧱 Resource Type
+
+An optional **`Resource Type`** column (`compute`/`vm`, `database`, `kubernetes`, `storage`, `serverless`; blank means compute) keeps a row that is not a VM from being sized as one. Such a row is listed as `Not sized` with the reason, is left out of CPU and memory totals, the savings percentage, the calculator bulk template and snapshot drift, and gets its own sheet in the Excel download. An unrecognised value is asked about in the input check.
+
 ### 🧾 No-Match Remediation Export
 
 When some rows get no recommendation from any provider, the **CSV ▾** menu offers a **No-Match Rows** export (with count) — exactly those rows together with their `No Match Reason` and `Rules Applied` diagnostics, to fix and re-upload.
@@ -279,6 +283,7 @@ Cloud-Instance-Recommender/
     │   │   ├── base-instance-selector.js   # Abstract base class + lazy region loading
     │   │   ├── instance-selector-factory.js # Provider factory + recommendation orchestration
     │   │   ├── generate.js                 # Option gathering + worker batch runner
+    │   │   ├── resource-type.js            # What kind of resource a row is (Resource Type)
     │   │   └── recommendation-worker.js    # Web Worker running batches off the main thread
     │   └── rules/
     │       ├── rule-engine.js              # ENV/OS/Workload/Compliance/MinGen rule logic
