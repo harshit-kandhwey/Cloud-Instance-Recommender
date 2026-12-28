@@ -1,9 +1,9 @@
 // Syntax-checks every first-party JS file (node --check). Generated region
 // data and vendored libraries are skipped — they're validated at generation
 // / vendoring time and only slow this down.
-const { spawnSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
+const { jobLimit, runPool } = require("./pool");
 
 const repoRoot = path.join(__dirname, "..");
 const targets = [];
@@ -25,19 +25,27 @@ for (const dir of ["js", "src", "scripts", "tests"]) {
 }
 // Manifests are under js/{p}/ directly, already included by the walk above.
 
-let failed = 0;
-for (const file of targets) {
-  const result = spawnSync(process.execPath, ["--check", file], {
-    encoding: "utf8",
-  });
-  if (result.status !== 0) {
-    failed++;
-    console.error(`SYNTAX FAIL: ${path.relative(repoRoot, file)}`);
-    process.stderr.write(result.stderr || "");
-  }
+async function main() {
+  let failed = 0;
+  await runPool(
+    targets.map((file) => ({ args: ["--check", file], timeoutMs: 60000 })),
+    jobLimit(),
+    (result, i) => {
+      if (result.ok) return;
+      failed++;
+      console.error(
+        `SYNTAX FAIL: ${path.relative(repoRoot, targets[i])} (${result.why})`,
+      );
+      process.stderr.write(result.stderr);
+    },
+  );
+  console.log(
+    `Checked ${targets.length} files — ${failed ? failed + " failure(s)" : "all OK"}`,
+  );
+  process.exitCode = failed ? 1 : 0;
 }
 
-console.log(
-  `Checked ${targets.length} files — ${failed ? failed + " failure(s)" : "all OK"}`,
-);
-process.exit(failed ? 1 : 0);
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

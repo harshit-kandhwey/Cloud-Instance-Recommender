@@ -1,9 +1,12 @@
 // Runs every suite in tests/suites/ plus the golden byte-compare.
 // Plain Node, no framework: node tests/run-all.js
-const { spawnSync } = require("child_process");
+// Suites run in parallel, then the ones serial.json names run one at a time.
+// CIR_TEST_JOBS=1 runs everything in series; CIR_TEST_TIMEOUT_MS overrides the
+// per-suite limit.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { jobLimit, runPool } = require("./pool");
 
 const suitesDir = path.join(__dirname, "suites");
 const repoRoot = path.join(__dirname, "..");
@@ -62,38 +65,53 @@ if (process.argv.includes("--smoke")) {
   );
 }
 
-for (const suite of activeSuites) {
-  const started = Date.now();
-  const result = spawnSync(process.execPath, [path.join(suitesDir, suite)], {
-    encoding: "utf8",
-    timeout: 120000,
-  });
-  const ok = result.status === 0;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${suite}  (${Date.now() - started}ms)`);
-  if (!ok) {
-    failed.push(suite);
-    process.stdout.write(result.stdout || "");
-    process.stderr.write(result.stderr || "");
-  }
+// serial.json names the suites that assert how long something took: a busy
+// machine fails them, so nothing else runs beside them.
+const serialManifest = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "serial.json"), "utf8"),
+);
+const serialNames = Object.keys(serialManifest.suites || {});
+const unknownSerial = serialNames.filter((s) => !suites.includes(s));
+if (unknownSerial.length) {
+  console.error(
+    `serial.json lists ${unknownSerial.length} suite(s) that do not exist: ${unknownSerial.join(", ")}`,
+  );
+  process.exit(2);
 }
 
-console.log("── Golden outputs ─────────────────────────────────────────");
+const timeoutMs = Number(process.env.CIR_TEST_TIMEOUT_MS) || 120000;
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "cir-golden-"));
-const golden = spawnSync(
-  process.execPath,
-  [
+const suiteJob = (suite) => ({
+  args: [path.join(suitesDir, suite)],
+  timeoutMs,
+});
+const goldenJob = {
+  args: [
     "--max-old-space-size=4096",
     path.join(__dirname, "golden", "golden-run.js"),
     repoRoot,
     outDir,
   ],
-  { encoding: "utf8", timeout: 300000 },
-);
-if (golden.status !== 0) {
-  failed.push("golden-run");
-  process.stdout.write(golden.stdout || "");
-  process.stderr.write(golden.stderr || "");
-} else {
+  timeoutMs: 300000,
+};
+
+const report = (suite, result) => {
+  console.log(
+    `${result.ok ? "PASS" : "FAIL"}  ${suite}  (${result.ms}ms)${result.ok ? "" : `  ${result.why}`}`,
+  );
+  if (!result.ok) {
+    failed.push(suite);
+    process.stdout.write(result.stdout);
+    process.stderr.write(result.stderr);
+  }
+};
+
+function compareGoldens(golden) {
+  console.log("── Golden outputs ─────────────────────────────────────────");
+  if (!golden.ok) {
+    report("golden-run", golden);
+    return;
+  }
   const goldensDir = path.join(__dirname, "golden", "goldens");
   for (const file of fs.readdirSync(goldensDir)) {
     const expected = fs.readFileSync(path.join(goldensDir, file), "utf8");
@@ -110,9 +128,40 @@ if (golden.status !== 0) {
   }
 }
 
-console.log("───────────────────────────────────────────────────────────");
-if (failed.length) {
-  console.error(`${failed.length} failure(s): ${failed.join(", ")}`);
-  process.exit(1);
+async function main() {
+  const started = Date.now();
+  const limit = jobLimit();
+  const parallel = activeSuites.filter((s) => !serialNames.includes(s));
+  const serial = activeSuites.filter((s) => serialNames.includes(s));
+
+  // The golden run shares the pool; it starts first because it is the longest.
+  const names = [null, ...parallel];
+  const results = await runPool(
+    [goldenJob, ...parallel.map(suiteJob)],
+    limit,
+    (result, i) => {
+      if (names[i]) report(names[i], result);
+    },
+  );
+  await runPool(serial.map(suiteJob), 1, (result, i) =>
+    report(serial[i], result),
+  );
+  compareGoldens(results[0]);
+
+  console.log("───────────────────────────────────────────────────────────");
+  const took = `${((Date.now() - started) / 1000).toFixed(1)}s, ${limit} at a time`;
+  if (failed.length) {
+    console.error(
+      `${failed.length} failure(s): ${failed.join(", ")} (${took})`,
+    );
+    // Not process.exit(): it can cut off failure output still in a pipe.
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`All ${activeSuites.length} suites + goldens passed. (${took})`);
 }
-console.log(`All ${activeSuites.length} suites + goldens passed.`);
+
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.44 | _this commit_ | 2026-12-28 | **Delete a snapshot while the database will not open.** A snapshot held in local storage can be deleted, with its own button or by clearing the snapshots row. The deletion is recorded in a new Browser Storage row and applied when the database opens, so the snapshot does not return. |
+| 4.0.45 | _this commit_ | 2026-12-28 | **Run the tests in parallel.** The suites and the syntax check use every core, up to eight, with the two timing-bounded suites run alone; CI runs the Chromium and WebKit end-to-end tests as separate jobs. |
+| 4.0.44 | `bcb0480` | 2026-12-28 | **Delete a snapshot while the database will not open.** A snapshot held in local storage can be deleted, with its own button or by clearing the snapshots row. The deletion is recorded in a new Browser Storage row and applied when the database opens, so the snapshot does not return. |
 | 4.0.43 | `ef9b376` | 2026-12-28 | **Leave unmatched rows out of the AWS bulk file.** A row with no match reached the file with "No data available" as its instance type. Such rows are left out and the page says how many. |
 | 4.0.42 | `2fa2208` | 2026-12-28 | **Mark results stale after removing duplicate rows.** Removing duplicates after a run showed no notice that the results came from data since replaced. |
 | 4.0.41 | `6603b77` | 2026-12-28 | **List custom rule changes between two pinned runs.** Rules added, removed or changed are listed on screen and in the comparison CSV, so runs that differ only in rules no longer read as the same configuration. |

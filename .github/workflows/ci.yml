@@ -109,6 +109,12 @@ jobs:
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # One runner per browser, side by side; neither cancels the other, so a
+    # failure shows whether it is specific to one engine.
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -133,13 +139,13 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
 
-      - name: Install browsers (+ OS deps)
-        run: npx playwright install --with-deps chromium webkit
+      - name: Install browser (+ OS deps)
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Run end-to-end suite (Chromium + WebKit)
-        run: npm run test:e2e
+      - name: Run end-to-end suite (${{ matrix.browser }})
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
 
   visual:
     # Depth gate C — visual regression (chromium-only, ubuntu baselines). The

@@ -33,6 +33,8 @@ npm run coverage:check           # behavioral surface covered or waived
 node tests/suites/ingest/column-mapping-test.js   # a single suite
 ```
 
+Suites run in parallel, one per core up to 8, and results still print in name order. The suites `tests/serial.json` names run afterwards, one at a time, because they assert how long something took. `CIR_TEST_JOBS=1` runs everything in series (use it to rule out load when a suite fails), and `CIR_TEST_TIMEOUT_MS` changes the 120s per-suite limit. `syntax-check.js` shares the same pool.
+
 `--smoke` runs only the suites named in `tests/smoke.json` (load → ingest → generate → export) plus the golden compare — a ~3s local sanity pass versus the full run. It is a **developer convenience, not a CI gate**: CI still runs the full suite on every PR and on `main`. A `smoke.json` entry that names a suite which no longer exists is a hard error, so the list can't silently rot.
 
 The remaining gates need dev dependencies, which is why they are kept out of `npm test`:
@@ -134,4 +136,5 @@ A golden also legitimately shifts when a recommendation-logic bug fix changes wh
 ## Conventions
 
 - A suite exits 0 on success, non-zero on any failed check; `run-all.js` aggregates and prints per-suite PASS/FAIL.
+- Suites run beside each other: write only under a `mkdtemp` directory, listen only on port 0, and name a suite that needs the machine to itself in `tests/serial.json`.
 - Suites are self-contained on purpose (each carries its own sandbox setup) so one suite's stubs can't silently change another's behavior.
