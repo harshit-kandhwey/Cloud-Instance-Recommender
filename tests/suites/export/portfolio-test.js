@@ -514,6 +514,13 @@ check(
   ) === "App|app (2)|APP (3)",
 );
 
+check(
+  'an app called "History" does not take Excel\'s reserved sheet name',
+  run(
+    `buildPortfolioWorkbookModel(buildPortfolioModel({ providers: ["aws"], results: [{ "App Name": "history" }, { "App Name": "History " }] })).sheets.every(function (s) { return s.name.toLowerCase() !== "history"; })`,
+  ) === true,
+);
+
 console.log("[workbook model]");
 const wbModel = run("buildPortfolioWorkbookModel(__m)");
 check(

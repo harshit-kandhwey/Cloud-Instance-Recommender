@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.53 | _this commit_ | 2026-12-28 | **Very long Excel cells are cut at Excel's limit.** The cell says it was cut; CSV exports keep the full text. |
+| 4.0.54 | _this commit_ | 2026-12-28 | **An app named History gets a usable sheet name.** Excel reserves the name, so the portfolio workbook numbers it. |
+| 4.0.53 | `b8cbe41` | 2026-12-28 | **Very long Excel cells are cut at Excel's limit.** The cell says it was cut; CSV exports keep the full text. |
 | 4.0.52 | `5220f3c` | 2026-12-28 | **A snapshot file with deeply nested rules is refused.** Importing one failed with no message. |
 | 4.0.51 | `c102077` | 2026-12-28 | **The latest choice wins for every input route.** A slow workbook could replace a later paste, sample or manual list. |
 | 4.0.50 | `770bbfe` | 2026-12-28 | **A very wide header is refused at once.** It could freeze the tab. |

@@ -1514,7 +1514,10 @@ function buildPortfolioWorkbookModel(model) {
     unassigned: "Unassigned",
     about: "About",
   };
-  const used = new Set(Object.values(FIXED).map((n) => n.toLowerCase()));
+  // "History" is a sheet name Excel keeps for itself.
+  const used = new Set(
+    [...Object.values(FIXED), "History"].map((n) => n.toLowerCase()),
+  );
   const appSheetNames = model.apps.map((a) =>
     uniqueSheetName(sanitizeSheetName(a.app || "App"), used),
   );
