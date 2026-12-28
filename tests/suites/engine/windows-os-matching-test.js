@@ -245,6 +245,34 @@ process.exitCode = 1;
     JSON.stringify(page.toasts),
   );
 
+  console.log("[the bulk template names the OS each row was sized with]");
+  page.run(`__files = []; downloadCsv = (content) => __files.push(content);
+    resultsInPreviewOrder = (rows) => rows;
+    __bulk = [{}, { OS: "Ubuntu" }, { OS: "Win2019" }, { "Operating System": "Linux" }]
+      .map((r, i) => ({ ...r, "VM Name": "vm" + i, "AWS Like-to-Like Instance": "m5.large" }));`);
+  const osColumn = () => {
+    page.run(`processedResults = __bulk; downloadAWSBulkTemplate("l2l")`);
+    return page
+      .run("__files.at(-1)")
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((line) => line.split(",")[3])
+      .join("|");
+  };
+  page.run(`__bulk.runInput = { options: { ruleDefaultOS: "Windows" } };`);
+  check(
+    "a row with no OS takes the run's default",
+    osColumn() === "Windows Server|Linux|Windows Server|Linux",
+    osColumn(),
+  );
+  page.run(`__bulk.runInput = { options: {} };`);
+  check(
+    "and Linux when the run had none",
+    osColumn() === "Linux|Linux|Windows Server|Linux",
+    osColumn(),
+  );
+
   if (failures) {
     console.log(`\n${failures} check(s) failed`);
   } else {

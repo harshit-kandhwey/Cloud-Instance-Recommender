@@ -79,10 +79,10 @@ function downloadAWSBulkTemplate(type) {
     "EBS Snapshot amount per Instance (GB/snapshot)",
   ];
 
-  const osSelector = /** @type {HTMLInputElement | null} */ (
-    document.querySelector('input[name="targetOS"]:checked')
-  );
-  const pageOS = osSelector ? osSelector.value : "Linux";
+  // The run's default, not the control's: the file must name what was sized.
+  const defaultOS =
+    /** @type {any} */ (processedResults).runInput?.options.ruleDefaultOS ||
+    "Linux";
 
   const rows = [];
 
@@ -100,8 +100,8 @@ function downloadAWSBulkTemplate(type) {
     const sanitize = (s) => guardFormula(String(s).replace(/[><&]/g, ""));
 
     // Per-row OS overrides the page-level default
-    const rowOS = (row["OS"] || row["Operating System"] || pageOS).trim();
-    const templateOS = rowOS.toLowerCase().includes("windows")
+    const rowOS = row["OS"] || row["Operating System"] || defaultOS;
+    const templateOS = RuleEngine.isWindowsOS(rowOS)
       ? "Windows Server"
       : "Linux";
 
