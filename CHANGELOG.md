@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.23 | _this commit_ | 2026-12-28 | **Add a rule trace for debugging.** Adding `?debug` to a tool page's address lists every filter and rule in the order it ran. |
+| 4.0.24 | _this commit_ | 2026-12-28 | **Record what a run used.** The Excel export and the print report show the providers, sizing basis, filters, page defaults, regions and data dates. |
+| 4.0.23 | `6576579` | 2026-12-28 | **Add a rule trace for debugging.** Adding `?debug` to a tool page's address lists every filter and rule in the order it ran. |
 | 4.0.22 | `0681461` | 2026-12-28 | **Explain each pick.** New columns show how many sizes were considered, what each filter and rule removed, why the pick won and, on per-row policy runs, how the statistic was chosen. No recommendation changed. |
 | 4.0.21 | `4c45553` | 2026-12-28 | **Browser Storage counts the fleet snapshot database, and two tabs stay in step.** Snapshot files up to 192 MB and 20,000 VMs can be imported (was 4 MB), and an export over that says so. |
 | 4.0.20 | `48fa573` | 2026-12-28 | **Snapshots and pinned scenarios record what their run used.** Changing rules, filters or providers after generating no longer changes what is saved. |

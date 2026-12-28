@@ -353,6 +353,24 @@ function _reportHeadline(results) {
     ${priceBlock}`;
 }
 
+// The run's own settings and data dates; "" for results that did not record them.
+function _reportRunDetails(runInfo) {
+  if (!runInfo || !runInfo.length) return "";
+  const lines = runInfo
+    .map(
+      ([item, value]) => `
+        <div class="inl-cc77be06">
+          <strong class="inl-e0b98047">${escapeHtml(item)}</strong>
+          <span class="inl-a2aae0fb"> ${escapeHtml(value)}</span>
+        </div>`,
+    )
+    .join("");
+  return `<figure class="inl-161b6503">
+        <figcaption class="inl-87ca09c7">About this run</figcaption>
+        ${lines}
+      </figure>`;
+}
+
 // Full report: header, headline, three charts. "" for an empty result set.
 function buildExecutiveReport(results) {
   if (!results || !results.length) return "";
@@ -391,6 +409,7 @@ function buildExecutiveReport(results) {
       </header>
       ${_reportHeadline(results)}
       ${charts}
+      ${_reportRunDetails(results.runInfo)}
     </section>`;
 }
 

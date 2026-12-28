@@ -131,6 +131,144 @@ function ruleTraceAsked() {
   return /[?&]debug(=1)?(&|$)/.test(window.location?.search || "");
 }
 
+// What a run was asked to do, as [label, value] pairs for the report. Built from the
+// run's own options and rows, never from the controls, which can change afterwards.
+function describeRun(options, providers, rows, results) {
+  const list = (values) => [...new Set(values.filter(Boolean))].join(", ");
+  const info = [
+    ["Generated", new Date().toISOString()],
+    ["Providers", providers.map((p) => p.toUpperCase()).join(", ")],
+    [
+      "Recommendation types",
+      list([
+        options.generateLikeToLike && "Like-to-Like",
+        options.generateOptimized && "Optimized",
+      ]),
+    ],
+    ["Rows", String(rows.length)],
+  ];
+
+  if (options.generateOptimized) {
+    const stat = UTILIZATION_STATISTICS[options.utilizationStatistic];
+    const policy = results.sizingPolicy;
+    if (policy) {
+      const changed = sizingPolicyDifferences(DEFAULT_SIZING_POLICY, policy);
+      info.push(
+        ["Sized against", "Per-row sizing policy"],
+        [
+          "Sizing policy",
+          changed.length
+            ? `Changed from the defaults: ${changed.join("; ")}`
+            : "Shipped defaults",
+        ],
+      );
+    } else {
+      info.push(["Sized against", stat ? stat.label : "Average"]);
+    }
+    for (const [name, on, down, up] of [
+      [
+        "CPU right-sizing",
+        options.cpuBased,
+        options.cpuDownsizeMax,
+        options.cpuUpsizeMin,
+      ],
+      [
+        "Memory right-sizing",
+        options.memoryBased,
+        options.memoryDownsizeMax,
+        options.memoryUpsizeMin,
+      ],
+    ]) {
+      info.push([
+        name,
+        on ? `Downsize at or below ${down}%, upsize above ${up}%` : "Off",
+      ]);
+    }
+  }
+
+  const only = (on, values) => (on ? list(values || []) : "");
+  const families = options.restrictMainFamilies;
+  const processors = options.restrictProcessorManufacturers;
+  const filters = [
+    ["current generation only", options.currentGenerationOnly ? "yes" : ""],
+    [
+      "family names",
+      only(
+        options.restrictInstanceFamilyNames,
+        options.selectedInstanceFamilyNames,
+      ),
+    ],
+    [
+      "processors",
+      only(processors, [
+        ...(options.selectedProcessorManufacturers || []),
+        ...(options.selectedAzureProcessors || []),
+        ...(options.selectedGCPProcessors || []),
+      ]),
+    ],
+    [
+      "families and series",
+      only(families, [
+        ...(options.selectedMainFamilies || []),
+        ...(options.selectedAzureSeries || []),
+        ...(options.selectedAzureVMFamilies || []),
+        ...(options.selectedGCPFamilies || []),
+        ...(options.selectedGCPMachineTypes || []),
+      ]),
+    ],
+    [
+      "excluded",
+      list(
+        (options.excludeTypes || []).map(
+          (e) => `${e.provider.toUpperCase()} ${e.type}`,
+        ),
+      ),
+    ],
+    [
+      "SQL licensing by physical core",
+      options.sqlPhysicalCoreLicensing && "yes",
+    ],
+  ].filter(([, value]) => value);
+  info.push([
+    "Filters",
+    filters.map(([name, value]) => `${name}: ${value}`).join("; ") || "None",
+  ]);
+
+  const defaults = [
+    ["ENV", options.ruleDefaultEnv],
+    ["OS", options.ruleDefaultOS],
+    ["Workload", options.ruleDefaultWorkload],
+    ["Compliance", options.ruleDefaultCompliance],
+    ["Min Gen", options.ruleDefaultMinGen],
+    ["AWS Min Gen", options.ruleDefaultMinGenAws],
+    ["Azure Min Gen", options.ruleDefaultMinGenAzure],
+    ["GCP Min Gen", options.ruleDefaultMinGenGcp],
+  ].filter(([, value]) => value);
+  info.push(
+    [
+      "Page defaults",
+      defaults.map(([name, value]) => `${name} ${value}`).join("; ") || "None",
+    ],
+    ["Custom rules", String((options.userRules || []).length)],
+    ["Cloud-to-cloud sizing", options.cloudToCloud ? "On" : "Off"],
+  );
+
+  for (const provider of providers) {
+    const P = provider.toUpperCase();
+    const column = InstanceSelectorFactory.getProviderRegionColumn(provider);
+    info.push(
+      [
+        `${P} regions`,
+        list(rows.map((row) => String(row[column] || "").trim())) ||
+          "None in the file",
+      ],
+      [`${P} instance data as of`, window[`${P}_DATA_DATE`] || "Not recorded"],
+      [`${P} prices as of`, window[`${P}_PRICE_DATE`] || "Not recorded"],
+    );
+  }
+  return info;
+}
+
 // Real progress bar driven by onProgress(done, total) callbacks
 function updateProgressBar(done, total) {
   const progressFill = document.getElementById("progressFill");
@@ -318,6 +456,13 @@ async function processRecommendations() {
       rowsForRun,
       providersForRun,
       options,
+    );
+    // Array-level like priceSavings: no row carries it.
+    processedResults.runInfo = describeRun(
+      options,
+      providersForRun,
+      rowsForRun,
+      processedResults,
     );
 
     /** @type {any} */ (processedResults).userRules = userRules;

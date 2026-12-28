@@ -109,6 +109,14 @@ function buildStrategySheetModel(results, strategy) {
   return buildResultsSheetModel(projected);
 }
 
+// Pure: the run's own details as a sheet; null when the run did not record them.
+function buildRunDetailsSheetModel(runInfo) {
+  if (!runInfo) return null;
+  return buildResultsSheetModel(
+    runInfo.map(([item, value]) => ({ Item: item, Value: value })),
+  );
+}
+
 // A neutral sheet model → a SheetJS worksheet. Header styling applied only when
 // the fork is the active engine (plain build ignores `.s`, still valid).
 function sheetFromResultsModel(model, styled, XLSX) {
@@ -230,6 +238,8 @@ function downloadResultsXlsx() {
         const model = buildStrategySheetModel(ordered, name);
         return model ? { name, model } : null;
       }).filter(Boolean);
+      const details = buildRunDetailsSheetModel(processedResults.runInfo);
+      if (details) extraSheets.push({ name: "Run Details", model: details });
       const wb = buildResultsWorkbook(
         buildResultsSheetModel(ordered),
         !!info.styled,
