@@ -4,6 +4,10 @@
 
 // Reset is two-step in place: the first press arms the button, the second resets.
 let sizingResetArmed = false;
+// The form differs from what a run reads; cancelling a reset must say so again.
+let sizingFormUnsaved = false;
+const SIZING_UNSAVED_TEXT =
+  "Not saved yet: a run still uses the policy last saved.";
 
 const SIZING_RESET_LABEL = "Reset to shipped defaults";
 const SIZING_VETO_LABELS = {
@@ -105,6 +109,8 @@ function renderSizingPolicyPanel() {
   const host = document.getElementById("sizingPolicyPanel");
   if (!host) return;
   sizingResetArmed = false;
+  // A redraw shows what is stored, so nothing on screen is unsaved.
+  sizingFormUnsaved = false;
   const found = inspectSizingPolicy();
   const fields = sizingPolicyFields();
   const group = (name, legend, help) =>
@@ -141,16 +147,14 @@ function disarmSizingPolicyReset() {
   sizingResetArmed = false;
   const btn = document.getElementById("sizingPolicyReset");
   if (btn) btn.textContent = SIZING_RESET_LABEL;
-  setSizingPolicyStatus("");
+  setSizingPolicyStatus(sizingFormUnsaved ? SIZING_UNSAVED_TEXT : "", false);
 }
 
 // A run reads the stored policy, not the form, so an unsaved edit is said.
 function markSizingPolicyEdited() {
+  sizingFormUnsaved = true;
   disarmSizingPolicyReset();
-  setSizingPolicyStatus(
-    "Not saved yet: a run still uses the policy last saved.",
-    false,
-  );
+  setSizingPolicyStatus(SIZING_UNSAVED_TEXT, false);
 }
 
 function readSizingPolicyForm() {
@@ -229,6 +233,7 @@ function saveSizingPolicyFromForm() {
     return;
   }
   // The fields are not redrawn, so keyboard focus stays on Save.
+  sizingFormUnsaved = false;
   showSizingPolicySource(inspectSizingPolicy());
   setSizingPolicyStatus(
     "Saved for this page. It applies on the next Generate with Size against set to the per-row policy.",

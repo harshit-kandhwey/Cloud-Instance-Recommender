@@ -463,6 +463,16 @@ class AzureInstanceSelector extends BaseInstanceSelector {
     );
   }
 
+  // A machine is recorded as Standard_D4as_v6; its catalogue key is d4asv6, the rule
+  // azureTypeKey in scripts/data/fetch-official-azure.js builds the keys with. Both
+  // sides are folded, because the built-in sample data uses the recorded spelling.
+  specsKey(name) {
+    return super
+      .specsKey(name)
+      .replace(/^standard_/, "")
+      .replace(/(?<=[a-z0-9])_(?=[a-z0-9])/g, "");
+  }
+
   // Azure-specific: Get VM series from instance type
   getVMSeries(instanceType) {
     // Shipped keys are lowercase with no Standard_ prefix (d4asv6), so this

@@ -235,6 +235,15 @@ console.log("[settings are validated]");
       bad.value.criticality.critical.min === 10,
     JSON.stringify(bad.value.criticality),
   );
+  // Parsed, as a stored record is: an own toString that is not a function.
+  const hostile = json(
+    `normalizeExpectedUseSettings(JSON.parse('{"v":1,"applications":{"a":{"max":{"toString":0}},"b":{"max":[{"toString":0}]},"c":{"max":40}}}'))`,
+  );
+  check(
+    "a limit that cannot be printed is named, and the good ones stay",
+    hostile.problems.length === 2 && hostile.value.applications.c.max === 40,
+    JSON.stringify(hostile),
+  );
   const old = json(
     "normalizeExpectedUseSettings({ v: 2, criticality: { low: { max: 1 } } })",
   );

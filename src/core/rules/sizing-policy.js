@@ -237,9 +237,16 @@ function readSizingPolicyRecord(raw) {
     Boolean(obj) &&
     Object.keys(obj).length === keys.length &&
     keys.every((k) => _hasOwn(obj, k));
+  // Extra workload overrides are allowed; a missing shipped cell is not.
+  const covers = (name) =>
+    Boolean(raw[name]) &&
+    Object.keys(DEFAULT_SIZING_POLICY[name]).every((k) =>
+      _hasOwn(raw[name], k),
+    );
   const complete =
     exactly(raw, Object.keys(new Policy(DEFAULT_SIZING_POLICY))) &&
-    exactly(raw.veto, SIZING_VETO_KEYS);
+    exactly(raw.veto, SIZING_VETO_KEYS) &&
+    ["criticality", "workload", "envCeiling"].every(covers);
   return complete && normalizeSizingPolicy(raw).ok
     ? new Policy(raw)
     : undefined;

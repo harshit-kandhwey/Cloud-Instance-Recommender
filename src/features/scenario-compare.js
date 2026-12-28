@@ -642,6 +642,16 @@ function setScenarioLiveStatus(text) {
   if (live) live.textContent = text;
 }
 
+// The runs' sizing policies can differ even when no column can be compared.
+function showNoComparableColumns(result, list, note, status) {
+  const policyNotes = scenarioPolicyNotes(list);
+  result.innerHTML = `<div class="scenario-note">${note}</div>${scenarioPolicyHtml(policyNotes)}`;
+  setScenarioLiveStatus(
+    status +
+      (policyNotes.some((n) => n.differs) ? " Sizing policy differs." : ""),
+  );
+}
+
 // Two runs → the detailed pairwise view (config diff + old → new cells); three
 // or more → the N-way matrix. The pairwise path is unchanged from v1.
 function renderScenarioComparison() {
@@ -657,8 +667,10 @@ function renderScenarioComparison() {
 function renderPairwiseComparison(result, A, B) {
   const d = diffScenarios(A, B);
   if (!d.cols.length) {
-    result.innerHTML = `<div class="scenario-note">These two runs have no comparable recommendation columns (different providers or recommendation types).</div>`;
-    setScenarioLiveStatus(
+    showNoComparableColumns(
+      result,
+      [A, B],
+      "These two runs have no comparable recommendation columns (different providers or recommendation types).",
       "Scenario comparison not possible: the two runs have no comparable recommendation columns.",
     );
     return;
@@ -759,8 +771,10 @@ function renderNWayComparison(result, list) {
     diffScenariosN(list)
   );
   if (!d.cols.length) {
-    result.innerHTML = `<div class="scenario-note">These runs have no comparable recommendation columns (different providers or recommendation types).</div>`;
-    setScenarioLiveStatus(
+    showNoComparableColumns(
+      result,
+      list,
+      "These runs have no comparable recommendation columns (different providers or recommendation types).",
       "Scenario comparison not possible: the runs have no comparable recommendation columns.",
     );
     return;

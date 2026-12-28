@@ -67,7 +67,7 @@ var SnapshotDB = {
 };`;
 
 /** @param {{ database?: boolean, locks?: boolean }} [options] */
-function setup({ database = true, locks = false } = {}) {
+function setup({ database = true, locks = true } = {}) {
   const { ctx, load, run } = buildEngineContext({
     scripts: [
       "src/shared/storage-keys.js",
@@ -154,9 +154,15 @@ const A = entry("a", "Alpha");
 const B = entry("b", "Beta", { sizingPolicy: null });
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
-const click = (selector, id) => ({
+const click = (selector, id, ref) => ({
   target: {
-    closest: (sel) => (sel === selector ? { getAttribute: () => id } : null),
+    closest: (sel) =>
+      sel === selector
+        ? {
+            getAttribute: (n) =>
+              n === "data-snapshot-ref" ? (ref ?? null) : id,
+          }
+        : null,
   },
 });
 const submit = () => ({
@@ -249,6 +255,19 @@ process.exitCode = 1;
     listed: ["Alpha"],
     stored: (t) => t.db().length === 0,
   });
+  {
+    const t = setup();
+    t.put([A, B]);
+    t.run(
+      "globalThis.__gets = 0; fake.fail.get = () => (__gets++, 'unavailable')",
+    );
+    await t.list();
+    check(
+      "a database that stops answering is asked once, not once per entry",
+      t.run("__gets") === 1 && same(JSON.parse(t.raw()), [A, B]),
+      String(t.run("__gets")),
+    );
+  }
   await keeps("the text is not JSON", { value: "{broken", listed: [] });
   await keeps("the text is not a list", { value: '{"v":1}', listed: [] });
   await keeps("an entry is from another version", {
@@ -438,26 +457,222 @@ process.exitCode = 1;
       JSON.stringify(blind),
     );
   }
-  for (const locks of [false, true]) {
-    const t = setup({ locks });
+  {
+    const t = setup();
     t.put([A, B]);
     t.run("fake.slow = true");
     const listing = t.list();
     const removing = t.run('FleetSnapshots.remove("a")');
     await Promise.all([listing, removing]);
     check(
-      `a delete made while the move runs stays deleted (web locks: ${locks})`,
+      "a delete made while the move runs stays deleted",
       same(await t.names(), ["Beta"]) && same(t.db(), [B]),
       JSON.stringify(t.db()),
     );
-    if (locks) {
+    check(
+      "each operation takes the cross-tab lock",
+      t.requested.length >= 3 &&
+        t.requested.every((n) => n === "cir-fleet-snapshots"),
+      JSON.stringify(t.requested),
+    );
+  }
+  {
+    const t = setup();
+    t.run("fake.fail.get = 'failed'");
+    t.seed([A]);
+    t.put([A]);
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      "a delete that cannot see the database copy keeps both and says it failed",
+      !removed.ok && same(t.db(), [A]) && same(JSON.parse(t.raw()), [A]),
+      JSON.stringify([removed, t.raw()]),
+    );
+  }
+  for (const reason of ["unavailable", "newer-version", "failed"]) {
+    const t = setup();
+    t.run(`fake.fail.get = '${reason}'`);
+    t.put([A]);
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      `a ${reason} database does not make a snapshot look local-only`,
+      !removed.ok && removed.reason === reason && t.raw() !== null,
+      JSON.stringify(removed),
+    );
+  }
+
+  console.log("[without Web Locks]");
+  {
+    const t = setup({ locks: false });
+    t.put([A, B]);
+    const held = await t.list();
+    await t.render();
+    check(
+      "nothing is moved, and both are listed from local storage",
+      t.db().length === 0 &&
+        same(JSON.parse(t.raw()), [A, B]) &&
+        same(held.entries, [A, B]) &&
+        t.panel().includes("cannot coordinate tabs"),
+      JSON.stringify([t.db(), held]),
+    );
+    const removed = await t.run('FleetSnapshots.remove("a")');
+    check(
+      "a delete takes the local copy and nothing brings it back",
+      removed.ok && same(await t.names(), ["Beta"]) && t.db().length === 0,
+      JSON.stringify([removed, t.db()]),
+    );
+    const C = entry("c", "Gamma");
+    const saved = await t.run(`FleetSnapshots.save(${JSON.stringify(C)})`);
+    check(
+      "a new save still goes to the database",
+      saved.ok && same(t.db(), [C]) && same(JSON.parse(t.raw()), [B]),
+      JSON.stringify([saved, t.db(), t.raw()]),
+    );
+  }
+
+  console.log("[two entries under one id]");
+  {
+    const t = setup();
+    const Other = entry("a", "Other");
+    t.seed([Other]);
+    t.put([A]);
+    await t.render();
+    const refs = [
+      ...t
+        .panel()
+        .matchAll(/data-snapshot-delete="a" data-snapshot-ref="([^"]+)"/g),
+    ].map((m) => m[1]);
+    check(
+      "each row carries its own reference",
+      refs.length === 2 && refs[0] !== refs[1],
+      JSON.stringify(refs),
+    );
+    const [otherRef, alphaRef] = refs;
+    for (const [name, ref] of [
+      ["Other", otherRef],
+      ["Alpha", alphaRef],
+    ]) {
+      const made = await t.run(`FleetSnapshots.exportEntry("a", "${ref}")`);
       check(
-        "each operation takes the cross-tab lock",
-        t.requested.length >= 3 &&
-          t.requested.every((n) => n === "cir-fleet-snapshots"),
-        JSON.stringify(t.requested),
+        `exporting ${name}'s row exports ${name}`,
+        made.ok && JSON.parse(made.text).name === name,
+        JSON.stringify(made).slice(0, 200),
       );
     }
+    const press = () =>
+      t.run("handleFleetSnapshotDelete")(
+        click("[data-snapshot-delete]", "a", alphaRef),
+      );
+    await press();
+    check(
+      "arming one row does not arm the other",
+      t.panel().split("Confirm delete").length === 2,
+      t.panel().slice(-900),
+    );
+    await press();
+    check(
+      "deleting the local row removes it and leaves the database's",
+      same(t.db(), [Other]) && t.raw() === null,
+      JSON.stringify([t.db(), t.raw()]),
+    );
+    t.put([A]);
+    const removed = await t.run(`FleetSnapshots.remove("a", "${otherRef}")`);
+    check(
+      "deleting the database row leaves the local one",
+      removed.ok && t.db().length === 0 && same(JSON.parse(t.raw()), [A]),
+      JSON.stringify([t.db(), t.raw()]),
+    );
+    const again = await t.run(`FleetSnapshots.remove("a", "${otherRef}")`);
+    check(
+      "a delete of an entry already gone removes no other",
+      again.ok && same(JSON.parse(t.raw()), [A]),
+      JSON.stringify([again, t.raw()]),
+    );
+  }
+  {
+    // The same id and name, different content: only the content tells them apart.
+    const t = setup();
+    const changed = { ...A, rows: [{ "VM Name": "a-vm", CPU: 8 }] };
+    t.seed([changed]);
+    t.put([A]);
+    await t.run(
+      `FleetSnapshots.remove("a", FleetSnapshots.refOf(${JSON.stringify(A)}))`,
+    );
+    check(
+      "a row differing only in content is deleted as itself",
+      same(t.db(), [changed]) && t.raw() === "[]",
+      JSON.stringify([t.db(), t.raw()]),
+    );
+    const { v, ...rest } = A;
+    check(
+      "the reference ignores field order",
+      t.run(`FleetSnapshots.refOf(${JSON.stringify({ ...rest, v })})`) ===
+        t.run(`FleetSnapshots.refOf(${JSON.stringify(A)})`),
+    );
+  }
+  {
+    const t = setup({ database: false });
+    const Other = entry("a", "Other");
+    t.put([Other, A]);
+    await t.run(
+      `FleetSnapshots.remove("a", FleetSnapshots.refOf(${JSON.stringify(A)}))`,
+    );
+    check(
+      "without a database too, only the named row goes",
+      same(JSON.parse(t.raw()), [Other]),
+      t.raw(),
+    );
+  }
+
+  console.log("[a key that cannot be read beside a database that can]");
+  {
+    const t = setup();
+    t.seed([A]);
+    t.ctx.localStorage = {
+      getItem() {
+        throw new Error("blocked");
+      },
+    };
+    const held = await t.list();
+    await t.render();
+    check(
+      "the list is partial: the database entries and a failure",
+      held.ok === false && same(held.entries, [A]),
+      JSON.stringify(held),
+    );
+    check(
+      "and the panel says local storage was not read",
+      t.panel().includes("Alpha") &&
+        t.panel().includes("Local storage could not be read"),
+      t.panel().slice(-600),
+    );
+    t.seed([]);
+    await t.render();
+    check(
+      "an empty database then does not mean no snapshots",
+      !t.panel().includes("No snapshots saved"),
+      t.panel().slice(-600),
+    );
+    const saved = await t.run(`FleetSnapshots.save(${JSON.stringify(B)})`);
+    check(
+      "a save still reaches the database",
+      saved.ok && same(t.db(), [B]),
+      JSON.stringify(saved),
+    );
+    const removed = await t.run(`FleetSnapshots.remove("${B.id}")`);
+    check(
+      "a delete is refused while the key may hold a copy",
+      removed.ok === false && same(t.db(), [B]),
+      JSON.stringify(removed),
+    );
+    const written = [];
+    t.ctx.localStorage.setItem = (key, value) => written.push(value);
+    t.run("fake.fail.list = 'unavailable'; fake.fail.save = 'unavailable'");
+    const local = await t.run(`FleetSnapshots.save(${JSON.stringify(A)})`);
+    check(
+      "and the key is not written over without being read",
+      local.ok === false && written.length === 0,
+      JSON.stringify([local, written.length]),
+    );
   }
 
   console.log("[a database that fails, or is not there]");
@@ -618,6 +833,27 @@ process.exitCode = 1;
   }
 
   console.log("[overlapping clicks and late answers]");
+  {
+    const t = setup();
+    t.seed([A]);
+    t.run("fake.slow = true");
+    const press = () =>
+      t.run("handleFleetSnapshotDelete")(
+        click(
+          "[data-snapshot-delete]",
+          "a",
+          t.run(`FleetSnapshots.refOf(${JSON.stringify(A)})`),
+        ),
+      );
+    await Promise.all([press(), press()]);
+    check(
+      "a second click before Confirm delete is painted deletes nothing",
+      same(t.db(), [A]) && t.panel().includes("Confirm delete"),
+      t.run("JSON.stringify(fake.calls)"),
+    );
+    await press();
+    check("the next click confirms", t.db().length === 0);
+  }
   const rowsSetup = () => {
     const t = setup();
     t.run("processedResults = [{ 'VM Name': 'a' }]");

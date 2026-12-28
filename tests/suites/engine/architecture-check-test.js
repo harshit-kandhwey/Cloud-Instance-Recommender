@@ -284,6 +284,26 @@ const DIFF_ARM =
     );
   }
 
+  console.log("[a lookup that never loads does not hold the run]");
+  {
+    const { ctx } = buildContext();
+    const factory = vm.runInContext("InstanceSelectorFactory", ctx);
+    factory.createSelector = () => ({
+      initialize: () => new Promise(() => {}),
+    });
+    ctx.setTimeout = (fn) => setImmediate(fn);
+    ctx.clearTimeout = () => {};
+    const map = await Promise.race([
+      ctx.buildSourceArchitectures([{ "Current Instance Type": "m6g.xlarge" }]),
+      new Promise((resolve) => setTimeout(() => resolve("held"), 2000)),
+    ]);
+    check(
+      "it gives up and leaves the type unresolved",
+      JSON.stringify(map) === "{}",
+      JSON.stringify(map),
+    );
+  }
+
   console.log("[a page run hands the looked-up types to the batch]");
   {
     const { ctx } = buildContext();

@@ -110,14 +110,22 @@ const submitEvent = (fromSnapshotForm = true) => ({
     matches: (sel) => fromSnapshotForm && sel === "#fleetSnapshotForm",
   },
 });
-const deleteClick = (id) => ({
-  target: {
-    closest: (sel) =>
-      sel === "[data-snapshot-delete]" && id !== null
-        ? { getAttribute: () => id }
-        : null,
-  },
-});
+// A browser button carries the row's own reference, so the fake reads it off the panel.
+const refIn = (t, id) =>
+  panel(t).match(
+    new RegExp(`data-snapshot-delete="${id}" data-snapshot-ref="([^"]+)"`),
+  )?.[1] ?? null;
+const deleteClick = (t, id) => {
+  const ref = id === null ? null : refIn(t, id);
+  return {
+    target: {
+      closest: (sel) =>
+        sel === "[data-snapshot-delete]" && id !== null
+          ? { getAttribute: (n) => (n === "data-snapshot-ref" ? ref : id) }
+          : null,
+    },
+  };
+};
 // What the snapshot panel last rendered (its status line is inside the markup).
 const panel = (t) => t.els.fleetSnapshotsPanel.innerHTML;
 const save = async (t, name) => {
@@ -165,6 +173,27 @@ process.exitCode = 1;
       t.calls.manualVMs === 1 && t.calls.stats === 1,
       JSON.stringify(t.calls),
     );
+  }
+  {
+    const t = setup();
+    t.store[key(t, "stats")] = "{}";
+    t.run("fleetBusy = true");
+    await t.run("handleStoragePanelClick")(panelClick("clear-all"));
+    await t.run("handleStoragePanelClick")(panelClick("clear-all"));
+    check(
+      "no clear runs while a snapshot action is under way",
+      key(t, "stats") in t.store &&
+        /Still working/.test(t.els.storageManagerStatus.textContent),
+      t.els.storageManagerStatus.textContent,
+    );
+    t.run("fleetBusy = false; storageBusy = true");
+    let started = false;
+    t.ctx.__work = () => {
+      started = true;
+      return Promise.resolve();
+    };
+    await t.run("runFleetAction(__work)");
+    check("and no snapshot action starts during a clear", !started);
   }
   {
     const t = setup();
@@ -351,26 +380,27 @@ process.exitCode = 1;
     await save(t, "second");
     const [a, b] = (await listed(t)).map((s) => s.id);
 
-    await t.run("handleFleetSnapshotDelete")(deleteClick(null));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, null));
     check(
       "a click that is not on a snapshot's Delete does nothing",
       (await listed(t)).length === 2 && t.run("fleetPendingDelete") === null,
     );
 
-    await t.run("handleFleetSnapshotDelete")(deleteClick(a));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, a));
     check(
       "the first press only arms that snapshot, and the button says to confirm",
-      t.run("fleetPendingDelete") === a &&
+      t.run("fleetPendingDelete") === refIn(t, a) &&
         (await listed(t)).length === 2 &&
         panel(t).includes("Confirm delete"),
       panel(t),
     );
-    await t.run("handleFleetSnapshotDelete")(deleteClick(b));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, b));
     check(
       "pressing a different snapshot's Delete re-arms for that one and deletes neither",
-      t.run("fleetPendingDelete") === b && (await listed(t)).length === 2,
+      t.run("fleetPendingDelete") === refIn(t, b) &&
+        (await listed(t)).length === 2,
     );
-    await t.run("handleFleetSnapshotDelete")(deleteClick(b));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, b));
     const left = (await listed(t)).map((s) => s.id);
     check(
       "confirming deletes only that snapshot and says so",
@@ -380,8 +410,8 @@ process.exitCode = 1;
         t.run("fleetPendingDelete") === null,
       panel(t),
     );
-    await t.run("handleFleetSnapshotDelete")(deleteClick("gone"));
-    await t.run("handleFleetSnapshotDelete")(deleteClick("gone"));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, "gone"));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, "gone"));
     check(
       "deleting an id that is already gone is harmless: it reports done and the rest are untouched",
       panel(t).includes("Snapshot deleted.") && (await listed(t)).length === 1,
@@ -393,8 +423,8 @@ process.exitCode = 1;
     t.ctx.localStorage.setItem = () => {
       throw new Error("blocked");
     };
-    await t.run("handleFleetSnapshotDelete")(deleteClick(a));
-    await t.run("handleFleetSnapshotDelete")(deleteClick(a));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, a));
+    await t.run("handleFleetSnapshotDelete")(deleteClick(t, a));
     check(
       "when the browser refuses the write, it says the snapshot could not be deleted and keeps it",
       panel(t).includes("could not be deleted") &&

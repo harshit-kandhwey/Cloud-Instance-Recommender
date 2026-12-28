@@ -85,6 +85,12 @@ function handleStoragePanelClick(event) {
     return;
   }
   if (storageBusy) return;
+  // An import still reading its file would write snapshots back after the clear.
+  if (fleetBusy && (target === "all" || target === "fleetSnapshots")) {
+    const line = document.getElementById("storageManagerStatus");
+    if (line) line.textContent = "Still working on a snapshot. Try again.";
+    return;
+  }
   storageBusy = true;
   storagePendingClear = null;
   return finishStorageClear(target).finally(() => {
@@ -167,7 +173,7 @@ let fleetBusy = false;
 // One snapshot action at a time: a second click before the first has finished would
 // act on a list that is about to change.
 function runFleetAction(work) {
-  if (fleetBusy) {
+  if (fleetBusy || storageBusy) {
     const line = document.getElementById("fleetSnapshotStatus");
     if (line) line.textContent = "Still working on the last action.";
     return Promise.resolve();
@@ -188,7 +194,11 @@ const SNAPSHOT_STORE_FAILURES = {
 // What the user needs to know about where the list came from.
 function fleetStoreNotes(held) {
   const notes = [];
-  if (!held.ok) {
+  if (held.reason === "local-unreadable") {
+    notes.push(
+      "Local storage could not be read, so any snapshot held there is not listed.",
+    );
+  } else if (!held.ok) {
     notes.push(
       `Storage unavailable. ${SNAPSHOT_STORE_FAILURES[held.reason] || "The saved snapshots could not be read. Reload the page to try again."}`,
     );
@@ -199,7 +209,9 @@ function fleetStoreNotes(held) {
   }
   if (held.kept) {
     notes.push(
-      `${held.kept} of these could not be moved to the snapshot database and stayed in local storage.`,
+      held.movable
+        ? `${held.kept} of these could not be moved to the snapshot database and stayed in local storage.`
+        : `${held.kept} of these stayed in local storage: this browser cannot coordinate tabs, so they are not moved to the snapshot database.`,
     );
   }
   if (held.unread) {
@@ -227,14 +239,16 @@ function renderFleetSnapshotRows(entries) {
   return entries
     .map((e) => {
       const id = escapeHtml(e.id);
-      const armed = fleetPendingDelete === e.id;
+      const ref = FleetSnapshots.refOf(e);
+      const armed = fleetPendingDelete === ref;
+      const which = `data-snapshot-ref="${escapeHtml(ref)}"`;
       return `<li>
           <strong>${escapeHtml(e.name)}</strong>
           <span>${escapeHtml(String(e.rows.length))} VMs, saved ${escapeHtml(e.takenAt)}</span>
           <span>Sizing policy: ${snapshotPolicyLabel(e)}</span>
-          <button type="button" class="btn btn-secondary" data-snapshot-compare="${id}">Compare with last run</button>
-          <button type="button" class="btn btn-secondary" data-snapshot-export="${id}">Export file</button>
-          <button type="button" class="btn btn-secondary" data-snapshot-delete="${id}">${armed ? "Confirm delete" : "Delete"}</button>
+          <button type="button" class="btn btn-secondary" data-snapshot-compare="${id}" ${which}>Compare with last run</button>
+          <button type="button" class="btn btn-secondary" data-snapshot-export="${id}" ${which}>Export file</button>
+          <button type="button" class="btn btn-secondary" data-snapshot-delete="${id}" ${which}>${armed ? "Confirm delete" : "Delete"}</button>
         </li>`;
     })
     .join("");
@@ -251,8 +265,15 @@ async function renderFleetSnapshotsPanel(status, detailHtml) {
 }
 
 function writeFleetPanel(host, held, status, detailHtml) {
-  const typed = document.getElementById("fleetSnapshotName");
+  const typed = /** @type {HTMLInputElement | null} */ (
+    document.getElementById("fleetSnapshotName")
+  );
   const typedValue = typed ? typed.value : "";
+  // Replacing the panel drops the focus and caret of a name being typed.
+  const caret =
+    typed && document.activeElement === typed
+      ? [typed.selectionStart, typed.selectionEnd]
+      : null;
   host.innerHTML = `
         <p>Save the results of the last run as a named snapshot in this browser. A snapshot holds the per-VM results, which include the columns you uploaded, plus the providers and the rules the run used.</p>
         <form id="fleetSnapshotForm">
@@ -269,6 +290,18 @@ function writeFleetPanel(host, held, status, detailHtml) {
         ${detailHtml || ""}
         ${held ? fleetStoreNotes(held) : ""}
         <ul>${fleetListHtml(held)}</ul>`;
+  if (!caret) return;
+  const again = /** @type {HTMLInputElement | null} */ (
+    document.getElementById("fleetSnapshotName")
+  );
+  if (!again) return;
+  again.focus();
+  again.setSelectionRange(caret[0], caret[1]);
+}
+
+// The listed entry a row's button names; a missing ref matches by id alone.
+function fleetRowRef(button) {
+  return button.getAttribute("data-snapshot-ref") || undefined;
 }
 
 function handleFleetSnapshotSubmit(event) {
@@ -449,8 +482,9 @@ function handleFleetSnapshotExport(event) {
   const button = event.target.closest("[data-snapshot-export]");
   if (!button) return false;
   const id = button.getAttribute("data-snapshot-export");
+  const ref = fleetRowRef(button);
   return runFleetAction(async () => {
-    const made = await FleetSnapshots.exportEntry(id);
+    const made = await FleetSnapshots.exportEntry(id, ref);
     if (!made.ok) {
       return renderFleetSnapshotsPanel(
         made.reason === "missing"
@@ -541,12 +575,13 @@ function handleFleetSnapshotCompare(event) {
   // Both taken before the read: a run that finishes meanwhile is not the one asked about.
   const results = processedResults;
   const providers = window._resultsProviders || [];
-  return runFleetAction(() => compareWithSnapshot(id, results, providers));
+  const ref = fleetRowRef(button);
+  return runFleetAction(() => compareWithSnapshot(id, ref, results, providers));
 }
 
-async function compareWithSnapshot(id, results, providers) {
+async function compareWithSnapshot(id, ref, results, providers) {
   const held = await FleetSnapshots.list();
-  const entry = held.entries.find((e) => e.id === id);
+  const entry = held.entries.find((e) => FleetSnapshots.isEntry(e, id, ref));
   if (!entry) {
     return renderFleetSnapshotsPanel(
       held.ok
@@ -582,13 +617,15 @@ function handleFleetSnapshotDelete(event) {
   if (!button) return;
   if (fleetBusy) return runFleetAction(null);
   const id = button.getAttribute("data-snapshot-delete");
-  if (fleetPendingDelete !== id) {
-    fleetPendingDelete = id;
-    return renderFleetSnapshotsPanel();
+  const ref = fleetRowRef(button);
+  if (fleetPendingDelete !== (ref || id)) {
+    fleetPendingDelete = ref || id;
+    // Busy until "Confirm delete" is painted, so a second click cannot beat it.
+    return runFleetAction(() => renderFleetSnapshotsPanel());
   }
   fleetPendingDelete = null;
   return runFleetAction(async () => {
-    const removed = await FleetSnapshots.remove(id);
+    const removed = await FleetSnapshots.remove(id, ref);
     return renderFleetSnapshotsPanel(
       removed.ok ? "Snapshot deleted." : "The snapshot could not be deleted.",
     );

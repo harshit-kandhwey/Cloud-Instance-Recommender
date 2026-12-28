@@ -590,6 +590,13 @@ class BaseInstanceSelector {
     return stats;
   }
 
+  // How two type names are compared; a provider with several spellings folds them.
+  specsKey(name) {
+    return String(name == null ? "" : name)
+      .trim()
+      .toLowerCase();
+  }
+
   // Reverse spec lookup for cloud-to-cloud sizing: given the type a VM runs on TODAY,
   // return its { instanceType, vCpus, memory } from whatever region data is loaded, or
   // null when this provider's data doesn't carry the type. Specs are region-
@@ -598,9 +605,7 @@ class BaseInstanceSelector {
   // casing. Only a finite positive pair is returned, so a malformed row can't size a
   // recommendation to nothing.
   getSpecsForInstanceType(type) {
-    const target = String(type == null ? "" : type)
-      .trim()
-      .toLowerCase();
+    const target = this.specsKey(type);
     if (!target) return null;
     for (const region of Object.keys(this.instanceData)) {
       const instances = this.instanceData[region];
@@ -608,7 +613,7 @@ class BaseInstanceSelector {
       for (const inst of instances) {
         if (
           inst &&
-          String(inst.instanceType || "").toLowerCase() === target &&
+          this.specsKey(inst.instanceType) === target &&
           Number.isFinite(inst.vCpus) &&
           Number.isFinite(inst.memory) &&
           inst.vCpus > 0 &&

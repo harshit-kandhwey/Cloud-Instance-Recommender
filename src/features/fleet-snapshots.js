@@ -9,7 +9,8 @@
 // not migrated (CLAUDE rule 6), and left in storage untouched by a save or delete.
 // Entries are kept in the database (snapshot-db.js), or under the localStorage key
 // where the browser has none. Entries found under the key are moved across, and the
-// key is removed only when every one of them has been read back identical.
+// key is removed only when every one of them has been read back identical. Without
+// Web Locks nothing is moved: another tab's delete could not be kept out of a move.
 // A snapshot file is read back through the same build and save as a captured
 // run, after the checks in parseImport: nothing reaches storage by another route.
 const FleetSnapshots = (() => {
@@ -34,8 +35,6 @@ const FleetSnapshots = (() => {
       return null;
     }
   }
-
-  const parseStored = (raw) => asList(raw) || [];
 
   const isCurrent = (e) =>
     e !== null &&
@@ -65,6 +64,8 @@ const FleetSnapshots = (() => {
   function writeFrom(build) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const raw = readRaw();
+      // A key that cannot be read is not an empty one: nothing is deleted or written over.
+      if (readLocal().failed) return { ok: false, reason: "unavailable" };
       const built = build(asList(raw));
       if (!built.ok) return built;
       if (readRaw() !== raw) continue;
@@ -110,13 +111,16 @@ const FleetSnapshots = (() => {
 
   // ── Where snapshots live ───────────────────────────────────────────────
   const LOCK_NAME = "cir-fleet-snapshots";
+  const LOCAL_UNREAD = "local-unreadable";
   let queue = Promise.resolve();
+
+  const webLocks = () =>
+    typeof navigator === "undefined" ? undefined : navigator.locks;
 
   // One storage operation at a time, across tabs where the browser has Web Locks, so
   // a move cannot copy an entry back after a delete or a clear.
   function exclusive(work) {
-    const locks =
-      typeof navigator === "undefined" ? undefined : navigator.locks;
+    const locks = webLocks();
     const done = queue.then(() =>
       locks ? locks.request(LOCK_NAME, work) : work(),
     );
@@ -167,17 +171,23 @@ const FleetSnapshots = (() => {
     );
   }
 
+  // Failures that every later entry would meet too, each after its own timeout.
+  const DATABASE_DOWN = ["unavailable", "blocked", "newer-version"];
+  const notCopied = (reason) => (DATABASE_DOWN.includes(reason) ? null : false);
+
   // True only once the database has handed back exactly this entry. An identical one
-  // already there is an interrupted move's work and counts as done.
+  // already there is an interrupted move's work and counts as done. null: stop moving.
   async function isCopied(entry) {
     if (!isCurrent(entry)) return false;
     let found = await SnapshotDB.get(entry.id);
     if (!found.ok) {
-      if (found.reason !== "missing") return false;
-      if (!(await SnapshotDB.save(entry)).ok) return false;
+      if (found.reason !== "missing") return notCopied(found.reason);
+      const saved = await SnapshotDB.save(entry);
+      if (!saved.ok) return notCopied(saved.reason);
       found = await SnapshotDB.get(entry.id);
     }
-    return found.ok && sameData(found.entry, entry);
+    if (!found.ok) return notCopied(found.reason);
+    return sameData(found.entry, entry);
   }
 
   async function move() {
@@ -186,7 +196,9 @@ const FleetSnapshots = (() => {
     if (stored === null) return;
     let all = true;
     for (const entry of stored) {
-      if (!(await isCopied(entry))) all = false;
+      const copied = await isCopied(entry);
+      if (copied !== true) all = false;
+      if (copied === null) break;
     }
     // Text that changed meanwhile holds something that was not checked.
     if (all && readRaw() === raw) AppStorage.clear("fleetSnapshots");
@@ -199,14 +211,23 @@ const FleetSnapshots = (() => {
         ? { ok: false, reason: "unreadable", entries, unread }
         : { ok: true, store: "local", entries, unread, kept: 0 };
     }
+    const movable = Boolean(webLocks());
     let listed = await SnapshotDB.list();
-    if (listed.ok && readRaw() !== null) {
+    if (movable && listed.ok && readRaw() !== null) {
       await move();
       listed = await SnapshotDB.list();
     }
-    const { entries, unread } = readLocal();
+    const { failed, entries, unread } = readLocal();
     if (!listed.ok) {
       return { ok: false, reason: listed.reason, entries, unread };
+    }
+    if (failed) {
+      return {
+        ok: false,
+        reason: LOCAL_UNREAD,
+        entries: listed.entries,
+        unread,
+      };
     }
     // What the move could not confirm stays under the key and stays on show.
     const kept = entries.filter(
@@ -218,6 +239,7 @@ const FleetSnapshots = (() => {
       entries: [...listed.entries, ...kept],
       unread,
       kept: kept.length,
+      movable,
     };
   }
 
@@ -250,7 +272,11 @@ const FleetSnapshots = (() => {
       if (held.entries.some((e) => e.name === copy.name)) {
         return { ok: false, reason: "duplicate" };
       }
-      const saved = held.ok ? await SnapshotDB.save(copy) : held;
+      // An unreadable key says nothing against the database, which did answer.
+      const saved =
+        held.ok || held.reason === LOCAL_UNREAD
+          ? await SnapshotDB.save(copy)
+          : held;
       if (saved.ok) return { ok: true };
       // Only a database that cannot be opened sends a save to localStorage; the next
       // move brings it across.
@@ -274,24 +300,50 @@ const FleetSnapshots = (() => {
     return written.reason === "absent" ? { ok: true } : written;
   }
 
-  /** @returns {Promise<any>} */
-  function remove(id) {
+  // Tells apart two listed entries that share an id: a digest of the whole content,
+  // independent of field order.
+  function refOf(entry) {
+    const text = JSON.stringify(entry, (key, value) =>
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((k) => [k, value[k]]),
+          )
+        : value,
+    );
+    let a = 0x811c9dc5;
+    let b = 0x01000193;
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charCodeAt(i);
+      a = Math.imul(a ^ c, 0x01000193);
+      b = Math.imul(b ^ c, 0x85ebca6b);
+    }
+    return `${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}-${text.length.toString(36)}`;
+  }
+
+  const isEntry = (e, id, ref) =>
+    e.id === id && (ref === undefined || refOf(e) === ref);
+
+  /**
+   * @param {string} id
+   * @param {string} [ref] refOf the listed entry, where another may share its id
+   * @returns {Promise<any>}
+   */
+  function remove(id, ref) {
     return guarded(async () => {
-      const any = () => true;
-      if (!usesDatabase()) return removeLocal(id, any);
+      const wanted = (e) => isEntry(e, id, ref);
+      if (!usesDatabase()) return removeLocal(id, wanted);
       const found = await SnapshotDB.get(id);
-      if (found.ok) {
-        // The key's copy goes first, or the next move would bring the entry back. A
-        // different entry under the same id stays: one press deletes one snapshot.
-        const local = removeLocal(id, (e) => sameData(e, found.entry));
-        if (!local.ok) return local;
-        const removed = await SnapshotDB.remove(id);
-        return removed.ok ? { ok: true } : removed;
-      }
-      if (parseStored(readRaw()).some((e) => isCurrent(e) && e.id === id)) {
-        return removeLocal(id, any);
-      }
-      return found.reason === "missing" ? { ok: true } : found;
+      // Only "missing" shows the database holds no copy that would reappear.
+      if (!found.ok && found.reason !== "missing") return found;
+      if (!found.ok || !wanted(found.entry)) return removeLocal(id, wanted);
+      // The key's copy goes first, or the next move would bring the entry back. A
+      // different entry under the same id stays: one press deletes one snapshot.
+      const local = removeLocal(id, (e) => sameData(e, found.entry));
+      if (!local.ok) return local;
+      const removed = await SnapshotDB.remove(id);
+      return removed.ok ? { ok: true } : removed;
     });
   }
 
@@ -358,11 +410,12 @@ const FleetSnapshots = (() => {
    * The text and file name for one stored snapshot. The id is not exported: an import
    * is a new snapshot and gets its own.
    * @param {string} id
+   * @param {string} [ref] as for remove
    * @returns {Promise<any>}
    */
-  async function exportEntry(id) {
+  async function exportEntry(id, ref) {
     const held = await list();
-    const entry = held.entries.find((e) => e.id === id);
+    const entry = held.entries.find((e) => isEntry(e, id, ref));
     if (!entry) {
       return { ok: false, reason: held.ok ? "missing" : "unavailable" };
     }
@@ -551,6 +604,8 @@ const FleetSnapshots = (() => {
     normaliseName,
     build,
     usesDatabase,
+    refOf,
+    isEntry,
     list,
     save,
     remove,

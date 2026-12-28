@@ -43,8 +43,11 @@ function readExpectedUseEntry(given, base, label, problems) {
     if (!EXPECTED_USE_SIDES.includes(side)) {
       problems.push(`${label}: "${side}" is not min or max`);
     } else if (!isExpectedUseLimit(given[side])) {
+      // Parsed JSON can carry its own toString, which String() would call.
+      const bad = given[side];
+      const shown = bad && typeof bad === "object" ? "an object" : String(bad);
       problems.push(
-        `${label}.${side}: "${String(given[side])}" must be a number from 0 to 100, or null for off`,
+        `${label}.${side}: "${shown}" must be a number from 0 to 100, or null for off`,
       );
     } else {
       entry[side] = given[side];

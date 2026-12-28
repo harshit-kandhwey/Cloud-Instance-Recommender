@@ -426,6 +426,20 @@ async function buildDerivedSpecs(csvData) {
   return specs;
 }
 
+// The lookup only adds a column, so a script that never loads must not hold the run.
+const SOURCE_LOOKUP_DEADLINE_MS = 10000;
+
+function withSourceLookupDeadline(work) {
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error("timed out")),
+      SOURCE_LOOKUP_DEADLINE_MS,
+    );
+  });
+  return Promise.race([work, expired]).finally(() => clearTimeout(timer));
+}
+
 // { typeLower: "x86" | "ARM" } for the Current Instance Types the catalogue knows. A
 // fresh selector per provider, so an ordinary run's shared selectors gain no region a
 // fuzzy region match could then pick from. A provider this page cannot load is left
@@ -444,9 +458,11 @@ async function buildSourceArchitectures(csvData) {
   for (const [provider, types] of needed) {
     try {
       const selector = InstanceSelectorFactory.createSelector(provider);
-      await selector.initialize(
-        [],
-        [InstanceSelectorFactory.getProviderDefaultRegion(provider)],
+      await withSourceLookupDeadline(
+        selector.initialize(
+          [],
+          [InstanceSelectorFactory.getProviderDefaultRegion(provider)],
+        ),
       );
       for (const type of types) {
         const architecture =

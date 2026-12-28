@@ -243,6 +243,43 @@ const withPolicy = (change) =>
       );
     }
 
+    console.log("[no column in common]");
+    ctx.__used = used;
+    ctx.__avg = avg;
+    run("processedResults = __used; var __c = makeScenario('one');");
+    run(
+      "processedResults = [{ 'VM Name': 'web-01' }]; processedResults.sizingPolicy = null; var __d = makeScenario('two');",
+    );
+    for (const [name, list] of [
+      ["two-run", "[__c, __d]"],
+      ["N-way", "[__d, __d, __d]"],
+    ]) {
+      const [html, status] = shown(
+        name === "two-run" ? list : "[__d, __d, __c]",
+      );
+      check(
+        `the ${name} no-columns view still shows and announces the difference`,
+        html.includes("no comparable recommendation columns") &&
+          html.includes("Sizing policy differs") &&
+          status.endsWith("Sizing policy differs."),
+        `${html} | ${status}`,
+      );
+    }
+
+    console.log("[an incomplete stored map]");
+    for (const [name, change] of [
+      ["no criticality entries", "p.criticality = {}"],
+      ["a missing criticality", "delete p.criticality.low"],
+      ["a missing workload", "delete p.workload.batch"],
+      ["a missing ENV cap", "delete p.envCeiling.dev"],
+    ]) {
+      check(`${name} is not recorded`, read(withPolicy(change)) === undefined);
+    }
+    check(
+      "an extra workload override is still a whole record",
+      read(withPolicy("p.workload.web = 'p90'"))?.workload.web === "p90",
+    );
+
     console.log("[the page's own run]");
     run("saveSizingPolicy({ v: 1, criticality: { critical: 'p90' } })");
     const els = {

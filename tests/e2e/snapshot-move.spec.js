@@ -69,6 +69,53 @@ test("two tabs moving at once lose and duplicate nothing", async ({
   expect(await inDatabase(page)).toEqual([A, B]);
 });
 
+test("a name being typed keeps focus and caret when the list arrives", async ({
+  page,
+}) => {
+  // Holds the first list read back until the name has been typed.
+  await page.addInitScript(() => {
+    const request = navigator.locks.request.bind(navigator.locks);
+    const held = new Promise((resolve) => {
+      Reflect.set(window, "releaseList", resolve);
+    });
+    navigator.locks.request = (name, work) =>
+      held.then(() => request(name, work));
+  });
+  await page.goto("/aws.html");
+  const input = page.locator("#fleetSnapshotName");
+  await input.fill("Quarter");
+  await input.evaluate((el) =>
+    /** @type {HTMLInputElement} */ (el).setSelectionRange(2, 2),
+  );
+  await expect(page.locator(PANEL)).toContainText("Reading saved snapshots");
+  await page.evaluate(() => Reflect.get(window, "releaseList")());
+  await expect(page.locator(PANEL)).toContainText("No snapshots saved.");
+  await expect(input).toBeFocused();
+  await page.keyboard.type("x");
+  await expect(input).toHaveValue("Quxarter");
+});
+
+test("without Web Locks snapshots stay in local storage, and delete for good", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "locks", { value: undefined });
+  });
+  await page.goto("/aws.html");
+  await seed(page, [A, B]);
+  await page.reload();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.locator(PANEL)).toContainText("cannot coordinate tabs");
+  expect(await inDatabase(page)).toEqual([]);
+  const alpha = rows(page).filter({ hasText: "Alpha" });
+  await alpha.getByRole("button", { name: "Delete", exact: true }).click();
+  await alpha.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(page.locator(PANEL)).toContainText("Snapshot deleted.");
+  await page.reload();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page)).toContainText("Beta");
+});
+
 test("entries the database refuses stay in local storage and on show", async ({
   page,
 }) => {

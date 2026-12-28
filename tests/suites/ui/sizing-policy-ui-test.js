@@ -253,6 +253,25 @@ console.log("[reset is two-step and drops only this page's policy]");
   check("focus stays on Reset", t.elements.sizingPolicyReset.focused);
 }
 
+console.log("[cancelling a reset keeps the unsaved warning]");
+{
+  const t = setup();
+  t.ctx.markSizingPolicyEdited();
+  t.ctx.resetSizingPolicyToDefaults();
+  t.ctx.disarmSizingPolicyReset();
+  check("after an edit", /^Not saved yet/.test(status(t)), status(t));
+  t.ctx.saveSizingPolicyFromForm();
+  t.ctx.resetSizingPolicyToDefaults();
+  t.ctx.disarmSizingPolicyReset();
+  check("and not once saved", status(t) === "", status(t));
+  t.ctx.markSizingPolicyEdited();
+  t.ctx.resetSizingPolicyToDefaults();
+  t.ctx.resetSizingPolicyToDefaults();
+  t.ctx.resetSizingPolicyToDefaults();
+  t.ctx.disarmSizingPolicyReset();
+  check("nor once reset", status(t) === "", status(t));
+}
+
 console.log("[an unsaved edit is said]");
 {
   const t = setup();

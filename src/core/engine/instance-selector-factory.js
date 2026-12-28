@@ -81,13 +81,15 @@ function formatAlternative(a) {
 // AWS uses a dot (m5.xlarge), Azure an underscore (Standard_D4s_v5), GCP a hyphen
 // (n2-standard-4), disjoint so no data lookup is needed. Returns "aws"|"azure"|"gcp"
 // or "" (an unknown type is a No-Match, never a guessed size). Checked dot →
-// underscore → hyphen; a real type carries exactly one.
+// underscore → hyphen; a real type carries at most one kind. None is Azure's catalogue
+// form (d4asv6), which only says where to look: the lookup decides whether it exists.
 function inferInstanceTypeProvider(type) {
   const t = String(type == null ? "" : type).trim();
   if (!t) return "";
   if (t.includes(".")) return "aws";
   if (/^standard_/i.test(t) || t.includes("_")) return "azure";
   if (t.includes("-")) return "gcp";
+  if (/^[a-z]{1,3}\d+[a-z0-9]*$/i.test(t)) return "azure";
   return "";
 }
 window.inferInstanceTypeProvider = inferInstanceTypeProvider;
