@@ -59,6 +59,8 @@ function readExpectedUseEntry(given, base, label, problems) {
     entry.min > entry.max
   ) {
     problems.push(`${label}: min is above max`);
+    // Used as read, a crossed pair would switch both limits off.
+    return { ...base };
   }
   return entry;
 }

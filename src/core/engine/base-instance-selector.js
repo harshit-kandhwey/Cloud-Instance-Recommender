@@ -716,6 +716,8 @@ class BaseInstanceSelector {
           (i) => this.architectureOf(i) === options.architectureOnly,
         )
       : osPool;
+    const ARCHITECTURE_STAGE = "not the simulated architecture";
+    this._stage(ARCHITECTURE_STAGE, osPool.length - pool.length);
 
     const filteredInstances = this.applyFilters(
       pool,
@@ -815,8 +817,9 @@ class BaseInstanceSelector {
 
   // Plain strings only: the result carries a price, and this goes into a row.
   _explain(counts, stages, reason) {
-    const tooSmall = stages.find((s) => s.label.startsWith("smaller than "));
-    const fit = counts.offered - (tooSmall ? tooSmall.removed : 0);
+    const fit = stages
+      .filter((s) => /^(smaller than |not the simulated )/.test(s.label))
+      .reduce((left, s) => left - s.removed, counts.offered);
     return {
       candidates: `${counts.inRegion} in region, ${counts.offered} offered with ${counts.os}, ${fit} large enough, ${counts.eligible} eligible${counts.source}`,
       exclusions: stages

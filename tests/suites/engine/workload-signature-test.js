@@ -50,6 +50,15 @@ for (const [values, expected] of [
   check(expected, got === expected, got);
 }
 
+console.log("[a reading of 0 is a reading]");
+for (const [values, expected] of [
+  [{ p50: 0, Peak: 95 }, "CPU: Bursty (p50 0%, Peak 95%)"],
+  [{ avg: 0, Peak: 0 }, "CPU: Idle (Average 0%, Peak 0%)"],
+]) {
+  const got = signature(cpu(values));
+  check(expected, got === expected, got);
+}
+
 console.log("[when it cannot be known]");
 for (const [values, expected] of [
   [{}, ""],

@@ -155,6 +155,58 @@ const whatIf = (over) => ({
     );
   }
 
+  console.log("[the counts under a restricted architecture still add up]");
+  {
+    const built = await actualRun();
+    const run = built.run("processedResults").runInput;
+    const plan = built.ctx.buildSimulation(
+      run,
+      whatIf({ architecture: "x86" }),
+    );
+    const [row] = await built.ctx.runRecommendationBatch(
+      plan.rows,
+      plan.providers,
+      plan.options,
+    );
+    const counts = String(row["AWS Like-to-Like Candidates"]);
+    const number = (word) =>
+      Number(counts.match(new RegExp(`(\\d+) ${word}`))?.[1]);
+    const removed = String(row["AWS Like-to-Like Exclusions"])
+      .split("; ")
+      .filter((s) => s && !s.startsWith("retired "))
+      .reduce((sum, s) => sum + Number(s.split(": ").pop()), 0);
+    check(
+      "offered less the exclusions is what was eligible",
+      number("offered") - removed === number("eligible"),
+      `${counts} | ${row["AWS Like-to-Like Exclusions"]}`,
+    );
+  }
+
+  console.log("[a superseded simulation is not sized]");
+  for (const [cleared, expected] of [
+    [false, 1],
+    [true, 0],
+  ]) {
+    const built = await actualRun();
+    let sized = 0;
+    built.ctx.loadSimulationRegions = async () => {
+      if (cleared) built.ctx.clearSimulation();
+      return [];
+    };
+    built.ctx.runRecommendationBatch = async () => {
+      sized++;
+      return [];
+    };
+    built.ctx.renderSimulation = () => {};
+    form(built, { simCpuGrowth: "10" });
+    await built.ctx.runSimulation();
+    check(
+      cleared ? "nothing is submitted after a Clear" : "and one is without it",
+      sized === expected,
+      String(sized),
+    );
+  }
+
   console.log("[the actual run is left alone]");
   {
     const built = await actualRun();

@@ -122,7 +122,10 @@ check(
 const model = run(`buildRunDetailsSheetModel(results.runInfo)`);
 check(
   "the workbook sheet has one row per item",
-  model.headers.join() === "Item,Value" && model.rows.length === 1,
+  model.headers.join() === "Item,Value" &&
+    model.rows.length === 1 &&
+    JSON.stringify(model.rows).includes("AWS regions") &&
+    JSON.stringify(model.rows).includes("<img src=x>"),
 );
 
 // A generated run carries the record on the results array and on no row.

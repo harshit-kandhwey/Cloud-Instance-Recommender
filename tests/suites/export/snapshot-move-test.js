@@ -948,6 +948,24 @@ process.exitCode = 1;
     );
   }
   {
+    const { t, listeners } = withChannel();
+    t.run("FleetSnapshots.onRemoteChange(refreshFromOtherTab)");
+    await t.run("renderFleetSnapshotsPanel()");
+    const field = { value: "East" };
+    const find = t.ctx.document.getElementById;
+    t.ctx.document.getElementById = (id) =>
+      id === "fleetSnapshotImportName" ? field : find(id);
+    listeners.forEach((l) => l());
+    field.value = "East-prod";
+    for (let i = 0; i < 200; i++) await null;
+    await t.list();
+    check(
+      "text typed while another tab's change loads is kept",
+      field.value === "East-prod",
+      field.value,
+    );
+  }
+  {
     const t = setup();
     const seen = [];
     t.ctx.loadManualVMs = () => seen.push("manual");

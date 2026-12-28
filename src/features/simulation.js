@@ -318,6 +318,7 @@ async function runSimulation() {
   try {
     const plan = buildSimulation(run, whatIf);
     const unknownRegions = await loadSimulationRegions(plan, whatIf);
+    if (seq !== simulationSeq || processedResults !== actual) return;
     const simulated = await runRecommendationBatch(
       plan.rows,
       plan.providers,

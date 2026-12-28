@@ -326,9 +326,14 @@ function renderFleetSnapshotRows(entries) {
 }
 
 // What the panel last said, so a repaint caused by another tab keeps it.
-let fleetShown = [undefined, undefined];
+let fleetShown = /** @type {(string | undefined)[]} */ ([undefined, undefined]);
 
-async function renderFleetSnapshotsPanel(status, detailHtml) {
+/**
+ * @param {string} [status]
+ * @param {string} [detailHtml]
+ * @param {() => (() => void)} [keep] called just before the repaint; its result just after
+ */
+async function renderFleetSnapshotsPanel(status, detailHtml, keep) {
   fleetShown = [status, detailHtml];
   const host = document.getElementById("fleetSnapshotsPanel");
   if (!host) return;
@@ -336,7 +341,9 @@ async function renderFleetSnapshotsPanel(status, detailHtml) {
   if (!host.innerHTML) writeFleetPanel(host, null, status, detailHtml);
   // Reads are answered in the order asked, so a later call paints last.
   const held = await FleetSnapshots.list();
+  const restore = keep?.();
   writeFleetPanel(host, held, status, detailHtml);
+  restore?.();
 }
 
 function writeFleetPanel(host, held, status, detailHtml) {
@@ -738,27 +745,30 @@ async function refreshFromOtherTab() {
       /** @type {HTMLInputElement | null} */ (
         document.getElementById("fleetSnapshotImportName")
       );
-    const typed = renaming()?.value;
-    const focused = document.activeElement;
-    const button = ["compare", "export", "delete"].find((b) =>
-      focused?.hasAttribute?.(`data-snapshot-${b}`),
-    );
-    const named = (el) =>
-      `${el.getAttribute(`data-snapshot-${button}`)}/${el.getAttribute("data-snapshot-ref")}`;
-    const was = button ? named(focused) : "";
-    await renderFleetSnapshotsPanel(...fleetShown);
-    const field = renaming();
-    if (field && typed !== undefined) field.value = typed;
-    if (button) {
-      // Matched by value: an id from storage is not safe inside a selector.
-      Array.from(
-        /** @type {NodeListOf<HTMLElement>} */ (
-          document.querySelectorAll(`[data-snapshot-${button}]`)
-        ),
-      )
-        .find((el) => named(el) === was)
-        ?.focus();
-    }
+    const keep = () => {
+      const typed = renaming()?.value;
+      const focused = document.activeElement;
+      const button = ["compare", "export", "delete"].find((b) =>
+        focused?.hasAttribute?.(`data-snapshot-${b}`),
+      );
+      const named = (el) =>
+        `${el.getAttribute(`data-snapshot-${button}`)}/${el.getAttribute("data-snapshot-ref")}`;
+      const was = button ? named(focused) : "";
+      return () => {
+        const field = renaming();
+        if (field && typed !== undefined) field.value = typed;
+        if (!button) return;
+        // Matched by value: an id from storage is not safe inside a selector.
+        Array.from(
+          /** @type {NodeListOf<HTMLElement>} */ (
+            document.querySelectorAll(`[data-snapshot-${button}]`)
+          ),
+        )
+          .find((el) => named(el) === was)
+          ?.focus();
+      };
+    };
+    await renderFleetSnapshotsPanel(fleetShown[0], fleetShown[1], keep);
   }
   await refreshSnapshotUsage();
 }

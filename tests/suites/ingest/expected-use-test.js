@@ -244,6 +244,16 @@ console.log("[settings are validated]");
     hostile.problems.length === 2 && hostile.value.applications.c.max === 40,
     JSON.stringify(hostile),
   );
+  const crossed = json(
+    "normalizeExpectedUseSettings({ v: 1, criticality: { low: { min: 90 } } })",
+  );
+  check(
+    "a crossed pair is named and the defaults stay in force",
+    crossed.problems.length === 1 &&
+      crossed.value.criticality.low.min === null &&
+      crossed.value.criticality.low.max === 85,
+    JSON.stringify(crossed.value.criticality.low),
+  );
   const old = json(
     "normalizeExpectedUseSettings({ v: 2, criticality: { low: { max: 1 } } })",
   );

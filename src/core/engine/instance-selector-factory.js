@@ -990,21 +990,20 @@ const SIGNATURE_VARIABLE_SPREAD = 40;
 // machine from a bursty one, so it says what is missing instead of a shape.
 function describeShape(row, dim) {
   const name = dim === "cpu" ? "CPU" : "Memory";
-  const read = (label, value) =>
-    value > 0 && value <= 100 ? { label, value } : null;
+  // Unlike the sizing accessors, 0 counts: an idle reading is not a missing one.
+  const read = (label, column) => {
+    if (!Object.prototype.hasOwnProperty.call(row, column)) return null;
+    const value = parseFloat(row[column]);
+    return value >= 0 && value <= 100 ? { label, value } : null;
+  };
   const typical =
-    read(
-      "p50",
-      readReadingCell(
-        row,
-        `${dim === "cpu" ? "CPU" : "Memory"} Utilization p50`,
-      ),
-    ) || read("Average", readUtilizationReading(row, "avg", dim));
+    read("p50", `${name} Utilization p50`) ||
+    read("Average", UTILIZATION_STATISTICS.avg[dim]);
   const high = ["peak", "p99", "p95"]
     .map((stat) =>
       read(
         UTILIZATION_STATISTICS[stat].label,
-        readUtilizationReading(row, stat, dim),
+        UTILIZATION_STATISTICS[stat][dim],
       ),
     )
     .find(Boolean);

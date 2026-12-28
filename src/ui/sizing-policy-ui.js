@@ -480,18 +480,30 @@ function refuseSizingPolicyImport(reason) {
   );
 }
 
+// A slower read of an earlier pick must not replace what a later one put there.
+let sizingImportSeq = 0;
+
 function handleSizingPolicyImportFile(input) {
   const file = input.files && input.files[0];
   if (!file) return;
   // Cleared so picking the same file again fires the change event.
   input.value = "";
+  const seq = ++sizingImportSeq;
   if (file.size > SIZING_POLICY_FILE_MAX_BYTES) {
     refuseSizingPolicyImport("the file is larger than 64 KB");
     return;
   }
   const reader = new FileReader();
-  reader.onload = () => applySizingPolicyFile(String(reader.result || ""));
-  reader.onerror = () => refuseSizingPolicyImport("the file could not be read");
+  reader.onload = () => {
+    if (seq === sizingImportSeq) {
+      applySizingPolicyFile(String(reader.result || ""));
+    }
+  };
+  reader.onerror = () => {
+    if (seq === sizingImportSeq) {
+      refuseSizingPolicyImport("the file could not be read");
+    }
+  };
   reader.readAsText(file);
 }
 

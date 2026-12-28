@@ -411,6 +411,28 @@ function pick(t, text, size) {
   return input;
 }
 
+console.log("[a slow read of an earlier pick is dropped]");
+{
+  const t = setup();
+  const readers = [];
+  t.ctx.FileReader = class {
+    readAsText() {
+      readers.push(this);
+    }
+  };
+  for (let i = 0; i < 2; i++) {
+    t.ctx.handleSizingPolicyImportFile({
+      files: [{ size: 2 }],
+      value: "x",
+    });
+  }
+  readers[1].result = "not json";
+  readers[1].onload();
+  const shown = status(t);
+  readers[0].onerror();
+  check("the later answer stays", status(t) === shown, status(t));
+}
+
 console.log("[an accepted file fills the form and stores nothing]");
 {
   const t = setup();
