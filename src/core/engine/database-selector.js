@@ -194,18 +194,22 @@ function sizeDatabase(data, request, cpu, memory, restriction) {
     : { why: `No class reaches ${cpu} vCPU / ${memory} GiB` };
 }
 
-// One pass of a database row: like-to-like, or optimized on CPU alone.
-function writeDatabasePick(result, prefix, pick, reason) {
+// One pass of a database row: like-to-like, or optimized on CPU alone. The columns are
+// written in a VM row's order: CSV headers come from the first row, whatever it is.
+function writeDatabasePick(result, prefix, pick, reason, trace, impact) {
   result[`${prefix} Instance`] = pick.name || "No data available";
   result[`${prefix} Family`] = pick.name ? "Database" : "N/A";
   result[`${prefix} vCPUs`] = pick.name ? pick.vCpus : "N/A";
   result[`${prefix} Memory (GiB)`] = pick.name ? pick.memory : "N/A";
   result[`${prefix} Architecture`] = "N/A";
-  result[`${prefix} Candidates`] = "";
-  result[`${prefix} Exclusions`] = "";
-  result[`${prefix} Reason`] = pick.name
-    ? [reason, pick.note].filter(Boolean).join(". ")
-    : pick.why;
+  impact?.();
+  writeExplanation(
+    result,
+    prefix,
+    null,
+    pick.name ? [reason, pick.note].filter(Boolean).join(". ") : pick.why,
+    trace,
+  );
 }
 
 // Fetches the database data of each provider a run with database rows names. A script

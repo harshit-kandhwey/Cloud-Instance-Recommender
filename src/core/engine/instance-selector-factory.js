@@ -173,6 +173,7 @@ function sizeDatabaseRow(
       `${providerUpper} Like-to-Like`,
       pick,
       `Cheapest class holding ${cpu} vCPU / ${memory} GiB`,
+      options.ruleTrace,
     );
     noMatch(pick);
   }
@@ -186,15 +187,27 @@ function sizeDatabaseRow(
         prefix,
         pick,
         `CPU ${cpu} → ${target} vCPU at ${util.cpu}% utilization; memory is matched as it is`,
+        options.ruleTrace,
+        () =>
+          writeImpact(
+            result,
+            providerUpper,
+            cpu,
+            memory,
+            pick.name ? pick : null,
+          ),
       );
-      writeImpact(result, providerUpper, cpu, memory, pick.name ? pick : null);
       if (!generateLikeToLike) noMatch(pick);
     } else {
-      writeDatabasePick(result, prefix, {
-        why: "Not sized: no CPU utilization data",
-      });
+      writeDatabasePick(
+        result,
+        prefix,
+        { why: "Not sized: no CPU utilization data" },
+        "",
+        options.ruleTrace,
+        () => writeImpact(result, providerUpper, cpu, memory, null),
+      );
       result[`${prefix} Instance`] = "No utilization data";
-      writeImpact(result, providerUpper, cpu, memory, null);
       if (!generateLikeToLike) {
         result[`${providerUpper} No Match Reason`] =
           "No CPU utilization data in CSV";

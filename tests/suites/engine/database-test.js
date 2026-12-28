@@ -364,6 +364,26 @@ function engine() {
     json(unlisted("b")),
   );
 
+  // CSV headers come from the first row, so a database must not reshape them.
+  for (const [what, cpuUtil] of [
+    ["a sized database", "20"],
+    ["one without utilization", ""],
+  ]) {
+    const rows = [
+      { ...pgRow, "CPU Utilization": cpuUtil },
+      row("vm", { "Resource Type": "", "CPU Utilization": "20" }),
+    ];
+    const [db, machine] = await sized({ ruleTrace: true }, rows);
+    const passColumns = (r) =>
+      Object.keys(r).filter((k) => /(Like-to-Like|Optimized) /.test(k));
+    check(
+      `${what} writes a debug run's pick columns in a VM's order`,
+      "AWS Like-to-Like Trace" in db &&
+        passColumns(db).join() === passColumns(machine).join(),
+      json([passColumns(db), passColumns(machine)]),
+    );
+  }
+
   // Without the data file nothing is guessed.
   run("delete window.AWS_DATABASE");
   ctx.rows = [row("pg", { "DB Engine": "mysql", "High Availability": "No" })];
