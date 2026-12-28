@@ -88,9 +88,13 @@
 }
 /* D1: a gradient accent bar down the left edge of each KPI tile (overview and
    per-app panels alike, since both wrap their tiles in .pf-kpis). */
+/* .counter-card's white text assumes a gradient fill, which these tiles do not have. */
 .pf-kpis .counter-card {
   position: relative;
   overflow: hidden;
+  color: var(--text);
+  background: var(--surface-tint);
+  border: 1px solid var(--border-slate);
 }
 .pf-kpis .counter-card::before {
   content: "";

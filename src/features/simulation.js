@@ -499,9 +499,9 @@ function renderSimulation(run, actual, simulated, whatIf, unknownRegions) {
   }
   result.innerHTML = `
     <div class="scenario-result">
-      <div class="alert alert-warning"><strong>Simulated, not a recommendation.</strong> Downloads, snapshots, pins and reports still describe the actual run only.
+      <div class="alert alert-warning"><div><strong>Simulated, not a recommendation.</strong> Downloads, snapshots, pins and reports still describe the actual run only.
         <ul>${assumptions.map((a) => `<li>${sEsc(a)}</li>`).join("")}</ul>
-      </div>
+      </div></div>
       ${compareSimulation(run, actual, simulated, whatIf)
         .map((diff) => simulationComparisonHtml(diff, growthText))
         .join("")}

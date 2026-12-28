@@ -488,6 +488,11 @@ body {
 .scenario-result {
   margin-top: 14px;
 }
+.scenario-result .alert ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  text-align: left;
+}
 .scenario-legend {
   margin-bottom: 10px;
   color: var(--text-body);
