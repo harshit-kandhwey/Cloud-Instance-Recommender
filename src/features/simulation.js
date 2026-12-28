@@ -134,6 +134,10 @@ function simulationAssumptions(run, whatIf) {
 function projectSimulation(results, from, label) {
   return results.map((row) => {
     const out = { "VM Name": row["VM Name"] };
+    // The totals need these to count a node pool as its nodes.
+    for (const column of [RESOURCE_TYPE_COLUMN, NODE_COUNT_COLUMN]) {
+      if (column in row) out[column] = row[column];
+    }
     ["Like-to-Like", "Optimized"].forEach((kind) => {
       if (!(`${from} ${kind} Instance` in row)) return;
       ["Instance", "vCPUs", "Memory (GiB)"].forEach((field) => {
@@ -178,10 +182,11 @@ function simulationTotals(diff) {
       const a = fields.map((f) => Number(ra[f]));
       const b = fields.map((f) => Number(rb[f]));
       if (![...a, ...b].every(Number.isFinite)) return;
-      total.machines++;
+      const nodes = machineCount(ra);
+      total.machines += nodes;
       fields.forEach((_, i) => {
-        total.a[i] += a[i];
-        total.b[i] += b[i];
+        total.a[i] += a[i] * nodes;
+        total.b[i] += b[i] * nodes;
       });
     });
     return total;

@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.36 | _this commit_ | 2026-12-28 | **Enter node pools by hand or in the template.** Manual entry has Resource Type, Node Count and Cluster Name, and the input template carries the three columns with an example pool. |
+| 4.0.37 | _this commit_ | 2026-12-28 | **Count a node pool as its nodes in what-if totals.** A simulation's machine, vCPU and memory totals counted a whole pool as one machine. |
+| 4.0.36 | `1fca9cb` | 2026-12-28 | **Enter node pools by hand or in the template.** Manual entry has Resource Type, Node Count and Cluster Name, and the input template carries the three columns with an example pool. |
 | 4.0.35 | `8e38ccf` | 2026-12-28 | **Reports say when the saved policy was not used.** The print report and the App Portfolio overview now carry the same warning as the results. |
 | 4.0.34 | `8512f90` | 2026-12-28 | **Say when saved expected-use limits could not be used.** The upload check ran on the shipped limits without telling you. |
 | 4.0.33 | `959a2b8` | 2026-12-28 | **Say why nothing matched on optimized-only runs.** `No Match Reason` showed the sizing strategy sentence in place of the cause; it now gives the cause and the target size. |

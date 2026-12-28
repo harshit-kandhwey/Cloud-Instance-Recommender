@@ -207,6 +207,41 @@ const whatIf = (over) => ({
     );
   }
 
+  console.log("[a node pool is totalled as its nodes]");
+  for (const provider of ["", "azure"]) {
+    const rows = [
+      {
+        ...ROWS[0],
+        "VM Name": "pool",
+        "Resource Type": "kubernetes",
+        "Node Count": "100",
+      },
+      { ...ROWS[0], "VM Name": "one" },
+    ];
+    const built = await actualRun({ rows });
+    const actual = built.run("processedResults");
+    const run = actual.runInput;
+    const what = whatIf({
+      cpuGrowth: 100,
+      provider,
+      regions: provider ? { azure: "eastus" } : {},
+    });
+    const plan = built.ctx.buildSimulation(run, what);
+    const simulated = await built.ctx.runRecommendationBatch(
+      plan.rows,
+      plan.providers,
+      plan.options,
+    );
+    const [diff] = built.ctx.compareSimulation(run, actual, simulated, what);
+    const [total] = built.ctx.simulationTotals(diff);
+    const [pool, one] = actual.map((r) => Number(r["AWS Like-to-Like vCPUs"]));
+    check(
+      `100 nodes and one VM${provider ? " on another cloud" : ""}`,
+      total.machines === 101 && total.a[0] === 100 * pool + one,
+      JSON.stringify([total, pool, one]),
+    );
+  }
+
   console.log("[the actual run is left alone]");
   {
     const built = await actualRun();
