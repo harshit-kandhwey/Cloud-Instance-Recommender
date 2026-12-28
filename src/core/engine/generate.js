@@ -283,8 +283,12 @@ function updateProgressBar(done, total) {
   }
 }
 
+// Only the run started last may publish: an earlier one can finish after it.
+let latestRunSeq = 0;
+
 // Enhanced process recommendations with modular system and recommendation type control
 async function processRecommendations() {
+  const runSeq = ++latestRunSeq;
   // Pin what this run describes — the selection, the token, AND the rows — for its
   // whole duration. The batch below is awaited, so a mid-run upload/paste/sample/
   // manual-apply that reassigns csvData would otherwise let buildDerivedSpecs and
@@ -437,11 +441,13 @@ async function processRecommendations() {
     options.sourceArchitectures = await buildSourceArchitectures(rowsForRun);
 
     // Use the modular instance selector system (worker when possible)
-    processedResults = await runRecommendationBatch(
+    const batch = await runRecommendationBatch(
       rowsForRun,
       providersForRun,
       options,
     );
+    if (runSeq !== latestRunSeq) return;
+    processedResults = batch;
     // Array-level like priceSavings: no row carries it.
     processedResults.runInfo = describeRun(
       options,
@@ -536,13 +542,15 @@ async function processRecommendations() {
     if (typeof updateSimulation === "function") updateSimulation();
   } catch (error) {
     console.error("Error processing recommendations:", error);
+    if (runSeq !== latestRunSeq) return;
     showToast(
       `An error occurred while processing recommendations: ${error.message}`,
       "error",
     );
   } finally {
     const processingStatus = document.getElementById("processingStatus");
-    if (processingStatus) processingStatus.classList.add("hidden");
+    if (processingStatus && runSeq === latestRunSeq)
+      processingStatus.classList.add("hidden");
   }
 }
 

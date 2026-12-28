@@ -82,6 +82,47 @@ const rule = (token) => ({
       json("__pin.providers") === '["aws"]',
       json("__pin.providers"),
     );
+
+    // A second Generate while one is running: the older batch may finish last.
+    const release = [];
+    ctx.runRecommendationBatch = (rows) =>
+      new Promise((resolve) =>
+        release.push(() => resolve([{ "VM Name": rows[0]["VM Name"] }])),
+      );
+    const status = { hidden: false };
+    els.processingStatus = {
+      classList: {
+        add: () => (status.hidden = true),
+        remove: () => (status.hidden = false),
+      },
+    };
+    run("csvData = [{ 'VM Name': 'older' }]; selectedProviders = ['aws'];");
+    const older = run("processRecommendations()");
+    run("csvData = [{ 'VM Name': 'newer' }];");
+    const newer = run("processRecommendations()");
+    while (release.length < 2) await new Promise((r) => setTimeout(r, 5));
+    release[0]();
+    await older;
+    check(
+      "a superseded run leaves the newer one's progress showing",
+      status.hidden === false,
+    );
+    release[1]();
+    await newer;
+    run("csvData = [{ 'VM Name': 'older' }];");
+    const slow = run("processRecommendations()");
+    run("csvData = [{ 'VM Name': 'newest' }];");
+    const fast = run("processRecommendations()");
+    while (release.length < 4) await new Promise((r) => setTimeout(r, 5));
+    release[3]();
+    await fast;
+    release[2]();
+    await slow;
+    check(
+      "the run started last is the one shown, whichever finishes last",
+      run("processedResults[0]['VM Name']") === "newest",
+      json("processedResults"),
+    );
   } catch (e) {
     check("the suite ran to completion", false, e.stack || String(e));
   }

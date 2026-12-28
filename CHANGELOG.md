@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.63 | _this commit_ | 2026-12-28 | **Exclude ticks are kept when providers change.** The next run could include excluded types. |
+| 4.0.64 | _this commit_ | 2026-12-28 | **A second Generate is not overwritten by the first.** An earlier run finishing later replaced the newer results. |
+| 4.0.63 | `e34f471` | 2026-12-28 | **Exclude ticks are kept when providers change.** The next run could include excluded types. |
 | 4.0.62 | `bd55e35` | 2026-12-28 | **Unknown region names are no longer priced as a similar region.** Only a zone letter after a numbered region still resolves. |
 | 4.0.61 | `c4e408d` | 2026-12-28 | **Excluding Azure or GCP ARM leaves AWS Graviton available.** Any provider's ARM tick removed it. |
 | 4.0.60 | `c42764b` | 2026-12-28 | **The AWS bulk file uses the run's default OS.** Rows sized as Windows by default were written as Linux. |
