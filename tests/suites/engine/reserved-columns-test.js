@@ -12,6 +12,7 @@ const {
   buildEngineContext,
   buildContext,
   makeChecker,
+  settles,
 } = require("../harness");
 
 const { check, state } = makeChecker();
@@ -118,7 +119,7 @@ const ENGINE_SCRIPTS = [
 }
 
 // ── a run does not carry them ───────────────────────────────────────────────────
-(async () => {
+settles(async () => {
   const { ctx, run } = buildEngineContext({
     scripts: ENGINE_SCRIPTS,
     label: "reserved-columns-run",
@@ -246,4 +247,4 @@ const ENGINE_SCRIPTS = [
     console.log("\nreserved-columns: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

@@ -2,7 +2,7 @@
 // Scenario: both "Memory" (GB) and "Memory (MB)" present — now ambiguous by
 // design; panel offers a unit selector; conversions and persistence checked.
 const vm = require("vm");
-const { buildContext } = require("../harness");
+const { buildContext, settles } = require("../harness");
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -31,7 +31,7 @@ function setSelects(ctx, values) {
   }
 }
 
-(async () => {
+settles(async () => {
   const { ctx, elements, storage } = buildContext();
 
   console.log("[both Memory and Memory (MB) → ambiguous panel]");
@@ -362,7 +362,7 @@ web-01,4,16,16384,102400,us-east-1`;
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

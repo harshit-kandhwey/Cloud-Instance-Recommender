@@ -10,7 +10,12 @@
 //     only guard on that wiring).
 // Precedence decided with the user: BOTH apply (intersection), consistent with
 // how per-row Exclude already unions with the run-level exclude.
-const { buildEngineContext, buildContext, makeChecker } = require("../harness");
+const {
+  buildEngineContext,
+  buildContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -295,7 +300,7 @@ console.log("[the factory wires the CSV Include Only column into the run]");
       "Include Only": "zzz-nope",
     },
   ];
-  (async () => {
+  settles(async () => {
     try {
       const results = await fb.run(
         "getInstanceRecommendationWithSelector(rowsIO, ['aws'], { generateLikeToLike: true })",
@@ -326,5 +331,5 @@ console.log("[the factory wires the CSV Include Only column into the run]");
     // process.exitCode set here, inside the async IIFE, so it reflects the
     // factory-layer checks too (they resolve after the synchronous ones).
     process.exitCode = state.failures ? 1 : 0;
-  })();
+  });
 }

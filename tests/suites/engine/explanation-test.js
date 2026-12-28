@@ -1,7 +1,7 @@
 // The explanation columns: what each filter removed, how many candidates were left,
 // why the first one is the pick, and the policy chain. The counts are checked against
 // each other on real region data, so a filter that stops reporting shows as a gap.
-const { buildEngineContext, makeChecker } = require("../harness");
+const { buildEngineContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -93,7 +93,7 @@ function funnel(row, prefix) {
   };
 }
 
-(async () => {
+settles(async () => {
   console.log("[the counts add up]");
   const plain = await size({ ENV: "Production", OS: "Windows" });
   for (const P of ["AWS", "AZURE", "GCP"]) {
@@ -312,4 +312,4 @@ function funnel(row, prefix) {
     console.log("\nexplanation: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

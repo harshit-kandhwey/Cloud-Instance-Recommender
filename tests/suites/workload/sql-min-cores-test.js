@@ -8,7 +8,7 @@
 // It has to hold on the optimized pass too, which is where it actually bites: a
 // lightly-used 4 vCPU SQL box is exactly what the N/2 rule would halve to 2.
 const vm = require("vm");
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 const { ctx } = buildContext();
@@ -171,7 +171,7 @@ const row = (workload) => [
   },
 ];
 
-(async () => {
+settles(async () => {
   const run = (expr) => vm.runInContext(expr, ctx, { filename: "sql" });
   try {
     ctx.__opts = OPTS;
@@ -218,4 +218,4 @@ const row = (workload) => [
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})();
+});

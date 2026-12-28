@@ -1,6 +1,11 @@
 // The rule trace: written only on a debug run (?debug), in the order things ran, and
 // shown in the table only when the run wrote it.
-const { buildContext, buildEngineContext, makeChecker } = require("../harness");
+const {
+  buildContext,
+  buildEngineContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -35,7 +40,7 @@ async function size(options) {
   return out[0];
 }
 
-(async () => {
+settles(async () => {
   console.log("[off by default]");
   const plain = await size({});
   check(
@@ -107,4 +112,4 @@ async function size(options) {
     console.log("\nrule-trace: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

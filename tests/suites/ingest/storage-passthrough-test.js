@@ -10,7 +10,13 @@
 // Storage never influences instance selection. A file carrying a disk column
 // must produce byte-identical recommendations to one without it.
 const vm = require("vm");
-const { buildContext, makeChecker, rowsOf, headersOf } = require("../harness");
+const {
+  buildContext,
+  makeChecker,
+  rowsOf,
+  headersOf,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -47,7 +53,7 @@ check(
 // An MiB-suffixed header is EXPLICIT evidence, which is the only thing that
 // licenses a conversion here.
 console.log("[an MiB-suffixed disk header converts to GB on ingest]");
-(async () => {
+settles(async () => {
   const ingest = (csv) => {
     const c = buildContext();
     vm.runInContext(`parseCSV(${JSON.stringify(csv)})`, c.ctx, {
@@ -227,7 +233,7 @@ console.log("[an MiB-suffixed disk header converts to GB on ingest]");
   }
 
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

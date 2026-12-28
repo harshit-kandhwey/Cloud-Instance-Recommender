@@ -3,12 +3,12 @@
 // per-provider relative percentage, attached to the ARRAY (never a row), added
 // when the "no pricing in outputs" rule was narrowed 2026-09-14. See
 // docs/data/CANONICAL-SOURCES.md and ROADMAP.md's 3.17.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 const vm = require("vm");
 
 const { check, state } = makeChecker();
 
-(async () => {
+settles(async () => {
   try {
     const { ctx } = buildContext({
       dataScript: "src/providers/aws/aws-data.js",
@@ -121,4 +121,4 @@ const { check, state } = makeChecker();
     );
     process.exitCode = 1;
   }
-})();
+});

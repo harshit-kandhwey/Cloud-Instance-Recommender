@@ -13,6 +13,7 @@ const {
   buildEngineContext,
   makeChecker,
   rowsOf,
+  settles,
 } = require("../harness");
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
 
@@ -43,7 +44,7 @@ function craftedZip(declaredSizes) {
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
 }
 
-(async () => {
+settles(async () => {
   const { ctx, run, elements } = buildContext();
   const MAX_ROWS = run("MAX_INVENTORY_ROWS");
   const MAX_COLS = run("MAX_INVENTORY_COLUMNS");
@@ -447,4 +448,4 @@ function craftedZip(declaredSizes) {
     console.log("\ninventory-limits: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

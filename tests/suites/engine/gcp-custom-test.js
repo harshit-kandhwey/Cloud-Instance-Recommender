@@ -11,7 +11,7 @@
 //     over on either axis) to be worth suggesting a custom shape at all.
 // No pricing anywhere (D8): "wasteful" is vCPU/RAM headroom, never dollars. The
 // wiring that emits the suggestion column is Phase C2.
-const { buildEngineContext, makeChecker } = require("../harness");
+const { buildEngineContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -263,7 +263,7 @@ console.log("[customFitSuggestion ties the pieces together]");
 
 // The factory wiring: a real GCP run carries the GCP Custom Fit column (empty or
 // filled), proving the column is initialised and the suggestion is called.
-(async () => {
+settles(async () => {
   const { buildContext } = require("../harness");
   const { ctx: c } = buildContext({
     dataScript: "src/providers/gcp/gcp-data.js",
@@ -290,7 +290,7 @@ console.log("[customFitSuggestion ties the pieces together]");
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout on a
   // pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

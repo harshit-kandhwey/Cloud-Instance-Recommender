@@ -8,7 +8,7 @@ const path = require("path");
 const vm = require("vm");
 const zlib = require("zlib");
 
-const { REPO, makeChecker } = require("../harness");
+const { REPO, makeChecker, settles } = require("../harness");
 const { check, state } = makeChecker();
 
 // Parts of a zip, by name, from its central directory.
@@ -93,7 +93,7 @@ const read = (expr) =>
 // A build that never settles must not pass by letting the process drain.
 process.exitCode = 1;
 
-(async () => {
+settles(async () => {
   console.log("[no formula is ever written]");
   {
     const { parts } = await build([
@@ -349,7 +349,7 @@ process.exitCode = 1;
     process.exitCode = 0;
     console.log("\nxlsx-writer: all checks passed");
   }
-})().catch((e) => {
+}).catch((e) => {
   console.error("  FAIL: xlsx-writer threw — " + (e && e.stack));
   process.exitCode = 1;
 });

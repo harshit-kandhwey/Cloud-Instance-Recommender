@@ -15,7 +15,7 @@
 // design, so `_poolForOS` keeps a same-shaped fallback for that context —
 // this suite pins the two call sites agree, not that either stops working
 // standalone.
-const { buildEngineContext, buildContext } = require("../harness");
+const { buildEngineContext, buildContext, settles } = require("../harness");
 
 const { ctx, run } = buildEngineContext({
   scripts: [
@@ -226,7 +226,7 @@ console.log("[a custom rule on OS = Windows matches every Windows string]");
 
 // ── The run says so too, since a Linux-sized row otherwise looks ordinary ────
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   console.log("[a run names how many rows carried an unclassed OS]");
   const page = buildContext();
   page.ctx.document.querySelector = () => ({ value: "like-to-like" });
@@ -293,4 +293,4 @@ process.exitCode = 1;
     console.log("windows-os-matching-test: all checks passed");
     process.exitCode = 0;
   }
-})().catch((e) => console.log(`  FAIL: ${e.stack}`));
+}).catch((e) => console.log(`  FAIL: ${e.stack}`));

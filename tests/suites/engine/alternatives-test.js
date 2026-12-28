@@ -8,7 +8,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 const { ctx } = buildContext();
@@ -327,7 +327,7 @@ ctx.rows = [
   },
 ];
 
-(async () => {
+settles(async () => {
   try {
     const results = await run(
       "getInstanceRecommendationWithSelector(rows, ['aws'], { generateLikeToLike: true })",
@@ -487,7 +487,7 @@ ctx.rows = [
   }
 
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

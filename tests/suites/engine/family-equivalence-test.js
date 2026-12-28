@@ -11,7 +11,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { buildContext, makeChecker, REPO } = require("../harness");
+const { buildContext, makeChecker, REPO, settles } = require("../harness");
 const { check, state } = makeChecker();
 
 // ── normalizeFamilyClass: only accelerator names fold; the rest pass through ──
@@ -137,7 +137,7 @@ console.log("[describeFamilyEquivalence: agree, differ, fallback, empty]");
 
 // ── Gating: the column exists only on a multi-cloud run, end to end ───────────
 console.log("[the column is added on multi-cloud runs and absent on single]");
-(async () => {
+settles(async () => {
   try {
     const { ctx } = buildContext({
       dataScript: "src/providers/aws/aws-data.js",
@@ -199,4 +199,4 @@ console.log("[the column is added on multi-cloud runs and absent on single]");
     );
     process.exitCode = 1;
   }
-})();
+});

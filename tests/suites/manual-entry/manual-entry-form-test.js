@@ -1,7 +1,7 @@
 // Manual VM entry verification: form flow, validation, persistence, and
 // hand-off into the shared ingest pipeline.
 const vm = require("vm");
-const { buildContext } = require("../harness");
+const { buildContext, settles } = require("../harness");
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -26,7 +26,7 @@ function fill(ctx, values) {
   });
 }
 
-(async () => {
+settles(async () => {
   const { ctx, elements, storage, toasts } = buildContext();
 
   console.log("[toggle + form render]");
@@ -298,7 +298,7 @@ function fill(ctx, values) {
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

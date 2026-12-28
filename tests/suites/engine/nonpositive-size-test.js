@@ -3,7 +3,7 @@
 // sized the VM to the smallest instance in the region with no error — a wrong
 // answer that looks like any other pick. It must come back as a no-match that
 // names the bad figure.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 const { ctx, run } = buildContext();
@@ -23,7 +23,7 @@ ctx.rows = [
   row("blank-mem", "2", ""),
 ];
 
-(async () => {
+settles(async () => {
   const results = await run(
     `getInstanceRecommendationWithSelector(rows, ['aws'], { generateLikeToLike: true })`,
   );
@@ -60,7 +60,7 @@ ctx.rows = [
     why("blank-mem") === "Memory (GB) is 0 or missing",
     why("blank-mem"),
   );
-})()
+})
   .catch((err) => {
     console.error(err);
     state.failures++;

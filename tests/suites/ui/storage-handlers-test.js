@@ -4,7 +4,7 @@
 // drives the handlers themselves through a small fake DOM, because the branches that
 // matter (refuse before a run, refuse a bad name, refuse a duplicate, no room, a
 // browser that will not clear) are ones a happy-path click never reaches.
-const { buildEngineContext, makeChecker } = require("../harness");
+const { buildEngineContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -139,7 +139,7 @@ const listed = async (t) => (await t.run("FleetSnapshots.list()")).entries;
 
 // Failing until the end is reached: an await that never settles must not pass.
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   console.log("[the two-step clear in the storage panel]");
   {
     const t = setup();
@@ -439,4 +439,4 @@ process.exitCode = 1;
   }
 
   process.exitCode = state.failures ? 1 : 0;
-})();
+});

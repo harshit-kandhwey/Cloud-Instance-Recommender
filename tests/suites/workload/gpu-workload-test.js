@@ -17,7 +17,7 @@
 // and Dl-series general-purpose instances — 60 instances in eastus that the
 // previous prefix list wrongly called GPUs.
 const vm = require("vm");
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -190,7 +190,7 @@ check(
 console.log(
   "[real GCP data: the sizes that used to pick a GPU box no longer do]",
 );
-(async () => {
+settles(async () => {
   try {
     const g = buildContext({ dataScript: "src/providers/gcp/gcp-data.js" });
     g.ctx.__rows = [
@@ -249,4 +249,4 @@ console.log(
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})();
+});

@@ -7,6 +7,7 @@ const {
   buildContext,
   buildEngineContext,
   makeChecker,
+  settles,
 } = require("../harness");
 
 const { check, state } = makeChecker();
@@ -96,7 +97,7 @@ check(
 );
 
 // A run writes the column, under a reserved name, on optimized runs only.
-(async () => {
+settles(async () => {
   run(`
     window._prewarmedSelectors = { aws: {
       initialize: async function () {},
@@ -144,4 +145,4 @@ check(
     console.log("\nworkload-signature: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

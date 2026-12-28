@@ -1,6 +1,11 @@
 // Kubernetes node pools (4.0 step 26): one node is sized as a VM with a floor and no
 // burstable types, and the node count is carried into totals, never changed.
-const { buildContext, buildEngineContext, makeChecker } = require("../harness");
+const {
+  buildContext,
+  buildEngineContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 const json = (v) => JSON.stringify(v);
@@ -50,7 +55,7 @@ const pool = (name, count, extra = {}) =>
     ...extra,
   });
 
-(async () => {
+settles(async () => {
   const { ctx, run } = buildEngineContext({ scripts: ENGINE_SCRIPTS });
   run(CATALOGUE);
   const size = async (rows) => {
@@ -252,4 +257,4 @@ const pool = (name, count, extra = {}) =>
   } else {
     console.log("\nnode-pool: all checks passed");
   }
-})();
+});

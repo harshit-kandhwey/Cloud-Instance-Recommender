@@ -8,7 +8,7 @@
 //   - the factory: a fired rule actually steers the recommendation and is named
 //     in the Rules Applied column (goldens carry no rules, so this is the guard
 //     on that wiring).
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 const { ctx, run } = buildContext();
@@ -239,7 +239,7 @@ console.log(
       Workload: "Web Server",
     },
   ];
-  (async () => {
+  settles(async () => {
     try {
       const results = await run(
         `getInstanceRecommendationWithSelector(rowsUR, ['aws'], { generateLikeToLike: true, userRules: [{ dimension: "workload", equals: "database", action: "includeOnly", tokens: ["r5"] }] })`,
@@ -381,5 +381,5 @@ console.log(
     // process.exitCode inside the async IIFE so it reflects the factory checks
     // (they resolve after the synchronous ones above).
     process.exitCode = state.failures ? 1 : 0;
-  })();
+  });
 }

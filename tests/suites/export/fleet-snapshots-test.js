@@ -8,6 +8,7 @@ const {
   buildEngineContext,
   makeChecker,
   fakeLocalStorage,
+  settles,
 } = require("../harness");
 
 const { ctx, run } = buildEngineContext({
@@ -43,7 +44,7 @@ const sourceResults = [...sourceRows];
 
 // Failing until the end is reached: an await that never settles must not pass.
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   {
     fresh();
     ctx.__results = sourceResults;
@@ -598,4 +599,4 @@ process.exitCode = 1;
     console.log("fleet-snapshots-test: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

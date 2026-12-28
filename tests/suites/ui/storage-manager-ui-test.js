@@ -3,7 +3,12 @@
 // enabled control, escaping of any text that reaches the markup, and no inline
 // handler attributes (CLAUDE rule 5). The two-step clear flow needs a live DOM and
 // is covered by the e2e suite instead.
-const { REPO, buildEngineContext, makeChecker } = require("../harness");
+const {
+  REPO,
+  buildEngineContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const ctx = buildEngineContext({
   scripts: [
@@ -275,7 +280,7 @@ check(
 
 // Failing until the end is reached: an await that never settles must not pass.
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   // A file refused only for its name leaves its text for the rename form. Choosing another
   // file must not leave that text behind, whether the new file is read or not.
   {
@@ -408,4 +413,4 @@ process.exitCode = 1;
     console.log("storage-manager-ui-test: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

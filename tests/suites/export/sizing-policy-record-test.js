@@ -9,6 +9,7 @@ const {
   buildContext,
   makeChecker,
   fakeLocalStorage,
+  settles,
 } = require("../harness");
 
 const { check, state } = makeChecker();
@@ -54,7 +55,7 @@ async function sized(options) {
 const withPolicy = (change) =>
   `(() => { const p = new Policy(DEFAULT_SIZING_POLICY); ${change}; return p; })()`;
 
-(async () => {
+settles(async () => {
   try {
     console.log("[the run records what it sized on]");
     const used = await sized({
@@ -405,5 +406,4 @@ const withPolicy = (change) =>
   }
   if (state.failures) process.exit(1);
   console.log("sizing-policy-record-test: all checks passed");
-  process.exit(0);
-})();
+});

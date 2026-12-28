@@ -1,7 +1,7 @@
 // Verification of the xlsx/CSV upload hardening: multi-sheet UI note,
 // size/empty guards, and reader.onerror.
 const path = require("path");
-const { buildContext, REPO } = require("../harness");
+const { buildContext, REPO, settles } = require("../harness");
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
 
 function makeXlsx(sheets) {
@@ -36,7 +36,7 @@ const AOA = [
   ["a", 4, 16],
 ];
 
-(async () => {
+settles(async () => {
   console.log("[a multi-sheet workbook offers the choice]");
   {
     resetUi();
@@ -386,7 +386,7 @@ const AOA = [
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

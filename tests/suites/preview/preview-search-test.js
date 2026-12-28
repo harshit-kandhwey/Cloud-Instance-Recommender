@@ -2,7 +2,7 @@
 // interaction, focus restore, debounce.
 const fs = require("fs");
 const path = require("path");
-const { buildContext, REPO } = require("../harness");
+const { buildContext, REPO, settles } = require("../harness");
 
 // Remove comments the way JavaScript actually reads them, tracking strings,
 // template literals AND regex literals. A regex-based stripper reports safety it
@@ -215,7 +215,7 @@ function check(name, cond, detail) {
   }
 }
 
-(async () => {
+settles(async () => {
   // 25 result rows: web-01..web-20 (m5.large), db-01..db-05 (r6i.xlarge)
   const results = [];
   for (let i = 1; i <= 20; i++) {
@@ -877,7 +877,7 @@ function check(name, cond, detail) {
   // when it is a pipe (the CI case), and this suite emits a lot before exiting —
   // losing the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

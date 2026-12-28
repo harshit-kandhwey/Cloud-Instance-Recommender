@@ -2,7 +2,7 @@
 // fixed 20. Pagination is applied AFTER filter and sort, and the clipboard and
 // downloads ignore it — a page is a viewing window, never a narrowing of what
 // leaves the tool.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -25,7 +25,7 @@ const renderedRowNumbers = (html) =>
 
 const settle = () => new Promise((r) => setTimeout(r, 250)); // 150ms filter debounce
 
-(async () => {
+settles(async () => {
   console.log("[the first page is a window, not the whole set]");
   {
     const { ctx, elements } = buildContext();
@@ -199,7 +199,7 @@ const settle = () => new Promise((r) => setTimeout(r, 250)); // 150ms filter deb
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

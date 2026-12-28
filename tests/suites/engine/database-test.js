@@ -9,6 +9,7 @@ const {
   buildContext,
   buildEngineContext,
   makeChecker,
+  settles,
 } = require("../harness");
 const { engineScripts } = require("../../../scripts/pages/page-modules.js");
 
@@ -57,7 +58,7 @@ function engine() {
   return built;
 }
 
-(async () => {
+settles(async () => {
   const { ctx, run } = engine();
 
   // ── what a row asks for ───────────────────────────────────────────────────────
@@ -518,4 +519,4 @@ function engine() {
   } else {
     console.log("\ndatabase: all checks passed");
   }
-})();
+});

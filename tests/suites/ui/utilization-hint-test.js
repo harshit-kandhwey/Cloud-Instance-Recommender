@@ -5,7 +5,7 @@
 // run never reads. These checks pin that: the hint tracks the active axes, not
 // both unconditionally.
 const vm = require("vm");
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -54,7 +54,7 @@ function toggle(ctx, { cpu, memory }) {
   };
 }
 
-(async () => {
+settles(async () => {
   const { ctx } = buildContext();
 
   const CPU95 = "CPU Utilization p95";
@@ -196,7 +196,7 @@ function toggle(ctx, { cpu, memory }) {
   );
 
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

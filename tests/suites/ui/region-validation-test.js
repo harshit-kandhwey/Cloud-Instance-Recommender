@@ -1,6 +1,6 @@
 // Region validation panel + fuzzy lazy-load path.
 // Loads main-script.js with a minimal DOM stub and drives parseCSV directly.
-const { buildContext, parse } = require("../harness");
+const { buildContext, parse, settles } = require("../harness");
 
 // Multicloud page: all three providers present, so parseCSV validates the AWS,
 // Azure and GCP region columns at once. The shared loader records both the
@@ -24,7 +24,7 @@ function check(name, cond, detail) {
   }
 }
 
-(async () => {
+settles(async () => {
   // Mixed CSV: valid, AZ-suffix typo, garbage; valid Azure display name; GCP zone
   const csv = `VM Name,CPU Count,Memory (GB),AWS Region,Azure Region,GCP Region
 a,4,16,us-east-1,East US,us-central1-a
@@ -170,7 +170,7 @@ d,4,16,us-west-2`;
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

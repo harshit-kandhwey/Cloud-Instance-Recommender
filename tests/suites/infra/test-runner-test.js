@@ -126,6 +126,39 @@ try {
   );
   check("an orphan holding the pipe cannot stall the run", took < 25000);
 
+  console.log("[a suite that never settles]");
+  const harness = JSON.stringify(path.join(__dirname, "..", "harness.js"));
+  const settled = (body) =>
+    spawnSync(
+      process.execPath,
+      ["-e", `require(${harness}).settles(async () => { ${body} });`],
+      { encoding: "utf8", timeout: 30000 },
+    );
+  const hung = settled("await new Promise(() => {});");
+  check(
+    "it fails, and says why",
+    hung.status === 1 && /ended before its last step/.test(hung.stderr),
+    `${hung.status} ${hung.stderr}`,
+  );
+  check("a suite that finishes passes", settled("await 1;").status === 0);
+  const suites = path.join(__dirname, "..");
+  const unguarded = fs
+    .readdirSync(suites, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .flatMap((d) =>
+      fs.readdirSync(path.join(suites, d.name)).map((f) => `${d.name}/${f}`),
+    )
+    .filter(
+      (f) =>
+        f.endsWith("-test.js") &&
+        /^ *\(async\b/m.test(fs.readFileSync(path.join(suites, f), "utf8")),
+    );
+  check(
+    "no suite starts async work without settles",
+    unguarded.length === 0,
+    unguarded.join(", "),
+  );
+
   console.log("[golden and manifest faults]");
   for (const n of bad) fs.rmSync(path.join(tests, `suites/x/${n}-test.js`));
   write("tests/golden/goldens/a.csv", "different\n");

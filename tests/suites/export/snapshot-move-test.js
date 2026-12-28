@@ -7,6 +7,7 @@ const {
   buildEngineContext,
   makeChecker,
   fakeLocalStorage,
+  settles,
 } = require("../harness");
 
 const { check, state } = makeChecker();
@@ -194,7 +195,7 @@ async function clearTwice(t, action, id) {
 
 // Failing until the end is reached: an await that never settles must not pass.
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   console.log("[the move]");
   {
     const t = setup();
@@ -1518,4 +1519,4 @@ process.exitCode = 1;
     console.log("snapshot-move-test: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

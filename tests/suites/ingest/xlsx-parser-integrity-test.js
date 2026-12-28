@@ -7,7 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO, buildContext, makeChecker } = require("../harness");
+const { REPO, buildContext, makeChecker, settles } = require("../harness");
 const { check, state } = makeChecker();
 
 const FULL = "js/vendor/xlsx.full.min.js";
@@ -15,7 +15,7 @@ const FULL = "js/vendor/xlsx.full.min.js";
 const FORK = `var XLSX = { read() {}, version: "0.18.5", style_version: "1.2.0" };`;
 const bundle = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
 
-(async () => {
+settles(async () => {
   // ── the predicate, against the real bundles and synthetic versions ──────────────
   {
     const { ctx, run } = buildContext();
@@ -127,4 +127,4 @@ const bundle = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
     console.log("\nxlsx-parser-integrity: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

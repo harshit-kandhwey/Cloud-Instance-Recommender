@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { REPO, buildContext, makeChecker } = require("../harness");
+const { REPO, buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -129,7 +129,7 @@ check(
 );
 
 // A generated run carries the record on the results array and on no row.
-(async () => {
+settles(async () => {
   console.log("[a generated run]");
   run(`
     document.querySelector = () => ({ value: "like-to-like" });
@@ -160,4 +160,4 @@ check(
     console.log("\nrun-details: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO, PROFILES } = require("../harness");
+const { REPO, PROFILES, settles } = require("../harness");
 const GOLD = path.join(__dirname, "..", "..", "golden", "goldens");
 
 // The SAME rows golden-run.js uses — this suite compares its output against
@@ -182,7 +182,7 @@ vm.runInContext(
   { filename: "recommendation-worker.js" },
 );
 
-(async () => {
+settles(async () => {
   console.log("[worker protocol]");
   check(
     "onmessage handler registered",
@@ -538,7 +538,7 @@ vm.runInContext(
   }
 
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

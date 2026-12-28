@@ -2,7 +2,7 @@
 // AND together and compose with the global search, the no-match toggle and
 // pagination, all through the one shared filter — so the clipboard narrows with
 // them and a page is always a window onto the filtered set.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -38,7 +38,7 @@ function colIndex(ctx, name) {
   return ctx._previewState.displayCols.indexOf(name);
 }
 
-(async () => {
+settles(async () => {
   console.log("[a filter row of inputs sits under the headers]");
   {
     const { ctx, elements } = buildContext();
@@ -240,7 +240,7 @@ function colIndex(ctx, name) {
   }
 
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

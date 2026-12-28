@@ -1,6 +1,11 @@
 // Impact columns: how much smaller or larger the Optimized pick is than the machine
 // today. Blank where there is no pick, because 0 would read as "no change".
-const { buildContext, buildEngineContext, makeChecker } = require("../harness");
+const {
+  buildContext,
+  buildEngineContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -47,7 +52,7 @@ async function size(pick, row = {}) {
 }
 const cells = (row) => COLS.map((c) => row[c]).join(" | ");
 
-(async () => {
+settles(async () => {
   console.log("[figures and category]");
   for (const [vCpus, memory, expected] of [
     [2, 8, "50 | 50 | Reduction"],
@@ -118,4 +123,4 @@ const cells = (row) => COLS.map((c) => row[c]).join(" | ");
     console.log("\nimpact-columns: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

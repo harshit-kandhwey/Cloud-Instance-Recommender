@@ -9,6 +9,7 @@ const {
   buildContext,
   buildEngineContext,
   makeChecker,
+  settles,
 } = require("../harness");
 
 const { check, state } = makeChecker();
@@ -78,7 +79,7 @@ const APP_SCRIPTS_FOR = (ctx) => (rel) =>
     filename: rel,
   });
 
-(async () => {
+settles(async () => {
   // ── the run ───────────────────────────────────────────────────────────────────
   const { ctx, run } = buildEngineContext({ scripts: ENGINE_SCRIPTS });
   run(STUB_SELECTOR);
@@ -380,4 +381,4 @@ const APP_SCRIPTS_FOR = (ctx) => (rel) =>
   } else {
     console.log("\nresource-type: all checks passed");
   }
-})();
+});

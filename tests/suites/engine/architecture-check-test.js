@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { REPO, buildContext, makeChecker } = require("../harness");
+const { REPO, buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -71,7 +71,7 @@ const DIFF_X86 =
 const DIFF_ARM =
   "Different architecture: source ARM, pick x86; ARM builds will not run natively";
 
-(async () => {
+settles(async () => {
   console.log("[the verdict table]");
   const cases = [
     [
@@ -370,4 +370,4 @@ const DIFF_ARM =
     process.exit(1);
   }
   console.log("\nAll architecture checks passed");
-})();
+});

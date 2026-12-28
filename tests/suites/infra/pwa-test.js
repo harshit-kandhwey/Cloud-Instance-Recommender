@@ -16,7 +16,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO } = require("../harness");
+const { REPO, settles } = require("../harness");
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -205,7 +205,7 @@ const req = (url, extra) =>
 // completion. If an awaited value never settles the event loop drains and Node
 // exits — without this, that silent stall would exit 0 with no output.
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   // install → precache
   const e1 = makeEvent();
   handlers.install(e1);
@@ -549,7 +549,7 @@ process.exitCode = 1;
     console.log("pwa-test: all checks passed");
     process.exitCode = 0; // clears the up-front stalled-promise guard
   }
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

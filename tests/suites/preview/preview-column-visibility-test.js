@@ -1,7 +1,7 @@
 // Columns can be hidden from the results table. Hiding is display-only: a hidden
 // column still filters and sorts, and it is still in every download — it is just
 // absent from the on-screen table and, like a filtered-out row, from the copy.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -36,7 +36,7 @@ const headerShown = (html, ctx, name) =>
 
 const settle = () => new Promise((r) => setTimeout(r, 250));
 
-(async () => {
+settles(async () => {
   console.log("[a column menu lists every column, all shown to begin with]");
   {
     const { ctx, elements } = buildContext();
@@ -220,7 +220,7 @@ const settle = () => new Promise((r) => setTimeout(r, 250));
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

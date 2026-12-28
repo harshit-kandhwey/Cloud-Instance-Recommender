@@ -3,7 +3,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { REPO, makeChecker } = require("../harness");
+const { REPO, makeChecker, settles } = require("../harness");
 const lib = require("../../../scripts/lib/database-data.js");
 const aws = require("../../../scripts/data/fetch-database-aws.js");
 const azure = require("../../../scripts/data/fetch-database-azure.js");
@@ -248,7 +248,7 @@ for (const provider of ["aws", "azure", "gcp"]) {
 }
 
 // ── A failed fetch costs only the database data ────────────────────────────────
-(async () => {
+settles(async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "cir-db-"));
   const report = () => fs.readFileSync(lib.reportPath("aws", root), "utf8");
   const said = console.error;
@@ -427,4 +427,4 @@ for (const provider of ["aws", "azure", "gcp"]) {
   } else {
     console.log("\ndatabase-data: all checks passed");
   }
-})();
+});

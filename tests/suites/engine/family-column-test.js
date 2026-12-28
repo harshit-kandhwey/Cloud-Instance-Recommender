@@ -14,7 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { REPO, PROFILES, makeChecker } = require("../harness");
+const { REPO, PROFILES, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -134,7 +134,7 @@ const OPTIONS = {
   selectedGCPMachineTypes: [],
 };
 
-(async () => {
+settles(async () => {
   const ctx = buildRun();
   const results = await ctx.getInstanceRecommendationWithSelector(
     ROWS,
@@ -495,7 +495,7 @@ const OPTIONS = {
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

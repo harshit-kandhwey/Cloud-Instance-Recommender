@@ -3,7 +3,7 @@
 // ingestFile() in the simulated-DOM context (including lazy script load).
 const path = require("path");
 const vm = require("vm");
-const { buildContext, REPO } = require("../harness");
+const { buildContext, REPO, settles } = require("../harness");
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
 
 function makeXlsx(sheets) {
@@ -53,7 +53,7 @@ const CSV_EQUIV = `VM Name,CPU Count,Memory (GB),CPU Utilization,Memory Utilizat
 web-server-01,4,16,45,60,us-east-1
 db-server-02,8,32,70,80,us-west-2`;
 
-(async () => {
+settles(async () => {
   console.log("[1. canonical xlsx + lazy library load]");
   {
     const { ctx, requested } = buildContext();
@@ -239,7 +239,7 @@ db-server-02,8,32,70,80,us-west-2`;
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

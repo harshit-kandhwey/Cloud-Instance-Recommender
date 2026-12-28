@@ -136,5 +136,6 @@ A golden also legitimately shifts when a recommendation-logic bug fix changes wh
 ## Conventions
 
 - A suite exits 0 on success, non-zero on any failed check; `run-all.js` aggregates and prints per-suite PASS/FAIL.
+- An async suite runs its body in `settles(async () => { … })` from the harness, so a promise that never settles fails the suite instead of exiting 0. `test-runner-test.js` refuses a bare async block.
 - Suites run beside each other: write only under a `mkdtemp` directory, listen only on port 0, and name a suite that needs the machine to itself in `tests/serial.json`.
 - Suites are self-contained on purpose (each carries its own sandbox setup) so one suite's stubs can't silently change another's behavior.

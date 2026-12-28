@@ -3,7 +3,7 @@
 // per-provider breakdown when they differ, hidden when none loaded, and a no-op
 // when the page lacks the placeholder. The DOMContentLoaded handler does not run
 // in the harness, so each case calls renderDataFreshness() directly.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -13,7 +13,7 @@ const DROP_PRICE_DATES = `delete window.AWS_PRICE_DATE;
   delete window.AZURE_PRICE_DATE;
   delete window.GCP_PRICE_DATE;`;
 
-(async () => {
+settles(async () => {
   // ── Single provider ──────────────────────────────────────────────────────────
   {
     const { ctx, run } = buildContext({
@@ -147,7 +147,7 @@ const DROP_PRICE_DATES = `delete window.AWS_PRICE_DATE;
   }
 
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

@@ -8,7 +8,12 @@
 // The mode that USES these (deriving specs when CPU/Memory are blank) is Phase B2;
 // this suite pins the primitives on their own so a regression there fails here,
 // not three layers downstream.
-const { buildEngineContext, buildContext, makeChecker } = require("../harness");
+const {
+  buildEngineContext,
+  buildContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -120,7 +125,7 @@ console.log("[an empty or unloaded selector answers null, never throws]");
 // true in the DEFAULT mode; here, ONLY under options.cloudToCloud and ONLY when a
 // row carries no CPU/Memory, the type drives the size — from the derivedSpecs map
 // the main thread resolves and passes across the worker boundary.
-(async () => {
+settles(async () => {
   const { ctx } = buildContext();
   const rows = [
     // No CPU/Memory — pure cloud-to-cloud rows naming what they run on today.
@@ -410,7 +415,7 @@ console.log("[an empty or unloaded selector answers null, never throws]");
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout on a
   // pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

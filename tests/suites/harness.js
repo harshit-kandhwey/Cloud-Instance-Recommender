@@ -360,6 +360,20 @@ function buildEngineContext({ scripts = [], label = "engine-eval" } = {}) {
   return { ctx, load, run };
 }
 
+// An async suite whose promise never settles empties the event loop and exits 0,
+// which the runner would count as passed. Every async suite runs its body here.
+function settles(main) {
+  let done = false;
+  process.on("exit", () => {
+    if (done || process.exitCode) return;
+    console.error("  FAIL: the suite ended before its last step");
+    process.exitCode = 1;
+  });
+  return main().then(() => {
+    done = true;
+  });
+}
+
 function makeChecker() {
   const state = { failures: 0 };
   const check = (name, cond, detail) => {
@@ -458,6 +472,7 @@ function stripNonMarkup(html, { keepRawText = false } = {}) {
 
 module.exports = {
   REPO,
+  settles,
   stripNonMarkup,
   buildContext,
   buildEngineContext,

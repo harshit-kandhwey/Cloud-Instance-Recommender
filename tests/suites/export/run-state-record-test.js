@@ -8,6 +8,7 @@ const {
   buildContext,
   makeChecker,
   fakeLocalStorage,
+  settles,
 } = require("../harness");
 
 const { check, state } = makeChecker();
@@ -33,7 +34,7 @@ const rule = (token) => ({
   tokens: [token],
 });
 
-(async () => {
+settles(async () => {
   try {
     ctx.localStorage = fakeLocalStorage();
     const els = { fleetSnapshotName: { value: "Baseline" } };
@@ -128,5 +129,4 @@ const rule = (token) => ({
   }
   if (state.failures) process.exit(1);
   console.log("run-state-record-test: all checks passed");
-  process.exit(0);
-})();
+});

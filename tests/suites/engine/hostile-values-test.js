@@ -7,7 +7,12 @@
 // with each inherited member name, through the real factory and the real selector,
 // plus the rule-engine lookup on its own. A row with such a cell must be sized like
 // any row with an unrecognised value: no throw, no "Error" result.
-const { buildContext, buildEngineContext, makeChecker } = require("../harness");
+const {
+  buildContext,
+  buildEngineContext,
+  makeChecker,
+  settles,
+} = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -28,7 +33,7 @@ const HOSTILE = [
   "valueOf",
 ];
 
-(async () => {
+settles(async () => {
   // ── the rule-engine lookup alone ────────────────────────────────────────────────
   {
     const { run } = buildEngineContext({
@@ -216,4 +221,4 @@ const HOSTILE = [
     console.log("\nhostile-values: all checks passed");
     process.exitCode = 0;
   }
-})();
+});

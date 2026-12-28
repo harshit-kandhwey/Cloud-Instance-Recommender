@@ -6,7 +6,7 @@
 // file's failure does not overwrite the status of the file that won.
 const path = require("path");
 const vm = require("vm");
-const { buildContext, rowsOf, REPO } = require("../harness");
+const { buildContext, rowsOf, REPO, settles } = require("../harness");
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
 
 const { ctx, elements } = buildContext();
@@ -71,7 +71,7 @@ const firstVm = () => {
   return rows && rows[0] ? rows[0]["VM Name"] : undefined;
 };
 
-(async () => {
+settles(async () => {
   console.log(
     "[a slow workbook picked first does not replace the CSV picked second]",
   );
@@ -223,4 +223,4 @@ const firstVm = () => {
 
   process.exitCode = failures ? 1 : 0;
   if (!failures) console.log("\noverlapping-uploads: all checks passed");
-})();
+});

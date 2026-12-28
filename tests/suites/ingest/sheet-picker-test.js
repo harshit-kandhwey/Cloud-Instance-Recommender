@@ -10,6 +10,7 @@ const {
   makeChecker,
   rowsOf,
   parse,
+  settles,
 } = require("../harness");
 
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
@@ -59,7 +60,7 @@ const RVTOOLS = [
   },
 ];
 
-(async () => {
+settles(async () => {
   console.log("[the inventory sheet is opened, not the first sheet]");
   {
     const { ctx, elements } = buildContext();
@@ -867,7 +868,7 @@ db-02,poweredOn,8,32768,40000,20000,70,70`;
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

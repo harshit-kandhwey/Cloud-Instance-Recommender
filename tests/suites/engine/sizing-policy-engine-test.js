@@ -3,7 +3,7 @@
 // VM must size differently in Production and in Dev, the reason must be recorded per
 // row, and a run that does not ask for the policy must be untouched.
 const vm = require("vm");
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 const { ctx } = buildContext();
@@ -46,7 +46,7 @@ async function sized(rows, options) {
 const vcpus = (r) => parseInt(r["AWS Optimized vCPUs"], 10);
 const policyRun = { utilizationStatistic: "policy" };
 
-(async () => {
+settles(async () => {
   try {
     console.log("[the same VM sizes differently by ENV]");
     const prod = await sized(
@@ -410,4 +410,4 @@ const policyRun = { utilizationStatistic: "policy" };
     check("the policy runs complete without throwing", false, e && e.stack);
   }
   process.exitCode = state.failures ? 1 : 0;
-})();
+});

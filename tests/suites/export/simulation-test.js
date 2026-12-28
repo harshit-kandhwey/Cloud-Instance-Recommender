@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { REPO, buildContext, makeChecker } = require("../harness");
+const { REPO, buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 
@@ -68,7 +68,7 @@ const whatIf = (over) => ({
   ...over,
 });
 
-(async () => {
+settles(async () => {
   console.log("[the what-if]");
   {
     const { ctx, run } = await actualRun();
@@ -521,7 +521,7 @@ const whatIf = (over) => ({
   }
 
   if (state.failures) process.exit(1);
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exit(1);
 });

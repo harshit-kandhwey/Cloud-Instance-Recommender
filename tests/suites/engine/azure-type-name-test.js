@@ -1,7 +1,7 @@
 // Current Instance Type for Azure, against the shipped catalogue: its keys are compact
 // (d4asv6) while an inventory says Standard_D4as_v6. Both sizing from the type and the
 // architecture column must find it, and a name the catalogue lacks stays unresolved.
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 const {
   azureTypeKey,
 } = require("../../../scripts/data/fetch-official-azure.js");
@@ -9,7 +9,7 @@ const {
 const { check, state } = makeChecker();
 
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   const { ctx } = buildContext({
     dataScripts: [
       "src/providers/aws/aws-data.js",
@@ -98,6 +98,6 @@ process.exitCode = 1;
   if (state.failures) return console.log(`\n${state.failures} check(s) failed`);
   console.log("azure-type-name-test: all checks passed");
   process.exitCode = 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
 });

@@ -7,7 +7,13 @@
 // when a row carries no CPU/Memory — a change gated behind options.cloudToCloud
 // and pinned by cloud-to-cloud-test.js, so this default-mode invariant still holds.
 const vm = require("vm");
-const { buildContext, makeChecker, rowsOf, parse } = require("../harness");
+const {
+  buildContext,
+  makeChecker,
+  rowsOf,
+  parse,
+  settles,
+} = require("../harness");
 
 const CURRENT = "Current Instance Type";
 const { check, state } = makeChecker();
@@ -165,7 +171,7 @@ console.log(
 // leaves CPU and memory alone proves nothing about sizing — only running the
 // recommendation and comparing its output can catch this column leaking into
 // the decision, which is the exact regression this file exists to guard.
-(async () => {
+settles(async () => {
   console.log("[it does not change what is recommended]");
 
   // Identical CPU and memory; current sizes at opposite extremes of the range.
@@ -210,7 +216,7 @@ same-b,4,16,x1e.32xlarge,us-east-1`,
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

@@ -2,7 +2,13 @@
 // fact instead of deleting it and retyping it.
 const vm = require("vm");
 const path = require("path");
-const { REPO, buildContext, makeChecker, rowsOf } = require("../harness");
+const {
+  REPO,
+  buildContext,
+  makeChecker,
+  rowsOf,
+  settles,
+} = require("../harness");
 
 const XLSX = require(path.join(REPO, "js/vendor/xlsx.full.min.js"));
 const { check, state } = makeChecker();
@@ -313,7 +319,7 @@ console.log("[the rows still feed the normal pipeline]");
 // refreshes this once it completes.
 process.exitCode = state.failures ? 1 : 0;
 
-(async () => {
+settles(async () => {
   console.log("[manual entry clears what the previous input left behind]");
 
   const wb = XLSX.utils.book_new();
@@ -375,7 +381,7 @@ process.exitCode = state.failures ? 1 : 0;
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

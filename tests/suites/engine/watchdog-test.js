@@ -1,7 +1,7 @@
 // Watchdog verification: a Worker that never responds must trigger the
 // watchdog rejection, terminate, and fall back to the main-thread path,
 // still producing correct results.
-const { buildContext } = require("../harness");
+const { buildContext, settles } = require("../harness");
 
 // The worker the app will construct: it accepts the run but never replies, so
 // the watchdog timer is what has to fire. It counts the post and the terminate
@@ -28,7 +28,7 @@ function check(name, cond, detail) {
   }
 }
 
-(async () => {
+settles(async () => {
   const watchdogMs = 300;
   // Outer safety net for the whole race. Overridable so a slow CI box can raise
   // it without editing the test; the fallback normally settles ~watchdogMs.
@@ -117,7 +117,7 @@ function check(name, cond, detail) {
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

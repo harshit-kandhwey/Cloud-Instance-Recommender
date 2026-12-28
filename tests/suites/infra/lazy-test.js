@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const { REPO, PROFILES } = require("../harness");
+const { REPO, PROFILES, settles } = require("../harness");
 const requestedSrcs = [];
 
 const sandbox = {
@@ -78,7 +78,7 @@ function check(name, cond, detail) {
 // when the IIFE runs to completion. If an awaited load never settles the event
 // loop drains and Node exits — without this that silent stall would exit 0.
 process.exitCode = 1;
-(async () => {
+settles(async () => {
   console.log("[manifest keys]");
   const aws = ctx.InstanceSelectorFactory.createSelector("aws");
   const azure = ctx.InstanceSelectorFactory.createSelector("azure");
@@ -456,7 +456,7 @@ process.exitCode = 1;
   // process.exitCode, not process.exit(): exit() can truncate buffered stdout
   // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
   process.exitCode = failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

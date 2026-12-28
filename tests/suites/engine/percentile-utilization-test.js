@@ -13,7 +13,7 @@
 // resolver defined there would throw on every worker run. worker-protocol-test covers the
 // worker end to end; this suite covers the resolution rules.
 const vm = require("vm");
-const { buildContext, makeChecker } = require("../harness");
+const { buildContext, makeChecker, settles } = require("../harness");
 
 const { check, state } = makeChecker();
 const { ctx } = buildContext();
@@ -371,7 +371,7 @@ ctx.__bursty = [
   },
 ];
 
-(async () => {
+settles(async () => {
   const runWith = async (stat) => {
     ctx.__opts = { ...OPTS, utilizationStatistic: stat };
     const out = await run(
@@ -476,7 +476,7 @@ ctx.__bursty = [
   }
 
   process.exitCode = state.failures ? 1 : 0;
-})().catch((e) => {
+}).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
