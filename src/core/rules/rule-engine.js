@@ -185,8 +185,8 @@ const RuleEngine = (() => {
   // THE canonical "is this row Windows" test. OS_WINDOWS above is a fixed
   // vocabulary for display (the template dropdown, RECOGNIZED.os) — this is
   // the predicate every OS-branching DECISION reads. A real inventory export
-  // says "Windows Server 2022", not the bare "windows server" OS_WINDOWS
-  // lists, so this matches by PREFIX rather than exact string. Two call
+  // says "Microsoft Windows Server 2022" or "Win2019", not the bare tokens
+  // OS_WINDOWS lists, so this drops the vendor and matches by PREFIX. Two call
   // sites used to keep independent copies of this test — this one with an
   // EXACT match against OS_WINDOWS, base-instance-selector.js's
   // `_poolForOS` with this same prefix regex — and they disagreed on every
@@ -194,11 +194,29 @@ const RuleEngine = (() => {
   // price is COMPOSED, never 0, so the ARM exclusion below is the ONLY
   // "cannot run Windows" signal, and a real-world OS string could satisfy
   // `_poolForOS`'s Windows pricing while skipping this exclusion entirely.
-  // `_poolForOS` keeps a same-shaped fallback for the RuleEngine-free test
+  // `_poolForOS` keeps a narrower fallback for the RuleEngine-free test
   // context; this is the one place either reads once RuleEngine is loaded.
   /** @param {string} os */
   function isWindowsOS(os) {
-    return /^windows/i.test(String(os || "").trim());
+    const name = String(os || "")
+      .trim()
+      .replace(/\((?:r|tm)\)|[®™]/gi, "")
+      .replace(/^(?:microsoft|ms)[\s_-]*(?=w)/i, "");
+    return /^(?:windows|win(?=$|[^a-z]|server|srv|nt|xp|vista)|w2k)/i.test(
+      name,
+    );
+  }
+
+  // Looks like it may name Windows but is not classed so: sized as Linux, and
+  // said, because guessing either way could price the wrong OS.
+  /** @param {string} os */
+  function isUnclassedOS(os) {
+    const name = String(os || "").trim();
+    return (
+      !isWindowsOS(name) &&
+      !/linux|darwin|winux/i.test(name) &&
+      /win|w2k|microsoft|^server\s*20\d\d/i.test(name)
+    );
   }
 
   // The recognised sets, exposed on the public API for the hygiene check. The
@@ -705,6 +723,11 @@ const RuleEngine = (() => {
         rules.push(withCount("OS: ARM excluded (Windows)", before));
     }
 
+    if (isUnclassedOS(options.rowOS || "")) {
+      const named = String(options.rowOS).trim().replace(/\|/g, "/");
+      rules.push(`OS: "${named}" not recognised as Windows, sized as Linux`);
+    }
+
     // ── OS: macOS → the provider's Mac families only ───────────────────────
     const mac = own.mac;
     if (OS_MAC.includes(os) && mac) {
@@ -925,6 +948,7 @@ const RuleEngine = (() => {
     // Exposed for base-instance-selector's bare-metal check, so it isn't a 4th hand-copy.
     isFlagTrue,
     isWindowsOS,
+    isUnclassedOS,
     hasNetworkTier,
     burstBandwidthGbps,
     physicalCores,

@@ -119,7 +119,14 @@ function _matchUserRules(dims, rules) {
       .trim();
   rules.forEach((r) => {
     if (!r) return;
-    if (dimVal(r.dimension) !== r.equals.toLowerCase()) return;
+    const want = r.equals.toLowerCase();
+    // "OS = Windows" means what the engine means by it, not that exact string.
+    const anyWindows =
+      r.dimension === "os" &&
+      (want === "windows" || want === "windows server") &&
+      typeof RuleEngine !== "undefined" &&
+      RuleEngine.isWindowsOS(dimVal("os"));
+    if (dimVal(r.dimension) !== want && !anyWindows) return;
     if (r.action === "exclude") excludeTokens.push(...r.tokens);
     else includeOnlyTokens.push(...r.tokens);
     // The label is constant per rule, so it is precomputed once in

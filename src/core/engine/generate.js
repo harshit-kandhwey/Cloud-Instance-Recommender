@@ -478,6 +478,20 @@ async function processRecommendations() {
       );
     }
 
+    // These rows were sized as Linux, which looks like any other Linux pick.
+    const unclassed = rowsForRun.filter((row) =>
+      RuleEngine.isUnclassedOS(
+        row["OS"] || row["Operating System"] || options.ruleDefaultOS,
+      ),
+    ).length;
+    if (unclassed) {
+      showToast(
+        `${unclassed} row${unclassed === 1 ? " has an OS" : "s have an OS"} value not recognised as Windows and ${unclassed === 1 ? "was" : "were"} sized as Linux. Check the OS column, and use "Windows" where that is meant.`,
+        "warning",
+        0,
+      );
+    }
+
     // Kept until dismissed: the results look like any other policy run's.
     if (policyProblems.length && options.generateOptimized) {
       showToast(

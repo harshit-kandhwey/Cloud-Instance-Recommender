@@ -15,10 +15,15 @@
 // design, so `_poolForOS` keeps a same-shaped fallback for that context —
 // this suite pins the two call sites agree, not that either stops working
 // standalone.
-const { buildEngineContext } = require("../harness");
+const { buildEngineContext, buildContext } = require("../harness");
 
 const { ctx, run } = buildEngineContext({
-  scripts: ["src/core/rules/rule-engine.js"],
+  scripts: [
+    "src/core/rules/rule-engine.js",
+    "src/shared/storage-keys.js",
+    "src/core/rules/user-rules.js",
+    "src/core/engine/base-instance-selector.js",
+  ],
   label: "windows-os-matching",
 });
 
@@ -56,6 +61,20 @@ console.log(
     "Windows Server 2022",
     "Windows Server 2019",
     "windows 11",
+    "Microsoft Windows Server 2019 (64-bit)",
+    "Microsoft Windows 10 (64-bit)",
+    "Microsoft(R) Windows(R) Server 2012",
+    "Microsoft® Windows® Server 2016",
+    "MS Windows 2016",
+    "Win2019",
+    "Win 2016",
+    "win10",
+    "Win",
+    "WinServer2022",
+    "WinSrv 2019",
+    "WinNT",
+    "W2K19",
+    "W2k8 R2",
   ];
   for (const s of WINDOWS_STRINGS) {
     ctx.probe = s;
@@ -64,7 +83,17 @@ console.log(
       run("RuleEngine.isWindowsOS(probe)") === true,
     );
   }
-  const NON_WINDOWS_STRINGS = ["Linux", "linux", "", "macOS", "mac", "RHEL"];
+  const NON_WINDOWS_STRINGS = [
+    "Linux",
+    "linux",
+    "",
+    "macOS",
+    "mac",
+    "RHEL",
+    "Darwin",
+    "Microsoft Azure Linux 3.0",
+    "Winux",
+  ];
   for (const s of NON_WINDOWS_STRINGS) {
     ctx.probe = s;
     check(
@@ -119,9 +148,107 @@ console.log(
   );
 }
 
-if (failures) {
-  console.log(`\n${failures} check(s) failed`);
-  process.exitCode = 1;
-} else {
-  console.log("windows-os-matching-test: all checks passed");
+console.log(
+  "[a Windows row is priced and filtered as Windows by both readers]",
+);
+{
+  run(`__sel = new BaseInstanceSelector();
+    __sel.getProviderName = () => "AWS";`);
+  ctx.priced = [{ instanceType: "m5.large", price: 0.1, windowsPrice: 0.2 }];
+  ctx.probe = "Microsoft Windows Server 2019 (64-bit)";
+  check(
+    "_poolForOS takes the Windows price",
+    run("__sel._poolForOS([...priced], probe)[0].price") === 0.2,
+  );
 }
+
+console.log(
+  "[an OS that may be Windows but is not classed so is said, not guessed]",
+);
+{
+  ctx.pool = [inst({})];
+  const rulesFor = (os) => {
+    ctx.probe = os;
+    return run("RuleEngine.apply(pool, { rowOS: probe }, 'aws')").rules;
+  };
+  const said = (os) =>
+    rulesFor(os).filter((r) => r.includes("not recognised as Windows"));
+  for (const os of [
+    "SQL Server on Windows",
+    "Server 2019 Standard",
+    "winNetEnterprise64Guest",
+    "Microsoft Server 2016",
+  ]) {
+    check(
+      `${JSON.stringify(os)} is named in Rules Applied`,
+      said(os).length === 1 && said(os)[0].includes(os),
+      JSON.stringify(said(os)),
+    );
+  }
+  for (const os of [
+    "Linux",
+    "Ubuntu Server 22.04",
+    "Darwin",
+    "Microsoft Azure Linux 3.0",
+    "Win2019",
+    "",
+  ]) {
+    check(
+      `${JSON.stringify(os)} draws no note`,
+      said(os).length === 0,
+      JSON.stringify(said(os)),
+    );
+  }
+  check(
+    "the note cannot split the Rules Applied separator",
+    rulesFor("a | b windows").every((r) => !r.includes("|")),
+  );
+}
+
+console.log("[a custom rule on OS = Windows matches every Windows string]");
+{
+  const fired = (equals, os) => {
+    ctx.probe = { os };
+    ctx.rule = [{ dimension: "os", equals, action: "exclude", tokens: ["m5"] }];
+    return run("evaluateUserRules(probe, rule)").fired.length;
+  };
+  check(
+    "OS = Windows fires on a vendor-prefixed string",
+    fired("Windows", "Microsoft Windows Server 2019 (64-bit)") === 1,
+  );
+  check("and on a short one", fired("windows", "Win2019") === 1);
+  check("but not on Linux", fired("Windows", "Linux") === 0);
+  check(
+    "a specific version still needs that version",
+    fired("Windows Server 2022", "Windows Server 2019") === 0,
+  );
+}
+
+// ── The run says so too, since a Linux-sized row otherwise looks ordinary ────
+process.exitCode = 1;
+(async () => {
+  console.log("[a run names how many rows carried an unclassed OS]");
+  const page = buildContext();
+  page.ctx.document.querySelector = () => ({ value: "like-to-like" });
+  page.ctx.buildSourceArchitectures = async () => ({});
+  page.ctx.runRecommendationBatch = async () => [{ "VM Name": "a" }];
+  page.run(`selectedProviders = ["aws"];
+    csvData = [{ OS: "Server 2019" }, { "Operating System": "SQL on Windows" },
+      { OS: "Win2019" }, { OS: "Ubuntu" }];`);
+  await page.ctx.processRecommendations();
+  const said = page.toasts.filter((t) =>
+    t.message.includes("not recognised as Windows"),
+  );
+  check(
+    "one warning, counting the two rows",
+    said.length === 1 && said[0].message.startsWith("2 rows"),
+    JSON.stringify(page.toasts),
+  );
+
+  if (failures) {
+    console.log(`\n${failures} check(s) failed`);
+  } else {
+    console.log("windows-os-matching-test: all checks passed");
+    process.exitCode = 0;
+  }
+})().catch((e) => console.log(`  FAIL: ${e.stack}`));

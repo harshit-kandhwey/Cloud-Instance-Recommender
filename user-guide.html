@@ -835,7 +835,9 @@
               <td><span class="col-pill col-pill-new">OS</span></td>
               <td>
                 <code>Linux</code>, <code>Windows</code>,
-                <code>Windows Server</code>, <code>macOS</code>
+                <code>Windows Server</code>, <code>macOS</code>; product names
+                such as <code>Microsoft Windows Server 2019</code> or
+                <code>Win2019</code> count as Windows
               </td>
               <td>Linux</td>
               <td>
@@ -3219,10 +3221,13 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           </tr>
           <tr>
             <td>Windows VMs getting ARM recommendations</td>
-            <td>OS column is blank or misspelled</td>
             <td>
-              Set the OS column to exactly <code>Windows</code> or
-              <code>Windows Server</code> for affected rows.
+              OS column is blank, misspelled or not a Windows product name
+            </td>
+            <td>
+              Start the OS value with <code>Windows</code> for affected rows.
+              Rules Applied names a value that looks like Windows but was sized
+              as Linux.
             </td>
           </tr>
           <tr>
