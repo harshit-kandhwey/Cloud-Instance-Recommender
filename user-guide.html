@@ -3337,9 +3337,13 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
         in <span class="col-pill">Expected Use Min</span> or
         <span class="col-pill">Expected Use Max</span> for a machine that is
         meant to run differently: the value on the row wins, and a blank cell
-        inherits. A blank or unrecognised Criticality and a missing reading are
-        never asked about. A row with an average but no p95 is not checked, and
-        the note says how many. Nothing is changed, neither your labels nor the
+        inherits. To change the limits for an environment or a whole
+        application, use <em>Expected use</em> in the
+        <em>Sizing Policy</em> section: a blank box inherits, <em>off</em> turns
+        a limit off, and a saved change applies the next time a file is loaded.
+        A blank or unrecognised Criticality and a missing reading are never
+        asked about. A row with an average but no p95 is not checked, and the
+        note says how many. Nothing is changed, neither your labels nor the
         recommendations.
       </p>
 

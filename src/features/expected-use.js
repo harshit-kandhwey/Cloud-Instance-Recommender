@@ -189,17 +189,45 @@ function resolveExpectedUse(row, settings) {
 // ─── Storage (page-only) ────────────────────────────────────────────────────
 // One entry per tool page, like the sizing policy.
 function loadExpectedUseSettings() {
+  return inspectExpectedUseSettings().settings;
+}
+
+// What the upload check would use on this page, and why, so the editor can say when
+// something stored was not used. The same shape as inspectSizingPolicy.
+function inspectExpectedUseSettings() {
+  const shipped = (problems, readable = true) => ({
+    settings: normalizeExpectedUseSettings(undefined).value,
+    saved: false,
+    readable,
+    problems,
+  });
+  let text;
   try {
-    const store = readStoredObject(STORAGE_KEYS.expectedUse);
-    const page = sizingPolicyPageKey();
-    return normalizeExpectedUseSettings(
-      Object.prototype.hasOwnProperty.call(store, page)
-        ? store[page]
-        : undefined,
-    ).value;
+    text = localStorage.getItem(STORAGE_KEYS.expectedUse);
   } catch {
-    return normalizeExpectedUseSettings(undefined).value;
+    return shipped([], false);
   }
+  if (text === null) return shipped([]);
+  let store;
+  try {
+    store = JSON.parse(text);
+  } catch {
+    store = null;
+  }
+  if (!isPlainObject(store)) {
+    return shipped(["the stored limits cannot be read"]);
+  }
+  const page = sizingPolicyPageKey();
+  if (!Object.prototype.hasOwnProperty.call(store, page)) return shipped([]);
+  const checked = normalizeExpectedUseSettings(store[page]);
+  // The validator reads a null entry as "nothing stored", which this is not.
+  if (store[page] === null) checked.problems.push("the entry holds no limits");
+  return {
+    settings: checked.value,
+    saved: true,
+    readable: true,
+    problems: checked.problems,
+  };
 }
 
 // Returns { ok, reason, problems }. Settings that fail validation are not saved.
@@ -223,5 +251,16 @@ function saveExpectedUseSettings(settings) {
     };
   } catch {
     return { ok: false, reason: "unavailable", problems: [] };
+  }
+}
+
+// Drops this page's entry, so it follows the shipped limits again. { ok, reason }.
+function removeExpectedUseSettings() {
+  try {
+    const store = readStoredObject(STORAGE_KEYS.expectedUse);
+    delete store[sizingPolicyPageKey()];
+    return AppStorage.write("expectedUse", JSON.stringify(store));
+  } catch {
+    return { ok: false, reason: "unavailable" };
   }
 }

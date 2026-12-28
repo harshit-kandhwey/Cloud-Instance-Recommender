@@ -33,6 +33,7 @@ src/
   ui/          ui-shell.js, form-controls.js, charts.js, user-rules-ui.js,
                sizing-policy-ui.js (the Sizing Policy editor),
                sizing-policy-packs.js (its bundled packs and advanced-controls registry),
+               expected-use-ui.js (the expected-use override editor),
                storage-manager-ui.js (the Browser Storage section),
                multicloud-page.js (multicloud.html only: the unified filter getters)
 ```
@@ -170,6 +171,8 @@ A run records the policy it used on its results array, `results.sizingPolicy`: t
 A record is `{ v: 1, criticality, environment, applications }`, one per tool page under the `expectedUse` key. Each map entry is `{ min?, max? }` in percent (0 to 100). `criticality` is keyed by the engine's Criticality values, `environment` by its ENV classes (`production`, `staging`, `dev`, the last holding Dev, Test and QA) and `applications` by the lower-cased, trimmed `App Name`. Each side resolves on its own: the row's `Expected Use Min` / `Max` cell, then the application, then the environment, then the Criticality. In the application and environment maps an absent side inherits and `null` turns it off; in `criticality` an absent side keeps the default and `null` turns it off. A given `environment` or `applications` map replaces the default one whole, so the shipped `dev: { min: null }` can be removed.
 
 `normalizeExpectedUseSettings` validates, `loadExpectedUseSettings` returns a usable record whatever is stored, `saveExpectedUseSettings` refuses an invalid one, and `resolveExpectedUse` applies the order. The upload check does not apply the page's default ENV: a row with no ENV of its own takes no environment entry.
+
+`src/ui/expected-use-ui.js` draws the override editor into `#expectedUsePanel`, inside the Sizing Policy section: a lower and upper limit per ENV class and per application. A blank box inherits and `off` stores `null`. It saves through `saveExpectedUseSettings`, carries `criticality` over unedited, and resets with `removeExpectedUseSettings`. It reads through `inspectExpectedUseSettings`, which says what of a stored entry was dropped.
 
 ## Validated input template
 

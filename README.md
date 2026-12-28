@@ -319,7 +319,8 @@ Cloud-Instance-Recommender/
     │   ├── storage-manager-ui.js           # Browser storage panel (measure, clear)
     │   ├── user-rules-ui.js                # User-defined rules panel (add/list/delete)
     │   ├── sizing-policy-packs.js          # Bundled policy packs and the advanced-controls registry
-    │   └── sizing-policy-ui.js             # Sizing policy editor
+    │   ├── sizing-policy-ui.js             # Sizing policy editor
+    │   └── expected-use-ui.js              # Expected-use override editor
     │
     └── shared/
         ├── app-core.js                     # Shared state, mapping tables, data readiness, region validation
@@ -399,6 +400,8 @@ When a row has a recognised `Criticality`, the input check compares its p95, CPU
 | Low         | never      | 85%        |
 
 For Dev, Test and QA environments the "below" question is off. The optional `Expected Use Min` and `Expected Use Max` columns set a limit for one machine (0 to 100, blank to inherit; a Min of 0 or a Max of 100 silences that side); a value that cannot be used is named and that limit is not checked. Each limit is taken from the most specific source that gives it: the machine, then its application, then its environment, then its Criticality. A blank or unrecognised Criticality and a missing reading are never asked about. A row with an average but no p95 is not checked, and the check says how many.
+
+The **Sizing Policy** section on each tool page overrides the environment and application limits, saved per page in this browser: blank inherits, `off` turns a limit off, or give a percentage. It applies the next time a file is loaded.
 
 **`Current Instance Type`** (optional, not a rule column) — if your VMs already run in a cloud, this carries what they run on today (`m5.xlarge`, `Standard_D4s_v3`, `n2-standard-4`) through the preview and every export untouched, sitting immediately left of the recommendations so each one can be read against what it replaces. Also recognised as `Instance Type`, `VM Size`, `Machine Type` or `Current Size`. **It does not affect sizing** — CPU Count and Memory (GB) still drive that.
 

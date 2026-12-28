@@ -29,6 +29,7 @@ const APP_SCRIPTS = [
   "src/ui/user-rules-ui.js",
   "src/ui/sizing-policy-packs.js",
   "src/ui/sizing-policy-ui.js",
+  "src/ui/expected-use-ui.js",
   "src/features/preview.js",
   "src/ui/charts.js",
   "src/features/downloads.js",

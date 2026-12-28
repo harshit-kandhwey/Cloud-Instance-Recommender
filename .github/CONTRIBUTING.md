@@ -140,7 +140,8 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   ├── storage-manager-ui.js # Browser storage panel (measure, clear)
     │   ├── user-rules-ui.js     # User-defined rules panel (add/list/delete)
     │   ├── sizing-policy-packs.js # Policy packs and advanced-controls registry
-    │   └── sizing-policy-ui.js  # Sizing policy editor
+    │   ├── sizing-policy-ui.js  # Sizing policy editor
+    │   └── expected-use-ui.js   # Expected-use override editor
     └── shared/
         ├── app-core.js          # State, mapping tables, readiness, regions
         ├── storage-keys.js      # Every localStorage key the app owns

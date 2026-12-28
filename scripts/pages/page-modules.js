@@ -49,6 +49,7 @@ const APP = [
   "src/ui/user-rules-ui.js",
   "src/ui/sizing-policy-packs.js",
   "src/ui/sizing-policy-ui.js",
+  "src/ui/expected-use-ui.js",
   "src/features/xlsx-export.js",
   "src/features/scenario-compare.js",
   "src/shared/storage-manager.js",
