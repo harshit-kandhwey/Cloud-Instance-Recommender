@@ -608,11 +608,15 @@ window.getInstanceRecommendationWithSelector = async function (
 
       if (database) {
         const normalized = selector.normalizeRegionForJS(region);
+        const key = selector._resolveManifestKey(normalized);
         sizeDatabaseRow(result, providerUpper, {
           data: Providers.data(provider, "DATABASE"),
           request: {
             ...readDatabaseRequest(row),
-            region: selector._resolveManifestKey(normalized) || normalized,
+            region: key || normalized,
+            // Nothing is known about what a region absent from the list offers.
+            unknownRegion:
+              !key && Providers.data(provider, "REGION_KEYS") ? region : "",
           },
           cpu,
           memory,

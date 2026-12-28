@@ -205,11 +205,14 @@ function engine() {
     json(blank),
   );
   check(
-    "an unknown region is not sized on sample data",
-    PROVIDERS.every((p) =>
-      nowhere[`${p.toUpperCase()} No Match Reason`].includes(
-        "not offered in this region",
-      ),
+    "an unrecognised region is named as that, not as not offering the engine",
+    PROVIDERS.every(
+      (p) =>
+        nowhere[`${p.toUpperCase()} Like-to-Like Instance`] ===
+          "No data available" &&
+        /^Region "moon.*" is not recognised$/.test(
+          nowhere[`${p.toUpperCase()} No Match Reason`],
+        ),
     ),
     json(nowhere),
   );

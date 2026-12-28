@@ -98,7 +98,7 @@ function pickCustomShape(shape, cpu, memory) {
 /**
  * @param {any} data a provider's {P}_DATABASE
  * @param {{ region: string, engine: string, edition: string, ha: boolean,
- *   storageGB: number }} request
+ *   storageGB: number, unknownRegion?: string }} request
  * @param {number} cpu
  * @param {number} memory
  * @param {{ label: string, test: (name: string) => string } | null} [restriction]
@@ -119,6 +119,9 @@ function sizeDatabase(data, request, cpu, memory, restriction) {
     return {
       why: ownValue(data.unsupported, key) || `${label} is not offered`,
     };
+  }
+  if (request.unknownRegion) {
+    return { why: `Region "${request.unknownRegion}" is not recognised` };
   }
   const here = ownValue(offer.regions, region);
   if (!here) return { why: `${label} is not offered in this region` };
