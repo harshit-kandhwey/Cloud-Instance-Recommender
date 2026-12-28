@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.34 | _this commit_ | 2026-12-28 | **Say when saved expected-use limits could not be used.** The upload check ran on the shipped limits without telling you. |
+| 4.0.35 | _this commit_ | 2026-12-28 | **Reports say when the saved policy was not used.** The print report and the App Portfolio overview now carry the same warning as the results. |
+| 4.0.34 | `8512f90` | 2026-12-28 | **Say when saved expected-use limits could not be used.** The upload check ran on the shipped limits without telling you. |
 | 4.0.33 | `959a2b8` | 2026-12-28 | **Say why nothing matched on optimized-only runs.** `No Match Reason` showed the sizing strategy sentence in place of the cause; it now gives the cause and the target size. |
 | 4.0.32 | `2e212a3` | 2026-12-28 | **Put each cloud provider behind one boundary.** What differs between AWS, Azure and GCP is now declared once per provider; the rest of the app names none, and a test keeps it that way. Recommendations and exports are unchanged. The rule engine now needs the provider files loaded first (API 2.0.0). |
 | 4.0.31 | `dc44276` | 2026-12-28 | **Replace the Excel writer.** Both Excel downloads are now written by `write-excel-file`, replacing `xlsx-js-style`, an unmaintained fork that was below two published security fixes. The workbooks look the same and are much smaller, and text such as `_x0041_` is no longer changed when the file is opened. |

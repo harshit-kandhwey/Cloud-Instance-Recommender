@@ -92,6 +92,17 @@ const withPolicy = (change) =>
       used.sizingPolicy.notUsed === undefined &&
         !used[0]["Sized On"].includes("not used in full"),
     );
+    ctx.__partial = partial;
+    ctx.__used = used;
+    check(
+      "the print report says it, and only then",
+      run("buildExecutiveReport(__partial)").includes(
+        "could not be used in full",
+      ) &&
+        !run("buildExecutiveReport(__used)").includes(
+          "could not be used in full",
+        ),
+    );
     ctx.__record = partial.sizingPolicy;
     ctx.__whole = used.sizingPolicy;
     check(

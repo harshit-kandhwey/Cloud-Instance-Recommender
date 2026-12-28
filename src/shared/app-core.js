@@ -1280,3 +1280,15 @@ function priceDateLabel() {
     ? dates[0][1]
     : dates.map(([name, date]) => `${name} ${date}`).join(" · ");
 }
+
+// Read from the rows, not the results array: the App Portfolio's stored copy drops
+// array properties. The factory ends "Sized On" with the mark.
+const POLICY_NOT_USED_MARK = "saved policy not used in full";
+const POLICY_NOT_USED_TEXT =
+  "The saved sizing policy could not be used in full for this run, so shipped defaults stood in for part of it.";
+
+function ranWithoutSavedPolicy(results) {
+  return (results || []).some((row) =>
+    String(row?.["Sized On"] || "").endsWith(POLICY_NOT_USED_MARK),
+  );
+}

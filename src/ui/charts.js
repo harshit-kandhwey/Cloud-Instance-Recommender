@@ -406,6 +406,7 @@ function buildExecutiveReport(results) {
         <p class="inl-6640434a">Cloud instance recommendations</p>
         <p class="inl-dce6870b">Generated ${escapeHtml(generated)}${asOf}</p>
       </header>
+      ${ranWithoutSavedPolicy(results) ? `<p class="inl-87ca09c7">${escapeHtml(POLICY_NOT_USED_TEXT)}</p>` : ""}
       ${_reportHeadline(results)}
       ${charts}
       ${_reportRunDetails(results.runInfo)}

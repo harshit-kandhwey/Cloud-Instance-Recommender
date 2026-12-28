@@ -425,6 +425,7 @@ function buildPortfolioModel(payload) {
     noMatch: 0,
     matchRate: 0,
     priceSavings: meta.priceSavings,
+    policyNotUsed: ranWithoutSavedPolicy(results),
   };
   estate.noMatch = estate.vms - estate.matched;
   estate.matchRate = estate.vms
@@ -931,7 +932,7 @@ function renderOverview(m) {
     ${kpiTile("💾", fmtNum(est.memory), "Memory (GB)")}
     ${kpiTile("✅", est.matchRate + "%", "Match rate")}
     ${priceSavingsKpiTiles(est.priceSavings, describeServiceCounts(est.services))}
-  </div>${serviceNote(est)}`;
+  </div>${serviceNote(est)}${est.policyNotUsed ? `<p class="pf-note">${esc(POLICY_NOT_USED_TEXT)}</p>` : ""}`;
 
   const table = `<div class="pf-section">
     <div class="pf-section-head">

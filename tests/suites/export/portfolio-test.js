@@ -186,6 +186,14 @@ const payload = {
 };
 run(`__payload = ${JSON.stringify(payload)};`);
 run("__m = buildPortfolioModel(__payload);");
+run(
+  '__np = buildPortfolioModel({ providers: ["aws"], hasOptimized: true, results: [{ "App Name": "X", "Sized On": "p95 · saved policy not used in full" }] });',
+);
+check(
+  "the overview says when the saved policy was not used, and only then",
+  run("renderOverview(__np)").includes("could not be used in full") &&
+    !run("renderOverview(__m)").includes("could not be used in full"),
+);
 
 console.log("[grouping + estate]");
 check(
