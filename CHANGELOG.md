@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.91 | _this commit_ | 2026-12-28 | **Close 4.0.** The roadmap, README, user guide and release notes describe what shipped: managed serverless and storage advice moved out, and fleet snapshots move to the browser's database one way. The README and user guide gain screenshots. |
+| 4.0.92 | _this commit_ | 2026-12-28 | **Regenerate the portfolio visual baseline.** The summary tiles show their figures since 4.0.90. |
+| 4.0.91 | `2111a8b` | 2026-12-28 | **Close 4.0.** The roadmap, README, user guide and release notes describe what shipped: managed serverless and storage advice moved out, and fleet snapshots move to the browser's database one way. The README and user guide gain screenshots. |
 | 4.0.90 | `8145c99` | 2026-12-28 | **Show the App Portfolio headline numbers and lay out the what-if warning.** The summary tiles drew white text on no background, and the warning bullets overlapped its text. |
 | 4.0.89 | `d2ebaf9` | 2026-12-28 | **Regenerate the coverage inventory.** Brought up to date with the functions and suites added in 4.0. |
 | 4.0.88 | `eaab2d7` | 2026-12-28 | **Cover the seven functions the coverage gate reported.** The three database fetches run end to end against a stubbed feed, and the two new buttons are pressed. |
