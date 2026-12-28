@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.69 | _this commit_ | 2026-12-28 | **Exports starting with a database row keep every column.** Trace columns were lost and the rest reordered. |
+| 4.0.70 | _this commit_ | 2026-12-28 | **The Excel template's read-me no longer miscounts its rows.** It said three example rows; there are four. |
+| 4.0.69 | `7ef7d66` | 2026-12-28 | **Exports starting with a database row keep every column.** Trace columns were lost and the rest reordered. |
 | 4.0.68 | `0514dc9` | 2026-12-28 | **A database row with an unrecognised region says so.** It was reported as the engine not being offered. |
 | 4.0.67 | `67260cd` | 2026-12-28 | **A data refresh reports database changes.** It refuses to drop many database offers unless told to. |
 | 4.0.66 | `0441cd3` | 2026-12-28 | **A failed database feed no longer blocks the price refresh.** The refresh PR says the old database data was kept. |

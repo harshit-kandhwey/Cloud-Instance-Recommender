@@ -478,7 +478,7 @@ function readmeSheet() {
     "ENV, OS, Workload and Criticality are dropdowns: pick a value from the list, or leave the cell blank to use the page default. The lists are on the Allowed values sheet.",
     "Compliance, Exclude, Include Only and the Min Gen columns take free text; see the notes on the Allowed values sheet.",
     "CPU Count and Memory (GB) are required. Utilization columns are percentages from 0 to 100.",
-    "The three example rows can be overwritten or deleted.",
+    "The example rows can be overwritten or deleted.",
   ];
   const rows = lines.map((line) => [{ v: line, s: STYLE_WRAP }]);
   return sheetXml({
