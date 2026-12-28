@@ -644,12 +644,21 @@ const FleetSnapshots = (() => {
     };
   }
 
-  /** @param {any} value */
-  function hasPoisonKey(value) {
+  // Far past what a rule holds: deeper nesting would overflow the walk, so it is refused.
+  const MAX_RULE_DEPTH = 32;
+
+  /**
+   * @param {any} value
+   * @param {number} [depth]
+   * @returns {boolean}
+   */
+  function hasPoisonKey(value, depth = 0) {
     if (value === null || typeof value !== "object") return false;
-    if (Array.isArray(value)) return value.some(hasPoisonKey);
+    if (depth > MAX_RULE_DEPTH) return true;
+    if (Array.isArray(value))
+      return value.some((v) => hasPoisonKey(v, depth + 1));
     return Object.keys(value).some(
-      (k) => POISON_KEYS.includes(k) || hasPoisonKey(value[k]),
+      (k) => POISON_KEYS.includes(k) || hasPoisonKey(value[k], depth + 1),
     );
   }
 

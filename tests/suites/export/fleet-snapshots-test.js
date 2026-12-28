@@ -443,6 +443,14 @@ process.exitCode = 1;
           "bad-rules",
         ],
         [
+          "rules nested past any real rule",
+          FILE({ rules: [{ a: "DEEP" }] }).replace(
+            '"DEEP"',
+            "[".repeat(100000) + "]".repeat(100000),
+          ),
+          "bad-rules",
+        ],
+        [
           "a date that is not a date",
           FILE({ takenAt: "yesterday" }),
           "bad-date",
