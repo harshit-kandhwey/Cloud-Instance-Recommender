@@ -241,6 +241,55 @@ function fill(ctx, values) {
     );
   }
 
+  console.log("[node pools]");
+  {
+    const app = buildContext();
+    const pool = (count) => ({
+      "VM Name": "pool",
+      "CPU Count": "8",
+      "Memory (GB)": "32",
+      "AWS Region": "us-east-1",
+      "Resource Type": "kubernetes",
+      "Node Count": count,
+      "Cluster Name": "shop",
+    });
+    const held = () => vm.runInContext("manualVMs.length", app.ctx);
+    const headers = () => vm.runInContext("columnHeaders.join()", app.ctx);
+    fill(app.ctx, {
+      "VM Name": "web",
+      "CPU Count": "4",
+      "Memory (GB)": "16",
+    });
+    app.ctx.manualAddVM();
+    app.ctx.manualApplyVMs();
+    check(
+      "a list of VMs gains no pool columns",
+      held() === 1 && !/Resource Type|Node Count|Cluster Name/.test(headers()),
+      headers(),
+    );
+    for (const bad of ["", "0", "2.5"]) {
+      fill(app.ctx, pool(bad));
+      app.ctx.manualAddVM();
+      check(
+        `a pool with Node Count "${bad}" is refused`,
+        held() === 1 && /Node Count/.test(app.toasts.at(-1)?.message || ""),
+        JSON.stringify(app.toasts.at(-1)),
+      );
+    }
+    fill(app.ctx, pool("3"));
+    app.ctx.manualAddVM();
+    app.ctx.manualApplyVMs();
+    check(
+      "a pool is added and its columns reach the run",
+      held() === 2 &&
+        ["Resource Type", "Node Count", "Cluster Name"].every((c) =>
+          headers().includes(c),
+        ) &&
+        vm.runInContext('csvData[1]["Node Count"]', app.ctx) === "3",
+      headers(),
+    );
+  }
+
   console.log("[clear all]");
   ctx.manualClearVMs();
   check("cleared", vm.runInContext("manualVMs.length", ctx) === 0);

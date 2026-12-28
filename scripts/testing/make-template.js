@@ -53,10 +53,14 @@ const TEMPLATE_COLUMNS = [
   "Exclude",
   "Include Only",
   "Current Instance Type",
+  "Resource Type",
+  "Node Count",
+  "Cluster Name",
 ];
 
-// Two example rows. Every closed-enum cell is a value the engine recognises; the
-// second row shows a Compliance tag, a multi-token Exclude and an Include Only list.
+// Three example rows. Every closed-enum cell is a value the engine recognises; the
+// second shows a Compliance tag, a multi-token Exclude and an Include Only list, and
+// the third a Kubernetes node pool, sized per node.
 const TEMPLATE_EXAMPLES = [
   {
     "VM Name": "web-server-01",
@@ -93,6 +97,22 @@ const TEMPLATE_EXAMPLES = [
     Exclude: "Burstable,GPU",
     "Include Only": "m5,m6",
     "Current Instance Type": "m5.2xlarge",
+  },
+  {
+    "VM Name": "shop-pool-01",
+    "App Name": "Storefront",
+    "CPU Count": 8,
+    "Memory (GB)": 32,
+    "CPU Utilization": 55,
+    "Memory Utilization": 65,
+    "AWS Region": "us-east-1",
+    "Azure Region": "East US",
+    "GCP Region": "us-central1-a",
+    ENV: "Production",
+    OS: "Linux",
+    "Resource Type": "kubernetes",
+    "Node Count": 3,
+    "Cluster Name": "shop",
   },
 ];
 
@@ -368,6 +388,10 @@ function allowedValuesSheet(recognized) {
       "Generation floor, native to each cloud: AWS a family generation number (6 keeps m6/c6/r6 and newer), Azure a v-number (4 keeps v4 and newer), GCP a family name (n4). Give the bare number for AWS and Azure.",
     ],
   ];
+  notes.push([
+    "Resource Type",
+    "Blank or compute for a VM; kubernetes for a node pool, where CPU Count and Memory (GB) are per node and Node Count is required. database, storage and serverless rows are listed but not sized.",
+  ]);
   const height = Math.max(notes.length, ...lists.map((l) => l.values.length));
   const rows = [
     [
@@ -423,7 +447,7 @@ function readmeSheet() {
     "ENV, OS, Workload and Criticality are dropdowns: pick a value from the list, or leave the cell blank to use the page default. The lists are on the Allowed values sheet.",
     "Compliance, Exclude, Include Only and the Min Gen columns take free text; see the notes on the Allowed values sheet.",
     "CPU Count and Memory (GB) are required. Utilization columns are percentages from 0 to 100.",
-    "The two example rows can be overwritten or deleted.",
+    "The three example rows can be overwritten or deleted.",
   ];
   const rows = lines.map((line) => [{ v: line, s: STYLE_WRAP }]);
   return sheetXml({

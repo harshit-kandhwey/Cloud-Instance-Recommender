@@ -100,7 +100,7 @@ After the data loads, rows that will not size sensibly are named with the row nu
 
 ### ⌨️ Four ways to get data in
 
-Upload a file, **paste rows straight from a spreadsheet**, **enter VMs by hand** (with a copies count for a row of near-identical machines, and in-place editing), or **load one of three sample datasets** — small, 500-VM, or deliberately messy. All four go through the same pipeline, so the mapping, the unit handling and the input check apply identically to each.
+Upload a file, **paste rows straight from a spreadsheet**, **enter VMs by hand** (with a copies count for a row of near-identical machines, in-place editing, and Resource Type, Node Count and Cluster Name for a Kubernetes node pool), or **load one of three sample datasets** — small, 500-VM, or deliberately messy. All four go through the same pipeline, so the mapping, the unit handling and the input check apply identically to each.
 
 ### 📗 Excel Upload
 

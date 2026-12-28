@@ -95,10 +95,15 @@ console.log("[the manual-entry dropdown]");
   const { ctx, elements } = buildContext();
   ctx.toggleManualEntry();
   const defs = ctx.manualFieldDefs();
-  const last = defs[defs.length - 1];
+  // The node pool fields were added after it, so it kept its position too.
+  const at = defs.findIndex((d) => d.key === "Criticality");
+  const last = defs[at];
   check(
-    "Criticality is the last field, so no existing field position moves",
-    last.key === "Criticality" &&
+    "only the node pool fields follow Criticality, so no existing position moves",
+    defs
+      .slice(at + 1)
+      .map((d) => d.key)
+      .join() === "Resource Type,Node Count,Cluster Name" &&
       defs
         .slice(0, 5)
         .map((d) => d.key)
@@ -114,9 +119,8 @@ console.log("[the manual-entry dropdown]");
   const html = elements.manualEntrySection.innerHTML;
   check(
     "it renders as a select with an empty choice, not a free-text box",
-    new RegExp(
-      `<select id="manual_${defs.length - 1}"[^>]*><option value="">`,
-    ).test(html) && html.includes('<option value="Critical">'),
+    new RegExp(`<select id="manual_${at}"[^>]*><option value="">`).test(html) &&
+      html.includes('<option value="Critical">'),
     html.slice(-600),
   );
 }

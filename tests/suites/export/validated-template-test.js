@@ -290,10 +290,16 @@ console.log("[the examples never demonstrate a value the engine ignores]");
   const headerLine =
     (ingestSrc.match(/const csvContent = `([^\n]*)/) || [])[1] || "";
   const sample = headerLine.split(",").map((s) => s.trim());
-  const expected = new Set([...sample, "Include Only", "Criticality"]);
+  const nodePool = ["Resource Type", "Node Count", "Cluster Name"];
+  const expected = new Set([
+    ...sample,
+    "Include Only",
+    "Criticality",
+    ...nodePool,
+  ]);
   const got = new Set(gen.TEMPLATE_COLUMNS);
   check(
-    "the columns are the sample CSV's plus Include Only and Criticality",
+    "the columns are the sample CSV's plus Include Only, Criticality and the node pool three",
     [...expected].every((c) => got.has(c)) &&
       [...got].every((c) => expected.has(c)),
     `sample: ${headerLine}`,

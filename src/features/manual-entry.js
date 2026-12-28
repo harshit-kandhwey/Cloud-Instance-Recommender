@@ -98,6 +98,27 @@ function manualFieldDefs() {
     type: "select",
     options: manualCriticalityOptions(),
   });
+  // A node pool's own columns, last for the same reason. Blank Resource Type is a VM.
+  defs.push(
+    {
+      key: RESOURCE_TYPE_COLUMN,
+      label: "Resource Type (blank = VM)",
+      type: "select",
+      options: ["kubernetes"],
+    },
+    {
+      key: NODE_COUNT_COLUMN,
+      label: "Node Count",
+      type: "number",
+      placeholder: "node pools only",
+    },
+    {
+      key: CLUSTER_NAME_COLUMN,
+      label: "Cluster Name",
+      type: "text",
+      placeholder: "node pools only",
+    },
+  );
 
   // Editing overrides every default, including the sticky region — the point is
   // to see the row as it is, not as a new row would start.
@@ -274,6 +295,11 @@ function readManualForm() {
     );
     return null;
   }
+  const count = isNodePoolRow(row) ? readNodeCount(row) : null;
+  if (count?.why) {
+    showToast(`${count.why}. A node pool needs one.`, "warning");
+    return null;
+  }
   return { row, defs };
 }
 
@@ -406,7 +432,16 @@ function manualApplyVMs() {
 
   const fileInput = document.getElementById("csvFile");
   if (fileInput) fileInput.value = "";
-  const headers = manualFieldDefs().map((d) => d.key);
+  // The node pool columns appear only once a row uses them, so a list of VMs keeps
+  // its export as it was.
+  const poolOnly = [
+    RESOURCE_TYPE_COLUMN,
+    NODE_COUNT_COLUMN,
+    CLUSTER_NAME_COLUMN,
+  ];
+  const headers = manualFieldDefs()
+    .map((d) => d.key)
+    .filter((k) => !poolOnly.includes(k) || manualVMs.some((vm) => vm[k]));
   ingestRows(
     headers,
     manualVMs.map((vm) => ({ ...vm })),

@@ -225,9 +225,8 @@ db-server-02,8,32,70,80,us-west-2`;
     const sheets = vm.runInContext("window._uploadedSheets", ctx) || [];
     check(
       "the workbook offers its sheets and the rows ingested are the Inventory examples",
-      data.length === 2 &&
-        data[0]["VM Name"] === "web-server-01" &&
-        data[1]["VM Name"] === "db-server-02",
+      data.map((r) => r["VM Name"]).join() ===
+        "web-server-01,db-server-02,shop-pool-01",
       `${sheets.map((s) => s.name).join("|")} :: ${JSON.stringify(data.map((r) => r["VM Name"]))}`,
     );
     check(
