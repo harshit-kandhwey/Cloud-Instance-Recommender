@@ -313,16 +313,17 @@ function computeAppStats(app, rows, meta) {
         const fam = extractFamily(p, row[col]);
         if (fam) tally(familyAcc[p], fam);
       }
-      if (meta.hasOptimized && rsAcc[p] && machineCount(row)) {
+      if (meta.hasOptimized && rsAcc[p] && machines) {
         const optInst = meta.optInstCol[p] ? row[meta.optInstCol[p]] : "";
         if (optInst && !isNoMatchValue(optInst)) {
           // vCPU-based (the optimization strategy is vCPU-driven: N/2, N, N+1)
           const optV = toNum(row[meta.optVcpuCol[p]], true);
           const inV = toNum(row["CPU Count"], true);
           if (optV && inV) {
-            if (optV < inV) rsAcc[p].downsize++;
-            else if (optV > inV) rsAcc[p].upsize++;
-            else rsAcc[p].same++;
+            // Per node on both sides, so a pool counts once for each of its machines.
+            if (optV < inV) rsAcc[p].downsize += machines;
+            else if (optV > inV) rsAcc[p].upsize += machines;
+            else rsAcc[p].same += machines;
           }
         }
       }

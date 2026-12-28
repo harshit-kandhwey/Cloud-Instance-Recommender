@@ -668,4 +668,26 @@ console.log(
   );
 }
 
+console.log("[node pools in the right-sizing verdict]");
+{
+  const pool = {
+    "App Name": "K",
+    "Resource Type": "kubernetes",
+    "Node Count": "3",
+    "CPU Count": "8",
+    "Memory (GB)": "32",
+    "AWS Like-to-Like Instance": "m5.2xlarge",
+    "AWS Optimized Instance": "m5.xlarge",
+    "AWS Optimized vCPUs": "4",
+  };
+  run(
+    `__p = buildPortfolioModel({ providers: ["aws"], results: [${JSON.stringify(pool)}] });`,
+  );
+  check(
+    "the right-sizing verdict counts every node of a pool",
+    run("__p.estate.rightSizing.aws.downsize") === 3,
+    run("JSON.stringify(__p.estate.rightSizing)"),
+  );
+}
+
 process.exitCode = failures ? 1 : 0;
