@@ -303,9 +303,22 @@ function parseSizingPolicyFile(text) {
 // Three states: a policy (the run sized on it), null (the run sized without one) and
 // undefined (not recorded: made before recording, or unreadable). Reading never
 // supplies a default: a cell the record lacks must not read as the shipped value.
-function readSizingPolicyRecord(raw) {
-  if (raw === null) return null;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+function readSizingPolicyRecord(given) {
+  if (given === null) return null;
+  if (!given || typeof given !== "object" || Array.isArray(given)) {
+    return undefined;
+  }
+  const { notUsed, ...raw } = given;
+  if (
+    notUsed !== undefined &&
+    !(
+      Array.isArray(notUsed) &&
+      notUsed.length &&
+      notUsed.every((n) => typeof n === "string")
+    )
+  ) {
+    return undefined;
+  }
   const exactly = (obj, keys) =>
     Boolean(obj) &&
     Object.keys(obj).length === keys.length &&
@@ -320,9 +333,18 @@ function readSizingPolicyRecord(raw) {
     exactly(raw, Object.keys(new Policy(DEFAULT_SIZING_POLICY))) &&
     exactly(raw.veto, SIZING_VETO_KEYS) &&
     ["criticality", "workload", "envCeiling"].every(covers);
-  return complete && normalizeSizingPolicy(raw).ok
-    ? new Policy(raw)
-    : undefined;
+  if (!complete || !normalizeSizingPolicy(raw).ok) return undefined;
+  return recordSizingPolicy(new Policy(raw), notUsed || []);
+}
+
+// The policy a run sized on, marked with what of the stored one it could not use and
+// took from the shipped defaults. Capped: the text can come from an imported file.
+function recordSizingPolicy(policy, notUsed) {
+  if (!policy || !notUsed.length) return policy;
+  /** @type {Policy & { notUsed?: string[] }} */
+  const record = new Policy(policy);
+  record.notUsed = notUsed.slice(0, 10).map((n) => n.slice(0, 200));
+  return record;
 }
 
 // Each setting two recorded policies disagree on, as "label a → b".
@@ -372,14 +394,21 @@ function compareSizingPolicies(rawA, rawB, nameA, nameB) {
     };
   }
   const changes = sizingPolicyDifferences(a, b);
+  const partial = [a.notUsed && nameA, b.notUsed && nameB]
+    .filter(Boolean)
+    .map(
+      (name) =>
+        ` The saved policy was not used in full for ${name}; shipped defaults filled the rest.`,
+    )
+    .join("");
   return changes.length
     ? {
         differs: true,
-        text: `Sizing policy differs (${nameA} → ${nameB}): ${changes.join("; ")}.`,
+        text: `Sizing policy differs (${nameA} → ${nameB}): ${changes.join("; ")}.${partial}`,
       }
     : {
         differs: false,
-        text: `Sizing policy: the same in ${nameA} and ${nameB}.`,
+        text: `Sizing policy: the same in ${nameA} and ${nameB}.${partial}`,
       };
 }
 

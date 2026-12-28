@@ -205,6 +205,8 @@ window.getInstanceRecommendationWithSelector = async function (
     options.utilizationStatistic === "policy"
       ? validatedSizingPolicy(options.sizingPolicy)
       : null;
+  const policyProblems =
+    (sizingPolicyForRun && options.sizingPolicyProblems) || [];
 
   // Process each row with all providers
   /** @type {any[] & { priceSavings?: any, sizingPolicy?: any }} */
@@ -262,7 +264,10 @@ window.getInstanceRecommendationWithSelector = async function (
           })
         : resolveUtilization(row, options.utilizationStatistic);
     if (generateOptimized) {
-      result["Sized On"] = describeSizedOn(util) + describePolicyBasis(util);
+      result["Sized On"] =
+        describeSizedOn(util) +
+        describePolicyBasis(util) +
+        (policyProblems.length ? " · saved policy not used in full" : "");
     }
     // The safety veto: a second metric that stops a downsize the sizing statistic
     // would make against a VM whose own readings show it saturating. Policy runs only.
@@ -692,7 +697,10 @@ window.getInstanceRecommendationWithSelector = async function (
 
   // The policy this run sized on, null when it sized without one. Array-level like
   // priceSavings, so it reaches no row or export; a structured clone keeps it.
-  results.sizingPolicy = options.generateOptimized ? sizingPolicyForRun : null;
+  results.sizingPolicy = options.generateOptimized
+    ? sizingPolicyForRun &&
+      recordSizingPolicy(sizingPolicyForRun, policyProblems)
+    : null;
 
   // Finished here, once, rather than left as raw totals for a caller to divide —
   // one definition of the percentage (CANONICAL-SOURCES.md), not a formula

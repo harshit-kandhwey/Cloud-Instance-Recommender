@@ -51,3 +51,35 @@ for (const name of ["aws", "azure", "gcp", "multicloud"]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("a partly unusable saved policy is said when a run uses it", async ({
+  page,
+}) => {
+  await page.goto("/aws.html");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "cloudInstanceRecommenderSizingPolicies",
+      JSON.stringify({ aws: { v: 1, memoryCeiling: "zz" } }),
+    ),
+  );
+  await page.reload();
+  await page.locator("#csvFile").setInputFiles({
+    name: "vms.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "VM Name,CPU Count,Memory (GB),CPU Utilization,Memory Utilization,AWS Region\nweb-01,8,32,20,20,us-east-1\n",
+    ),
+  });
+  await page.locator("#utilizationStatistic").selectOption("policy", {
+    force: true,
+  });
+  await page.evaluate(() =>
+    /** @type {any} */ (window).generateRecommendations(),
+  );
+  await expect(page.locator("#toastStack")).toContainText(
+    "could not be used in full",
+  );
+  await expect(page.locator("#resultsPreviewSection")).toContainText(
+    "saved policy not used in full",
+  );
+});

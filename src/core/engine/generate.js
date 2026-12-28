@@ -116,6 +116,16 @@ function sizingPolicyOption() {
     : undefined;
 }
 
+// What of the stored policy this run cannot use and fills from the shipped defaults.
+// Empty for a run that does not size on the policy, which reads nothing.
+function sizingPolicyProblems() {
+  const asked =
+    document.getElementById("utilizationStatistic")?.value === "policy";
+  if (!asked || typeof inspectSizingPolicy !== "function") return [];
+  const found = inspectSizingPolicy();
+  return found.readable ? found.problems : ["browser storage cannot be read"];
+}
+
 // Real progress bar driven by onProgress(done, total) callbacks
 function updateProgressBar(done, total) {
   const progressFill = document.getElementById("progressFill");
@@ -168,6 +178,9 @@ async function processRecommendations() {
   // evaluates them per row. Empty when the user has authored none.
   const userRules = typeof loadUserRules === "function" ? loadUserRules() : [];
 
+  // Read beside the policy itself, so the two describe the same stored value.
+  const policyProblems = sizingPolicyProblems();
+
   // Prepare options with comprehensive filtering and recommendation type control
   /** @type {any} */
   const options = {
@@ -188,6 +201,7 @@ async function processRecommendations() {
     // The stored sizing policy, snapshotted here like user rules, and only for a run
     // that asks for it: the worker cannot read localStorage.
     sizingPolicy: sizingPolicyOption(),
+    ...(policyProblems.length ? { sizingPolicyProblems: policyProblems } : {}),
     cpuBased: document.getElementById("cpuBased")?.checked || false,
     memoryBased: document.getElementById("memoryBased")?.checked || false,
     cpuDownsizeMax: parseInt(
@@ -304,6 +318,15 @@ async function processRecommendations() {
     window._resultsProviders = providersForRun;
     window._resultsIngestToken = ingestTokenForRun;
     updateStaleResultsNotice();
+
+    // Kept until dismissed: the results look like any other policy run's.
+    if (policyProblems.length) {
+      showToast(
+        `The saved sizing policy could not be used in full, so this run took the rest from the shipped defaults: ${policyProblems.slice(0, 3).join("; ")}. Open Sizing Policy to save or reset it.`,
+        "warning",
+        0,
+      );
+    }
 
     // Update usage statistics and show download section
     updateUsageStatistics(rowsForRun.length);

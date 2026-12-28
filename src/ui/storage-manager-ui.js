@@ -232,7 +232,10 @@ function fleetListHtml(held) {
 function snapshotPolicyLabel(entry) {
   const policy = readSizingPolicyRecord(entry.sizingPolicy);
   if (policy === undefined) return "not recorded";
-  return policy === null ? "not used" : "recorded";
+  if (policy === null) return "not used";
+  return policy.notUsed
+    ? "recorded; the saved policy was not used in full"
+    : "recorded";
 }
 
 function renderFleetSnapshotRows(entries) {

@@ -71,6 +71,75 @@ const withPolicy = (change) =>
       "no row carries it",
       used.every((r) => !JSON.stringify(r).includes("envCeiling")),
     );
+    console.log("[a run on a partly unusable stored policy says so]");
+    const partial = await sized({
+      utilizationStatistic: "policy",
+      sizingPolicy: { v: 1 },
+      sizingPolicyProblems: ['memoryCeiling: "zz" is not a statistic'],
+    });
+    check(
+      "every row's Sized On says it",
+      partial[0]["Sized On"].endsWith("· saved policy not used in full"),
+      partial[0]["Sized On"],
+    );
+    check(
+      "the record names what was not used",
+      partial.sizingPolicy.notUsed?.[0].startsWith("memoryCeiling"),
+      JSON.stringify(partial.sizingPolicy),
+    );
+    check(
+      "a whole policy run says nothing of the kind",
+      used.sizingPolicy.notUsed === undefined &&
+        !used[0]["Sized On"].includes("not used in full"),
+    );
+    ctx.__record = partial.sizingPolicy;
+    ctx.__whole = used.sizingPolicy;
+    check(
+      "a snapshot keeps it",
+      run(
+        "FleetSnapshots.build({ name: 'n', rows: [], sizingPolicy: __record }).entry.sizingPolicy.notUsed.length",
+      ) === 1,
+    );
+    check(
+      "the snapshot list shows it",
+      run("snapshotPolicyLabel({ sizingPolicy: __record })").includes(
+        "not used in full",
+      ),
+    );
+    const worded = run(
+      "compareSizingPolicies(__record, __record, 'run A', 'run B').text",
+    );
+    check(
+      "a comparison names the runs it applies to",
+      worded.includes("not used in full for run A") &&
+        worded.includes("not used in full for run B"),
+      worded,
+    );
+    check(
+      "and not the run that used its whole policy",
+      !run(
+        "compareSizingPolicies(__whole, __record, 'run A', 'run B').text",
+      ).includes("for run A"),
+    );
+    check(
+      "a mark that is not a list of text makes the record not recorded",
+      [[], "x", [1]].every((notUsed) => {
+        ctx.__bad = { ...partial.sizingPolicy, notUsed };
+        return run("readSizingPolicyRecord(__bad)") === undefined;
+      }),
+    );
+    check(
+      "an imported mark is capped",
+      (() => {
+        ctx.__long = {
+          ...partial.sizingPolicy,
+          notUsed: Array(50).fill("x".repeat(1000)),
+        };
+        const read = run("readSizingPolicyRecord(__long)").notUsed;
+        return read.length === 10 && read[0].length === 200;
+      })(),
+    );
+
     const avg = await sized({ utilizationStatistic: "avg" });
     check(
       "an average run records that none was used",

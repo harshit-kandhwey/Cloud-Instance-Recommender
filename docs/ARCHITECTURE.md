@@ -164,6 +164,8 @@ A policy file is `{ format: "cir-sizing-policy", v: 1, page, policy }`. `parseSi
 
 A run records the policy it used on its results array, `results.sizingPolicy`: the validated policy, or `null` when the run did not size on one (another statistic, or no optimized pass). It is never on a row or in a results export. Snapshots and pinned scenarios copy it from there, not from storage, and `readSizingPolicyRecord` reads it back: a record that is absent, incomplete or invalid is "not recorded", and is never filled from the defaults. `compareSizingPolicies` words the difference for snapshot and scenario comparisons, including the comparison CSV.
 
+When the stored policy of the page cannot be used in full, the run still takes the shipped defaults for what is missing and says so: `options.sizingPolicyProblems` carries the problems to the run, the page shows them in a toast, each row's `Sized On` ends "saved policy not used in full", and the record gains `notUsed`, the list of problems, which snapshot and scenario comparisons report.
+
 ## Expected use
 
 `src/features/expected-use.js` says how busy a machine of each Criticality is expected to be. Only the upload check reads it (`findExpectedUseMismatch` in `ingest.js`, which compares each row's CPU and memory p95 with the limits and asks); no run reads it, and it is not part of the sizing policy or a run's record.

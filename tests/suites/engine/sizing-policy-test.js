@@ -337,6 +337,19 @@ console.log("[a run carries the stored policy only when it asks for it]");
     run("sizingPolicyOption()") === undefined,
   );
   select.value = "policy";
+  storage["cloudInstanceRecommenderSizingPolicies"] = "{not json";
+  check(
+    "what a run cannot use of the stored policy is handed to it",
+    run("sizingPolicyProblems()").length === 1,
+  );
+  select.value = "avg";
+  check(
+    "a run that does not size on the policy has no such problem",
+    run("sizingPolicyProblems()").length === 0,
+  );
+  select.value = "policy";
+  run("removeSizingPolicy()");
+  check("a usable store has none", run("sizingPolicyProblems()").length === 0);
   check(
     "the option is a plain, structured-cloneable object",
     (() => {

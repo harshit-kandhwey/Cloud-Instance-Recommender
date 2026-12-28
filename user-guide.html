@@ -741,7 +741,10 @@
           <span class="col-pill">Sized On</span> cell says when it assumed. If a
           row lacks the statistic its policy asks for, it falls back exactly as
           above. A policy that is not valid stops the run with the problem named
-          rather than guessing.
+          rather than guessing. A <em>saved</em> policy that cannot be read in
+          full does not stop it: the shipped values fill the gaps, a message
+          says which, and each <span class="col-pill">Sized On</span> cell ends
+          <em>saved policy not used in full</em>.
         </p>
 
         <p>

@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.17 | _this commit_ | 2026-12-28 | **Edit the expected-use limits per environment and application.** The Sizing Policy section sets the lower and upper limits the upload check asks about; blank inherits, `off` turns a limit off. No recommendation changes. |
+| 4.0.18 | _this commit_ | 2026-12-28 | **Say when a saved sizing policy could not be used.** A run that had to take shipped defaults for part of it says so on screen, in `Sized On` and in the run's record, which snapshots and comparisons show. |
+| 4.0.17 | `a895e5b` | 2026-12-28 | **Edit the expected-use limits per environment and application.** The Sizing Policy section sets the lower and upper limits the upload check asks about; blank inherits, `off` turns a limit off. No recommendation changes. |
 | 4.0.16 | `880e460` | 2026-12-28 | **Start from a bundled sizing policy.** A list of named policy packs fills the form for you to check and save, and the memory cap and veto thresholds sit behind an advanced-controls switch. |
 | 4.0.15 | `194a17b` | 2026-12-28 | **Move a sizing policy between browsers as a file.** Export writes the policy a run uses; import checks the file and fills the form for you to save. A stored value that cannot be printed is now named instead of breaking the panel. |
 | 4.0.14 | `6c3f926` | 2026-12-28 | **Preview what a sizing policy does before saving it.** A table in the Sizing Policy section shows the statistic each Criticality and ENV would be sized on for a chosen workload, and marks where a run still uses the saved policy. |
