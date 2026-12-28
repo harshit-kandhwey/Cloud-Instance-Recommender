@@ -82,6 +82,7 @@ console.log("[the preview puts it next to the recommendation]");
       OS: "Linux",
       Workload: "Web Server",
       Compliance: "PCI",
+      Criticality: "High",
       [CURRENT]: "c5.2xlarge",
       "AWS Like-to-Like Instance": "m5.xlarge",
       "AWS Optimized Instance": "t3.large",
