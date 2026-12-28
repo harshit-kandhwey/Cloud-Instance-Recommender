@@ -214,7 +214,9 @@ async function fetchItems(serviceName, region) {
   return items;
 }
 
-async function main() {
+// `root` is for tests; a refresh writes into the repo.
+/** @param {string} [root] */
+async function main(root) {
   const date = resolveDataDate(argValue("--date"));
   const records = [];
   for (const region of readShippedRegionKeys("azure", "AZURE")) {
@@ -224,7 +226,7 @@ async function main() {
     }
   }
   const { offers, ...extra } = buildOffers(records);
-  writeDatabaseData("azure", offers, extra, date);
+  writeDatabaseData("azure", offers, extra, date, root);
 }
 
 module.exports = {
@@ -233,6 +235,7 @@ module.exports = {
   parseSql,
   parseRegion,
   buildOffers,
+  main,
 };
 
 if (require.main === module) runDatabaseFetch("azure", main);

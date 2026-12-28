@@ -460,6 +460,27 @@ settles(async () => {
     json(noData),
   );
 
+  // ── blank availability can be left unanswered ─────────────────────────────────
+  {
+    const app = buildContext();
+    app.run(`ingestRows(["VM Name", "Resource Type", "DB Engine", "CPU Count", "Memory (GB)"], [
+      { "VM Name": "a", "Resource Type": "database", "DB Engine": "mysql", "CPU Count": "2", "Memory (GB)": "8" },
+    ])`);
+    const section = app.elements.inputHygieneSection;
+    const asked = section.innerHTML.includes(
+      'data-on-click="keepAvailabilityBlank"',
+    );
+    app.run("keepAvailabilityBlank()");
+    check(
+      "leaving them unanswered stops the question and changes no row",
+      asked &&
+        !section.innerHTML.includes("highly available?") &&
+        !app.run(`csvData[0]["High Availability"]`) &&
+        app.toasts.some((t) => t.message.includes("not sized")),
+      section.innerHTML,
+    );
+  }
+
   // ── the upload asks once about blank availability ─────────────────────────────
   {
     const { run: page, elements, ctx: app } = buildContext();

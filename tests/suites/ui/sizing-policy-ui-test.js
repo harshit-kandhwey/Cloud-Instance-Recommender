@@ -101,6 +101,17 @@ console.log("[every option comes from the policy vocabulary]");
   );
 }
 
+console.log("[the import button opens the file picker]");
+{
+  const t = setup();
+  let opened = 0;
+  t.ctx.document.getElementById("sizingPolicyImportFile").click = () =>
+    opened++;
+  const wired = html(t).includes('data-on-click="pickSizingPolicyFile"');
+  t.run("pickSizingPolicyFile()");
+  check("one press opens it once", wired && opened === 1, `${wired} ${opened}`);
+}
+
 console.log("[a save stores this page's policy, and only what was chosen]");
 {
   const t = setup();

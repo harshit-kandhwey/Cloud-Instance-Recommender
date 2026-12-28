@@ -101,7 +101,9 @@ function buildOffers(records) {
   return { offers, classes, lists, unsupported };
 }
 
-async function main() {
+// `root` is for tests; a refresh writes into the repo.
+/** @param {string} [root] */
+async function main(root) {
   const date = resolveDataDate(argValue("--date"));
   const records = [];
   for (const key of readShippedRegionKeys("aws", "AWS")) {
@@ -120,9 +122,9 @@ async function main() {
     records.push(...found);
   }
   const { offers, ...extra } = buildOffers(records);
-  writeDatabaseData("aws", offers, extra, date);
+  writeDatabaseData("aws", offers, extra, date, root);
 }
 
-module.exports = { parseRdsOffer, buildOffers, MAX_STORAGE };
+module.exports = { parseRdsOffer, buildOffers, MAX_STORAGE, main };
 
 if (require.main === module) runDatabaseFetch("aws", main);

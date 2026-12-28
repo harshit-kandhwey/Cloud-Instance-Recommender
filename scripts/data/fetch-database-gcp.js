@@ -98,7 +98,9 @@ async function fetchPages(path, field, key) {
   }
 }
 
-async function main() {
+// `root` is for tests; a refresh writes into the repo.
+/** @param {string} [root] */
+async function main(root) {
   const date = resolveDataDate(argValue("--date"));
   const key = process.env.GCP_BILLING_API_KEY;
   if (!key) {
@@ -121,9 +123,9 @@ async function main() {
       SQL_SERVER_REASON,
     ]),
   );
-  writeDatabaseData("gcp", offers, { unsupported }, date);
+  writeDatabaseData("gcp", offers, { unsupported }, date, root);
 }
 
-module.exports = { parseSkus, SHAPE, MAX_STORAGE, SQL_SERVER_REASON };
+module.exports = { parseSkus, SHAPE, MAX_STORAGE, SQL_SERVER_REASON, main };
 
 if (require.main === module) runDatabaseFetch("gcp", main);

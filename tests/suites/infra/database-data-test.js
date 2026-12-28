@@ -431,6 +431,114 @@ settles(async () => {
       workflow.includes(lib.KEPT.slice(5, -4)),
   );
 
+  // ── Each fetch, end to end against a stubbed feed ──────────────────────────
+  const {
+    readShippedRegionKeys,
+  } = require("../../../scripts/lib/record-schema");
+  const realFetch = globalThis.fetch;
+  const realKey = process.env.GCP_BILLING_API_KEY;
+  const run = async (provider, main, answer) => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "cir-db-"));
+    const asked = [];
+    globalThis.fetch = /** @type {any} */ (
+      async (url) => {
+        asked.push(String(url));
+        return { ok: true, json: async () => answer(String(url)) };
+      }
+    );
+    console.log = () => {};
+    try {
+      await main(out);
+    } finally {
+      console.log = log;
+      globalThis.fetch = realFetch;
+    }
+    return { asked, written: lib.readShipped(provider, out) };
+  };
+  const regionsIn = (written, offer) =>
+    Object.keys(written?.offers[offer]?.regions || {}).length;
+
+  const awsRun = await run("aws", aws.main, () => ({
+    products: {
+      s: {
+        sku: "s",
+        productFamily: "Database Instance",
+        attributes: {
+          locationType: "AWS Region",
+          databaseEngine: "MySQL",
+          licenseModel: "No license required",
+          deploymentOption: "Single-AZ",
+          currentGeneration: "Yes",
+          instanceType: "db.m5.large",
+          vcpu: "2",
+          memory: "8 GiB",
+          usagetype: "InstanceUsage:db.m5.large",
+        },
+      },
+    },
+    terms: {
+      OnDemand: {
+        s: { t: { priceDimensions: { d: { pricePerUnit: { USD: "1" } } } } },
+      },
+    },
+  }));
+  const awsRegions = readShippedRegionKeys("aws", "AWS").length;
+  check(
+    "AWS asks for every shipped region and writes what it finds",
+    awsRun.asked.length === awsRegions &&
+      regionsIn(awsRun.written, "mysql") === awsRegions &&
+      /burstable/.test(awsRun.written.unsupported["sqlserver|express"]),
+    json([awsRun.asked.length, awsRegions]),
+  );
+
+  const azureRun = await run("azure", azure.main, (url) => ({
+    Items: decodeURIComponent(url).includes("'SQL Database'")
+      ? [
+          {
+            type: "Consumption",
+            unitOfMeasure: "1 Hour",
+            productName:
+              "SQL Database Single/Elastic Pool General Purpose - Compute Gen5",
+            skuName: "vCore",
+            meterName: "vCore",
+            retailPrice: 0.15,
+          },
+        ]
+      : [],
+  }));
+  const azureRegions = readShippedRegionKeys("azure", "AZURE").length;
+  check(
+    "Azure asks each service in each region and writes what it finds",
+    azureRun.asked.length === azureRegions * 3 &&
+      regionsIn(azureRun.written, "sqlserver|standard") === azureRegions,
+    json([azureRun.asked.length, azureRegions]),
+  );
+
+  process.env.GCP_BILLING_API_KEY = "test-key";
+  const gcpSku = (description) => ({
+    description,
+    category: { usageType: "OnDemand" },
+    serviceRegions: ["us-central1"],
+  });
+  const gcpRun = await run("gcp", gcp.main, (url) =>
+    url.includes("/skus")
+      ? {
+          skus: [
+            gcpSku("Cloud SQL for MySQL: Zonal - vCPU in Iowa"),
+            gcpSku("Cloud SQL for MySQL: Zonal - RAM in Iowa"),
+          ],
+        }
+      : { services: [{ displayName: "Cloud SQL", serviceId: "sql" }] },
+  );
+  if (realKey === undefined) delete process.env.GCP_BILLING_API_KEY;
+  else process.env.GCP_BILLING_API_KEY = realKey;
+  check(
+    "GCP reads the catalogue and writes what it finds, without the key in a URL",
+    regionsIn(gcpRun.written, "mysql") === 1 &&
+      gcpRun.asked.every((u) => !u.includes("test-key")),
+    json(gcpRun.asked),
+  );
+
   if (state.failures) {
     console.error(`\ndatabase-data: ${state.failures} check(s) FAILED`);
     process.exitCode = 1;
