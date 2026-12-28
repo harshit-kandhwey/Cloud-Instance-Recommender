@@ -205,7 +205,8 @@ function normOS(v) {
   const s = String(v || "").trim();
   if (!s) return "Unspecified";
   const l = s.toLowerCase();
-  if (l.includes("windows")) return "Windows";
+  // The engine says which short forms ("Win2019", "W2K16") are Windows.
+  if (l.includes("windows") || RuleEngine.isWindowsOS(s)) return "Windows";
   if (l.includes("linux")) return "Linux";
   if (l.includes("mac")) return "macOS";
   return s;

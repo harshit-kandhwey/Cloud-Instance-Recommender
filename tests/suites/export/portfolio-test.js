@@ -76,6 +76,7 @@ const load = (rel) =>
 for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
 load("src/core/engine/resource-type.js");
+load("src/core/rules/rule-engine.js");
 load("src/shared/app-core.js");
 load("src/features/xlsx-writer.js");
 load("src/features/portfolio.js");
@@ -668,12 +669,13 @@ console.log(
   );
 }
 
-console.log("[node pools in the right-sizing verdict]");
+console.log("[node pools and short Windows names]");
 {
   const pool = {
     "App Name": "K",
     "Resource Type": "kubernetes",
     "Node Count": "3",
+    OS: "W2K16",
     "CPU Count": "8",
     "Memory (GB)": "32",
     "AWS Like-to-Like Instance": "m5.2xlarge",
@@ -687,6 +689,11 @@ console.log("[node pools in the right-sizing verdict]");
     "the right-sizing verdict counts every node of a pool",
     run("__p.estate.rightSizing.aws.downsize") === 3,
     run("JSON.stringify(__p.estate.rightSizing)"),
+  );
+  check(
+    "a short Windows name groups as Windows",
+    run("__p.estate.osMix.Windows") === 1,
+    run("JSON.stringify(__p.estate.osMix)"),
   );
 }
 

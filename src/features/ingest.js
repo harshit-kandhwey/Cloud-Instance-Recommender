@@ -1903,6 +1903,22 @@ const EOL_OS_RULES = [
 
 const MAX_OS_STRING_LENGTH = 200;
 
+// Inventories shorten Windows ("Win2012", "W2K8R2", "WinXP"): spelled out, so the
+// rules above each read one form.
+const W2K_YEARS = { 3: "2003", 8: "2008", 12: "2012" };
+function spellOutWindows(os) {
+  return os
+    .replace(
+      /\bw2k[\s_-]*(3|8|12)(?!\d)/i,
+      (_, n) => `windows server ${W2K_YEARS[n]}`,
+    )
+    .replace(
+      /\bwin(?:dows)?(?:[\s_-]*(?:server|srv))?[\s_-]*(2003|2008|2012)(?!\d)/i,
+      "windows server $1",
+    )
+    .replace(/\bwin[\s_-]*(xp|vista|7|8(?:\.1)?)(?!\d)/i, "windows $1");
+}
+
 // Return a suggested modern landing OS if `raw` names an OS past its standard
 // end-of-life, or null for anything current/unknown/blank. Some flagged releases
 // can still carry paid extended support (ESU/ESM), so the advisory asks the user
@@ -1914,8 +1930,9 @@ function classifyEolOs(raw) {
     .trim()
     .slice(0, MAX_OS_STRING_LENGTH);
   if (!s) return null;
+  const spelled = spellOutWindows(s);
   for (const rule of EOL_OS_RULES) {
-    if (rule.re.test(s)) return rule.suggest;
+    if (rule.re.test(spelled)) return rule.suggest;
   }
   return null;
 }

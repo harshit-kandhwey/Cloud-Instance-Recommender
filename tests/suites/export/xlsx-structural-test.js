@@ -73,6 +73,7 @@ const run = (expr) => vm.runInContext(expr, ctx);
 for (const f of PROFILES) load(f);
 load("src/shared/storage-keys.js");
 load("src/core/engine/resource-type.js");
+load("src/core/rules/rule-engine.js");
 load("src/shared/app-core.js");
 load("src/features/xlsx-writer.js");
 load("src/features/portfolio.js");

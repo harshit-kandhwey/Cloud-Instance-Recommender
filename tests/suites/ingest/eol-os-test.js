@@ -33,6 +33,16 @@ console.log(
     ["SLES 11", "SLES 15"],
     ["Amazon Linux AMI 2018.03", "Amazon Linux 2023"],
     ["Amazon Linux 2", "Amazon Linux 2023"],
+    ["Win2012", "Windows Server 2022"],
+    ["Win Server 2008 R2", "Windows Server 2022"],
+    ["winsrv2003", "Windows Server 2022"],
+    ["W2K8R2", "Windows Server 2022"],
+    ["W2K12", "Windows Server 2022"],
+    ["w2k3", "Windows Server 2022"],
+    ["Windows 2012", "Windows Server 2022"],
+    ["Win7", "Windows 11"],
+    ["WinXP", "Windows 11"],
+    ["Win 8.1 Pro", "Windows 11"],
   ];
   flagged.forEach(([os, want]) => {
     check(`"${os}" → ${want}`, eol(os) === want, JSON.stringify(eol(os)));
@@ -46,6 +56,11 @@ console.log("[classifyEolOs stays silent on current, unknown, or blank OS]");
     "Windows Server 2022",
     "Windows Server 2019",
     "Windows Server 2016",
+    "Win2019",
+    "W2K16",
+    "Win 10",
+    "Win11",
+    "Darwin 7",
     "Windows 11 Pro",
     "CentOS Stream 9", // a current product, not EOL CentOS
     "Red Hat Enterprise Linux 9.3",

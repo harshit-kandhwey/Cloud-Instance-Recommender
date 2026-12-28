@@ -43,6 +43,7 @@ for (const rel of [
   ...PROFILES,
   "src/shared/storage-keys.js",
   "src/core/engine/resource-type.js",
+  "src/core/rules/rule-engine.js",
   "src/shared/app-core.js",
   "src/features/xlsx-writer.js",
   "src/features/portfolio.js",
