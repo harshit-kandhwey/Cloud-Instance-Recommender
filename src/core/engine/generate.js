@@ -177,6 +177,10 @@ async function processRecommendations() {
   // Snapshotted once and passed to the worker in options.userRules; the factory
   // evaluates them per row. Empty when the user has authored none.
   const userRules = typeof loadUserRules === "function" ? loadUserRules() : [];
+  // Read before the first await: a snapshot or pin describes this run, not the
+  // controls as they stand when it is taken.
+  const filterConfigForRun =
+    typeof capturePresetConfig === "function" ? capturePresetConfig() : null;
 
   // Read beside the policy itself, so the two describe the same stored value.
   const policyProblems = sizingPolicyProblems();
@@ -309,6 +313,9 @@ async function processRecommendations() {
       providersForRun,
       options,
     );
+
+    /** @type {any} */ (processedResults).userRules = userRules;
+    /** @type {any} */ (processedResults).filterConfig = filterConfigForRun;
 
     // What these results describe: the selection they ran with and the ingest they ran
     // against. Both are compared with live state to warn on drift

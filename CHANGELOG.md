@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.19 | _this commit_ | 2026-12-28 | **One source for the calculator links.** The links in the steps panels and the guide match the ones beside the downloads, and Azure's no longer opens the India-English page. |
+| 4.0.20 | _this commit_ | 2026-12-28 | **Snapshots and pinned scenarios record what their run used.** Changing rules, filters or providers after generating no longer changes what is saved. |
+| 4.0.19 | `4384bb2` | 2026-12-28 | **One source for the calculator links.** The links in the steps panels and the guide match the ones beside the downloads, and Azure's no longer opens the India-English page. |
 | 4.0.18 | `dcfc174` | 2026-12-28 | **Say when a saved sizing policy could not be used.** A run that had to take shipped defaults for part of it says so on screen, in `Sized On` and in the run's record, which snapshots and comparisons show. |
 | 4.0.17 | `a895e5b` | 2026-12-28 | **Edit the expected-use limits per environment and application.** The Sizing Policy section sets the lower and upper limits the upload check asks about; blank inherits, `off` turns a limit off. No recommendation changes. |
 | 4.0.16 | `880e460` | 2026-12-28 | **Start from a bundled sizing policy.** A list of named policy packs fills the form for you to check and save, and the memory cap and veto thresholds sit behind an advanced-controls switch. |

@@ -509,15 +509,12 @@ function makeScenario(name) {
     id: scenarioSeq,
     label,
     at: new Date().toLocaleTimeString(),
-    providers:
-      typeof selectedProviders !== "undefined" ? selectedProviders.slice() : [],
+    providers: (window._resultsProviders || []).slice(),
     // Reference is safe — processedResults is replaced (not mutated) each run.
     results: processedResults,
-    // From the run itself, never from storage: the stored policy may have moved since.
+    // Both from the run itself: storage and the controls may have moved since.
     sizingPolicy: processedResults.sizingPolicy,
-    // Config snapshot (best-effort; presets.js provides capturePresetConfig).
-    config:
-      typeof capturePresetConfig === "function" ? capturePresetConfig() : null,
+    config: processedResults.filterConfig || null,
   };
 }
 

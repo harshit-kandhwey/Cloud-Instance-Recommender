@@ -323,7 +323,7 @@ function handleFleetSnapshotSubmit(event) {
     name,
     rows: processedResults,
     providers: window._resultsProviders || [],
-    rules: typeof loadUserRules === "function" ? loadUserRules() : [],
+    rules: processedResults.userRules || [],
     sizingPolicy: processedResults.sizingPolicy,
   });
   if (!built.ok) {
