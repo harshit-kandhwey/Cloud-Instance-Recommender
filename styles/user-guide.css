@@ -100,6 +100,9 @@ h3 {
   --gray-400: #5b6385; /* footer text, so it has to clear 4.5:1 */
   --gray-600: #4f5777;
   --gray-800: #111433;
+  --banner: #111433; /* dark in both themes */
+  --banner-new: #a9a1ff;
+  --banner-alt: #4ed8c8;
 }
 
 /* ── Cover page ───────────────────────────────────────────────────────── */
@@ -558,20 +561,6 @@ p {
 }
 
 /* ── Dark theme (screen only — printing always uses light) ──────────── */
-.guide-theme-toggle {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  z-index: 1000;
-  min-width: 44px;
-  min-height: 40px;
-  border: 1px solid var(--gray-200);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--gray-800);
-  font-size: 0.95rem;
-  cursor: pointer;
-}
 @media screen {
   [data-theme="dark"] {
     color-scheme: dark;
@@ -647,13 +636,17 @@ p {
   }
 }
 
-/* Phones: a wide table scrolls on its own rather than widening the page, and a step's
-   text flows as text, since in a flex row each bold word becomes its own column. */
+/* Phones: a wide table scrolls on its own rather than widening the page. */
 @media screen and (max-width: 600px) {
   table {
     display: block;
     overflow-x: auto;
   }
+}
+
+/* A step's text flows as text: in a flex row each bold word becomes its own column and
+   widens the page. */
+@media screen {
   .steps li {
     display: block;
     position: relative;
@@ -671,4 +664,245 @@ p {
   width: 1.1em;
   height: 1.1em;
   vertical-align: -0.15em;
+}
+
+/* ── Frame: a full-width banner, then a section menu beside the guide ──
+   Mirrors style.css, which this page does not load. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 10000;
+  padding: 8px 16px;
+  background: var(--surface);
+  color: var(--brand);
+  border: 2px solid var(--brand);
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 8px;
+}
+
+.banner {
+  background: var(--banner);
+  color: white;
+}
+.banner-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 24px 8px;
+}
+.banner h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.banner-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.banner-nav a {
+  padding: 10px 9px;
+  border-radius: 8px;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.banner-nav a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.guide-theme-toggle {
+  margin-left: 6px;
+  min-width: 44px;
+  min-height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  background: transparent;
+  color: white;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+/* The banner is dark in both themes, so the page's focus colour would vanish on it. */
+.banner :focus-visible {
+  outline-color: white;
+}
+
+.hero {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+.hero-title {
+  flex: 1;
+  text-align: center;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  line-height: 1.1;
+}
+.fleet {
+  flex: none;
+  width: 170px;
+  height: 190px;
+}
+.fleet text {
+  fill: white;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+.fleet-old rect {
+  fill: white;
+  opacity: 0.22;
+}
+.fleet-new rect {
+  fill: var(--banner-new);
+}
+.fleet-new rect.alt {
+  fill: var(--banner-alt);
+}
+@media (max-width: 1000px) {
+  .fleet {
+    display: none;
+  }
+}
+
+.rail-part {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.rail a {
+  padding: 5px 6px;
+  border-radius: 6px;
+  color: var(--gray-600);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.rail a:hover,
+.rail a:focus-visible {
+  background: var(--brand-lt);
+  color: var(--gray-800);
+}
+.rail a.rail-sub {
+  padding-left: 32px;
+}
+.rail-num {
+  color: var(--brand);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Scoped to screen so print keeps its single column and its cover page. */
+@media screen {
+  /* The banner spans the window; menu and guide share a centred 1240px below it. */
+  body {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) 210px minmax(0, 954px)
+      minmax(0, 1fr);
+    column-gap: 28px;
+    align-content: start;
+  }
+  .banner {
+    grid-column: 1 / -1;
+  }
+  main {
+    grid-column: 3;
+    min-width: 0;
+    margin-top: 24px;
+  }
+  .rail {
+    grid-column: 2;
+    align-self: start;
+    margin-top: 24px;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+  .content > .section-heading:first-child {
+    margin-top: 16px;
+  }
+  .section-heading,
+  .content [id] {
+    scroll-margin-top: 12px;
+  }
+  /* The banner already carries the title. */
+  .cover {
+    max-width: 748px;
+    margin: 0 auto 8px;
+    padding: 0 0 20px;
+  }
+  .cover-logo,
+  .cover h1,
+  .cover h2,
+  .cover-divider {
+    display: none;
+  }
+  .section-heading h2 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-200);
+    background: linear-gradient(var(--brand), var(--brand)) left bottom / 64px
+      3px no-repeat;
+    color: var(--gray-800);
+  }
+}
+
+@media screen and (max-width: 860px) {
+  body {
+    display: block;
+  }
+  main {
+    margin: 12px 16px 0;
+  }
+  .rail {
+    margin: 16px 16px 0;
+    position: static;
+    max-height: none;
+    overflow-x: auto;
+  }
+  .rail-part {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+  }
+  .rail a,
+  .rail a.rail-sub {
+    padding-left: 6px;
+    white-space: nowrap;
+  }
+}
+
+/* Phones: the page links stay on one row and scroll, instead of stacking. */
+@media screen and (max-width: 600px) {
+  .banner-nav {
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-left: 0;
+    overflow-x: auto;
+  }
+  .banner-nav a,
+  .guide-theme-toggle {
+    flex: none;
+  }
+  .content {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }

@@ -38,8 +38,8 @@
 
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <div class="container">
-      <header class="header">
+    <header class="header">
+      <div class="banner-in">
         <h1>
           <svg
             class="icon"
@@ -56,15 +56,6 @@
           </svg>
           Cloud Instance Recommender
         </h1>
-        <p>
-          A client-side, auditable rule-evaluation engine — sizing across AWS,
-          Azure, and GCP is its first policy set, applied to your current usage
-          data
-        </p>
-        <p class="header-differentiator">
-          🔒 Multi-cloud in one file — and nothing you upload ever leaves your
-          browser
-        </p>
         <nav>
           <a href="index.html" class="active">Home</a>
           <a href="aws.html">AWS</a>
@@ -95,9 +86,6 @@
             </svg>
           </button>
         </nav>
-      </header>
-
-      <main class="main-content" id="main">
         <div class="hero">
           <svg class="fleet fleet-old" viewBox="0 0 170 190" aria-hidden="true">
             <rect
@@ -142,7 +130,18 @@
             />
             <text x="85" y="185" text-anchor="middle">TODAY</text>
           </svg>
-          <h2 class="hero-title">See where your fleet <em>goes next.</em></h2>
+          <div class="hero-copy">
+            <h2 class="hero-title">See where your fleet <em>goes next.</em></h2>
+            <p>
+              A client-side, auditable rule-evaluation engine — sizing across
+              AWS, Azure, and GCP is its first policy set, applied to your
+              current usage data
+            </p>
+            <p class="header-differentiator">
+              🔒 Multi-cloud in one file — and nothing you upload ever leaves
+              your browser
+            </p>
+          </div>
           <svg class="fleet fleet-new" viewBox="0 0 170 190" aria-hidden="true">
             <rect x="20" y="30" width="40" height="40" rx="6" />
             <rect x="68" y="30" width="40" height="40" rx="6" />
@@ -153,266 +152,308 @@
             <text x="85" y="185" text-anchor="middle">NEXT</text>
           </svg>
         </div>
-
-        <h2 class="section-title">Choose Your Cloud Provider</h2>
-        <p class="section-description">
-          Select your preferred cloud platform to get started with instance
-          optimization
-        </p>
-
-        <div class="cloud-grid">
-          <a href="aws.html" class="cloud-card aws-card">
-            <img src="logos/aws-logo.png" alt="AWS Logo" class="cloud-icon" />
-            <h3 class="cloud-title">Amazon Web Services</h3>
-            <p class="cloud-description">
-              Optimize your EC2 instances with our comprehensive AWS
-              recommendation engine.
+      </div>
+    </header>
+    <div class="container">
+      <div class="frame">
+        <nav class="rail" aria-label="Sections on this page">
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">01</span> Cloud providers
             </p>
-            <ul class="cloud-features">
-              <li>EC2 sizing from CPU, memory and utilization</li>
-              <li>Graviton (Arm) and Nitro Enclaves rules</li>
-              <li>Windows and macOS compatibility rules</li>
-              <li>AWS Pricing Calculator bulk template</li>
-            </ul>
-            <div class="cloud-action">Get AWS Recommendations →</div>
-          </a>
-
-          <a href="azure.html" class="cloud-card azure-card">
-            <img
-              src="logos/azure-logo.png"
-              alt="Azure Logo"
-              class="cloud-icon"
-            />
-            <h3 class="cloud-title">Microsoft Azure</h3>
-            <p class="cloud-description">
-              Enhance your Azure Virtual Machines with intelligent sizing
-              recommendations.
+            <a href="#providersHeading">Choose your provider</a>
+          </div>
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">02</span> What it does
             </p>
-            <ul class="cloud-features">
-              <li>VM size sizing from CPU, memory and utilization</li>
-              <li>Arm (Ampere) and burstable B-series rules</li>
-              <li>Trusted Launch and confidential-VM filters</li>
-              <li>Windows compatibility rules</li>
-            </ul>
-            <div class="cloud-action">Get Azure Recommendations →</div>
-          </a>
-
-          <a href="gcp.html" class="cloud-card gcp-card">
-            <img src="logos/gcp-logo.png" alt="GCP Logo" class="cloud-icon" />
-            <h3 class="cloud-title">Google Cloud Platform</h3>
-            <p class="cloud-description">
-              Maximize your Compute Engine efficiency with smart instance
-              recommendations.
+            <a href="#featuresHeading">Features</a>
+            <a href="#whatsNew">What's new</a>
+          </div>
+          <div class="rail-part">
+            <p class="rail-head"><span class="rail-num">03</span> User guide</p>
+            <a href="#userGuide">Complete User Guide</a>
+          </div>
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">04</span> Privacy and licence
             </p>
-            <ul class="cloud-features">
-              <li>Compute Engine sizing from CPU, memory and utilization</li>
-              <li>Custom machine shape suggestions for wasteful sizes</li>
-              <li>Arm (T2A, C4A, N4A) and shared-core handling</li>
-              <li>Machine family and CPU platform filters</li>
-            </ul>
-            <div class="cloud-action">Get GCP Recommendations →</div>
-          </a>
+            <a href="#privacyHeading">Your data</a>
+            <a href="#whoForHeading">Who it's for</a>
+            <a href="#licenseContinuityHeading">Licence</a>
+          </div>
+        </nav>
 
-          <a href="multicloud.html" class="cloud-card multicloud-card">
-            <img
-              src="logos/multicloud-logo.png"
-              alt="Multi-Cloud Logo"
-              class="cloud-icon"
-            />
-            <h3 class="cloud-title">Multi-Cloud Strategy</h3>
-            <p class="cloud-description">
-              Compare and optimize across multiple cloud providers for maximum
-              efficiency.
-            </p>
-            <ul class="cloud-features">
-              <li>AWS, Azure and GCP side by side in one run</li>
-              <li>A family-equivalence column across clouds</li>
-              <li>One minimum-generation setting per cloud</li>
-              <li>Instance categories that work across providers</li>
-            </ul>
-            <div class="cloud-action">Compare All Clouds →</div>
-          </a>
-        </div>
+        <main class="main-content" id="main">
+          <h2 class="section-title" id="providersHeading">
+            <span class="stage-num">01</span> Choose Your Cloud Provider
+          </h2>
+          <p class="section-description">
+            Select your preferred cloud platform to get started with instance
+            optimization
+          </p>
 
-        <section class="features" aria-labelledby="featuresHeading">
-          <h2 class="features-heading" id="featuresHeading">What it does</h2>
-          <div class="features-grid">
-            <div class="feature-card">
-              <div class="feature-icon" aria-hidden="true">📥</div>
-              <h3>Bring your inventory</h3>
-              <p>
-                Upload a CSV or Excel export — or type a few VMs in by hand.
-                Common header names (<code>vCPUs</code>, <code>RAM</code>,
-                <code>Hostname</code>) are mapped for you, and memory in MB is
-                converted automatically.
+          <div class="cloud-grid">
+            <a href="aws.html" class="cloud-card aws-card">
+              <img src="logos/aws-logo.png" alt="AWS Logo" class="cloud-icon" />
+              <h3 class="cloud-title">Amazon Web Services</h3>
+              <p class="cloud-description">
+                Optimize your EC2 instances with our comprehensive AWS
+                recommendation engine.
               </p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon" aria-hidden="true">🎯</div>
-              <h3>Right-size, not just match</h3>
-              <p>
-                Get a like-for-like instance, an optimized one, or both. The
-                optimizer resizes on actual CPU and memory utilization instead
-                of copying whatever the VM runs on today.
+              <ul class="cloud-features">
+                <li>EC2 sizing from CPU, memory and utilization</li>
+                <li>Graviton (Arm) and Nitro Enclaves rules</li>
+                <li>Windows and macOS compatibility rules</li>
+                <li>AWS Pricing Calculator bulk template</li>
+              </ul>
+              <div class="cloud-action">Get AWS Recommendations →</div>
+            </a>
+
+            <a href="azure.html" class="cloud-card azure-card">
+              <img
+                src="logos/azure-logo.png"
+                alt="Azure Logo"
+                class="cloud-icon"
+              />
+              <h3 class="cloud-title">Microsoft Azure</h3>
+              <p class="cloud-description">
+                Enhance your Azure Virtual Machines with intelligent sizing
+                recommendations.
               </p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon" aria-hidden="true">🧠</div>
-              <h3>Rules that reflect reality</h3>
-              <p>
-                Environment, OS, workload, compliance, and minimum-generation
-                columns drive the recommendation — no burstable instances in
-                production, memory-optimized families preferred for SAP, and so
-                on.
+              <ul class="cloud-features">
+                <li>VM size sizing from CPU, memory and utilization</li>
+                <li>Arm (Ampere) and burstable B-series rules</li>
+                <li>Trusted Launch and confidential-VM filters</li>
+                <li>Windows compatibility rules</li>
+              </ul>
+              <div class="cloud-action">Get Azure Recommendations →</div>
+            </a>
+
+            <a href="gcp.html" class="cloud-card gcp-card">
+              <img src="logos/gcp-logo.png" alt="GCP Logo" class="cloud-icon" />
+              <h3 class="cloud-title">Google Cloud Platform</h3>
+              <p class="cloud-description">
+                Maximize your Compute Engine efficiency with smart instance
+                recommendations.
               </p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon" aria-hidden="true">🧭</div>
-              <h3>Tells you why nothing matched</h3>
-              <p>
-                When a filter excludes every candidate, the nearest miss names
-                the filter responsible — and offers to relax it and regenerate
-                in one click.
+              <ul class="cloud-features">
+                <li>Compute Engine sizing from CPU, memory and utilization</li>
+                <li>Custom machine shape suggestions for wasteful sizes</li>
+                <li>Arm (T2A, C4A, N4A) and shared-core handling</li>
+                <li>Machine family and CPU platform filters</li>
+              </ul>
+              <div class="cloud-action">Get GCP Recommendations →</div>
+            </a>
+
+            <a href="multicloud.html" class="cloud-card multicloud-card">
+              <img
+                src="logos/multicloud-logo.png"
+                alt="Multi-Cloud Logo"
+                class="cloud-icon"
+              />
+              <h3 class="cloud-title">Multi-Cloud Strategy</h3>
+              <p class="cloud-description">
+                Compare and optimize across multiple cloud providers for maximum
+                efficiency.
               </p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon" aria-hidden="true">📊</div>
-              <h3>Exports people can use</h3>
-              <p>
-                Results as CSV or styled Excel, a per-application rollup, a
-                no-match worksheet to fix and re-upload, and a bulk template for
-                the AWS Pricing Calculator.
-              </p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon" aria-hidden="true">📴</div>
-              <h3>Works offline</h3>
-              <p>
-                Installable as an app, and usable without a network once the
-                regions you need are cached. Dark mode and keyboard navigation
-                throughout.
-              </p>
-            </div>
+              <ul class="cloud-features">
+                <li>AWS, Azure and GCP side by side in one run</li>
+                <li>A family-equivalence column across clouds</li>
+                <li>One minimum-generation setting per cloud</li>
+                <li>Instance categories that work across providers</li>
+              </ul>
+              <div class="cloud-action">Compare All Clouds →</div>
+            </a>
           </div>
 
-          <p class="whats-new">
-            <strong>What's new:</strong> sizing on p90, p99 or a per-row policy,
-            a validated Excel template, fleet snapshots you can export and
-            import as a file, and a Browser Storage section that shows
-            everything the tool keeps.
-            <a
-              href="https://github.com/harshit-kandhwey/Cloud-Instance-Recommender/blob/main/CHANGELOG.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              >See the full changelog →</a
-            >
-          </p>
-        </section>
+          <section class="features" aria-labelledby="featuresHeading">
+            <h2 class="features-heading" id="featuresHeading">
+              <span class="stage-num">02</span> What it does
+            </h2>
+            <div class="features-grid">
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">📥</div>
+                <h3>Bring your inventory</h3>
+                <p>
+                  Upload a CSV or Excel export — or type a few VMs in by hand.
+                  Common header names (<code>vCPUs</code>, <code>RAM</code>,
+                  <code>Hostname</code>) are mapped for you, and memory in MB is
+                  converted automatically.
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">🎯</div>
+                <h3>Right-size, not just match</h3>
+                <p>
+                  Get a like-for-like instance, an optimized one, or both. The
+                  optimizer resizes on actual CPU and memory utilization instead
+                  of copying whatever the VM runs on today.
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">🧠</div>
+                <h3>Rules that reflect reality</h3>
+                <p>
+                  Environment, OS, workload, compliance, and minimum-generation
+                  columns drive the recommendation — no burstable instances in
+                  production, memory-optimized families preferred for SAP, and
+                  so on.
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">🧭</div>
+                <h3>Tells you why nothing matched</h3>
+                <p>
+                  When a filter excludes every candidate, the nearest miss names
+                  the filter responsible — and offers to relax it and regenerate
+                  in one click.
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">📊</div>
+                <h3>Exports people can use</h3>
+                <p>
+                  Results as CSV or styled Excel, a per-application rollup, a
+                  no-match worksheet to fix and re-upload, and a bulk template
+                  for the AWS Pricing Calculator.
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">📴</div>
+                <h3>Works offline</h3>
+                <p>
+                  Installable as an app, and usable without a network once the
+                  regions you need are cached. Dark mode and keyboard navigation
+                  throughout.
+                </p>
+              </div>
+            </div>
 
-        <!-- User Guide Download Section -->
-        <div class="user-guide-section">
-          <div class="user-guide-container">
-            <div class="user-guide-content">
-              <div class="user-guide-icon">📚</div>
-              <h2 class="user-guide-title">Complete User Guide</h2>
-              <p class="user-guide-description">
-                Step-by-step instructions, best practices, and advanced tips for
-                getting the most out of your cloud sizing analysis.
-              </p>
-
+            <p class="whats-new" id="whatsNew">
+              <strong>What's new:</strong> sizing on p90, p99 or a per-row
+              policy, a validated Excel template, fleet snapshots you can export
+              and import as a file, and a Browser Storage section that shows
+              everything the tool keeps.
               <a
-                href="user-guide.html"
-                class="user-guide-download-btn"
+                href="https://github.com/harshit-kandhwey/Cloud-Instance-Recommender/blob/main/CHANGELOG.md"
                 target="_blank"
                 rel="noopener noreferrer"
+                >See the full changelog →</a
               >
-                <span class="download-icon">📖</span>
-                Open User Guide
-              </a>
+            </p>
+          </section>
 
-              <p class="user-guide-note">
-                <em>Free comprehensive guide • Updated regularly • </em>
-              </p>
+          <!-- User Guide Download Section -->
+          <div class="user-guide-section" id="userGuide">
+            <div class="user-guide-container">
+              <div class="user-guide-content">
+                <div class="user-guide-icon">📚</div>
+                <h2 class="user-guide-title">
+                  <span class="stage-num">03</span> Complete User Guide
+                </h2>
+                <p class="user-guide-description">
+                  Step-by-step instructions, best practices, and advanced tips
+                  for getting the most out of your cloud sizing analysis.
+                </p>
+
+                <a
+                  href="user-guide.html"
+                  class="user-guide-download-btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="download-icon">📖</span>
+                  Open User Guide
+                </a>
+
+                <p class="user-guide-note">
+                  <em>Free comprehensive guide • Updated regularly • </em>
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <section class="privacy-note" aria-labelledby="privacyHeading">
-          <h2 class="privacy-title" id="privacyHeading">
-            <span aria-hidden="true">🔒</span> Nothing leaves your browser
-          </h2>
-          <p>
-            Your inventory is read and analyzed entirely on your own machine.
-            The file is never uploaded, there is no backend, and no server ever
-            sees your data — the only requests this site makes are for its own
-            static files, such as the instance data for the regions you look at.
-          </p>
-          <p>
-            Only what you set or ask for is kept, in this browser's own storage:
-            theme, saved filter presets, confirmed column mappings,
-            app-to-workload choices, usage counts, your custom rules and sizing
-            policy, and any VMs you type in by hand. Two things also hold data
-            from your uploaded file: a fleet snapshot you save, kept in the
-            browser's database (IndexedDB), or in local storage where the
-            database cannot be used, and the copy of your last results that the
-            App Portfolio page reads when you open it, which is removed the next
-            time that page is opened after it is a day old. Both include the
-            columns you uploaded. The original file itself is never stored. The
-            Browser Storage section on each tool page lists and clears what the
-            app keeps, with a size for each item, and clearing your browser data
-            removes them.
-          </p>
-        </section>
+          <section class="privacy-note" aria-labelledby="privacyHeading">
+            <h2 class="privacy-title" id="privacyHeading">
+              <span class="stage-num">04</span>
+              <span aria-hidden="true">🔒</span> Nothing leaves your browser
+            </h2>
+            <p>
+              Your inventory is read and analyzed entirely on your own machine.
+              The file is never uploaded, there is no backend, and no server
+              ever sees your data — the only requests this site makes are for
+              its own static files, such as the instance data for the regions
+              you look at.
+            </p>
+            <p>
+              Only what you set or ask for is kept, in this browser's own
+              storage: theme, saved filter presets, confirmed column mappings,
+              app-to-workload choices, usage counts, your custom rules and
+              sizing policy, and any VMs you type in by hand. Two things also
+              hold data from your uploaded file: a fleet snapshot you save, kept
+              in the browser's database (IndexedDB), or in local storage where
+              the database cannot be used, and the copy of your last results
+              that the App Portfolio page reads when you open it, which is
+              removed the next time that page is opened after it is a day old.
+              Both include the columns you uploaded. The original file itself is
+              never stored. The Browser Storage section on each tool page lists
+              and clears what the app keeps, with a size for each item, and
+              clearing your browser data removes them.
+            </p>
+          </section>
 
-        <section class="privacy-note" aria-labelledby="whoForHeading">
-          <h2 class="privacy-title" id="whoForHeading">
-            <span aria-hidden="true">🏛️</span> Built for teams that can't send
-            inventory data to a vendor
-          </h2>
-          <p>
-            Regulated-industry infra teams, government contractors, air-gapped
-            or data-residency-constrained shops, and MSPs handling client data
-            often hit this wall with mainstream cloud-cost platforms like
-            CloudHealth, Densify, and Turbonomic: their default deployment is a
-            SaaS connection back to the vendor, even where a self-hosted tier
-            exists elsewhere in that platform's lineup. This tool has no such
-            connection to disable or negotiate around. Anyone can use it; this
-            is just who the pitch is written for.
-          </p>
-        </section>
+          <section class="privacy-note" aria-labelledby="whoForHeading">
+            <h2 class="privacy-title" id="whoForHeading">
+              <span aria-hidden="true">🏛️</span> Built for teams that can't send
+              inventory data to a vendor
+            </h2>
+            <p>
+              Regulated-industry infra teams, government contractors, air-gapped
+              or data-residency-constrained shops, and MSPs handling client data
+              often hit this wall with mainstream cloud-cost platforms like
+              CloudHealth, Densify, and Turbonomic: their default deployment is
+              a SaaS connection back to the vendor, even where a self-hosted
+              tier exists elsewhere in that platform's lineup. This tool has no
+              such connection to disable or negotiate around. Anyone can use it;
+              this is just who the pitch is written for.
+            </p>
+          </section>
 
-        <section
-          class="privacy-note"
-          aria-labelledby="licenseContinuityHeading"
-        >
-          <h2 class="privacy-title" id="licenseContinuityHeading">
-            <span aria-hidden="true">📜</span> What's free, and what happens if
-            this goes quiet
-          </h2>
-          <p>
-            This hosted tool is free to use for everyone, including commercial
-            users — no account, no usage limit. The
-            <strong>source code</strong> is licensed under
-            <a
-              href="https://github.com/harshit-kandhwey/Cloud-Instance-Recommender/blob/main/LICENSE"
-              target="_blank"
-              rel="noopener noreferrer"
-              >PolyForm Noncommercial</a
-            >: free to self-host, modify, and share for noncommercial purposes,
-            as the license defines them — personal use plus a specific set of
-            organization types (educational, charitable, public research, and
-            similar), not every nonprofit by default; anyone wanting to
-            self-host or embed the code itself for a commercial purpose (not
-            just use this site) needs a separate written license.
-          </p>
-          <p>
-            A one-person open project can go quiet. If it ever does, the license
-            already gives you a way forward: fork the repository and self-host
-            it yourself, under the same noncommercial terms — nothing about that
-            requires anyone's ongoing involvement.
-          </p>
-        </section>
-      </main>
+          <section
+            class="privacy-note"
+            aria-labelledby="licenseContinuityHeading"
+          >
+            <h2 class="privacy-title" id="licenseContinuityHeading">
+              <span aria-hidden="true">📜</span> What's free, and what happens
+              if this goes quiet
+            </h2>
+            <p>
+              This hosted tool is free to use for everyone, including commercial
+              users — no account, no usage limit. The
+              <strong>source code</strong> is licensed under
+              <a
+                href="https://github.com/harshit-kandhwey/Cloud-Instance-Recommender/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                >PolyForm Noncommercial</a
+              >: free to self-host, modify, and share for noncommercial
+              purposes, as the license defines them — personal use plus a
+              specific set of organization types (educational, charitable,
+              public research, and similar), not every nonprofit by default;
+              anyone wanting to self-host or embed the code itself for a
+              commercial purpose (not just use this site) needs a separate
+              written license.
+            </p>
+            <p>
+              A one-person open project can go quiet. If it ever does, the
+              license already gives you a way forward: fork the repository and
+              self-host it yourself, under the same noncommercial terms —
+              nothing about that requires anyone's ongoing involvement.
+            </p>
+          </section>
+        </main>
+      </div>
     </div>
   </body>
 </html>

@@ -103,6 +103,7 @@ const INTENTIONAL = {
 // presence scan below skips an id found on ZERO pages, which is exactly how a
 // filter whose checkbox no page rendered went unnoticed.
 const ABSENT_FROM_ALL_TOOL_PAGES = {
+  pfRail: "lives on app-portfolio.html, not a tool page",
   exclude_aws_Graviton: "rendered by the exclude-types builder",
   exclude_azure_ARM: "rendered by the exclude-types builder",
   exclude_gcp_ARM: "rendered by the exclude-types builder",
@@ -392,6 +393,33 @@ PAGES.forEach((p) => {
     `${short(p)} keeps the executive report directly under <body>`,
     /^ {4}<div id="executiveReportSection"><\/div>\r?$/m.test(html[p]),
     (html[p].match(/.*id="executiveReportSection".*/) || ["not found"])[0],
+  );
+});
+
+// ─── Frame: the section menu and the bulb help ───────────────────────────────
+// Both are hand-written per page, so a renamed id leaves a dead link or a dead button.
+PAGES.forEach((p) => {
+  const page = html[p];
+  const rail = (page.match(/<nav class="rail"[\s\S]*?<\/nav>/) || [""])[0];
+  const targets = [...rail.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  const dead = targets.filter((id) => !new RegExp(`\\sid="${id}"`).test(page));
+  check(
+    `${short(p)}: every section-menu link has a target`,
+    targets.length >= 10 && dead.length === 0,
+    targets.length ? `dead: ${dead.join(", ")}` : "no menu found",
+  );
+  const buttons = [...page.matchAll(/popovertarget="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  const popovers = [...page.matchAll(/<div popover id="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  check(
+    `${short(p)}: each menu section has a help button opening its own popover`,
+    buttons.length === targets.length &&
+      JSON.stringify(buttons) === JSON.stringify(popovers) &&
+      targets.every((id) => buttons.includes(`help-${id}`)),
+    `${targets.length} links, ${buttons.length} buttons, ${popovers.length} popovers`,
   );
 });
 

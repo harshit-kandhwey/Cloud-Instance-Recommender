@@ -468,6 +468,20 @@ console.log("[section collapse state]");
     "following the link saves nothing",
     ctx.localStorage.getItem("cloudInstanceRecommenderSections") === stored,
   );
+
+  console.log("[a section-menu link opens the section it points to]");
+  const filters = makeSection("advanced-filters", "Advanced");
+  filters.section.classes.add("collapsed");
+  filters.section.querySelector = (sel) =>
+    sel === ".section-header" ? filters.header : null;
+  const menuLink = makeAttrElement();
+  menuLink.setAttribute("href", "#sec-filters");
+  elements["sec-filters"] = filters.section;
+  ctx.document.querySelectorAll = (sel) =>
+    sel === ".rail a" ? [menuLink] : baseQSA(sel);
+  ctx.enhanceAccessibility();
+  menuLink.click();
+  check("the menu link opens it", !filters.section.classes.has("collapsed"));
 }
 
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout

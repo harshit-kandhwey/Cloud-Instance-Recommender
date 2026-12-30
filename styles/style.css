@@ -1381,3 +1381,276 @@ nav a.active {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Frame: a full-width banner, then a section menu beside the page ───────── */
+body.framed {
+  padding: 0;
+}
+
+.framed .header {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: var(--grad-header);
+  color: white;
+}
+
+.framed .banner-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 24px 8px;
+}
+
+.framed .header nav a,
+.framed .header p,
+.framed .header p.data-freshness,
+.framed .header .theme-toggle,
+.framed .hero-title,
+.framed .hero-lead,
+.framed .fleet text {
+  color: white;
+  fill: white;
+}
+
+/* The banner's text is white, so the light hover fill used elsewhere would hide it. */
+.framed .header nav a:hover,
+.framed .header .theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: white;
+}
+
+.framed .header nav a.active {
+  color: var(--nav-active-text);
+  background: var(--nav-active-bg);
+}
+
+.framed .header .theme-toggle,
+.framed .header p.data-freshness {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.framed .hero {
+  order: 3;
+  flex-basis: 100%;
+  padding: 12px 0;
+}
+
+/* Outranks `.header p`, which would push the line to the left. */
+.framed .header p.hero-lead {
+  margin: 12px auto 0;
+}
+
+.framed .hero-title em {
+  color: #a9a1ff;
+}
+
+.framed .fleet-old rect {
+  fill: white;
+  opacity: 0.22;
+}
+
+.framed .fleet-new rect {
+  fill: #a9a1ff;
+}
+
+.framed .fleet-new rect.alt {
+  fill: #4ed8c8;
+}
+
+.framed .container {
+  max-width: 1240px;
+  padding: 24px;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.framed .main-content {
+  padding: 0;
+}
+
+.rail {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rail-part {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.rail-head {
+  padding: 2px 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.rail a {
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.rail a:hover,
+.rail a:focus-visible {
+  background: var(--surface-tint-strong);
+  color: var(--text);
+}
+
+.rail-num {
+  color: var(--primary);
+  letter-spacing: 1px;
+}
+
+.framed .upload-stage {
+  max-width: none;
+}
+
+.framed .stage {
+  padding-left: 0;
+}
+
+.framed .stage::before,
+.framed .stage::after {
+  content: none;
+}
+
+/* Numbered heading with a short accent underline. */
+.framed .stage-title,
+.framed .band-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(var(--primary), var(--primary)) left bottom / 64px
+    3px no-repeat;
+  color: var(--text);
+  font-size: 1.4rem;
+  text-align: left;
+}
+
+.stage-num {
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--grad-header);
+  color: white;
+  font-size: 0.8rem;
+}
+
+.framed .band {
+  padding: 0;
+  background: none;
+}
+
+.framed .band-sub {
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.framed .section {
+  position: relative;
+  scroll-margin-top: 12px;
+}
+
+.help-btn {
+  position: absolute;
+  top: 18px;
+  right: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-mid);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.help-pop {
+  position: fixed;
+  inset: 0;
+  width: min(420px, 92vw);
+  height: fit-content;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--border-mid);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.help-pop::backdrop {
+  background: rgba(10, 12, 30, 0.45);
+}
+
+.help-pop p {
+  margin-bottom: 10px;
+}
+
+.help-title {
+  font-weight: 700;
+}
+
+.help-pop a {
+  color: var(--primary);
+}
+
+@media (max-width: 860px) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .rail {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .rail-part {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .rail-head,
+  .rail a {
+    white-space: nowrap;
+  }
+
+  .framed .container {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .rail,
+  .help-btn {
+    display: none;
+  }
+}

@@ -788,6 +788,38 @@ function renderEstateShape(m) {
   )}<small class="pf-note">≈ ${fmtNum(Math.round(ratio * 100) / 100)} GB per vCPU across the estate — compute ≤ 2.5, memory ≥ 6.</small></div>`;
 }
 
+// Bulb help for one Overview block. The ids match the static section menu in
+// app-portfolio.html; the text is fixed markup, never data from the file.
+const PF_HELP = {
+  figures: [
+    "Headline figures",
+    "Totals across every row of the results, including rows with no App Name; CPU and memory count compute rows and node pools, a pool once per node. Match rate is the share of rows with a recommendation from at least one provider.",
+  ],
+  estate: [
+    "Estate distribution",
+    "Environment and operating system mix count every row, and workload shape groups compute rows and node pools by GB of memory per vCPU (compute 2.5 or less, memory 6 or more). The right-sizing verdict, shown for Optimized runs, compares recommended vCPUs with current ones.",
+  ],
+  apps: [
+    "Applications",
+    "One row per App Name; rows without one are left out of this table and listed under the Unassigned tab. Match % is the share of an application's rows with a recommendation, and selecting a row shows up to its first 50 VMs.",
+  ],
+  callouts: [
+    "Callouts",
+    "Biggest applications are ranked by vCPUs then memory, worst match rate lists those with an unmatched row, lowest first (top five each), and compliance-sensitive lists every application with a Compliance tag. A scale-out candidate has a median utilization of 20% or less and a peak of 80% or more on CPU or memory; that card appears only when the file has both readings.",
+  ],
+};
+function pfHelp(key) {
+  const [title, text] = PF_HELP[key];
+  return `<button type="button" class="help-btn" popovertarget="help-pf-sec-${key}" aria-label="Help: ${title}">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
+    </button>
+    <div popover id="help-pf-sec-${key}" class="help-pop">
+      <p class="help-title">${title}</p>
+      <p>${text}</p>
+      <a href="user-guide.html#app-portfolio-export">Read more in the guide</a>
+    </div>`;
+}
+
 // The Overview distribution block: ENV + OS composition doughnuts, the
 // workload-shape rollup, and the right-sizing verdict bar. Returns "" when none
 // of them has anything to draw, so the section vanishes rather than showing
@@ -809,7 +841,7 @@ function renderEstateCharts(m) {
   const rs = pfEstateRightSizing(m);
   if (rs) cards.push(rs);
   if (!cards.length) return "";
-  return `<div class="pf-section"><div class="pf-section-head"><h3>Estate distribution</h3></div><div class="pf-charts">${cards.join("")}</div></div>`;
+  return `<div class="pf-section pf-anchor" id="pf-sec-estate"><div class="pf-section-head"><div class="pf-title"><h3>Estate distribution</h3>${pfHelp("estate")}</div></div><div class="pf-charts">${cards.join("")}</div></div>`;
 }
 
 function renderPortfolio() {
@@ -817,13 +849,18 @@ function renderPortfolio() {
   const content = document.getElementById("portfolioContent");
   if (!content) return;
 
+  // The section menu points into the dashboard, so it shows only with one.
+  const rail = document.getElementById("pfRail");
+
   if (!portfolioModel) {
     if (empty) empty.classList.remove("hidden");
     content.classList.add("hidden");
+    if (rail) rail.classList.add("hidden");
     return;
   }
   if (empty) empty.classList.add("hidden");
   content.classList.remove("hidden");
+  if (rail) rail.classList.remove("hidden");
 
   const m = portfolioModel;
   const providers = (m.meta.providers || []).map((p) => p.toUpperCase());
@@ -928,18 +965,19 @@ function priceSavingsKpiTiles(priceSavings, services = "") {
 
 function renderOverview(m) {
   const est = m.estate;
-  const kpis = `<div class="pf-kpis">
+  const kpis = `<div class="pf-section pf-anchor" id="pf-sec-figures"><div class="pf-section-head"><div class="pf-title"><h3>Headline figures</h3>${pfHelp("figures")}</div></div>
+  <div class="pf-kpis">
     ${kpiTile("🧩", est.apps, "Applications")}
     ${kpiTile("🖥️", est.vms, describeServiceCounts(est.services) ? "Resources" : "VMs")}
     ${kpiTile("⚙️", est.vcpus, "vCPUs")}
     ${kpiTile("💾", fmtNum(est.memory), "Memory (GB)")}
     ${kpiTile("✅", est.matchRate + "%", "Match rate")}
     ${priceSavingsKpiTiles(est.priceSavings, describeServiceCounts(est.services))}
-  </div>${serviceNote(est)}${est.policyNotUsed ? `<p class="pf-note">${esc(POLICY_NOT_USED_TEXT)}</p>` : ""}`;
+  </div>${serviceNote(est)}${est.policyNotUsed ? `<p class="pf-note">${esc(POLICY_NOT_USED_TEXT)}</p>` : ""}</div>`;
 
-  const table = `<div class="pf-section">
+  const table = `<div class="pf-section pf-anchor" id="pf-sec-apps">
     <div class="pf-section-head">
-      <h3>Applications</h3>
+      <div class="pf-title"><h3>Applications</h3>${pfHelp("apps")}</div>
       <div class="pf-filters">
         <input class="pf-search form-control" type="search" placeholder="Filter applications…"
           value="${esc(overviewState.filter)}"${actionAttrs("input", "filterPortfolioApps", [{ $: "value" }])}
@@ -1088,7 +1126,8 @@ function renderCallouts(m) {
     arr.length
       ? `<ul class="pf-list">${arr.map(fmt).join("")}</ul>`
       : '<div class="pf-muted">None</div>';
-  return `<div class="pf-callouts">
+  return `<div class="pf-section pf-anchor" id="pf-sec-callouts"><div class="pf-section-head"><div class="pf-title"><h3>Callouts</h3>${pfHelp("callouts")}</div></div>
+  <div class="pf-callouts">
     <div class="pf-card">
       <h4>🏔️ Biggest applications</h4>
       ${list(m.rankings.bySize.slice(0, 5), (a) => `<li>${esc(a.app)} — <b>${a.vcpus}</b> vCPUs · ${fmtNum(a.memory)} GB</li>`)}
@@ -1110,7 +1149,7 @@ function renderCallouts(m) {
           : '<div class="pf-muted">None — every VM has an App Name 🎉</div>'
       }
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 // Interaction handlers (called from inline attributes).

@@ -38,32 +38,143 @@
     <link rel="stylesheet" href="styles/user-guide.css" />
   </head>
   <body>
-    <button
-      id="themeToggle"
-      class="guide-theme-toggle no-print"
-      data-on-click="toggleTheme"
-      title="Toggle dark mode"
-      aria-label="Toggle dark mode"
-      aria-pressed="false"
-    >
-      <svg
-        class="icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
-      </svg>
-    </button>
+    <a class="skip-link no-print" href="#main">Skip to main content</a>
+    <!-- Screen only: print keeps the cover page as its title. -->
+    <header class="banner no-print">
+      <div class="banner-in">
+        <h1>
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 17l6-6 4 3 8-9" />
+            <path d="M15 5h6v6" />
+          </svg>
+          Cloud Instance Recommender
+        </h1>
+        <nav class="banner-nav" aria-label="Pages">
+          <a href="index.html">Home</a>
+          <a href="aws.html">AWS</a>
+          <a href="azure.html">Azure</a>
+          <a href="gcp.html">GCP</a>
+          <a href="multicloud.html">Multi Cloud</a>
+          <a href="app-portfolio.html">App Portfolio</a>
+          <button
+            id="themeToggle"
+            class="guide-theme-toggle"
+            data-on-click="toggleTheme"
+            title="Toggle dark mode"
+            aria-label="Toggle dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+            </svg>
+          </button>
+        </nav>
+        <div class="hero">
+          <svg class="fleet fleet-old" viewBox="0 0 170 190" aria-hidden="true">
+            <rect
+              x="8"
+              y="14"
+              width="66"
+              height="50"
+              rx="6"
+              transform="rotate(-7 41 39)"
+            />
+            <rect
+              x="92"
+              y="30"
+              width="40"
+              height="40"
+              rx="6"
+              transform="rotate(9 112 50)"
+            />
+            <rect
+              x="30"
+              y="86"
+              width="44"
+              height="30"
+              rx="6"
+              transform="rotate(6 52 101)"
+            />
+            <rect
+              x="96"
+              y="92"
+              width="60"
+              height="56"
+              rx="6"
+              transform="rotate(-10 126 120)"
+            />
+            <rect
+              x="12"
+              y="136"
+              width="54"
+              height="28"
+              rx="6"
+              transform="rotate(-4 39 150)"
+            />
+            <text x="85" y="185" text-anchor="middle">TODAY</text>
+          </svg>
+          <h2 class="hero-title">Complete User Guide</h2>
+          <svg class="fleet fleet-new" viewBox="0 0 170 190" aria-hidden="true">
+            <rect x="20" y="30" width="40" height="40" rx="6" />
+            <rect x="68" y="30" width="40" height="40" rx="6" />
+            <rect x="116" y="30" width="40" height="40" rx="6" class="alt" />
+            <rect x="20" y="78" width="40" height="40" rx="6" />
+            <rect x="68" y="78" width="40" height="40" rx="6" class="alt" />
+            <rect x="116" y="78" width="40" height="40" rx="6" />
+            <text x="85" y="185" text-anchor="middle">NEXT</text>
+          </svg>
+        </div>
+      </div>
+    </header>
+    <nav class="rail no-print" aria-label="Sections in this guide">
+      <div class="rail-part">
+        <a href="#whats-new">What's New</a>
+        <a href="#intro"><span class="rail-num">01</span> Introduction</a>
+        <a href="#start"><span class="rail-num">02</span> Getting Started</a>
+        <a href="#data"><span class="rail-num">03</span> Data Preparation</a>
+        <a href="#rules"
+          ><span class="rail-num">04</span> Environment &amp; Workload Rules</a
+        >
+        <a href="#steps"><span class="rail-num">05</span> Step-by-Step Usage</a>
+        <a href="#reco"><span class="rail-num">06</span> Recommendations</a>
+        <a href="#output"><span class="rail-num">07</span> Output Columns</a>
+        <a href="#export"><span class="rail-num">08</span> Export Options</a>
+        <a href="#advanced"
+          ><span class="rail-num">09</span> Advanced Filtering</a
+        >
+        <a href="#user-rules" class="rail-sub">User-Defined Rules</a>
+        <a href="#browser-storage" class="rail-sub">Storage and Snapshots</a>
+        <a href="#multicloud"><span class="rail-num">10</span> Multi-Cloud</a>
+        <a href="#trouble"><span class="rail-num">11</span> Troubleshooting</a>
+        <a href="#best"><span class="rail-num">12</span> Best Practices</a>
+        <a href="#faq"><span class="rail-num">13</span> FAQ</a>
+        <a href="#conclusion"><span class="rail-num">14</span> Conclusion</a>
+      </div>
+    </nav>
+
     <!-- ══════════════════════════════════════════════════════════════════════
      COVER PAGE
      ══════════════════════════════════════════════════════════════════════ -->
-    <main>
+    <main id="main">
       <div class="cover">
         <div class="cover-logo">🌐</div>
         <h1>Cloud Instance Recommender</h1>
@@ -846,7 +957,8 @@
           />
 
           <p>
-            <strong>Packs and advanced settings.</strong> <em>Policy packs</em>
+            <strong>Packs and advanced settings.</strong>
+            <em>Policy packs</em>
             are ready-made sets of values derived from the shipped defaults: the
             defaults themselves, each statistic one higher, each one lower, and
             Peak everywhere. None has been tuned for a kind of workload.
@@ -990,7 +1102,9 @@
                 <td>Removes matching instances for this row only</td>
               </tr>
               <tr>
-                <td><span class="col-pill col-pill-new">Include Only</span></td>
+                <td>
+                  <span class="col-pill col-pill-new">Include Only</span>
+                </td>
                 <td>
                   Comma-separated, same vocabulary as Exclude (e.g.
                   <code>r5,r6</code>)
@@ -1220,9 +1334,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
 
         <p>
           The Rule Engine applies automatically when optional CSV columns are
-          present. Rules narrow the candidate instance list <em>before</em> the
-          cheapest-match selection runs — so every recommendation already
-          satisfies your environment constraints.
+          present. Rules narrow the candidate instance list
+          <em>before</em> the cheapest-match selection runs — so every
+          recommendation already satisfies your environment constraints.
         </p>
 
         <div class="rule-grid avoid-break">
@@ -2015,9 +2129,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
 
         <p>
           The results preview on the page shows these columns too. To see every
-          filter and rule in the order it ran, add <code>?debug</code> to a tool
-          page's address and generate: each pass then has a
-          <span class="col-pill">Trace</span> column.
+          filter and rule in the order it ran, add
+          <code>?debug</code> to a tool page's address and generate: each pass
+          then has a <span class="col-pill">Trace</span> column.
         </p>
 
         <p>
@@ -2098,7 +2212,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               <td>2</td>
             </tr>
             <tr>
-              <td><span class="col-pill">AWS Optimized Memory (GiB)</span></td>
+              <td>
+                <span class="col-pill">AWS Optimized Memory (GiB)</span>
+              </td>
               <td>Memory of the optimised instance in GiB</td>
               <td>8</td>
             </tr>
@@ -2229,7 +2345,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               <td>m5.xlarge</td>
             </tr>
             <tr>
-              <td><span class="col-pill col-pill-new">GCP Custom Fit</span></td>
+              <td>
+                <span class="col-pill col-pill-new">GCP Custom Fit</span>
+              </td>
               <td>
                 GCP runs: a tighter custom machine type when the standard pick
                 over-provisions
@@ -2459,8 +2577,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <ol class="steps">
             <li>
               Open
-              <a href="https://calculator.aws/#/">AWS Pricing Calculator</a> and
-              click <strong>Create estimate</strong>.
+              <a href="https://calculator.aws/#/">AWS Pricing Calculator</a>
+              and click <strong>Create estimate</strong>.
             </li>
             <li>
               Click <strong>Bulk import</strong> (top-right corner of the
@@ -2483,8 +2601,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <ol class="steps">
             <li>
               Open
-              <a href="https://calculator.aws/#/">AWS Pricing Calculator</a> and
-              click <strong>Create estimate</strong>.
+              <a href="https://calculator.aws/#/">AWS Pricing Calculator</a>
+              and click <strong>Create estimate</strong>.
             </li>
             <li>
               Search for <strong>EC2</strong> and click
@@ -3151,7 +3269,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </p>
           <p>
             A snapshot also records the sizing policy its run used, and the list
-            says <em>recorded</em>, <em>not used</em> or <em>not recorded</em>
+            says <em>recorded</em>, <em>not used</em> or
+            <em>not recorded</em>
             (a snapshot saved before this was tracked). A comparison says when
             the policy differs.
           </p>
@@ -3631,9 +3750,10 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           A: When you confirm the column-mapping panel, that answer is
           remembered against your file's set of headers, and any later file with
           the same headers is mapped the same way without asking. Everything
-          remembered is listed under <em>Remembered column mappings</em> in the
-          upload section, with a <em>Forget</em> button on each. Forget one and
-          the next file with those headers will ask again.
+          remembered is listed under
+          <em>Remembered column mappings</em> in the upload section, with a
+          <em>Forget</em> button on each. Forget one and the next file with
+          those headers will ask again.
         </p>
 
         <p>
@@ -3694,7 +3814,8 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           VM is asked about below 10% or above 85%, a Medium one below 5% or
           above 90%, and a Low one only above 85%. A reading exactly on a limit
           is not asked about. Dev, Test and QA VMs are not asked about reading
-          low. Fill in <span class="col-pill">Expected Use Min</span> or
+          low. Fill in
+          <span class="col-pill">Expected Use Min</span> or
           <span class="col-pill">Expected Use Max</span> for a machine that is
           meant to run differently: the value on the row wins, and a blank cell
           inherits. To change the limits for an environment or a whole

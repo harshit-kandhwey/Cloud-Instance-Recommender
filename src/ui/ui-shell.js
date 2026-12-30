@@ -301,17 +301,23 @@ function enhanceAccessibility() {
     );
   });
 
-  // The header's Rules link must land on an open panel. Not saved: a stored "open"
-  // would bring the layout shift back on every later visit.
+  // A jump link (the header's Rules, the section menu) must land on an open panel. Not
+  // saved: a stored "open" would bring the layout shift back on every later visit.
+  const openSection = (id) => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    section.classList.remove("collapsed");
+    section
+      .querySelector(".section-header")
+      ?.setAttribute("aria-expanded", "true");
+  };
   document.querySelectorAll('a[href="#customRulesSection"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      const section = document.getElementById("customRulesSection");
-      if (!section) return;
-      section.classList.remove("collapsed");
-      section
-        .querySelector(".section-header")
-        ?.setAttribute("aria-expanded", "true");
-    });
+    link.addEventListener("click", () => openSection("customRulesSection"));
+  });
+  document.querySelectorAll(".rail a").forEach((link) => {
+    link.addEventListener("click", () =>
+      openSection((link.getAttribute("href") || "").slice(1)),
+    );
   });
 
   const fileStatus = document.getElementById("fileStatus");

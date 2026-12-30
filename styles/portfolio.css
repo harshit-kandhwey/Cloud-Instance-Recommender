@@ -23,6 +23,27 @@
   overflow-wrap: anywhere;
 }
 
+/* Frame: `.rail` sets display after `.hidden`, so hiding it is restated; without a
+   menu the page takes both grid columns. */
+.rail.hidden {
+  display: none;
+}
+.rail.hidden + .main-content {
+  grid-column: 1 / -1;
+}
+.pf-anchor {
+  scroll-margin-top: 12px;
+}
+.pf-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* The shared bulb is pinned to a tool-page section header; here it follows the heading. */
+.pf-title .help-btn {
+  position: static;
+}
+
 /* Toolbar (source meta + export) */
 .pf-toolbar {
   display: flex;
@@ -346,7 +367,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
   gap: 14px;
-  margin-top: 18px;
 }
 
 /* Tables */
