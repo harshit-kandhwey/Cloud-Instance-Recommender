@@ -384,6 +384,17 @@ console.log("[Compliance offers only the options with a real per-page signal]");
   });
 }
 
+// ─── Print report: a direct child of <body> ──────────────────────────────────
+// The print stylesheet hides every other child of <body>, so a wrapper around the
+// report prints a blank page. Prettier indents a direct child by four spaces.
+PAGES.forEach((p) => {
+  check(
+    `${short(p)} keeps the executive report directly under <body>`,
+    /^ {4}<div id="executiveReportSection"><\/div>\r?$/m.test(html[p]),
+    (html[p].match(/.*id="executiveReportSection".*/) || ["not found"])[0],
+  );
+});
+
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
 process.exitCode = failures ? 1 : 0;

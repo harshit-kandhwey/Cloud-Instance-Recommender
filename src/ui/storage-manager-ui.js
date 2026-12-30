@@ -131,7 +131,7 @@ function renderStorageManagerPanel() {
     storagePendingClear === "all" ? "Confirm clear all" : "Clear all app data";
   host.innerHTML = `
         <p>This browser holds <strong>${formatStorageBytes(usage.totalBytes)}</strong> of data for this app, in local storage, measured from the keys it owns. Nothing here leaves the browser.${snapshotDbSentence()}</p>
-        <div class="table-wrapper">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Stored data">
           <table>
             <thead><tr><th scope="col">Key</th><th scope="col">State</th><th scope="col">Size</th><th scope="col">Action</th></tr></thead>
             <tbody>${renderStorageRows(usage)}</tbody>
@@ -643,7 +643,7 @@ function renderSnapshotDiffHtml(diff) {
     changedCount > DIFF_ROW_LIMIT
       ? `<p>Showing the first ${DIFF_ROW_LIMIT} of ${changedCount} changed VMs.</p>`
       : "";
-  return `${summary}<div class="table-wrapper"><table>
+  return `${summary}<div class="table-wrapper" tabindex="0" role="region" aria-label="Changes since the snapshot"><table>
           <thead><tr><th scope="col">VM</th><th scope="col">Column</th><th scope="col">Last snapshot</th><th scope="col">Last run</th></tr></thead>
           <tbody>${body}</tbody>
         </table></div>${more}`;
