@@ -1094,3 +1094,171 @@ nav a.active {
     min-width: 24px;
   }
 }
+
+/* ── Tool page layout: hero, upload, two stages and a closing band ─────────── */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 24px;
+}
+
+.hero-copy {
+  flex: 1;
+  text-align: center;
+}
+
+.hero-title {
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.hero-title em {
+  display: block;
+  font-style: normal;
+  color: var(--primary);
+}
+
+.hero-lead {
+  max-width: 420px;
+  margin: 12px auto 0;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+
+/* Mismatched machines on the left, the same fleet tidied on the right. */
+.fleet {
+  flex: none;
+  width: 170px;
+  height: 190px;
+}
+
+.fleet text {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.fleet-old rect {
+  fill: var(--text-muted);
+  opacity: 0.28;
+}
+
+.fleet-new rect {
+  fill: var(--primary);
+}
+
+.fleet-new rect.alt {
+  fill: var(--accent);
+}
+
+.upload-stage {
+  max-width: 720px;
+  margin: 0 auto 40px;
+}
+
+.stage {
+  position: relative;
+  padding: 0 0 32px 44px;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 0;
+  left: 9px;
+  width: 2px;
+  background: var(--primary);
+  opacity: 0.5;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--primary);
+  border-radius: 50%;
+  background: var(--bg-page);
+}
+
+.stage-arrive::after {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.stage-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stage-sub {
+  margin: 2px 0 20px;
+  color: var(--text-muted);
+}
+
+.band {
+  margin-top: 16px;
+  padding: 28px 24px 8px;
+  border-radius: 20px;
+  background: var(--grad-header);
+}
+
+.band-title,
+.band-sub {
+  color: white;
+  text-align: center;
+}
+
+.band-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.band-sub {
+  margin-bottom: 20px;
+  opacity: 0.85;
+}
+
+@media (max-width: 1000px) {
+  .fleet {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .stage {
+    padding-left: 26px;
+  }
+
+  .stage::before {
+    left: 6px;
+  }
+
+  .stage::after {
+    left: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .stage .section {
+    padding: 16px;
+  }
+
+  /* The stage indent leaves a range row too narrow for one line. */
+  .range-input {
+    flex-wrap: wrap;
+  }
+
+  .band {
+    padding: 20px 12px 4px;
+  }
+}
