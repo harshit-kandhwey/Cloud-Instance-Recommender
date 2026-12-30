@@ -69,8 +69,8 @@
   --grad-progress: #4b3fd1;
   --grad-header: #111433;
   --grad-accent: #09635e;
-  --table-head-bg: #3d32b8;
-  --table-head-text: #ffffff;
+  --table-head-bg: #eceafd;
+  --table-head-text: #111433;
 
   /* Alert triads */
   --success-bg: #d4edda;
@@ -154,7 +154,8 @@
   --primary-strong: #bcb6ff;
   --accent: #4ed8c8;
 
-  --table-head-bg: #2f2a7a;
+  --table-head-bg: #1f1f45;
+  --table-head-text: #eef0ff;
 
   --success-bg: #14301d;
   --success-border: #1f5231;
