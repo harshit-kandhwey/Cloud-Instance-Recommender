@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.7 | _this commit_ | 2026-12-30 | **Read results from now to next.** A summary above the table shows each machine's current size, the recommended instance and whether it shrinks or grows. |
+| 4.1.8 | _this commit_ | 2026-12-30 | **Restyle the App Portfolio.** A headline, flat cards, and price tiles that no longer stretch the whole row. |
+| 4.1.7 | `d5da6a1` | 2026-12-30 | **Read results from now to next.** A summary above the table shows each machine's current size, the recommended instance and whether it shrinks or grows. |
 | 4.1.6 | `4f5d944` | 2026-12-30 | **The same layout on Azure, GCP and Multi Cloud.** A test keeps the four pages' regions and sections identical. |
 | 4.1.5 | `a5bcaea` | 2026-12-30 | **A new layout for the AWS page.** A first screen with the upload on it, two stages from sizing to results, and storage and statistics in a closing band. |
 | 4.1.4 | `afa0159` | 2026-12-30 | **A slim header on every app page.** The colour block and the card around the page are gone. |

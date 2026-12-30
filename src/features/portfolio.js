@@ -918,7 +918,7 @@ function priceSavingsKpiTiles(priceSavings, services = "") {
           : s.pct > 0
             ? `~${s.pct}% lower ranked cost`
             : `~${Math.abs(s.pct)}% higher ranked cost`;
-      return `<div class="counter-card" title="Relative ranking only, not a quote — use ${esc(provider)}'s own pricing calculator for actual cost">
+      return `<div class="counter-card pf-kpi-price" title="Relative ranking only, not a quote — use ${esc(provider)}'s own pricing calculator for actual cost">
         <div class="counter-number">${esc(label)}</div>
         <div class="counter-title">💲 ${esc(provider)} Optimized vs Like-to-Like (${esc(String(s.rows))} row${s.rows === 1 ? "" : "s"}${scope})</div>
       </div>`;
@@ -1199,7 +1199,7 @@ function renderAppPanel(a, m, idx) {
     renderScaleOut(a);
 
   return `<div class="pf-app-head">
-      <h3 class="inl-d7d7043c">${esc(title)}</h3>
+      <h3>${esc(title)}</h3>
       <button class="btn btn-secondary pf-mini-btn"${actionAttrs("click", "downloadAppCsv", [idx])} title="Download this application's VM rows as CSV">⬇️ App CSV</button>
     </div>
     ${kpis}${mixes}<div class="pf-blocks">${blocks}</div>${renderVmTable(a, m)}`;
