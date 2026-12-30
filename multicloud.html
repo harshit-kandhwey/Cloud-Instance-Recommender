@@ -313,7 +313,12 @@
                 auto-mapping:
               </p>
 
-              <div class="sample-csv">
+              <div
+                class="sample-csv"
+                tabindex="0"
+                role="region"
+                aria-label="Sample CSV"
+              >
                 <pre>
 VM Name,App Name,CPU Count,Memory (GB),CPU Utilization,Memory Utilization,AWS Region,Azure Region,GCP Region,ENV,OS,Workload,Compliance,AWS Min Gen,Azure Min Gen,GCP Min Gen,Exclude,Include Only,Current Instance Type
 web-server-01,Storefront,4,16,45,60,us-east-1,East US,us-central1-a,Production,Linux,Web Server,,,,,,,m5.xlarge
@@ -975,7 +980,7 @@ app-server-03,Billing,2,8,35,45,eu-west-1,North Europe,europe-west1-c,Dev,Linux,
                 </p>
                 <div class="inl-ca45ceac">
                   <div class="inl-32a8a59d" id="ruleGroupEnv">
-                    <label class="inl-c3cb6025">ENV</label>
+                    <label class="inl-c3cb6025" for="ruleDefaultEnv">ENV</label>
                     <select
                       class="inl-7d7cbfc6"
                       id="ruleDefaultEnv"
@@ -989,7 +994,7 @@ app-server-03,Billing,2,8,35,45,eu-west-1,North Europe,europe-west1-c,Dev,Linux,
                     <div class="inl-c0385465" id="conflictEnv"></div>
                   </div>
                   <div class="inl-32a8a59d" id="ruleGroupOS">
-                    <label class="inl-c3cb6025">OS</label>
+                    <label class="inl-c3cb6025" for="ruleDefaultOS">OS</label>
                     <select
                       class="inl-7d7cbfc6"
                       id="ruleDefaultOS"
@@ -1002,7 +1007,9 @@ app-server-03,Billing,2,8,35,45,eu-west-1,North Europe,europe-west1-c,Dev,Linux,
                     <div class="inl-c0385465" id="conflictOS"></div>
                   </div>
                   <div class="inl-32a8a59d" id="ruleGroupWorkload">
-                    <label class="inl-c3cb6025">Workload</label>
+                    <label class="inl-c3cb6025" for="ruleDefaultWorkload"
+                      >Workload</label
+                    >
                     <select
                       class="inl-7d7cbfc6"
                       id="ruleDefaultWorkload"

@@ -692,6 +692,8 @@ body {
   padding: 20px;
   font-family: "Courier New", monospace;
   margin-bottom: 20px;
+  /* The header row is far wider than the card: scroll it inside the box. */
+  overflow-x: auto;
 }
 
 .optimization-controls {
@@ -1366,4 +1368,16 @@ nav a.active {
 
 .upload-icon .icon {
   color: var(--primary);
+}
+
+/* Phones: the optional-columns table scrolls inside its own box, and the two
+   statistics cards may shrink below their content width. */
+@media (max-width: 600px) {
+  .section-content details {
+    overflow-x: auto;
+  }
+
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
