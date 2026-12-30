@@ -36,6 +36,8 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 
 **Adding a module:** add its path to `scripts/pages/page-modules.js` and run `node scripts/pages/sync-page-modules.js`. The script tags, the service worker precache and the recommendation worker's imports are generated from that list.
 
+**Adding a section to a tool page:** give it an `id`, a link in the page's `nav.rail` menu, and a bulb help button with its popover (`id="help-<section id>"`), on each of the four pages. `tests/suites/infra/page-parity-test.js` checks that the menu, buttons and popovers match.
+
 ```
 ├── index.html              # Landing page
 ├── aws.html                # AWS recommender

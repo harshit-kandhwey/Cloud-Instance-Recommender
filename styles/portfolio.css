@@ -106,14 +106,15 @@
 
 /* KPI tiles reuse .counter-card from style.css */
 .pf-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 18px;
 }
 /* .counter-card's white text assumes a filled background, which these tiles do not have. */
 .pf-kpis .counter-card {
-  padding: 16px 12px;
+  flex: 1 1 96px;
+  padding: 14px 6px;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -124,18 +125,20 @@
   margin-bottom: 4px;
 }
 .pf-kpis .counter-title {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 /* A price tile carries a sentence, not a figure: at figure size it stretches the whole row. */
+/* Bases add up to under the framed width with all three providers, so the row holds. */
 .pf-kpis .pf-kpi-price {
-  grid-column: span 2;
+  flex: 1.5 1 130px;
 }
 .pf-kpis .pf-kpi-price .counter-number {
-  font-size: 1.2rem;
+  font-size: 1.05rem;
 }
 @media (max-width: 600px) {
   .pf-kpis {
+    display: grid;
     grid-template-columns: 1fr 1fr;
   }
   .pf-kpis .pf-kpi-price {
@@ -146,7 +149,7 @@
 /* Estate distribution charts (Overview): doughnuts + right-sizing bar */
 .pf-charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 14px;
 }
 .pf-chart-card {
@@ -365,7 +368,7 @@
 /* Callouts grid */
 .pf-callouts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
   gap: 14px;
 }
 

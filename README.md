@@ -198,6 +198,10 @@ After a run, **🖨️ Print Report** opens a print-ready (or save-as-PDF) one-p
 
 The site is an installable Progressive Web App. A service worker precaches the app shell and keeps everything you've used — pages, scripts, region data — so after the first visit the tool works offline for the regions you've already loaded. A page you navigate to while online always loads the current version; scripts and region data refresh in the background and apply on your next visit.
 
+### 🧭 Section Menu & Help
+
+Each tool page has a section menu on the left (a scrollable strip above the page on narrow screens), and each section it lists has a 💡 button that opens a short help popup with a link into the user guide. The App Portfolio Overview tab has the same.
+
 ### 🌓 Dark Mode & Accessibility
 
 A theme toggle in the nav switches light/dark instantly (no flash on load); your choice persists across pages and reloads, and with no saved choice the site follows the OS setting. The UI is keyboard-operable end to end — collapsible sections and sortable table headers work with Enter/Space, status updates are announced to screen readers, and every page has a skip-to-content link and visible focus outlines.
