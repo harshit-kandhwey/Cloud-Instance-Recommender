@@ -3,50 +3,73 @@
    Provider brand colors (AWS #ff9900, Azure #0078d4, GCP #4285f4) stay
    literal in the stylesheets on purpose. */
 
+/* Self-hosted: the CSP allows no font service. Latin subsets; other scripts fall back. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/poppins-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/poppins-700-latin.woff2") format("woff2");
+}
+
 :root {
   /* Page + surfaces */
-  --bg-page: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --bg-page: #f7f8fc;
   --surface: #ffffff;
-  --surface-alt: #f8f9fa; /* secondary buttons, code samples, readonly */
-  --surface-alt-2: #f8fafc; /* table zebra rows */
-  --surface-tint: #f8f9ff; /* primary-tinted panels, hovers */
-  --surface-tint-strong: #e8ebff;
+  --surface-alt: #f3f4fa; /* secondary buttons, code samples, readonly */
+  --surface-alt-2: #f7f8fc; /* table zebra rows */
+  --surface-tint: #f5f4fd; /* primary-tinted panels, hovers */
+  --surface-tint-strong: #eceafd;
 
   /* Text */
-  --text: #333333;
-  --text-body: #555555;
-  --text-muted: #666666;
-  --text-soft: #64748b;
-  --text-subtle: #999999;
-  --text-faint: #94a3b8;
-  --text-disabled: #aaaaaa;
+  --text: #111433;
+  --text-body: #3a4060;
+  --text-muted: #4f5777;
+  --text-soft: #5b6385;
+  --text-subtle: #8b91ad;
+  --text-faint: #9aa0ba;
+  --text-disabled: #adb2c7;
 
   /* Borders */
-  --border: #e1e5e9;
-  --border-light: #f0f0f0;
-  --border-lighter: #f1f5f9;
-  --border-mid: #dee2e6;
-  --border-soft: #e9ecef;
-  --border-slate: #cbd5e1;
-  --border-slate-light: #e2e8f0;
+  --border: #dfe3f0;
+  --border-light: #e9ebf5;
+  --border-lighter: #eef0f8;
+  --border-mid: #d5d9e9;
+  --border-soft: #e3e6f2;
+  --border-slate: #c5cbe0;
+  --border-slate-light: #dfe3f0;
 
   /* Brand / actions (identical in both themes) */
-  --primary: #667eea;
-  --primary-strong: #4c63d2;
-  --primary-2: #764ba2;
-  --accent: #4ecdc4;
-  --accent-2: #44a08d;
+  --primary: #4b3fd1;
+  --primary-strong: #3d32b8;
+  --primary-2: #4b3fd1;
+  --accent: #09635e;
+  --accent-2: #09635e;
   /* Accessible text colours for the utilization-range headings. The brand
      --primary/--accent are decorative and fail WCAG AA as TEXT on the light
      surface (3.48:1 and 1.84:1); these dark variants clear 4.5:1 in light mode
      and are overridden to legible light tints in the dark theme. */
-  --util-label-cpu: #4c51bf;
+  --util-label-cpu: #4338ca;
   --util-label-mem: #0f766e;
-  --grad-primary: linear-gradient(135deg, #667eea, #764ba2);
-  --grad-progress: linear-gradient(90deg, #667eea, #764ba2);
-  --grad-header: linear-gradient(135deg, #ff6b6b, #4ecdc4);
-  --grad-accent: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
-  --table-head-bg: #1a56db;
+  --grad-primary: #4b3fd1;
+  --grad-progress: #4b3fd1;
+  --grad-header: #111433;
+  --grad-accent: #09635e;
+  --table-head-bg: #3d32b8;
   --table-head-text: #ffffff;
 
   /* Alert triads */
@@ -78,7 +101,7 @@
      reads 5.22:1 on white but only 2.97:1 on the dark surface, and #818cf8 the
      reverse (2.98 / 5.19). --chart-context is the de-emphasis gray a "before"
      bar wears so the "after" bar is the one that carries the accent. */
-  --chart-bar: #4c63d2;
+  --chart-bar: #4b3fd1;
   --chart-context: #64748b;
 
   /* Step-guide heading accents (details blocks in the pages) */
@@ -101,33 +124,37 @@
 [data-theme="dark"] {
   /* Legible light tints on the dark surface (the light-mode dark variants
      would be near-invisible here). */
-  --util-label-cpu: #a5b4fc;
+  --util-label-cpu: #b4aeff;
   --util-label-mem: #5eead4;
 
-  --bg-page: linear-gradient(135deg, #1e1b3a 0%, #2c1e45 100%);
-  --surface: #1e2433;
-  --surface-alt: #262e40;
-  --surface-alt-2: #232a3b;
-  --surface-tint: #242c44;
-  --surface-tint-strong: #2c3657;
+  --bg-page: #0b0c17;
+  --surface: #13152a;
+  --surface-alt: #1a1d36;
+  --surface-alt-2: #171a31;
+  --surface-tint: #191b38;
+  --surface-tint-strong: #1f1f45;
 
-  --text: #e5e9f0;
-  --text-body: #cdd5e0;
-  --text-muted: #a3adbd;
-  --text-soft: #94a3b8;
-  --text-subtle: #7c8798;
-  --text-faint: #6b7687;
-  --text-disabled: #5d6878;
+  --text: #eef0ff;
+  --text-body: #d3d7ef;
+  --text-muted: #a9afd2;
+  --text-soft: #9aa0c4;
+  --text-subtle: #858bb0;
+  --text-faint: #70769b;
+  --text-disabled: #5f6488;
 
-  --border: #3a4358;
-  --border-light: #2c3446;
-  --border-lighter: #2a3242;
-  --border-mid: #414b61;
-  --border-soft: #364054;
-  --border-slate: #46516b;
-  --border-slate-light: #3a4358;
+  --border: #2a2e4e;
+  --border-light: #22264a;
+  --border-lighter: #20233f;
+  --border-mid: #333860;
+  --border-soft: #2a2e4e;
+  --border-slate: #3c4170;
+  --border-slate-light: #2a2e4e;
 
-  --table-head-bg: #1e40af;
+  --primary: #a9a1ff;
+  --primary-strong: #bcb6ff;
+  --accent: #4ed8c8;
+
+  --table-head-bg: #2f2a7a;
 
   --success-bg: #14301d;
   --success-border: #1f5231;
@@ -150,7 +177,7 @@
   --red-strong: #f87171;
   --red-badge: #f87171;
 
-  --chart-bar: #818cf8;
+  --chart-bar: #8d84ff;
   --chart-context: #94a3b8;
 
   --heading-indigo: #a5b4fc;
@@ -185,6 +212,20 @@ body,
     background-color 0.25s ease,
     border-color 0.25s ease,
     color 0.25s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Poppins", "Inter", system-ui, sans-serif;
+}
+
+/* Form controls do not inherit the page font by default. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* Visible keyboard focus everywhere */
