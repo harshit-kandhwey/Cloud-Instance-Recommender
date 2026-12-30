@@ -355,6 +355,35 @@ console.log("[Compliance offers only the options with a real per-page signal]");
   });
 }
 
+// ─── Layout: the same regions, holding the same sections ─────────────────────
+// The four pages carry this markup by hand, so one moved section would go unseen.
+{
+  const REGIONS = ["upload-stage", "stage-course", "stage-arrive", "band"];
+  const layoutOf = (p) => {
+    const tokens = html[p].matchAll(
+      /<div class="(?:stage )?(upload-stage|stage-course|stage-arrive|band)">|class="section-title">\s*([\s\S]*?)\s*<\/h2>/g,
+    );
+    const out = [];
+    for (const m of tokens) out.push(m[1] ? `[${m[1]}]` : m[2]);
+    return out;
+  };
+  const reference = layoutOf(PAGES[0]);
+  check(
+    "the reference page has every layout region, in order",
+    JSON.stringify(reference.filter((t) => t.startsWith("["))) ===
+      JSON.stringify(REGIONS.map((r) => `[${r}]`)),
+    reference.join(" | "),
+  );
+  PAGES.forEach((p) => {
+    check(
+      `${short(p)} has a hero and the same sections in the same regions`,
+      html[p].includes('class="hero-title"') &&
+        JSON.stringify(layoutOf(p)) === JSON.stringify(reference),
+      layoutOf(p).join(" | "),
+    );
+  });
+}
+
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
 process.exitCode = failures ? 1 : 0;

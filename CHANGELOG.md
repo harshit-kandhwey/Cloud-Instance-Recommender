@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.5 | _this commit_ | 2026-12-30 | **A new layout for the AWS page.** A first screen with the upload on it, two stages from sizing to results, and storage and statistics in a closing band. |
+| 4.1.6 | _this commit_ | 2026-12-30 | **The same layout on Azure, GCP and Multi Cloud.** A test keeps the four pages' regions and sections identical. |
+| 4.1.5 | `a5bcaea` | 2026-12-30 | **A new layout for the AWS page.** A first screen with the upload on it, two stages from sizing to results, and storage and statistics in a closing band. |
 | 4.1.4 | `afa0159` | 2026-12-30 | **A slim header on every app page.** The colour block and the card around the page are gone. |
 | 4.1.3 | `7e530b3` | 2026-12-30 | **Restyle cards, buttons, inputs and tables.** Thinner borders, no glows, and the chosen option is highlighted. |
 | 4.1.2 | `5ed8a89` | 2026-12-30 | **New colours and type.** Flat colours replace the gradients, in light and dark, and pages use Inter with Poppins headings. |
