@@ -180,7 +180,7 @@ If the refresh **adds** a region, also add it to the hardcoded list the provider
 
 ## Service Worker (offline support)
 
-`sw.js` precaches the app shell (pages, stylesheets, scripts, manifest, icon and the Excel template) and runtime-caches everything else same-origin with stale-while-revalidate, so code and data changes reach users automatically on their next online visit — ordinary changes need no service-worker action.
+`sw.js` precaches the app shell (pages, stylesheets, scripts, manifest, icon, fonts and the Excel template) and runtime-caches everything else same-origin with stale-while-revalidate, so code and data changes reach users automatically on their next online visit — ordinary changes need no service-worker action.
 
 Four cases do need one:
 

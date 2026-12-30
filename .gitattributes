@@ -17,3 +17,6 @@ tests/e2e/fixtures/*.xlsx -text
 
 # The shipped Excel template is a generated ZIP container; never translate it.
 assets/templates/*.xlsx -text
+
+# Images: a line-ending translation makes them unreadable.
+*.png binary

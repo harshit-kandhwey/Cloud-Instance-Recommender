@@ -2020,6 +2020,14 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <span class="col-pill">Trace</span> column.
         </p>
 
+        <p>
+          Above that table, a <strong>Now to next</strong> list reads each
+          machine from its current vCPU and memory to the recommended instance
+          (the Optimized one when the run has it, marked as downsized, upsized
+          or the same size). It follows the table's filter and sort, shows at
+          most 8 rows, and never shows prices.
+        </p>
+
         <img
           class="guide-shot"
           src="docs/images/results.png"
@@ -3044,10 +3052,11 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         <div id="user-rules">
           <h3>🧩 User-Defined Rules</h3>
           <p>
-            Its own top-level Custom Rules section, first on every tool page,
-            lets you author your own conditional filters without touching the
-            CSV. It starts closed; click its heading, or the Rules link at the
-            top of the page, to open it. Each rule has four parts:
+            Its own top-level Custom Rules section, under
+            <em>Set the course</em> on every tool page, lets you author your own
+            conditional filters without touching the CSV. It starts closed;
+            click its heading, or the Rules link at the top of the page, to open
+            it. Each rule has four parts:
           </p>
           <ul class="check">
             <li>

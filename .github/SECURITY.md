@@ -71,7 +71,7 @@ Nothing is fetched from a CDN at runtime — the app's only third-party code is 
 
 ### Artifact integrity
 
-These files are **executable code shipped to every visitor**, so a tampered download would become client-side code under our own origin — which is also where the CSP trusts it from. The checksums of what is committed:
+These files are shipped to every visitor, and the libraries are **executable code**, so a tampered download would become client-side code under our own origin — which is also where the CSP trusts it from. The checksums of what is committed:
 
 | File | SHA-256 |
 | --- | --- |
