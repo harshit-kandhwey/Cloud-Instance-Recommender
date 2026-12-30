@@ -5,6 +5,9 @@
 # both directions: the bytes on disk are the bytes in the commit, everywhere.
 js/vendor/** -text
 
+# Shipped fonts: checksummed in SECURITY.md, so the bytes must never be translated.
+assets/fonts/** -text
+
 # Goldens are compared byte-for-byte against freshly generated output. Line
 # ending translation would make that comparison platform-dependent.
 tests/golden/** -text

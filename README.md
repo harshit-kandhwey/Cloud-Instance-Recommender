@@ -226,6 +226,7 @@ Cloud-Instance-Recommender/
 │   └── icon.svg             # App icon
 │
 ├── assets/
+│   ├── fonts/               # Inter and Poppins (WOFF2 subsets) with their OFL licences
 │   └── templates/
 │       ├── aws/             # AWS Pricing Calculator bulk upload templates (.xlsx)
 │       └── cloud_instance_recommender_template.xlsx  # Validated input workbook (dropdowns); built by scripts/testing/make-template.js

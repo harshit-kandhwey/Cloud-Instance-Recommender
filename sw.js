@@ -27,7 +27,7 @@
 // would keep the old keys around forever unused (activate only deletes whole
 // OTHER cache names, never prunes stale keys within one), so this forces a
 // clean re-precache instead of accumulating dead entries.
-const CACHE = "cir-cache-v15";
+const CACHE = "cir-cache-v16";
 
 // Kept small and stable — anything missed here is still runtime-cached on first
 // online visit. cache.add is per-file so one bad path can't abort the precache.
@@ -104,6 +104,9 @@ const PRECACHE = [
   "styles/portfolio.css",
   "styles/inline-utilities.css",
   "styles/user-guide.css",
+  "assets/fonts/inter-latin.woff2",
+  "assets/fonts/poppins-600-latin.woff2",
+  "assets/fonts/poppins-700-latin.woff2",
   "docs/images/results.png",
   "docs/images/sizing-policy.png",
   "docs/images/portfolio.png",

@@ -419,6 +419,20 @@ settles(async () => {
     );
   }
 
+  // A font missing from the precache renders offline in the fallback face.
+  {
+    const precacheList = vm.runInContext("PRECACHE", sandbox);
+    const fonts = fs
+      .readdirSync(path.join(REPO, "assets", "fonts"))
+      .filter((f) => f.endsWith(".woff2"))
+      .map((f) => `assets/fonts/${f}`);
+    check(
+      "every shipped font is precached",
+      fonts.length > 0 && fonts.every((f) => precacheList.includes(f)),
+      `missing: ${fonts.filter((f) => !precacheList.includes(f)).join(", ")}`,
+    );
+  }
+
   // The shared script registers the SW, guarded on secure context.
   const reg = fs.readFileSync(path.join(REPO, "js/pwa-register.js"), "utf8");
   check(

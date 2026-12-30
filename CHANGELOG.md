@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.0 | _this commit_ | 2026-12-30 | **Open the 4.1 line.** The roadmap schedules the visual refresh. |
+| 4.1.1 | _this commit_ | 2026-12-30 | **Ship Inter and Poppins with the site.** Latin subsets with their licences, checksummed and cached for offline use. No page uses them yet. |
+| 4.1.0 | `cc3a7b1` | 2026-12-30 | **Open the 4.1 line.** The roadmap schedules the visual refresh. |
 
 ### 4.0 — Sizing policy, fleet history and new dimensions (2026-12-28 → 2026-12-28)
 

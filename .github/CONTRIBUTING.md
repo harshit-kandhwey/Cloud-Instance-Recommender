@@ -52,6 +52,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 │   └── icon.svg            # App icon
 │
 ├── assets/
+│   ├── fonts/              # Inter and Poppins WOFF2; checksums in SECURITY.md
 │   └── templates/          # aws/ (AWS Pricing Calculator bulk templates) and
 │                           #   cloud_instance_recommender_template.xlsx (validated input workbook)
 │
