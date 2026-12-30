@@ -96,22 +96,77 @@ nav a.active {
 }
 
 .main-content {
-  padding: 50px 40px;
+  padding: 24px 0;
+}
+
+/* Hero and fleet graphics mirror the tool pages; index.html does not load style.css. */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 32px;
+}
+
+.hero-title {
+  flex: 1;
+  text-align: center;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.hero-title em {
+  display: block;
+  font-style: normal;
+  color: var(--primary);
+}
+
+.fleet {
+  flex: none;
+  width: 170px;
+  height: 190px;
+}
+
+.fleet text {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.fleet-old rect {
+  fill: var(--text-muted);
+  opacity: 0.28;
+}
+
+.fleet-new rect {
+  fill: var(--primary);
+}
+
+.fleet-new rect.alt {
+  fill: var(--accent);
+}
+
+@media (max-width: 1000px) {
+  .fleet {
+    display: none;
+  }
 }
 
 .section-title {
-  font-size: 2rem;
-  font-weight: 600;
+  font-size: 1.75rem;
+  font-weight: 700;
   color: var(--text);
   text-align: center;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
 }
 
 .section-description {
   text-align: center;
   color: var(--text-muted);
   font-size: 1.1rem;
-  margin-bottom: 40px;
   max-width: 500px;
   margin-left: auto;
   margin-right: auto;
@@ -120,51 +175,24 @@ nav a.active {
 .cloud-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 30px;
-  margin-top: 30px;
+  gap: 20px;
+  margin-top: 28px;
   max-width: 800px;
   margin-left: auto;
   margin-right: auto;
 }
 
 .cloud-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 24px;
   background: var(--surface);
-  border: 2px solid var(--border-light);
-  border-radius: 20px;
-  padding: 35px 25px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
   text-align: center;
-  transition: all 0.3s ease;
-  cursor: pointer;
   text-decoration: none;
   color: inherit;
-  position: relative;
-  overflow: hidden;
-}
-
-.cloud-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(102, 126, 234, 0.1),
-    transparent
-  );
-  transition: left 0.5s ease;
-}
-
-.cloud-card:hover::before {
-  left: 100%;
-}
-
-.cloud-card:hover {
-  border-color: var(--primary);
-  transform: translateY(-8px);
-  box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+  transition: border-color 0.15s ease;
 }
 
 .cloud-icon {
@@ -175,54 +203,50 @@ nav a.active {
   object-fit: contain;
 }
 
+/* The AWS and Google wordmarks are dark text, so they need a light plate. */
+[data-theme="dark"] .cloud-icon {
+  padding: 8px;
+  background: white;
+  border-radius: 10px;
+}
+
 /* Provider brand colors stay literal by design */
 .aws-card {
-  border-left: 4px solid #ff9900;
+  border-top: 4px solid #ff9900;
 }
 
 .aws-card:hover {
   border-color: #ff9900;
-  box-shadow: 0 15px 35px rgba(255, 153, 0, 0.2);
 }
 
 .azure-card {
-  border-left: 4px solid #0078d4;
+  border-top: 4px solid #0078d4;
 }
 
 .azure-card:hover {
   border-color: #0078d4;
-  box-shadow: 0 15px 35px rgba(0, 120, 212, 0.2);
 }
 
 .gcp-card {
-  border-left: 4px solid #4285f4;
+  border-top: 4px solid #4285f4;
 }
 
 .gcp-card:hover {
   border-color: #4285f4;
-  box-shadow: 0 15px 35px rgba(66, 133, 244, 0.2);
 }
 
 .multicloud-card {
-  border-left: 4px solid #667eea;
+  border-top: 4px solid var(--grad-primary);
 }
 
 .multicloud-card:hover {
-  border-color: #667eea;
-  box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
-}
-
-.aws-card .cloud-icon,
-.azure-card .cloud-icon,
-.gcp-card .cloud-icon,
-.multicloud-card .cloud-icon {
-  filter: none;
+  border-color: var(--grad-primary);
 }
 
 .cloud-title {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 600;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   color: var(--text);
 }
 
@@ -256,164 +280,96 @@ nav a.active {
 }
 
 .cloud-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  margin-top: auto;
   color: var(--primary);
   font-weight: 600;
   font-size: 1rem;
 }
 
-.cloud-card:hover .cloud-action {
-  transform: translateX(5px);
-  transition: transform 0.3s ease;
-}
-
 @media (max-width: 768px) {
-  .header {
-    padding: 30px 20px;
-  }
-
   .header h1 {
-    font-size: 2.2rem;
+    font-size: 1.05rem;
   }
 
   .main-content {
-    padding: 30px 20px;
+    padding: 20px 0;
   }
 
   .cloud-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
     max-width: 400px;
   }
 
   .cloud-card {
-    padding: 25px 20px;
+    padding: 24px 20px;
   }
 }
-/* User Guide section */
 
+/* User Guide section: the closing band, as on the tool pages */
 .user-guide-section {
-  margin-top: 60px;
-  padding: 40px 0;
-  background: linear-gradient(
-    135deg,
-    var(--surface-alt) 0%,
-    var(--border-soft) 100%
-  );
+  margin-top: 48px;
+  padding: 36px 24px;
+  background: var(--grad-header);
   border-radius: 20px;
-  margin-bottom: 40px;
-}
-
-.user-guide-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 20px;
 }
 
 .user-guide-content {
   text-align: center;
-  background: var(--surface);
-  padding: 40px 30px;
-  border-radius: 20px;
-  box-shadow: var(--shadow-card);
-  position: relative;
-  overflow: hidden;
-}
-
-.user-guide-content::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #667eea, #764ba2);
-  border-radius: 20px 20px 0 0;
 }
 
 .user-guide-icon {
-  font-size: 4rem;
-  margin-bottom: 20px;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.user-guide-title,
+.user-guide-description,
+.user-guide-note {
+  color: white;
 }
 
 .user-guide-title {
-  font-size: 2.2rem;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 15px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 8px;
 }
 
 .user-guide-description {
-  font-size: 1.1rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 30px;
   max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.feature-icon {
-  font-size: 1.3rem;
-  min-width: 24px;
+  margin: 0 auto 24px;
+  line-height: 1.6;
+  opacity: 0.85;
 }
 
 .user-guide-download-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  background: var(--grad-primary);
-  color: white;
-  padding: 18px 32px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 14px 28px;
+  background: white;
+  color: var(--grad-primary);
+  border-radius: 10px;
   text-decoration: none;
-  font-size: 1.1rem;
   font-weight: 600;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-  margin-bottom: 20px;
 }
 
 .user-guide-download-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-  background: linear-gradient(135deg, #5a67d8 0%, #6b5b95 100%);
+  text-decoration: underline;
+}
+
+/* The band is dark in both themes, so the page's focus colour would vanish on it. */
+.user-guide-download-btn:focus-visible {
+  outline-color: white;
 }
 
 .download-icon {
   font-size: 1.3rem;
-  animation: bounce 2s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .download-icon {
-    animation: none;
-  }
-}
-
-@keyframes bounce {
-  0%,
-  20%,
-  50%,
-  80%,
-  100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-3px);
-  }
-  60% {
-    transform: translateY(-2px);
-  }
 }
 
 .user-guide-note {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin-top: 15px;
+  margin-top: 16px;
+  font-size: 0.9rem;
+  opacity: 0.85;
 }
 
 /* ─── Feature overview ─────────────────────────────────────────────────────── */
@@ -425,7 +381,7 @@ nav a.active {
   text-align: center;
   margin: 0 0 24px;
   color: var(--text);
-  font-size: 1.6rem;
+  font-size: 1.75rem;
 }
 
 .features-grid {
@@ -437,11 +393,12 @@ nav a.active {
 .feature-card {
   padding: 22px;
   background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 
 .feature-icon {
+  min-width: 24px;
   font-size: 1.6rem;
   margin-bottom: 8px;
 }
@@ -479,13 +436,10 @@ nav a.active {
 
 /* No nowrap: "See the full changelog →" is long enough to overflow a narrow
    phone if it is forbidden from wrapping. */
-.whats-new a {
+.whats-new a,
+.privacy-note a {
   color: var(--primary-strong);
   font-weight: 600;
-}
-
-[data-theme="dark"] .whats-new a {
-  color: var(--accent);
 }
 
 .privacy-note {
@@ -511,25 +465,4 @@ nav a.active {
 
 .privacy-note p:last-child {
   margin-bottom: 0;
-}
-
-/* Responsive Design for User Guide */
-@media (max-width: 768px) {
-  .user-guide-section {
-    margin-top: 40px;
-    padding: 30px 0;
-  }
-
-  .user-guide-content {
-    padding: 30px 20px;
-  }
-
-  .user-guide-title {
-    font-size: 1.8rem;
-  }
-
-  .user-guide-download-btn {
-    padding: 16px 28px;
-    font-size: 1rem;
-  }
 }

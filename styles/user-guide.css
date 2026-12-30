@@ -1,3 +1,26 @@
+/* Copied from theme.css: the guide is self-contained. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/poppins-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/poppins-700-latin.woff2") format("woff2");
+}
+
 /* ── Reset & Base ─────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -8,15 +31,17 @@
 }
 
 body {
-  font-family:
-    "Segoe UI",
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   font-size: 10.5pt;
   line-height: 1.65;
-  color: #1a202c;
-  background: #fff;
+  color: var(--text-body);
+  background: var(--page);
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Poppins", "Inter", system-ui, sans-serif;
 }
 
 /* ── Print setup ──────────────────────────────────────────────────────── */
@@ -47,74 +72,89 @@ body {
 
 /* ── Colour tokens ────────────────────────────────────────────────────── */
 :root {
-  --brand: #1a56db;
-  --brand-lt: #ebf2ff;
+  --page: #f7f8fc;
+  --surface: #ffffff;
+  --text-body: #3a4060;
+  --brand: #4b3fd1;
+  --brand-strong: #3d32b8;
+  --brand-lt: #eceafd;
+  --on-brand: #ffffff; /* text on --brand or --accent fills */
+  --on-provider: #111433; /* text on AWS and GCP fills */
+  --table-head-bg: #eceafd;
+  --code-bg: #111433;
+  --code-text: #eef0ff;
   --aws: #ff9900;
   --aws-lt: #fff8ec;
   --azure: #0078d4;
   --azure-lt: #e8f4fd;
   --gcp: #34a853;
   --gcp-lt: #eafaf0;
-  --accent: #6b46c1;
-  --accent-lt: #f5f0ff;
+  --accent: #09635e;
+  --accent-lt: #f5f4fd;
   --warn: #d97706;
   --warn-lt: #fffbeb;
   --danger: #dc2626;
-  --gray-50: #f8fafc;
-  --gray-100: #f1f5f9;
-  --gray-200: #e2e8f0;
-  --gray-400: #94a3b8;
-  --gray-600: #475569;
-  --gray-800: #1e293b;
+  --gray-50: #f7f8fc;
+  --gray-100: #f3f4fa;
+  --gray-200: #dfe3f0;
+  --gray-400: #5b6385; /* footer text, so it has to clear 4.5:1 */
+  --gray-600: #4f5777;
+  --gray-800: #111433;
 }
 
 /* ── Cover page ───────────────────────────────────────────────────────── */
 .cover {
-  height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1a56db 100%);
-  color: #fff;
-  padding: 60px 40px;
+  color: var(--gray-800);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 64px 20px 32px;
+  margin-bottom: 8px;
   page-break-after: always;
 }
 @media print {
+  body {
+    background: none;
+  }
   .cover {
     height: 257mm;
+    border-bottom: none;
   }
 }
 .cover-logo {
-  font-size: 72px;
-  margin-bottom: 24px;
+  font-size: 48px;
+  margin-bottom: 8px;
 }
 .cover h1 {
-  font-size: 34pt;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  font-size: clamp(22pt, 6vw, 34pt);
+  font-weight: 700;
+  line-height: 1.15;
   margin-bottom: 10px;
 }
 .cover h2 {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   font-size: 17pt;
   font-weight: 400;
-  opacity: 0.85;
-  margin-bottom: 40px;
+  color: var(--gray-600);
+  margin-bottom: 24px;
 }
 .cover-divider {
   width: 80px;
   height: 4px;
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--brand);
   border-radius: 2px;
-  margin: 0 auto 40px;
+  margin: 0 auto 24px;
 }
 .cover-meta {
   display: flex;
-  gap: 40px;
+  gap: 8px 40px;
   justify-content: center;
+  flex-wrap: wrap;
   font-size: 10pt;
-  opacity: 0.75;
+  color: var(--gray-600);
 }
 .cover-meta span {
   display: flex;
@@ -125,7 +165,7 @@ body {
   display: flex;
   gap: 16px;
   justify-content: center;
-  margin-bottom: 40px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
 }
 .badge {
@@ -137,7 +177,7 @@ body {
 }
 .badge-aws {
   background: var(--aws);
-  color: #1a202c;
+  color: var(--on-provider);
 }
 .badge-azure {
   background: var(--azure);
@@ -145,11 +185,11 @@ body {
 }
 .badge-gcp {
   background: var(--gcp);
-  color: #fff;
+  color: var(--on-provider);
 }
 .badge-mc {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 /* ── TOC ──────────────────────────────────────────────────────────────── */
@@ -245,8 +285,8 @@ table {
   page-break-inside: avoid;
 }
 th {
-  background: var(--brand);
-  color: #fff;
+  background: var(--table-head-bg);
+  color: var(--gray-800);
   font-weight: 600;
   padding: 8px 12px;
   text-align: left;
@@ -254,6 +294,7 @@ th {
   letter-spacing: 0.3px;
 }
 td {
+  background: var(--surface);
   padding: 7px 12px;
   border-bottom: 1px solid var(--gray-200);
   vertical-align: top;
@@ -268,16 +309,19 @@ tr:last-child td {
 /* Provider-coloured table headers */
 .tbl-aws th {
   background: var(--aws);
-  color: #1a202c;
+  color: var(--on-provider);
 }
 .tbl-azure th {
   background: var(--azure);
+  color: white;
 }
 .tbl-gcp th {
   background: var(--gcp);
+  color: var(--on-provider);
 }
 .tbl-rule th {
   background: var(--accent);
+  color: var(--on-brand);
 }
 
 /* ── Screenshots ──────────────────────────────────────────────────────── */
@@ -356,8 +400,8 @@ code {
   font-size: 8.5pt;
 }
 pre {
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--code-bg);
+  color: var(--code-text);
   padding: 14px 16px;
   border-radius: 6px;
   overflow-x: auto;
@@ -367,7 +411,7 @@ pre {
 }
 code {
   background: var(--gray-100);
-  color: #be185d;
+  color: var(--brand-strong);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -390,7 +434,7 @@ code {
   min-width: 28px;
   height: 28px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   border-radius: 50%;
   font-size: 9pt;
   font-weight: 700;
@@ -416,7 +460,7 @@ ul.check {
 }
 ul.check li::before {
   content: "✓ ";
-  color: var(--gcp);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -428,6 +472,7 @@ ul.check li::before {
   margin: 14px 0 20px;
 }
 .rule-card {
+  background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: 8px;
   overflow: hidden;
@@ -518,39 +563,41 @@ p {
   top: 14px;
   right: 14px;
   z-index: 1000;
-  padding: 6px 12px;
+  min-width: 44px;
+  min-height: 40px;
   border: 1px solid var(--gray-200);
-  border-radius: 8px;
-  background: var(--gray-50);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--gray-800);
-  font-size: 14px;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 @media screen {
   [data-theme="dark"] {
-    --brand: #7da2f5;
-    --brand-lt: #1d2a47;
+    color-scheme: dark;
+    --page: #0b0c17;
+    --surface: #13152a;
+    --text-body: #d3d7ef;
+    --brand: #a9a1ff;
+    --brand-strong: #bcb6ff;
+    --brand-lt: #1f1f45;
+    --on-brand: #111433;
+    --table-head-bg: #1f1f45;
+    --accent: #4ed8c8;
     --aws-lt: #33270f;
     --azure-lt: #122c40;
     --gcp-lt: #123321;
-    --accent-lt: #281f3d;
+    --accent-lt: #191b38;
     --warn-lt: #33290f;
-    --gray-50: #1d2432;
-    --gray-100: #242d3f;
-    --gray-200: #38445c;
-    --gray-400: #8b98ad;
-    --gray-600: #aab6c8;
-    --gray-800: #dde4ee;
-  }
-  [data-theme="dark"] body {
-    color: #dde4ee;
-    background: #151a26;
+    --gray-50: #171a31;
+    --gray-100: #1a1d36;
+    --gray-200: #2a2e4e;
+    --gray-400: #9aa0c4;
+    --gray-600: #a9afd2;
+    --gray-800: #eef0ff;
   }
   [data-theme="dark"] .callout-danger {
     background: #351b20;
-  }
-  [data-theme="dark"] code {
-    color: #f286b6;
   }
   [data-theme="dark"] .chip-aws {
     color: #fbbf24;
@@ -589,6 +636,14 @@ p {
   [data-theme="dark"] .rule-wl .rule-card-header {
     background: #0e2a3a;
     color: #7dd3fc;
+  }
+}
+
+/* Print gets its margins from @page. */
+@media screen {
+  .content {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
