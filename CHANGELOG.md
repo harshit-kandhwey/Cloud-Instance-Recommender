@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.3 | _this commit_ | 2026-12-30 | **Restyle cards, buttons, inputs and tables.** Thinner borders, no glows, and the chosen option is highlighted. |
+| 4.1.4 | _this commit_ | 2026-12-30 | **A slim header on every app page.** The colour block and the card around the page are gone. |
+| 4.1.3 | `7e530b3` | 2026-12-30 | **Restyle cards, buttons, inputs and tables.** Thinner borders, no glows, and the chosen option is highlighted. |
 | 4.1.2 | `5ed8a89` | 2026-12-30 | **New colours and type.** Flat colours replace the gradients, in light and dark, and pages use Inter with Poppins headings. |
 | 4.1.1 | `78a4d9e` | 2026-12-30 | **Ship Inter and Poppins with the site.** Latin subsets with their licences, checksummed and cached for offline use. No page uses them yet. |
 | 4.1.0 | `cc3a7b1` | 2026-12-30 | **Open the 4.1 line.** The roadmap schedules the visual refresh. |

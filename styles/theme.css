@@ -111,10 +111,10 @@
   --heading-purple: #5b2d8c;
 
   /* Misc */
-  --nav-hover-bg: #e0f0ff;
-  --nav-hover-text: #000000;
-  --nav-active-bg: #ffffff;
-  --nav-active-text: #000000;
+  --nav-hover-bg: #f5f4fd;
+  --nav-hover-text: #111433;
+  --nav-active-bg: #eceafd;
+  --nav-active-text: #111433;
   --tooltip-bg: #333333;
   --tooltip-text: #ffffff;
   --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.1);
@@ -186,10 +186,10 @@
   --heading-blue: #7cb8f7;
   --heading-purple: #c9a3f5;
 
-  --nav-hover-bg: #3a4358;
-  --nav-hover-text: #ffffff;
-  --nav-active-bg: #e5e9f0;
-  --nav-active-text: #1e2433;
+  --nav-hover-bg: #1f1f45;
+  --nav-hover-text: #eef0ff;
+  --nav-active-bg: #1f1f45;
+  --nav-active-text: #eef0ff;
   --tooltip-bg: #e5e9f0;
   --tooltip-text: #1e2433;
   --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.45);
@@ -269,16 +269,14 @@ textarea {
 /* Theme toggle button (lives in the nav) */
 .theme-toggle {
   margin-left: 6px;
-  padding: 3px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 4px;
-  background: transparent;
-  color: white;
+  min-width: 44px;
+  min-height: 40px;
+  border: 1px solid var(--border-mid);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
   font-size: 0.95rem;
   cursor: pointer;
-  transition:
-    background-color 0.3s,
-    color 0.3s;
 }
 .theme-toggle:hover {
   background-color: var(--nav-hover-bg);

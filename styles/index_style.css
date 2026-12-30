@@ -12,68 +12,76 @@ body {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1040px;
   margin: 0 auto;
-  background: var(--surface);
-  border-radius: 20px;
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
 }
 
 .header {
-  background: var(--grad-header);
-  color: white;
-  padding: 40px;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 4px 0 20px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
 }
 
 .header h1 {
-  font-size: 2.8rem;
-  margin-bottom: 15px;
-  font-weight: 300;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 .header p {
-  opacity: 0.9;
-  font-size: 1.2rem;
-  max-width: 600px;
-  margin: 0 auto;
-  line-height: 1.5;
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
 }
 
 .header nav {
-  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
 }
 
 /* Reuses the active-nav-pill token pair — already proven legible against
    this same gradient in both themes — so this badge needs no new colors. */
 .header-differentiator {
   display: inline-block;
-  margin: 18px auto 0;
-  padding: 8px 18px;
-  max-width: none;
-  background: var(--nav-active-bg);
-  color: var(--nav-active-text);
+  order: 2;
+  margin: 8px auto 0 0;
+  padding: 6px 14px;
+  background: var(--surface-tint-strong);
+  color: var(--text);
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  opacity: 1;
+}
+
+/* Outranks `.header p`, which would stretch the badge across the bar. */
+.header p.header-differentiator {
+  flex-basis: auto;
+  margin: 8px auto 0 0;
 }
 
 nav a {
-  margin-right: 10px;
-  padding: 4px 9px;
+  padding: 10px 12px;
   text-decoration: none;
-  color: white;
-  background-color: transparent;
-  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-radius: 8px;
   transition:
-    background-color 0.3s,
-    color 0.3s;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 nav a:visited {
-  color: white;
+  color: var(--text-muted);
 }
 
 nav a:hover {
@@ -84,8 +92,7 @@ nav a:hover {
 nav a.active {
   background-color: var(--nav-active-bg);
   color: var(--nav-active-text);
-  font-weight: bold;
-  border: 1px solid var(--border-mid);
+  font-weight: 600;
 }
 
 .main-content {
