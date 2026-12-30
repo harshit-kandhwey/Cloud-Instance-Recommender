@@ -485,3 +485,10 @@ nav a.active {
     flex: none;
   }
 }
+
+/* Drawn icons take the colour and size of the text beside them. */
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}

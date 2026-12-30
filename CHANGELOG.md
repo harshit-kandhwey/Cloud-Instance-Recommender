@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.10 | _this commit_ | 2026-12-30 | **Phone header and guide accessibility.** The page links scroll on one row on phones, the guide gets a main landmark, scrolling tables there and in Browser Storage are keyboard-reachable, and a test guards the print report. |
+| 4.1.11 | _this commit_ | 2026-12-30 | **Drawn icons.** Line icons that follow the text colour replace the emoji in page headers and section headings. |
+| 4.1.10 | `0ea27f5` | 2026-12-30 | **Phone header and guide accessibility.** The page links scroll on one row on phones, the guide gets a main landmark, scrolling tables there and in Browser Storage are keyboard-reachable, and a test guards the print report. |
 | 4.1.9 | `c7ec9dc` | 2026-12-30 | **Restyle the landing page and user guide.** The landing page opens with a headline and the fleet graphic, and the guide takes the new fonts and colours with its contrast faults fixed. |
 | 4.1.8 | `51737f7` | 2026-12-30 | **Restyle the App Portfolio.** A headline, flat cards, and price tiles that no longer stretch the whole row. |
 | 4.1.7 | `d5da6a1` | 2026-12-30 | **Read results from now to next.** A summary above the table shows each machine's current size, the recommended instance and whether it shrinks or grows. |

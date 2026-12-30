@@ -211,8 +211,8 @@ for (const f of [
     c.includes('class="skip-link" href="#main"') && c.includes('id="main"'),
   );
   check(
-    `${f}: header emoji aria-hidden`,
-    c.includes('<span aria-hidden="true">🌐</span>'),
+    `${f}: header icon hidden from screen readers`,
+    /<h1>\s*<svg\b[^>]*\baria-hidden="true"/.test(c),
   );
 }
 check(
