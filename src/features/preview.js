@@ -43,10 +43,9 @@ function _fitBadgeHtml(row, col) {
 // vCPU is the headline axis and decides whenever it differs; memory breaks the tie
 // with a 10% tolerance, which also absorbs the ~7% GiB-vs-GB rounding.
 const RIGHTSIZE_MEM_TOLERANCE = 0.1;
-function _rightsizeVerdictHtml(row, col) {
-  const m = /^(.*) Optimized Instance$/.exec(col);
-  if (!m) return "";
-  const provider = m[1];
+// What an Optimized pick does to the size the machine runs on today. Null when either
+// size is unknown; `down` is null for the same size.
+function _sizeVerdict(row, provider) {
   // Strict conversion + finite-and-positive on ALL four capacities, not just the
   // source: a bare isNaN would wave through 0/negative/Infinity, so a recommended
   // 0 vCPU would render as "Downsized". A verdict only makes sense between two real
@@ -58,14 +57,23 @@ function _rightsizeVerdictHtml(row, col) {
   if (
     ![srcCpu, srcMem, recCpu, recMem].every((n) => Number.isFinite(n) && n > 0)
   )
-    return "";
+    return null;
 
   // vCPU first; memory only breaks a vCPU tie, and only past the tolerance.
   let down;
   if (recCpu !== srcCpu) down = recCpu < srcCpu;
   else if (recMem < srcMem * (1 - RIGHTSIZE_MEM_TOLERANCE)) down = true;
   else if (recMem > srcMem * (1 + RIGHTSIZE_MEM_TOLERANCE)) down = false;
-  else return ""; // same size — no badge
+  else down = null; // same size
+  return { down, srcCpu, srcMem, recCpu, recMem };
+}
+
+function _rightsizeVerdictHtml(row, col) {
+  const m = /^(.*) Optimized Instance$/.exec(col);
+  if (!m) return "";
+  const v = _sizeVerdict(row, m[1]);
+  if (!v || v.down === null) return "";
+  const { down, srcCpu, srcMem, recCpu, recMem } = v;
 
   const color = down ? "var(--good-strong)" : "var(--amber-strong)";
   const arrow = down ? "▼" : "▲";
@@ -226,6 +234,65 @@ function _buildStatsHtml(results) {
 const PAGE_SIZE_OPTIONS = [25, 50, 100, Infinity];
 const DEFAULT_PAGE_SIZE = 25;
 const pageSizeLabel = (size) => (size === Infinity ? "All" : String(size));
+
+// The first rows read left to right, today's machine to the recommended one. A summary of
+// the table below, so it takes the same rows: a filter or sort applies to both.
+const MOVES_SHOWN = 8;
+function _buildMovesHtml(rows) {
+  const keys = Object.keys(rows[0] || {});
+  const providers = [];
+  keys.forEach((k) => {
+    const m = /^(.*) (?:Like-to-Like|Optimized) Instance$/.exec(k);
+    if (m && !providers.includes(m[1])) providers.push(m[1]);
+  });
+  if (!providers.length) return "";
+
+  const items = rows.slice(0, MOVES_SHOWN).map((row, i) => {
+    const size = [
+      row[COLUMN_MAPPINGS.cpu] && `${row[COLUMN_MAPPINGS.cpu]} vCPU`,
+      row[COLUMN_MAPPINGS.memory] && `${row[COLUMN_MAPPINGS.memory]} GB`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const now = row["Current Instance Type"] || size || "—";
+    const next = providers.map((p) => {
+      const optimized = row[`${p} Optimized Instance`];
+      const instance = optimized || row[`${p} Like-to-Like Instance`] || "—";
+      const v = optimized ? _sizeVerdict(row, p) : null;
+      const word = !v
+        ? ""
+        : v.down === null
+          ? "Same size"
+          : v.down
+            ? "Downsized"
+            : "Upsized";
+      const kind = v && v.down !== null ? (v.down ? " down" : " up") : "";
+      return (
+        `<span class="move-next">` +
+        (providers.length > 1
+          ? `<span class="move-provider">${escapeHtml(p)}</span> `
+          : "") +
+        `<strong>${escapeHtml(instance)}</strong>` +
+        (word ? ` <span class="move-tag${kind}">${word}</span>` : "") +
+        `</span>`
+      );
+    });
+    return (
+      `<li class="move">` +
+      `<span class="move-name">${escapeHtml(row[COLUMN_MAPPINGS.vmName] || `Row ${i + 1}`)}</span>` +
+      `<span class="move-now">${escapeHtml(now)}</span>` +
+      `<span class="move-arrow" aria-hidden="true">→</span>` +
+      `<span class="move-targets">${next.join("")}</span>` +
+      `</li>`
+    );
+  });
+
+  const scope =
+    rows.length > MOVES_SHOWN
+      ? `The first ${MOVES_SHOWN} rows of this page. The table below has them all.`
+      : "Each row reads from now to next.";
+  return `<div class="moves"><p class="moves-title">Now to next</p><p class="moves-note">${scope}</p><ul>${items.join("")}</ul></div>`;
+}
 
 function showResultsPreview(results) {
   const container = document.getElementById("resultsPreviewSection");
@@ -572,6 +639,7 @@ function _renderPreviewTable(
       : "";
 
   let html = _buildStatsHtml(results);
+  html += _buildMovesHtml(previewRows);
   html += `
     <div class="inl-5fd9db3d">
       <p class="inl-7beecbb1">📋 Results Preview (${countLabel})</p>
