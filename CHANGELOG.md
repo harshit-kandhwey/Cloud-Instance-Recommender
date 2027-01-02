@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.28 | _this commit_ | 2027-01-02 | **4.1 release notes, new screenshots, and the charts in one row.** The release notes, the guide's What's New and the roadmap describe 4.1, the four screenshots show the new design, and the results charts no longer wrap beside a blank area. |
+| 4.1.29 | _this commit_ | 2027-01-02 | **Drop the Rules link, and even out the user guide.** The link sat among the page links but only jumped to Custom Rules, which the side menu already lists. The guide's headings, text and boxes now use the full width beside the contents, and its title sits on one line. |
+| 4.1.28 | `63b40ae` | 2027-01-02 | **4.1 release notes, new screenshots, and the charts in one row.** The release notes, the guide's What's New and the roadmap describe 4.1, the four screenshots show the new design, and the results charts no longer wrap beside a blank area. |
 | 4.1.27 | `de6b98c` | 2027-01-02 | **Regenerate the visual baselines for 4.1.** No change to the tool. |
 | 4.1.26 | `564ed2f` | 2027-01-02 | **Tidier sample template.** The sample files are folded under their heading, the two download buttons line up, and the last few emoji are gone. Upload and the template each take the full width, so opening the template moves nothing. Section titles sit on one line again, with the fold arrow back at the far right. |
 | 4.1.25 | `9b0aacc` | 2027-01-02 | **Layout fixes on the tool pages.** The Sample CSV Template title no longer runs under its button on narrower desktop windows. Usage statistics and Browser Storage stack at full width. |

@@ -450,7 +450,7 @@ console.log("[section collapse state]");
     run("DEFAULT_COLLAPSED_SECTIONS.includes('sizing-policy')"),
   );
 
-  console.log("[the Rules link opens its section]");
+  console.log("[a link to Custom Rules opens its section]");
   const rules = makeSection("custom-rules", "Custom Rules");
   rules.section.classes.add("collapsed");
   rules.section.querySelector = (sel) =>

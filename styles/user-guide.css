@@ -113,7 +113,7 @@ h3 {
 .doc-title h1 {
   margin-bottom: 12px;
   color: var(--gray-800);
-  font-size: 1.9rem;
+  font-size: 1.7rem;
   line-height: 1.2;
 }
 .doc-title p {
@@ -146,17 +146,6 @@ h3 {
   margin: 20px 0 8px;
   font-size: 1rem;
 }
-/* About 75 characters a line; tables, code and pictures may run wider. */
-.content > p,
-.content > ul,
-.content > ol,
-.content > div > p,
-.content > div > ul,
-.content > div > ol,
-.callout {
-  max-width: 36rem;
-}
-
 /* ── Tables ───────────────────────────────────────────────────────────── */
 table {
   width: 100%;
@@ -260,7 +249,6 @@ li {
   margin: 14px 0 20px;
 }
 .rule-card {
-  max-width: 36rem;
   margin-bottom: 20px;
   page-break-inside: avoid;
   overflow-wrap: break-word;
@@ -517,9 +505,9 @@ p {
   body {
     font-size: 15px;
   }
+  /* Headings, text, tables and boxes all take the width beside the contents. */
   main {
     min-width: 0;
-    max-width: 52rem;
     padding: 20px 32px 48px;
   }
   .section-heading,
