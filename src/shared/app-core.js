@@ -834,16 +834,23 @@ function pfDoughnut(counts, colorFn, opts) {
   // full unbroken ring (there is nothing to separate it from).
   const gap = entries.length > 1 ? 2 : 0;
 
+  // A floor keeps a one-in-hundreds slice visible; when floors add up to more than
+  // the ring holds, every arc gives way so none wraps onto another.
+  const floored = entries.map(([, n]) =>
+    Math.max((n / total) * circ - gap, 1.5),
+  );
+  const fit = Math.min(
+    1,
+    (circ - gap * entries.length) / floored.reduce((s, l) => s + l, 0),
+  );
   let offset = 0;
   const arcs = entries
-    .map(([k, n]) => {
-      const frac = n / total;
-      // A floor keeps a one-in-hundreds slice visible.
-      const len = Math.max(frac * circ - gap, 1.5);
+    .map(([k], i) => {
+      const len = floored[i] * fit;
       // Per-circle rotate(-90) starts each arc at 12 o'clock and keeps the
       // centre text upright (no counter-rotation needed).
       const arc = `<circle cx="${c}" cy="${c}" r="${r}" fill="none"${dataStyleAttr({ stroke: colorFn(k) })} stroke-width="${sw}" stroke-linecap="butt" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${c} ${c})"></circle>`;
-      offset += frac * circ;
+      offset += len + gap;
       return arc;
     })
     .join("");

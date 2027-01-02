@@ -99,3 +99,9 @@ test("the home page does not scroll sideways on a small phone", async ({
   );
   expect(over).toBe(0);
 });
+
+test("moving to the next step keeps keyboard focus", async ({ page }) => {
+  await page.goto("/aws.html");
+  await page.getByRole("button", { name: "Next: Options" }).press("Enter");
+  await expect(page.locator('.step[aria-current="step"]')).toBeFocused();
+});

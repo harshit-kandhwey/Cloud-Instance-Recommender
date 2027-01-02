@@ -1213,10 +1213,11 @@
             instance data (Amazon RDS and the Azure flexible servers); a class
             the data does not list is then left out. Azure SQL Database and
             Cloud SQL are sized without it, and the row's reason says so. The
-            savings percentage, CPU and memory totals and the calculator bulk
-            template cover compute rows and node pools, never databases.
-            Database data is downloaded the first time a file has a database
-            row, so offline use needs one online run first.
+            CPU and memory totals cover compute rows and node pools. The savings
+            percentage and the calculator bulk template cover compute rows only.
+            None of these include databases. Database data is downloaded the
+            first time a file has a database row, so offline use needs one
+            online run first.
           </p>
         </div>
 
@@ -1371,7 +1372,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               traffic
             </div>
           </div>
-          <div class="rule-card rule-os">
+          <div id="rule-os" class="rule-card rule-os">
             <div class="rule-card-header">OS — Compatibility Rules</div>
             <div class="rule-card-body">
               <strong>OS = Windows / Windows Server:</strong><br />
@@ -1382,7 +1383,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               Limits to mac1 and mac2 families
             </div>
           </div>
-          <div class="rule-card rule-wl">
+          <div id="rule-wl" class="rule-card rule-wl">
             <div class="rule-card-header">Workload — Family Preference</div>
             <div class="rule-card-body">
               Sorts recommended families to the top before cheapest-selection
@@ -1425,7 +1426,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               <td><span class="chip chip-azure">Azure</span></td>
               <td><code>3</code>, <code>4</code>, <code>5</code> (v-number)</td>
               <td>Min Gen = 4 → excludes Dsv3, Esv3 and older</td>
-              <td>Dsv4, Dsv5, Esv4, Esv5, Fsv2…</td>
+              <td>Dsv4, Dsv5, Esv4, Esv5, Fasv6…</td>
             </tr>
             <tr>
               <td><span class="chip chip-gcp">GCP</span></td>
@@ -1446,9 +1447,6 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <code>GCP Min Gen</code> columns. Nothing is translated between
           clouds.
         </div>
-
-        <div id="rule-os"></div>
-        <div id="rule-wl"></div>
 
         <h3>Workload Family Mappings</h3>
 
@@ -1859,8 +1857,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               <td>≤ <strong>40 %</strong></td>
               <td>Halve the target resource</td>
               <td>
-                Avg below 40 % = significantly over-provisioned; AWS, Azure, and
-                GCP advisors all flag this range
+                Avg of 40 % or less = significantly over-provisioned; AWS,
+                Azure, and GCP advisors all flag this range
               </td>
             </tr>
             <tr>
@@ -2086,7 +2084,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               <tr>
                 <td>Under-provisioned</td>
                 <td>85 %</td>
-                <td>40 %</td>
+                <td>55 %</td>
                 <td>Current + 1</td>
                 <td>Current (N)</td>
               </tr>
@@ -3654,20 +3652,24 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
             <code>FIPS</code> expand to Current-Generation Hardware alone.
           </li>
           <li>
-            Add <code>Confidential Computing</code> for memory-encrypted
-            instances — AWS reuses the Nitro Enclaves signal above; Azure
-            requires its dc*/ec* confidential-VM families; GCP requires a C2D,
-            N2D, C3D, C4D or C3 series machine.
+            Add <code>Confidential Computing</code> to narrow the choice by
+            cloud. On AWS this only requires Nitro Enclaves support, which
+            isolates an enclave's memory from the parent instance; it is not a
+            memory encryption check. Azure requires its dc*/ec* confidential-VM
+            families, and GCP a C2D, N2D, C3D, C4D or C3 series machine. The
+            protection itself still has to be turned on when you create the
+            enclave or VM.
           </li>
           <li>
             Add <code>Azure Trusted Launch</code> for Secure Boot + vTPM
-            instances (Azure only, distinct from Confidential Computing's memory
-            encryption).
+            instances (Azure only, a separate check from Confidential
+            Computing).
           </li>
           <li>
-            For FIPS-boundary or data-residency requirements, manually verify
-            that recommended regions are within your geographic compliance
-            boundary — this is a region choice, not an instance-type one.
+            For data-residency requirements, check that the recommended regions
+            are within your geographic boundary. FIPS requirements are not met
+            by choosing a region: verify the validated modules, modes and
+            endpoints separately.
           </li>
           <li>
             No inventory data ever leaves your browser — the tool is fully

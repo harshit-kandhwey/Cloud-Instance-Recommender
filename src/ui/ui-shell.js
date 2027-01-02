@@ -79,11 +79,15 @@ function setupSteps() {
     return b;
   };
   const show = (index) => {
+    const held = steps.some((s) => s.pane.contains(document.activeElement));
     steps.forEach((step, i) => {
       step.pane.hidden = i !== index;
       if (i === index) bar.children[i].setAttribute("aria-current", "step");
       else bar.children[i].removeAttribute("aria-current");
     });
+    // A control that just hid with its step would leave the keyboard nowhere.
+    if (held && !steps[index].pane.contains(document.activeElement))
+      /** @type {HTMLElement} */ (bar.children[index]).focus();
     window.scrollTo(0, 0);
     window.dispatchEvent(new Event("scroll"));
   };

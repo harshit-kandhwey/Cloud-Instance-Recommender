@@ -564,6 +564,25 @@ console.log(
   );
 }
 
+console.log("[tiny slices do not overlap]");
+{
+  const { ctx } = buildContext();
+  const html = ctx.pfDoughnut({ big: 10000, b: 1, c: 1, d: 1 }, () => "red");
+  const arcs = [
+    ...html.matchAll(
+      /stroke-dasharray="([\d.]+) ([\d.]+)" stroke-dashoffset="(-?[\d.]+)"/g,
+    ),
+  ].map((m) => ({ len: +m[1], ring: +m[1] + +m[2], start: -m[3] }));
+  check("every slice is drawn", arcs.length === 4, String(arcs.length));
+  check(
+    "each arc ends before the next begins, and the last within the ring",
+    arcs.every(
+      (a, i) => a.start + a.len <= (arcs[i + 1]?.start ?? a.ring) + 0.02,
+    ),
+    JSON.stringify(arcs),
+  );
+}
+
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.
 process.exitCode = state.failures ? 1 : 0;
