@@ -1027,16 +1027,16 @@ function renderSampleGallery() {
   const cards = SAMPLE_DATASETS.map(
     (dataset, index) => `
       <li class="inl-7f3cbaf6">
-        <button${actionAttrs("click", "loadSampleDataset", [index])} class="btn btn-secondary inl-34f06abd">▶️ Load ${escapeHtml(dataset.label)}</button>
+        <button${actionAttrs("click", "loadSampleDataset", [index])} class="btn btn-secondary inl-34f06abd">Load ${escapeHtml(dataset.label)}</button>
         <span class="inl-7336e6fb">${escapeHtml(dataset.blurb)}</span>
       </li>`,
   ).join("");
 
   el.innerHTML = `
-    <div class="inl-b26aeceb">
-      <strong class="inl-df67104f">Or try one of these</strong>
+    <details class="inl-b26aeceb sample-list">
+      <summary class="inl-df67104f">Or try one of these (${SAMPLE_DATASETS.length} sample files)</summary>
       <ul class="inl-40a750d8">${cards}</ul>
-    </div>`;
+    </details>`;
 }
 
 // Loaded through parseCSV, exactly as an upload — so the messy sample really trips
@@ -2507,7 +2507,7 @@ function reportInputHygiene() {
       Are these the same VM listed twice, or different VMs that share a name?</p>
       <ul class="inl-4e824bb5">${examples}${more}</ul>
       <button${actionAttrs("click", "mergeDuplicateVmNames")} title="Keep the first row for each repeated name and drop the rest">Same VM — keep the first of each</button>
-      <button class="inl-c937f3b8"${actionAttrs("click", "keepDuplicateVmNames")} title="Leave every row in place">↔️ Different VMs — keep them all</button>`;
+      <button class="inl-c937f3b8"${actionAttrs("click", "keepDuplicateVmNames")} title="Leave every row in place">Different VMs — keep them all</button>`;
   }
 
   let unitBlock = "";

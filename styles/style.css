@@ -1876,13 +1876,11 @@ body.framed {
     grid-column: 1 / -1;
   }
 
-  .framed #sec-upload,
   .framed #sec-type,
   .framed #sec-stats {
     grid-column: 1;
   }
 
-  .framed #sec-template.collapsed,
   .framed #sec-source,
   .framed #storageSection {
     grid-column: 2;
@@ -2043,11 +2041,6 @@ body.framed {
   max-width: 320px;
 }
 
-/* An open template takes its own row, so Upload fills the one above it. */
-.framed .upload-stage:has(#sec-template:not(.collapsed)) > #sec-upload {
-  grid-column: 1 / -1;
-}
-
 /* ── Results: compact charts, level export boxes, one-line comparison hint ─── */
 #resultsChartsSection > div {
   display: grid;
@@ -2124,9 +2117,11 @@ body.framed {
   }
 }
 
-/* Keeps a title clear of the help button and the fold arrow. */
-.framed .section > .section-header {
-  padding-right: 90px;
+/* Keeps a title clear of the help button; padding the title, not the header,
+   leaves the fold arrow at the far right. */
+.framed .section > .section-header .section-title {
+  padding-right: 62px;
+  font-size: 1.2rem;
 }
 
 /* ── History and storage: two full-width cards with compact rows ───────────── */
@@ -2154,4 +2149,20 @@ body.framed {
     padding: 4px 12px;
     font-size: 0.8rem;
   }
+}
+
+/* ── Sample template: level download buttons, sample files folded ──────────── */
+.sample-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sample-downloads .btn {
+  margin: 0;
+}
+
+.sample-list summary {
+  cursor: pointer;
 }

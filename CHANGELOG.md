@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.25 | _this commit_ | 2027-01-02 | **Layout fixes on the tool pages.** The Sample CSV Template title no longer runs under its button on narrower desktop windows. Usage statistics and Browser Storage stack at full width. |
+| 4.1.26 | _this commit_ | 2027-01-02 | **Tidier sample template.** The sample files are folded under their heading, the two download buttons line up, and the last few emoji are gone. Upload and the template each take the full width, so opening the template moves nothing. Section titles sit on one line again, with the fold arrow back at the far right. |
+| 4.1.25 | `9b0aacc` | 2027-01-02 | **Layout fixes on the tool pages.** The Sample CSV Template title no longer runs under its button on narrower desktop windows. Usage statistics and Browser Storage stack at full width. |
 | 4.1.24 | `e164d98` | 2027-01-02 | **Fix the App Portfolio visual test for the step layout.** It turns the steps off, as the other control tests do. No change to the tool. |
 | 4.1.23 | `0afdde0` | 2027-01-02 | **Third round of review fixes.** The App Portfolio's Workload chart counts VMs or resources, not "tagged" rows. Two tests are corrected: one now reads a malformed HTML comment as a browser does, and one checks every edge of the floating button. |
 | 4.1.22 | `7b32544` | 2027-01-02 | **Second round of review fixes.** The guide now says what each cloud's Confidential Computing filter really checks, corrects what covers node pools, a sizing example, a generation example and the FIPS advice, and its two rule links land on their rules. Pressing Next keeps keyboard focus, very small donut slices no longer overlap, and the image check covers the icons. |

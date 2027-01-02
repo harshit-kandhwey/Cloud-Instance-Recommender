@@ -496,7 +496,7 @@ function hideDataToast() {
 // announces each message.
 
 const TOAST_TONES = {
-  info: { icon: "ℹ️", color: "var(--primary)" },
+  info: { icon: "ℹ", color: "var(--primary)" },
   success: { icon: "✓", color: "var(--good-strong)" },
   warning: { icon: "⚠", color: "var(--amber-strong)" },
   error: { icon: "✗", color: "var(--red-strong)" },

@@ -1053,7 +1053,7 @@ function renderScaleOutCallout(m) {
         .join("")}</ul>`
     : '<div class="pf-muted">None</div>';
   return `<div class="pf-card">
-      <h4>↔️ Scale-out candidates</h4>
+      <h4>Scale-out candidates</h4>
       ${body}
     </div>`;
 }
@@ -1220,7 +1220,7 @@ function renderScaleOut(a) {
           : ""
       }`
     : '<div class="pf-muted">None of the VMs with a median and a peak look like candidates.</div>';
-  return `<div class="pf-block"><h4>↔️ Scale-out candidates — ${a.scaleOut.length}/${a.scaleOutEvaluated} judged</h4>${list}<small class="pf-note">Guidance, not an action: a low median with a high peak can suit a smaller base instance behind a load balancer. This tool sizes instances; it does not configure autoscaling.</small></div>`;
+  return `<div class="pf-block"><h4>Scale-out candidates — ${a.scaleOut.length}/${a.scaleOutEvaluated} judged</h4>${list}<small class="pf-note">Guidance, not an action: a low median with a high peak can suit a smaller base instance behind a load balancer. This tool sizes instances; it does not configure autoscaling.</small></div>`;
 }
 
 function renderHealth(a) {

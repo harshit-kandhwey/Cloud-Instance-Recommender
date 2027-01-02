@@ -127,5 +127,35 @@ test("no section title runs under its help button", async ({ page }) => {
         }).length,
     );
     expect(clash, `${width}px`).toBe(0);
+    const template = page.locator("#sec-template");
+    const title = await template.locator(".section-title").boundingBox();
+    const help = await template.locator(".help-btn").boundingBox();
+    const arrow = await template.locator(".toggle-icon").boundingBox();
+    expect(arrow?.x, `arrow at ${width}px`).toBeGreaterThan(
+      (help?.x ?? 0) + (help?.width ?? 0) - 1,
+    );
+    if (width >= 1280)
+      expect(title?.height, `one line at ${width}px`).toBeLessThan(40);
   }
+});
+
+test("opening the sample template moves nothing above or beside it", async ({
+  page,
+}) => {
+  await page.goto("/aws.html");
+  const boxes = async () => {
+    const upload = await page.locator("#sec-upload").boundingBox();
+    const template = await page.locator("#sec-template").boundingBox();
+    return [
+      upload?.x,
+      upload?.width,
+      template?.x,
+      template?.y,
+      template?.width,
+    ];
+  };
+  const closed = await boxes();
+  await page.locator("#sec-template .section-header").click();
+  await expect(page.locator("#sampleGallery")).toBeVisible();
+  expect(await boxes()).toEqual(closed);
 });
