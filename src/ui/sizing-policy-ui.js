@@ -38,12 +38,32 @@ function sizingPolicyFields() {
   ];
 }
 
+// Vocabulary keys are lower case; initialisms read wrong with only a first capital.
+const SIZING_NAME_WORDS = {
+  sql: "SQL",
+  "sql server": "SQL server",
+  mssql: "MSSQL",
+  sqlserver: "SQLServer",
+  nosql: "NoSQL",
+  ml: "ML",
+  ai: "AI",
+  "ml/ai": "ML/AI",
+  gpu: "GPU",
+  hpc: "HPC",
+  sap: "SAP",
+  "ci/cd": "CI/CD",
+};
+const sizingName = (key) =>
+  Object.prototype.hasOwnProperty.call(SIZING_NAME_WORDS, key)
+    ? SIZING_NAME_WORDS[key]
+    : key.charAt(0).toUpperCase() + key.slice(1);
+
 function sizingFieldLabel(field) {
   if (field.group === "memoryCeiling") return "Memory held at or below";
   if (field.group === "veto") {
     return SIZING_VETO_LABELS[field.key] || field.key;
   }
-  const name = field.key.charAt(0).toUpperCase() + field.key.slice(1);
+  const name = sizingName(field.key);
   if (field.group !== "envCeiling") return name;
   return `${name} (${RuleEngine.RECOGNIZED.envClasses[field.key].join(", ")})`;
 }
@@ -158,7 +178,7 @@ function sizingPreviewHtml() {
   const options = sizingPolicyVocabulary()
     .workload.map(
       (w) =>
-        `<option value="${escapeHtml(w)}">${escapeHtml(w.charAt(0).toUpperCase() + w.slice(1))}</option>`,
+        `<option value="${escapeHtml(w)}">${escapeHtml(sizingName(w))}</option>`,
     )
     .join("");
   return `<fieldset class="policy-group"><legend>Preview</legend><p class="inl-9e383735">The statistic a row would be sized on with the selections above, saved or not. A row with no reading for it falls back, and its <strong>Sized On</strong> says so.</p><div class="policy-field"><label for="sp-previewWorkload">Preview for workload</label><select id="sp-previewWorkload" class="form-control"${actionAttrs("change", "renderSizingPolicyPreview")}><option value="">None given</option>${options}</select></div><div id="sizingPolicyPreview"></div></fieldset>`;
@@ -172,11 +192,22 @@ function renderSizingPolicyPanel() {
   sizingFormUnsaved = false;
   const found = inspectSizingPolicy();
   const fields = sizingPolicyFields();
-  const group = (name, legend, help) =>
-    `<fieldset class="policy-group" id="sp-group-${name}"><legend>${legend}</legend><p class="inl-9e383735">${help}</p><div class="policy-grid">${fields
-      .filter((f) => f.group === name)
-      .map((f) => sizingFieldHtml(f, found.policy))
-      .join("")}</div></fieldset>`;
+  const grid = (list) =>
+    `<div class="policy-grid">${list.map((f) => sizingFieldHtml(f, found.policy)).join("")}</div>`;
+  // Most workloads raise nothing, so only those that do are shown until asked.
+  const idle = (f) =>
+    f.group === "workload" &&
+    ["", SIZING_STATISTIC_LADDER[0]].includes(
+      String(sizingFieldValue(f, found.policy)),
+    );
+  const group = (name, legend, help) => {
+    const own = fields.filter((f) => f.group === name);
+    const rest = own.filter(idle);
+    const more = rest.length
+      ? `<details class="policy-more"><summary>${rest.length} more that raise nothing of their own</summary>${grid(rest)}</details>`
+      : "";
+    return `<fieldset class="policy-group" id="sp-group-${name}"><legend>${legend}</legend><p class="inl-9e383735">${help}</p>${grid(own.filter((f) => !idle(f)))}${more}</fieldset>`;
+  };
 
   host.innerHTML = `
     <p class="inl-9e383735">Which utilization statistic each row is sized on when <strong>Size against</strong> is set to the per-row policy. Criticality and Workload each name one, the higher wins, then the row's ENV caps it. Changes apply once saved, on the next Generate.</p>

@@ -2037,3 +2037,65 @@ body.framed {
 .chart-donut .pf-doughnut-legend {
   max-width: 320px;
 }
+
+/* An open template takes its own row, so Upload fills the one above it. */
+.framed .upload-stage:has(#sec-template:not(.collapsed)) > #sec-upload {
+  grid-column: 1 / -1;
+}
+
+/* ── Results: compact charts, level export boxes, one-line comparison hint ─── */
+#resultsChartsSection > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+  align-items: start;
+}
+
+#resultsChartsSection > div > figure {
+  margin: 0 !important;
+}
+
+.download-group {
+  flex: 1 1 auto;
+}
+
+.scenario-bar .scenario-slots:has(.scenario-empty) {
+  order: 1;
+  flex-basis: 100%;
+}
+
+/* Numbered steps read from the left, whatever the block around them does. */
+.framed .main-content ol {
+  text-align: left;
+}
+
+.policy-more summary {
+  margin: 10px 0;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Donut in a table cell: ring beside its legend ─────────────────────────── */
+.pf-doughnut-fig.pf-mini {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.pf-mini .pf-doughnut {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.pf-mini .pf-doughnut text {
+  display: none;
+}
+
+.pf-mini .pf-legend {
+  justify-content: flex-start;
+  margin: 0;
+}

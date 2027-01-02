@@ -862,7 +862,9 @@ function pfDoughnut(counts, colorFn, opts) {
         .map(([k, n]) => `${k} ${n} (${_matchRatePct(n, total)}%)`)
         .join(", ");
 
-  return `<figure class="pf-doughnut-fig" role="img" aria-label="${escapeHtml(aria)}">
+  // A table cell takes the ring small, without the total in its hole.
+  const mini = opts.mini ? " pf-mini" : "";
+  return `<figure class="pf-doughnut-fig${mini}" role="img" aria-label="${escapeHtml(aria)}">
     <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="pf-doughnut" aria-hidden="true" focusable="false">
       ${arcs}
       <text class="inl-56fcee84" x="${c}" y="${c - 3}" text-anchor="middle">${total}</text>

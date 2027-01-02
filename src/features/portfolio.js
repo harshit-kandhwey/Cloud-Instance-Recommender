@@ -983,7 +983,7 @@ function renderAppTableBody() {
           <td>${a.vms}</td>
           <td>${a.vcpus}</td>
           <td>${fmtNum(a.memory)}</td>
-          <td>${pfBar(a.envMix, pfEnvColor)}</td>
+          <td>${pfDoughnut(a.envMix, pfEnvColor, { mini: true })}</td>
           <td>${matchBadge(a.matchRate)}</td>
           <td title="${esc(a.regions.join(", "))}">${regionCell}</td>
           <td>${compCell}</td>

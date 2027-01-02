@@ -644,7 +644,13 @@ function _renderPreviewTable(
         </div>`
       : "";
 
-  let html = _buildStatsHtml(results);
+  // The summary has its own place above the charts where the page offers one.
+  const summary = document.getElementById("resultsStatsSection");
+  let html = "";
+  if (summary) {
+    summary.innerHTML = _buildStatsHtml(results);
+    summary.classList.remove("hidden");
+  } else html = _buildStatsHtml(results);
   html += _buildMovesHtml(previewRows);
   html += `
     <div class="inl-5fd9db3d">
