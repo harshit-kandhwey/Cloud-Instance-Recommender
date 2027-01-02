@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.27 | _this commit_ | 2027-01-02 | **Regenerate the visual baselines for 4.1.** No change to the tool. |
+| 4.1.28 | _this commit_ | 2027-01-02 | **4.1 release notes, new screenshots, and the charts in one row.** The release notes, the guide's What's New and the roadmap describe 4.1, the four screenshots show the new design, and the results charts no longer wrap beside a blank area. |
+| 4.1.27 | `de6b98c` | 2027-01-02 | **Regenerate the visual baselines for 4.1.** No change to the tool. |
 | 4.1.26 | `564ed2f` | 2027-01-02 | **Tidier sample template.** The sample files are folded under their heading, the two download buttons line up, and the last few emoji are gone. Upload and the template each take the full width, so opening the template moves nothing. Section titles sit on one line again, with the fold arrow back at the far right. |
 | 4.1.25 | `9b0aacc` | 2027-01-02 | **Layout fixes on the tool pages.** The Sample CSV Template title no longer runs under its button on narrower desktop windows. Usage statistics and Browser Storage stack at full width. |
 | 4.1.24 | `e164d98` | 2027-01-02 | **Fix the App Portfolio visual test for the step layout.** It turns the steps off, as the other control tests do. No change to the tool. |
@@ -923,6 +924,24 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 4.1 — 2026-12-30 → 2027-01-02
+
+A new look and layout for every page. Sizing works the same way and gives the same results; what changed is how you get to them and how they read. There is still no backend, no build step and no way for your inventory to leave the browser.
+
+- **One step at a time.** A tool page now shows Upload, Options, Results, and History and storage one at a time, with Next and Back. Your file and settings stay as you move between them, and a link to a section opens its step.
+- **A menu and a top bar.** The section menu sits against the left edge and can be hidden, the dark banner is now a slim white bar, and each section has a help button.
+- **Results you can read at a glance.** Number cards sit above the charts, parts of a whole are donuts, and each row reads from what you run now to what is recommended.
+- **A home page that shows more and says less**, and a user guide laid out as a documentation page with its contents on the left.
+- **A new app icon**, self-hosted Poppins and Inter, and drawn icons in place of emoji.
+- **Wrong or unclear text fixed in the guide.** What each cloud's Confidential Computing filter checks (on AWS it is Nitro Enclaves support, not memory encryption), what covers node pools, two examples and the FIPS advice.
+
+**Worth knowing:**
+
+- The browser's own print shows only the step on screen; **Print Report** prints the executive summary.
+- The help buttons appear only in browsers with popover support (Chrome and Edge 114, Firefox 125, Safari 17).
+
+**Re-baseline:** the visual baselines are new. The golden outputs changed only with the instance data refresh of 2027-01-02, which is included.
 
 ### 4.0 — 2026-12-28 → 2026-12-28
 

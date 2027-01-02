@@ -324,9 +324,18 @@ _Explicitly out, by our own rules:_ everything the reference report builds on **
 
 ## 4.1 — Visual refresh
 
-_Scheduled 2026-12-30; it had been an unscheduled candidate since 2026-09-04._ A new page layout and look for every page: a forward-looking first screen with the upload on it, one path through sizing to results, results that read from the current instance to the recommended one, and self-hosted Poppins and Inter. Light and dark themes both stay.
+_Scheduled 2026-12-30; it had been an unscheduled candidate since 2026-09-04._ A new page layout and look for every page, with self-hosted Poppins and Inter. Light and dark themes both stay.
 
-It changes presentation only: controls keep their behaviour, the hand-written CSS stays, there is no build step, the CSP stays strict, and no price field is added anywhere.
+| Area | Shipped |
+| --- | --- |
+| Tool pages | Upload, Options, Results, and History and storage as steps · a left menu that can be hidden · a slim top bar · a help button on each section |
+| Results | Number cards above the charts · donuts for parts of a whole · each row read from now to next |
+| Other pages | A more visual home page · the user guide as a documentation page · the App Portfolio in the same layout |
+| Finish | A new app icon · drawn icons in place of emoji · new screenshots and visual baselines |
+
+Sizing is unchanged: the same input gives the same recommendations, the hand-written CSS stays, there is no build step, the CSP stays strict, and no price field was added anywhere.
+
+**Considered for a later minor:** choosing which resource types to size, a multi-sheet Excel upload, asking on upload whether a server is a database, and logging the feed entries behind a price collision in the data refresh.
 
 ## Blocked — awaiting external input
 

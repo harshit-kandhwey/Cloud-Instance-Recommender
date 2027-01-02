@@ -2044,7 +2044,7 @@ body.framed {
 /* ── Results: compact charts, level export boxes, one-line comparison hint ─── */
 #resultsChartsSection > div {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px 24px;
   align-items: start;
 }
@@ -2165,4 +2165,9 @@ body.framed {
 
 .sample-list summary {
   cursor: pointer;
+}
+
+/* The donuts' own wrapper would stack them in one column of the results grid. */
+#resultsChartsSection .chart-donuts {
+  display: contents;
 }
