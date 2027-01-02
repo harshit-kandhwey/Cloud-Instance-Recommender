@@ -39,10 +39,9 @@
   </head>
   <body>
     <a class="skip-link no-print" href="#main">Skip to main content</a>
-    <!-- Screen only: print keeps the cover page as its title. -->
     <header class="banner no-print">
       <div class="banner-in">
-        <h1>
+        <p class="brand">
           <svg
             class="icon"
             viewBox="0 0 24 24"
@@ -57,7 +56,7 @@
             <path d="M15 5h6v6" />
           </svg>
           Cloud Instance Recommender
-        </h1>
+        </p>
         <nav class="banner-nav" aria-label="Pages">
           <a href="index.html">Home</a>
           <a href="aws.html">AWS</a>
@@ -88,116 +87,178 @@
             </svg>
           </button>
         </nav>
-        <div class="hero">
-          <svg class="fleet fleet-old" viewBox="0 0 170 190" aria-hidden="true">
-            <rect
-              x="8"
-              y="14"
-              width="66"
-              height="50"
-              rx="6"
-              transform="rotate(-7 41 39)"
-            />
-            <rect
-              x="92"
-              y="30"
-              width="40"
-              height="40"
-              rx="6"
-              transform="rotate(9 112 50)"
-            />
-            <rect
-              x="30"
-              y="86"
-              width="44"
-              height="30"
-              rx="6"
-              transform="rotate(6 52 101)"
-            />
-            <rect
-              x="96"
-              y="92"
-              width="60"
-              height="56"
-              rx="6"
-              transform="rotate(-10 126 120)"
-            />
-            <rect
-              x="12"
-              y="136"
-              width="54"
-              height="28"
-              rx="6"
-              transform="rotate(-4 39 150)"
-            />
-            <text x="85" y="185" text-anchor="middle">TODAY</text>
-          </svg>
-          <h2 class="hero-title">Complete User Guide</h2>
-          <svg class="fleet fleet-new" viewBox="0 0 170 190" aria-hidden="true">
-            <rect x="20" y="30" width="40" height="40" rx="6" />
-            <rect x="68" y="30" width="40" height="40" rx="6" />
-            <rect x="116" y="30" width="40" height="40" rx="6" class="alt" />
-            <rect x="20" y="78" width="40" height="40" rx="6" />
-            <rect x="68" y="78" width="40" height="40" rx="6" class="alt" />
-            <rect x="116" y="78" width="40" height="40" rx="6" />
-            <text x="85" y="185" text-anchor="middle">NEXT</text>
-          </svg>
-        </div>
       </div>
     </header>
-    <nav class="rail no-print" aria-label="Sections in this guide">
-      <div class="rail-part">
-        <a href="#whats-new">What's New</a>
-        <a href="#intro"><span class="rail-num">01</span> Introduction</a>
-        <a href="#start"><span class="rail-num">02</span> Getting Started</a>
-        <a href="#data"><span class="rail-num">03</span> Data Preparation</a>
-        <a href="#rules"
-          ><span class="rail-num">04</span> Environment &amp; Workload Rules</a
-        >
-        <a href="#steps"><span class="rail-num">05</span> Step-by-Step Usage</a>
-        <a href="#reco"><span class="rail-num">06</span> Recommendations</a>
-        <a href="#output"><span class="rail-num">07</span> Output Columns</a>
-        <a href="#export"><span class="rail-num">08</span> Export Options</a>
-        <a href="#advanced"
-          ><span class="rail-num">09</span> Advanced Filtering</a
-        >
-        <a href="#user-rules" class="rail-sub">User-Defined Rules</a>
-        <a href="#browser-storage" class="rail-sub">Storage and Snapshots</a>
-        <a href="#multicloud"><span class="rail-num">10</span> Multi-Cloud</a>
-        <a href="#trouble"><span class="rail-num">11</span> Troubleshooting</a>
-        <a href="#best"><span class="rail-num">12</span> Best Practices</a>
-        <a href="#faq"><span class="rail-num">13</span> FAQ</a>
-        <a href="#conclusion"><span class="rail-num">14</span> Conclusion</a>
-      </div>
-    </nav>
+    <div class="side no-print">
+      <nav class="toc" aria-label="Sections in this guide">
+        <details class="toc-box" open>
+          <summary>Table of Contents</summary>
+          <ul>
+            <li>
+              <a href="#whats-new">What's New</a>
+              <details>
+                <summary aria-label="Sections under What's New"></summary>
+                <ul>
+                  <li><a href="#whats-new-earlier">Recent Updates</a></li>
+                  <li><a href="#whats-new-previous">Earlier Updates</a></li>
+                </ul>
+              </details>
+            </li>
+            <li><a href="#intro">1. Introduction</a></li>
+            <li>
+              <a href="#start">2. Getting Started</a>
+              <details>
+                <summary aria-label="Sections under Getting Started"></summary>
+                <ul>
+                  <li><a href="#requirements">System Requirements</a></li>
+                  <li><a href="#access">Accessing the Platform</a></li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <a href="#data">3. Data Preparation</a>
+              <details>
+                <summary aria-label="Sections under Data Preparation"></summary>
+                <ul>
+                  <li><a href="#required-cols">Required Columns</a></li>
+                  <li>
+                    <a href="#optional-cols"
+                      >Optional Columns (ENV, OS, Workload, Compliance, Min
+                      Gen)</a
+                    >
+                  </li>
+                  <li>
+                    <a href="#current-instance-col"
+                      >Current Instance Type (optional)</a
+                    >
+                  </li>
+                  <li>
+                    <a href="#cpu-architecture-col"
+                      >CPU Architecture (optional)</a
+                    >
+                  </li>
+                  <li>
+                    <a href="#resource-type-col">Resource Type (optional)</a>
+                  </li>
+                  <li><a href="#node-pools">Kubernetes node pools</a></li>
+                  <li><a href="#databases">Managed databases</a></li>
+                  <li><a href="#sample-csv">Sample CSV Structure</a></li>
+                  <li><a href="#data-tips">Data Collection Tips</a></li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <a href="#rules">4. Environment &amp; Workload Rules</a>
+              <details>
+                <summary
+                  aria-label="Sections under Environment &amp; Workload Rules"
+                ></summary>
+                <ul>
+                  <li>
+                    <a href="#rule-1a">Rule 1a — Burstable Exclusion</a>
+                  </li>
+                  <li>
+                    <a href="#rule-1b">Rule 1b — Generation &amp; Compliance</a>
+                  </li>
+                  <li><a href="#rule-1c">Rule 1c — Minimum Size Floor</a></li>
+                  <li><a href="#rule-1d">Rule 1d — Network Preference</a></li>
+                  <li><a href="#rule-os">OS Compatibility Rules</a></li>
+                  <li><a href="#rule-wl">Workload Preference Rules</a></li>
+                  <li><a href="#rule-mg">Min Generation Rule</a></li>
+                </ul>
+              </details>
+            </li>
+            <li><a href="#steps">5. Step-by-Step Usage Guide</a></li>
+            <li>
+              <a href="#reco">6. Understanding Recommendations</a>
+              <details>
+                <summary
+                  aria-label="Sections under Understanding Recommendations"
+                ></summary>
+                <ul>
+                  <li><a href="#l2l">Like-to-Like Strategy</a></li>
+                  <li>
+                    <a href="#opt">N/2, N, N+1 Optimization Strategy</a>
+                  </li>
+                </ul>
+              </details>
+            </li>
+            <li><a href="#output">7. Output Columns Explained</a></li>
+            <li>
+              <a href="#export">8. Export Options</a>
+              <details>
+                <summary aria-label="Sections under Export Options"></summary>
+                <ul>
+                  <li><a href="#csv-export">Standard Results CSV</a></li>
+                  <li><a href="#xlsx-export">Results Excel (.xlsx)</a></li>
+                  <li>
+                    <a href="#bulk-export"
+                      >AWS Pricing Calculator Bulk Template</a
+                    >
+                  </li>
+                  <li>
+                    <a href="#app-portfolio-export"
+                      >App Portfolio &amp; Executive Excel</a
+                    >
+                  </li>
+                  <li>
+                    <a href="#scenario-compare"
+                      >Comparing Two Runs (Scenario Comparison)</a
+                    >
+                  </li>
+                  <li>
+                    <a href="#what-if-simulation">What-if Simulation</a>
+                  </li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <a href="#advanced">9. Advanced Filtering</a>
+              <details>
+                <summary
+                  aria-label="Sections under Advanced Filtering"
+                ></summary>
+                <ul>
+                  <li>
+                    <a href="#rule-engine-ui">Rule Engine UI Controls</a>
+                  </li>
+                  <li><a href="#conflict-detect">Conflict Detection</a></li>
+                  <li><a href="#filter-presets">Filter Presets</a></li>
+                  <li><a href="#user-rules">User-Defined Rules</a></li>
+                  <li>
+                    <a href="#browser-storage"
+                      >Browser Storage and Fleet Snapshots</a
+                    >
+                  </li>
+                </ul>
+              </details>
+            </li>
+            <li><a href="#multicloud">10. Multi-Cloud Comparison</a></li>
+            <li><a href="#trouble">11. Troubleshooting</a></li>
+            <li><a href="#best">12. Best Practices</a></li>
+            <li><a href="#faq">13. FAQ</a></li>
+            <li><a href="#conclusion">14. Conclusion</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
 
-    <!-- ══════════════════════════════════════════════════════════════════════
-     COVER PAGE
-     ══════════════════════════════════════════════════════════════════════ -->
     <main id="main">
-      <div class="cover">
-        <div class="cover-logo">🌐</div>
-        <h1>Cloud Instance Recommender</h1>
-        <h2>Complete User Guide</h2>
-        <div class="cover-divider"></div>
-        <div class="badge-row">
-          <span class="badge badge-aws">🔶 AWS EC2</span>
-          <span class="badge badge-azure">🔷 Azure VMs</span>
-          <span class="badge badge-gcp">🔴 GCP Compute</span>
-          <span class="badge badge-mc">☁ Multi-Cloud</span>
-        </div>
-        <div class="cover-meta">
-          <span>📅 December 2026</span>
-          <span>👥 IT Professionals · Cloud Architects · DevOps Engineers</span>
-        </div>
-      </div>
+      <nav class="crumbs no-print" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="index.html">Home</a></li>
+          <li aria-current="page">User guide</li>
+        </ol>
+      </nav>
+      <header class="doc-title">
+        <h1>Cloud Instance Recommender — Complete User Guide</h1>
+        <p>Last updated: December 2026</p>
+        <p>For IT Professionals · Cloud Architects · DevOps Engineers</p>
+      </header>
 
-      <!-- ══════════════════════════════════════════════════════════════════════
-     TABLE OF CONTENTS
-     ══════════════════════════════════════════════════════════════════════ -->
       <div class="content">
         <div class="section-heading" id="whats-new">
-          <h2>🆕 What's New</h2>
+          <h2>What's New</h2>
         </div>
         <ul class="check">
           <li>
@@ -235,7 +296,7 @@
         </ul>
 
         <div class="section-heading" id="whats-new-earlier">
-          <h2>🕓 Recent Updates</h2>
+          <h2>Recent Updates</h2>
         </div>
         <ul class="check">
           <li>
@@ -276,7 +337,7 @@
         </ul>
 
         <div class="section-heading" id="whats-new-previous">
-          <h2>🕘 Earlier Updates</h2>
+          <h2>Earlier Updates</h2>
         </div>
         <ul class="check">
           <li>
@@ -365,7 +426,7 @@
             no recommendation, with reasons, to fix and re-upload.
           </li>
           <li>
-            <strong>Executive print report</strong> — 🖨️ Print Report opens a
+            <strong>Executive print report</strong> — Print Report opens a
             print-ready one-page summary (headline stats plus the match-rate,
             recommended-family, and vCPU/RAM before → after charts) to print or
             save as PDF.
@@ -379,8 +440,8 @@
             (separate columns; the Excel export gets one sheet per strategy).
           </li>
           <li>
-            <strong>Dark mode</strong> — 🌓 toggle on every page; follows your
-            OS setting until you choose manually.
+            <strong>Dark mode</strong> — toggle on every page; follows your OS
+            setting until you choose manually.
           </li>
           <li>
             <strong>Keyboard &amp; screen-reader support</strong> — collapsible
@@ -388,109 +449,11 @@
           </li>
         </ul>
 
-        <div class="toc-page page-break">
-          <h2>📋 Table of Contents</h2>
-
-          <div class="toc-section">
-            <a href="#intro">1. Introduction</a>
-          </div>
-          <div class="toc-section">
-            <a href="#start">2. Getting Started</a>
-            <div class="toc-sub">
-              <a href="#requirements">System Requirements</a>
-              <a href="#access">Accessing the Platform</a>
-            </div>
-          </div>
-          <div class="toc-section">
-            <a href="#data">3. Data Preparation</a>
-            <div class="toc-sub">
-              <a href="#required-cols">Required Columns</a>
-              <a href="#optional-cols"
-                >Optional Columns (ENV, OS, Workload, Compliance, Min Gen)</a
-              >
-              <a href="#current-instance-col"
-                >Current Instance Type (optional)</a
-              >
-              <a href="#cpu-architecture-col">CPU Architecture (optional)</a>
-              <a href="#resource-type-col">Resource Type (optional)</a>
-              <a href="#node-pools">Kubernetes node pools</a>
-              <a href="#databases">Managed databases</a>
-              <a href="#sample-csv">Sample CSV Structure</a>
-              <a href="#data-tips">Data Collection Tips</a>
-            </div>
-          </div>
-          <div class="toc-section">
-            <a href="#rules">4. Environment &amp; Workload Rules</a>
-            <div class="toc-sub">
-              <a href="#rule-1a">Rule 1a — Burstable Exclusion</a>
-              <a href="#rule-1b">Rule 1b — Generation &amp; Compliance</a>
-              <a href="#rule-1c">Rule 1c — Minimum Size Floor</a>
-              <a href="#rule-1d">Rule 1d — Network Preference</a>
-              <a href="#rule-os">OS Compatibility Rules</a>
-              <a href="#rule-wl">Workload Preference Rules</a>
-              <a href="#rule-mg">Min Generation Rule</a>
-            </div>
-          </div>
-          <div class="toc-section">
-            <a href="#steps">5. Step-by-Step Usage Guide</a>
-          </div>
-          <div class="toc-section">
-            <a href="#reco">6. Understanding Recommendations</a>
-            <div class="toc-sub">
-              <a href="#l2l">Like-to-Like Strategy</a>
-              <a href="#opt">N/2, N, N+1 Optimization Strategy</a>
-            </div>
-          </div>
-          <div class="toc-section">
-            <a href="#output">7. Output Columns Explained</a>
-          </div>
-          <div class="toc-section">
-            <a href="#export">8. Export Options</a>
-            <div class="toc-sub">
-              <a href="#csv-export">Standard Results CSV</a>
-              <a href="#xlsx-export">Results Excel (.xlsx)</a>
-              <a href="#bulk-export">AWS Pricing Calculator Bulk Template</a>
-              <a href="#app-portfolio-export"
-                >App Portfolio &amp; Executive Excel</a
-              >
-              <a href="#scenario-compare"
-                >Comparing Two Runs (Scenario Comparison)</a
-              >
-              <a href="#what-if-simulation">What-if Simulation</a>
-            </div>
-          </div>
-          <div class="toc-section">
-            <a href="#advanced">9. Advanced Filtering</a>
-            <div class="toc-sub">
-              <a href="#rule-engine-ui">Rule Engine UI Controls</a>
-              <a href="#conflict-detect">Conflict Detection</a>
-              <a href="#filter-presets">Filter Presets</a>
-              <a href="#user-rules">User-Defined Rules</a>
-              <a href="#browser-storage">Browser Storage and Fleet Snapshots</a>
-            </div>
-          </div>
-          <div class="toc-section">
-            <a href="#multicloud">10. Multi-Cloud Comparison</a>
-          </div>
-          <div class="toc-section">
-            <a href="#trouble">11. Troubleshooting</a>
-          </div>
-          <div class="toc-section">
-            <a href="#best">12. Best Practices</a>
-          </div>
-          <div class="toc-section">
-            <a href="#faq">13. FAQ</a>
-          </div>
-          <div class="toc-section">
-            <a href="#conclusion">14. Conclusion</a>
-          </div>
-        </div>
-
         <!-- ══════════════════════════════════════════════════════════════════════
      1. INTRODUCTION
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="intro" class="section-heading page-break">
-          <h2>📖 1. Introduction</h2>
+          <h2>1. Introduction</h2>
         </div>
 
         <p>
@@ -536,49 +499,49 @@
           </thead>
           <tbody>
             <tr>
-              <td>📉 Right-sizing</td>
+              <td>Right-sizing</td>
               <td>
                 Identify over-provisioned VMs and recommend appropriately-sized
                 replacements
               </td>
             </tr>
             <tr>
-              <td>⚙ Smart Scaling</td>
+              <td>Smart Scaling</td>
               <td>
                 N/2, N, N+1 strategy with industry-standard 40 % / 80 %
                 thresholds
               </td>
             </tr>
             <tr>
-              <td>🛡 Rule-based guardrails</td>
+              <td>Rule-based guardrails</td>
               <td>
                 Production environments automatically block burstable, prev-gen,
                 and undersized instances
               </td>
             </tr>
             <tr>
-              <td>🖥 OS Compatibility</td>
+              <td>OS Compatibility</td>
               <td>
                 Windows workloads automatically exclude ARM/Graviton instances
                 that cannot run them
               </td>
             </tr>
             <tr>
-              <td>☁ Multi-Cloud</td>
+              <td>Multi-Cloud</td>
               <td>
                 Side-by-side recommendations across AWS, Azure, and GCP in one
                 run
               </td>
             </tr>
             <tr>
-              <td>📊 Audit trail</td>
+              <td>Audit trail</td>
               <td>
                 "Rules Applied" output column explains every recommendation
                 decision
               </td>
             </tr>
             <tr>
-              <td>🔒 Privacy-first</td>
+              <td>Privacy-first</td>
               <td>
                 100 % client-side — your inventory data never leaves your
                 browser
@@ -587,7 +550,7 @@
           </tbody>
         </table>
 
-        <h3>🌐 Supported Cloud Providers</h3>
+        <h3>Supported Cloud Providers</h3>
         <table tabindex="0" class="avoid-break">
           <thead>
             <tr>
@@ -628,11 +591,11 @@
      2. GETTING STARTED
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="start" class="section-heading page-break">
-          <h2>🚀 2. Getting Started</h2>
+          <h2>2. Getting Started</h2>
         </div>
 
         <div id="requirements">
-          <h3>📋 System Requirements</h3>
+          <h3>System Requirements</h3>
           <table tabindex="0" class="avoid-break">
             <thead>
               <tr>
@@ -680,7 +643,7 @@
         </div>
 
         <div id="access">
-          <h3>🌐 Accessing the Platform</h3>
+          <h3>Accessing the Platform</h3>
           <p>
             The tool is hosted on GitHub Pages and requires no installation:
           </p>
@@ -724,11 +687,11 @@
      3. DATA PREPARATION
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="data" class="section-heading page-break">
-          <h2>📊 3. Data Preparation</h2>
+          <h2>3. Data Preparation</h2>
         </div>
 
         <div id="required-cols">
-          <h3>📋 Input Columns</h3>
+          <h3>Input Columns</h3>
           <p>
             The columns a CSV row can carry are below; column names are
             auto-detected (case-insensitive, spaces/underscores normalised).
@@ -988,7 +951,7 @@
         </div>
 
         <div id="optional-cols">
-          <h3>⚙ Optional Columns</h3>
+          <h3>Optional Columns</h3>
           <p>
             These columns drive the <strong>Rule Engine</strong>. All are
             optional — blank cells use the safe defaults shown below. They can
@@ -1128,7 +1091,7 @@
         </div>
 
         <div id="current-instance-col">
-          <h3>🏷 Current Instance Type (optional)</h3>
+          <h3>Current Instance Type (optional)</h3>
           <p>
             Not a rule-engine column, and not required — but if your VMs already
             run in a cloud, a
@@ -1152,7 +1115,7 @@
         </div>
 
         <div id="cpu-architecture-col">
-          <h3>🧩 CPU Architecture (optional)</h3>
+          <h3>CPU Architecture (optional)</h3>
           <p>
             A <span class="col-pill">CPU Architecture</span> column says what
             each source machine runs: <code>x86</code> (also
@@ -1167,7 +1130,7 @@
         </div>
 
         <div id="resource-type-col">
-          <h3>🧱 Resource Type (optional)</h3>
+          <h3>Resource Type (optional)</h3>
           <p>
             A <span class="col-pill">Resource Type</span> column says what a row
             is: <code>compute</code> (also <code>vm</code>, or blank),
@@ -1185,7 +1148,7 @@
         </div>
 
         <div id="node-pools">
-          <h3>☸ Kubernetes node pools</h3>
+          <h3>Kubernetes node pools</h3>
           <p>
             A row whose Resource Type is <code>kubernetes</code> is one node
             pool. Put the pool name in <span class="col-pill">VM Name</span>,
@@ -1210,7 +1173,7 @@
         </div>
 
         <div id="databases">
-          <h3>🗄 Managed databases</h3>
+          <h3>Managed databases</h3>
           <p>
             A row whose Resource Type is <code>database</code> is one relational
             database server. It needs
@@ -1251,7 +1214,7 @@
         </div>
 
         <div id="sample-csv">
-          <h3>📄 Sample CSV Structure</h3>
+          <h3>Sample CSV Structure</h3>
           <pre tabindex="0">
 VM Name,App Name,CPU Count,Memory (GB),CPU Utilization,Memory Utilization,AWS Region,ENV,OS,Workload,Compliance,Min Gen,Exclude,Current Instance Type
 web-server-01,Storefront,4,16,45,60,us-east-1,Production,Linux,Web Server,,6,,m5.xlarge
@@ -1270,7 +1233,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="data-tips">
-          <h3>💡 Data Collection Tips</h3>
+          <h3>Data Collection Tips</h3>
           <table tabindex="0" class="avoid-break">
             <thead>
               <tr>
@@ -1329,7 +1292,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      4. RULE ENGINE
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="rules" class="section-heading page-break">
-          <h2>🛡 4. Environment &amp; Workload Rules</h2>
+          <h2>4. Environment &amp; Workload Rules</h2>
         </div>
 
         <p>
@@ -1340,8 +1303,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </p>
 
         <div class="rule-grid avoid-break">
-          <div class="rule-card rule-1a">
-            <div class="rule-card-header">⚡ Rule 1a — Burstable Exclusion</div>
+          <div class="rule-card rule-1a" id="rule-1a">
+            <div class="rule-card-header">Rule 1a — Burstable Exclusion</div>
             <div class="rule-card-body">
               <strong>When:</strong> ENV = Production or Staging<br />
               <strong>Effect:</strong> Removes CPU-credit-based families<br /><br />
@@ -1352,9 +1315,9 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               shared-core
             </div>
           </div>
-          <div class="rule-card rule-1b">
+          <div class="rule-card rule-1b" id="rule-1b">
             <div class="rule-card-header">
-              🕐 Rule 1b — Generation &amp; Compliance
+              Rule 1b — Generation &amp; Compliance
             </div>
             <div class="rule-card-body">
               <strong>When:</strong> ENV = Production OR Compliance names
@@ -1376,8 +1339,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               &amp; Compliance" below.
             </div>
           </div>
-          <div class="rule-card rule-1c">
-            <div class="rule-card-header">📏 Rule 1c — Minimum Size Floor</div>
+          <div class="rule-card rule-1c" id="rule-1c">
+            <div class="rule-card-header">Rule 1c — Minimum Size Floor</div>
             <div class="rule-card-body">
               <strong>When:</strong> ENV = Production or Staging<br />
               <strong>Effect:</strong> Excludes undersized instances<br /><br />
@@ -1390,8 +1353,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               Rationale: Headroom for monitoring agents and traffic spikes
             </div>
           </div>
-          <div class="rule-card rule-1d">
-            <div class="rule-card-header">🌐 Rule 1d — Network Preference</div>
+          <div class="rule-card rule-1d" id="rule-1d">
+            <div class="rule-card-header">Rule 1d — Network Preference</div>
             <div class="rule-card-body">
               <strong>When:</strong> ENV = Production AND Workload = Database or
               Web Server<br />
@@ -1402,7 +1365,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             </div>
           </div>
           <div class="rule-card rule-os">
-            <div class="rule-card-header">🖥 OS — Compatibility Rules</div>
+            <div class="rule-card-header">OS — Compatibility Rules</div>
             <div class="rule-card-body">
               <strong>OS = Windows / Windows Server:</strong><br />
               Excludes all ARM/Graviton instances (t4g, m6g, c6g, r6g on AWS;
@@ -1413,7 +1376,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
             </div>
           </div>
           <div class="rule-card rule-wl">
-            <div class="rule-card-header">🎯 Workload — Family Preference</div>
+            <div class="rule-card-header">Workload — Family Preference</div>
             <div class="rule-card-body">
               Sorts recommended families to the top before cheapest-selection
               runs. Falls back to cheapest overall if no preferred family has
@@ -1425,7 +1388,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="rule-mg"></div>
-        <h3>🔢 Min Generation Rule (MG)</h3>
+        <h3>Min Generation Rule (MG)</h3>
         <p>
           The Min Generation rule excludes instances older than a specified
           hardware generation. This is useful when older generations are
@@ -1480,7 +1443,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         <div id="rule-os"></div>
         <div id="rule-wl"></div>
 
-        <h3>🎯 Workload Family Mappings</h3>
+        <h3>Workload Family Mappings</h3>
 
         <table tabindex="0" class="tbl-aws avoid-break">
           <thead>
@@ -1591,7 +1554,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </tbody>
         </table>
 
-        <h3>📋 Rules Reference Summary</h3>
+        <h3>Rules Reference Summary</h3>
         <table tabindex="0" class="tbl-rule avoid-break">
           <thead>
             <tr>
@@ -1750,7 +1713,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      5. STEP-BY-STEP USAGE GUIDE
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="steps" class="section-heading page-break">
-          <h2>📋 5. Step-by-Step Usage Guide</h2>
+          <h2>5. Step-by-Step Usage Guide</h2>
         </div>
 
         <h3>Step 1 — Choose Your Cloud Provider</h3>
@@ -1770,7 +1733,17 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           On each of these pages the menu on the left jumps to a section,
           opening it if it is collapsed; on a narrow screen the menu is a strip
           above the page. The bulb button on a section opens a short help popup
-          for it, with a link into this guide.
+          for it, with a link into this guide. The button at the top of the menu
+          hides it to give the page more room.
+        </p>
+        <p>
+          A tool page shows one step at a time: Upload, Options, Results, and
+          History and storage. Move with the numbers at the top, the
+          <strong>Next</strong> and <strong>Back</strong> buttons, or the menu.
+          <strong>Generate Recommendations</strong> takes you to Results once a
+          file is loaded. Your file and settings stay as they are between steps.
+          To print the whole page, use <strong>Print Report</strong>; the
+          browser's own print shows the current step only.
         </p>
 
         <h3>Step 2 — Download and Prepare the Template</h3>
@@ -2007,7 +1980,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         <h3>Step 7 — Generate and Download Results</h3>
         <ol class="steps">
           <li>
-            Click <strong>🔄 Generate Recommendations</strong>. A progress bar
+            Click <strong>Generate Recommendations</strong>. A progress bar
             shows processing status for large files.
           </li>
           <li>
@@ -2019,13 +1992,13 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               >AWS page — both Like-to-Like and Optimized selected:</strong
             >
             three buttons appear:<br />
-            <strong>📊 Download Results (Excel)</strong> — the full workbook
-            (the primary download); flat CSVs are behind the
+            <strong>Download Results (Excel)</strong> — the full workbook (the
+            primary download); flat CSVs are behind the
             <strong>CSV ▾</strong> menu<br />
-            <strong>🧾 Bulk Template (Like-to-Like)</strong> — AWS Pricing
+            <strong>Bulk Template (Like-to-Like)</strong> — AWS Pricing
             Calculator format, Like-to-Like instances only<br />
-            <strong>🧾 Bulk Template (Optimized)</strong> — AWS Pricing
-            Calculator format, Optimized instances only
+            <strong>Bulk Template (Optimized)</strong> — AWS Pricing Calculator
+            format, Optimized instances only
           </li>
           <li>
             <strong>AWS page — single type selected:</strong> Download Results
@@ -2042,11 +2015,11 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      6. UNDERSTANDING RECOMMENDATIONS
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="reco" class="section-heading page-break">
-          <h2>🎯 6. Understanding Recommendations</h2>
+          <h2>6. Understanding Recommendations</h2>
         </div>
 
         <div id="l2l">
-          <h3>🔄 Like-to-Like Strategy</h3>
+          <h3>Like-to-Like Strategy</h3>
           <ol class="steps">
             <li>
               The full instance catalogue for the specified region is loaded.
@@ -2066,7 +2039,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="opt">
-          <h3>⚡ N/2, N, N+1 Optimization Strategy</h3>
+          <h3>N/2, N, N+1 Optimization Strategy</h3>
           <ol class="steps">
             <li>
               Calculate target CPU and memory from utilisation data using the 40
@@ -2125,7 +2098,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      7. OUTPUT COLUMNS
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="output" class="section-heading page-break">
-          <h2>📊 7. Output Columns Explained</h2>
+          <h2>7. Output Columns Explained</h2>
         </div>
 
         <p>
@@ -2434,11 +2407,11 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      8. EXPORT OPTIONS
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="export" class="section-heading page-break">
-          <h2>📥 8. Export Options</h2>
+          <h2>8. Export Options</h2>
         </div>
 
         <div id="csv-export">
-          <h3>📄 Standard Results CSV</h3>
+          <h3>Standard Results CSV</h3>
           <p>
             Available on all provider pages. Downloads a CSV containing all
             original input columns plus the recommendation columns described in
@@ -2456,18 +2429,18 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="xlsx-export">
-          <h3>📗 Results Excel (.xlsx)</h3>
+          <h3>Results Excel (.xlsx)</h3>
           <p>
-            <strong>📊 Download Results (Excel)</strong> is the primary
-            download: a workbook with a <strong>Recommendations</strong> sheet
-            (formatted header row, autofilter, fitted column widths, and numeric
-            columns stored as real numbers — so sorting and filtering behave
-            correctly in Excel with no import dialog or encoding step) plus one
-            sheet per alternative strategy. The flat CSV exports (Results,
-            No-Match Rows, App Summary) live behind the
-            <strong>CSV ▾</strong> checklist beside it — tick the ones you want
-            and click Download selected. The spreadsheet engine loads on first
-            click; everything runs in the browser.
+            <strong>Download Results (Excel)</strong> is the primary download: a
+            workbook with a <strong>Recommendations</strong> sheet (formatted
+            header row, autofilter, fitted column widths, and numeric columns
+            stored as real numbers — so sorting and filtering behave correctly
+            in Excel with no import dialog or encoding step) plus one sheet per
+            alternative strategy. The flat CSV exports (Results, No-Match Rows,
+            App Summary) live behind the <strong>CSV ▾</strong> checklist beside
+            it — tick the ones you want and click Download selected. The
+            spreadsheet engine loads on first click; everything runs in the
+            browser.
           </p>
           <p>
             The workbook's <strong>Run Details</strong> sheet, and the print
@@ -2480,7 +2453,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
 
         <div id="bulk-export">
           <h3>
-            🧾 AWS Pricing Calculator Bulk Template
+            AWS Pricing Calculator Bulk Template
             <span class="chip chip-aws">AWS only</span>
           </h3>
           <p>
@@ -2670,7 +2643,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="app-portfolio-export">
-          <h3>📊 App Portfolio &amp; Executive Excel</h3>
+          <h3>App Portfolio &amp; Executive Excel</h3>
           <p>
             Include an <strong>App Name</strong> column in your inventory and
             the tool can present the whole estate
@@ -2775,7 +2748,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="scenario-compare">
-          <h3>🔀 Comparing Two Runs (Scenario Comparison)</h3>
+          <h3>Comparing Two Runs (Scenario Comparison)</h3>
           <p>
             The download section includes a
             <strong>Scenario comparison</strong> bar for measuring what a
@@ -2784,7 +2757,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           <ol class="steps">
             <li>
               Generate recommendations, then click
-              <strong>📌 Pin this run</strong> — it becomes scenario A.
+              <strong>Pin this run</strong> — it becomes scenario A.
             </li>
             <li>
               Change filters (or apply a different preset) and generate again.
@@ -2812,7 +2785,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="what-if-simulation">
-          <h3>🧪 What-if Simulation</h3>
+          <h3>What-if Simulation</h3>
           <p>
             Below the comparison bar,
             <strong>What-if simulation</strong> re-runs the rows and settings of
@@ -2856,7 +2829,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      9. ADVANCED FILTERING
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="advanced" class="section-heading page-break">
-          <h2>🔧 9. Advanced Filtering</h2>
+          <h2>9. Advanced Filtering</h2>
         </div>
 
         <p>
@@ -2869,7 +2842,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </p>
 
         <div id="rule-engine-ui">
-          <h3>⚙ Rule Engine UI Controls</h3>
+          <h3>Rule Engine UI Controls</h3>
           <p>
             Five dropdowns inside Advanced Filtering set rule defaults for the
             entire batch. These act as a fallback when a CSV row has no value in
@@ -2926,7 +2899,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="conflict-detect">
-          <h3>🚨 Conflict Detection</h3>
+          <h3>Conflict Detection</h3>
           <p>
             When a UI selection directly contradicts another filter, the
             conflicting control is highlighted with a red border and an inline
@@ -2980,7 +2953,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </div>
         </div>
 
-        <h3>🔶 AWS-Specific Filters</h3>
+        <h3>AWS-Specific Filters</h3>
         <table tabindex="0" class="tbl-aws avoid-break">
           <thead>
             <tr>
@@ -3047,7 +3020,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </tbody>
         </table>
 
-        <h3>🔷 Azure-Specific Filters</h3>
+        <h3>Azure-Specific Filters</h3>
         <table tabindex="0" class="tbl-azure avoid-break">
           <thead>
             <tr>
@@ -3086,7 +3059,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </tbody>
         </table>
 
-        <h3>🔴 GCP-Specific Filters</h3>
+        <h3>GCP-Specific Filters</h3>
         <table tabindex="0" class="tbl-gcp avoid-break">
           <thead>
             <tr>
@@ -3130,7 +3103,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </table>
 
         <div id="filter-presets">
-          <h3>⭐ Filter Presets</h3>
+          <h3>Filter Presets</h3>
           <p>
             The bar above the <strong>Generate Recommendations</strong> button
             saves the entire configuration under a name — recommendation type,
@@ -3140,8 +3113,8 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
           </p>
           <ul class="check">
             <li>
-              <strong>💾 Save current as…</strong> — snapshot the current
-              controls under a new name; a name box opens right in the bar.
+              <strong>Save current as…</strong> — snapshot the current controls
+              under a new name; a name box opens right in the bar.
             </li>
             <li>
               <strong>Apply</strong> — restore a preset; dependent panels
@@ -3154,10 +3127,10 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
               stray click can't destroy a preset.
             </li>
             <li>
-              <strong>📤 Export / 📥 Import</strong> — download the page's
-              presets as a JSON file and import them in another browser or on
-              another machine. Imports never overwrite: a name you already have
-              comes in with an "(imported)" suffix.
+              <strong>Export / Import</strong> — download the page's presets as
+              a JSON file and import them in another browser or on another
+              machine. Imports never overwrite: a name you already have comes in
+              with an "(imported)" suffix.
             </li>
           </ul>
           <p>
@@ -3175,7 +3148,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </p>
 
         <div id="user-rules">
-          <h3>🧩 User-Defined Rules</h3>
+          <h3>User-Defined Rules</h3>
           <p>
             Its own top-level Custom Rules section, under
             <em>Set the course</em> on every tool page, lets you author your own
@@ -3226,7 +3199,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
         </div>
 
         <div id="browser-storage">
-          <h3>💾 Browser Storage and Fleet Snapshots</h3>
+          <h3>Browser Storage and Fleet Snapshots</h3>
           <p>
             Everything this tool keeps is kept in your browser, never sent
             anywhere. The Browser Storage section on every tool page lists each
@@ -3319,7 +3292,7 @@ ml-server-05,Analytics,8,64,80,75,us-west-2,Production,Linux,ML/AI,HIPAA,7,,r5.2
      10. MULTI-CLOUD COMPARISON
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="multicloud" class="section-heading page-break">
-          <h2>☁ 10. Multi-Cloud Comparison</h2>
+          <h2>10. Multi-Cloud Comparison</h2>
         </div>
 
         <p>
@@ -3413,7 +3386,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
      11. TROUBLESHOOTING
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="trouble" class="section-heading page-break">
-          <h2>🔧 11. Troubleshooting</h2>
+          <h2>11. Troubleshooting</h2>
         </div>
 
         <h3>File Upload Problems</h3>
@@ -3587,10 +3560,10 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
      12. BEST PRACTICES
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="best" class="section-heading page-break">
-          <h2>✨ 12. Best Practices</h2>
+          <h2>12. Best Practices</h2>
         </div>
 
-        <h3>📊 Data Collection</h3>
+        <h3>Data Collection</h3>
         <ul class="check">
           <li>
             Collect at least 30 days of utilisation data; 90 days is ideal to
@@ -3610,7 +3583,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           </li>
         </ul>
 
-        <h3>🚀 Recommendation Implementation</h3>
+        <h3>Recommendation Implementation</h3>
         <ul class="check">
           <li>
             Start with Dev/Test environments — fast to change and low risk if
@@ -3630,7 +3603,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           </li>
         </ul>
 
-        <h3>💰 Cost Strategy</h3>
+        <h3>Cost Strategy</h3>
         <ul class="check">
           <li>
             Use this tool to identify the right instance <em>type</em> — then
@@ -3648,7 +3621,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           </li>
         </ul>
 
-        <h3>🔒 Security &amp; Compliance</h3>
+        <h3>Security &amp; Compliance</h3>
         <ul class="check">
           <li>
             <strong
@@ -3699,10 +3672,10 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
      13. FAQ
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="faq" class="section-heading page-break">
-          <h2>❓ 13. Frequently Asked Questions</h2>
+          <h2>13. Frequently Asked Questions</h2>
         </div>
 
-        <h3>🌟 General</h3>
+        <h3>General</h3>
 
         <p>
           <strong>Q: Is my data secure?</strong><br />
@@ -3770,7 +3743,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           if you have several that are alike, set <em>Copies</em> and they are
           added numbered from the name you gave (<code>web</code> →
           <code>web-01…web-05</code>); any row can be corrected afterwards with
-          the ✏️ button rather than deleted and retyped. The form also takes
+          the button rather than deleted and retyped. The form also takes
           Resource Type, with Node Count and Cluster Name for a node pool, and
           DB Engine, DB Edition and High Availability for a database.
           <em>Paste rows from a spreadsheet</em> takes them straight from Excel.
@@ -3893,14 +3866,13 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
         <p>
           <strong>Q: Can I save my filter configuration for next time?</strong
           ><br />
-          A: Yes — use the ⭐ Filter presets bar above the Generate button to
-          save the current configuration under a name and re-apply it later.
-          Presets are per page and stored in your browser, and can be exported
-          as a JSON file to move them to another browser or machine (see Section
-          9).
+          A: Yes — use the Filter presets bar above the Generate button to save
+          the current configuration under a name and re-apply it later. Presets
+          are per page and stored in your browser, and can be exported as a JSON
+          file to move them to another browser or machine (see Section 9).
         </p>
 
-        <h3>⚙ Technical</h3>
+        <h3>Technical</h3>
 
         <p>
           <strong
@@ -3956,7 +3928,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
           review whether the requirements are achievable in that region.
         </p>
 
-        <h3>💼 Business</h3>
+        <h3>Business</h3>
 
         <p>
           <strong>Q: What typical savings can I expect?</strong><br />
@@ -4000,7 +3972,7 @@ db-server-02,Billing,8,32,70,80,us-west-2,West US 2,us-west1-b,Production,Window
      14. CONCLUSION
      ══════════════════════════════════════════════════════════════════════ -->
         <div id="conclusion" class="section-heading page-break">
-          <h2>🎯 14. Conclusion</h2>
+          <h2>14. Conclusion</h2>
         </div>
 
         <p>

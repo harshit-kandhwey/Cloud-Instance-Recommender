@@ -1,7 +1,20 @@
 // Shared helpers for the end-to-end specs: the CSV export flow, a minimal CSV
 // parser, and a provider-agnostic "was this row actually sized?" check.
 
-const { expect } = require("@playwright/test");
+const { expect, test: base } = require("@playwright/test");
+
+// The control specs work on the whole page at once, so they turn the steps off
+// before the app starts; steps.spec.js covers the stepping itself.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () =>
+        document.body.classList.remove("stepped"),
+      );
+    });
+    await use(page);
+  },
+});
 
 // A recommendation cell that means "the engine did NOT size a box" — the
 // sample-data / no-match / error sentinels the factory writes, plus blank.
@@ -81,6 +94,7 @@ async function injectCss(target, css) {
 }
 
 module.exports = {
+  test,
   NOT_SIZED,
   expectSized,
   parseCsv,

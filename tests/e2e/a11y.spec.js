@@ -17,7 +17,8 @@
 // the settled colors, not a mid-fade blend (see below).
 
 const { injectCss } = require("./helpers");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { AxeBuilder } = require("@axe-core/playwright");
 
 const PAGES = ["aws", "azure", "gcp", "multicloud"];

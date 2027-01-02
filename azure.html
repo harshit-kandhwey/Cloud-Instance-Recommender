@@ -76,7 +76,7 @@
     <!-- page-modules:end -->
   </head>
 
-  <body data-provider="azure" class="framed">
+  <body data-provider="azure" class="framed stepped">
     <a class="skip-link" href="#main">Skip to main content</a>
 
     <!-- Toast notifications (see showToast in src/shared/app-core.js) -->
@@ -137,67 +137,6 @@
             </svg>
           </button>
         </nav>
-        <div class="hero">
-          <svg class="fleet fleet-old" viewBox="0 0 170 190" aria-hidden="true">
-            <rect
-              x="8"
-              y="14"
-              width="66"
-              height="50"
-              rx="6"
-              transform="rotate(-7 41 39)"
-            />
-            <rect
-              x="92"
-              y="30"
-              width="40"
-              height="40"
-              rx="6"
-              transform="rotate(9 112 50)"
-            />
-            <rect
-              x="30"
-              y="86"
-              width="44"
-              height="30"
-              rx="6"
-              transform="rotate(6 52 101)"
-            />
-            <rect
-              x="96"
-              y="92"
-              width="60"
-              height="56"
-              rx="6"
-              transform="rotate(-10 126 120)"
-            />
-            <rect
-              x="12"
-              y="136"
-              width="54"
-              height="28"
-              rx="6"
-              transform="rotate(-4 39 150)"
-            />
-            <text x="85" y="185" text-anchor="middle">TODAY</text>
-          </svg>
-          <div class="hero-copy">
-            <h2 class="hero-title">Move your fleet <em>forward.</em></h2>
-            <p class="hero-lead">
-              See what each machine should become on Azure, and why. Your data
-              stays in this browser.
-            </p>
-          </div>
-          <svg class="fleet fleet-new" viewBox="0 0 170 190" aria-hidden="true">
-            <rect x="20" y="30" width="40" height="40" rx="6" />
-            <rect x="68" y="30" width="40" height="40" rx="6" />
-            <rect x="116" y="30" width="40" height="40" rx="6" class="alt" />
-            <rect x="20" y="78" width="40" height="40" rx="6" />
-            <rect x="68" y="78" width="40" height="40" rx="6" class="alt" />
-            <rect x="116" y="78" width="40" height="40" rx="6" />
-            <text x="85" y="185" text-anchor="middle">NEXT</text>
-          </svg>
-        </div>
       </div>
     </header>
     <div class="container">
@@ -236,6 +175,15 @@
         </nav>
 
         <main class="main-content" id="main">
+          <div class="hero hero-compact">
+            <div class="hero-copy">
+              <h2 class="hero-title">Move your fleet <em>forward.</em></h2>
+              <p class="hero-lead">
+                See what each machine should become on Azure, and why. Your data
+                stays in this browser.
+              </p>
+            </div>
+          </div>
           <div class="upload-stage">
             <h2 class="stage-title">
               <span class="stage-num">01</span> What you run today
@@ -321,17 +269,31 @@
                     </label>
                   </div>
                 </div>
-                <div class="inl-09601dc1">
-                  <button
-                    type="button"
-                    class="btn btn-secondary inl-bfe4fc0b"
-                    data-on-click="toggleManualEntry"
-                  >
-                    ✍️ Or enter VMs manually
-                  </button>
+                <div class="entry-row">
+                  <div class="inl-09601dc1">
+                    <button
+                      type="button"
+                      class="btn btn-secondary inl-bfe4fc0b"
+                      data-on-click="toggleManualEntry"
+                    >
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+                      </svg>
+                      Or enter VMs manually
+                    </button>
+                  </div>
+                  <div id="manualEntrySection" class="hidden"></div>
+                  <div class="inl-09601dc1" id="pasteDataSection"></div>
                 </div>
-                <div id="manualEntrySection" class="hidden"></div>
-                <div class="inl-09601dc1" id="pasteDataSection"></div>
                 <div id="savedMappingsSection" class="hidden"></div>
                 <div id="fileStatus" class="hidden"></div>
                 <div id="sheetPickerSection" class="hidden"></div>
@@ -527,7 +489,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   class="btn btn-secondary"
                   data-on-click="downloadAzureSampleCSV"
                 >
-                  📥 Download Sample CSV
+                  Download Sample CSV
                 </button>
 
                 <a
@@ -536,7 +498,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   download
                   id="downloadInputTemplateBtn"
                 >
-                  📊 Download Excel Template
+                  Download Excel Template
                 </a>
 
                 <div id="sampleGallery"></div>
@@ -574,7 +536,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   <div class="checkbox-group">
                     <div class="checkbox-item">
                       <input type="checkbox" id="azure" value="azure" checked />
-                      <label for="azure">🔷 Azure</label>
+                      <label for="azure">Azure</label>
                     </div>
                   </div>
                 </div>
@@ -687,7 +649,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
 
                 <!-- Optimization Controls -->
                 <div id="optimizationControls" class="optimization-controls">
-                  <h3 class="optimization-title">🧠 Optimization Settings</h3>
+                  <h3 class="optimization-title">Optimization Settings</h3>
                   <div class="form-group">
                     <label class="form-label" for="utilizationStatistic"
                       >Size against:</label
@@ -748,7 +710,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   <!-- CPU Utilization Ranges -->
                   <div class="form-group" id="cpuUtilizationRanges">
                     <label class="form-label cpu-utilization-label"
-                      >💻 CPU Utilization Ranges:</label
+                      >CPU Utilization Ranges:</label
                     >
                     <div class="range-input">
                       <span>CPU Downsizing (N-1):</span>
@@ -817,7 +779,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   <!-- Memory Utilization Ranges -->
                   <div class="form-group" id="memoryUtilizationRanges">
                     <label class="form-label memory-utilization-label"
-                      >🧠 Memory Utilization Ranges:</label
+                      >Memory Utilization Ranges:</label
                     >
                     <div class="range-input">
                       <span>Memory Downsizing (N-1):</span>
@@ -941,7 +903,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   <div class="checkbox-item">
                     <input type="checkbox" id="cloudToCloudMode" />
                     <label for="cloudToCloudMode">
-                      <strong>🔀 Cloud-to-cloud sizing</strong>
+                      <strong>Cloud-to-cloud sizing</strong>
                       <small class="inl-16991972">
                         Size a row from its Current Instance Type when it has no
                         CPU Count / Memory (GB). Explicit CPU and memory always
@@ -1018,7 +980,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                       checked
                     />
                     <label for="currentGenerationOnly">
-                      <strong>✨ Current Generation Only</strong>
+                      <strong>Current Generation Only</strong>
                       <small class="inl-16991972">
                         Include only latest generation instances (recommended
                         for better performance)
@@ -1032,9 +994,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   <div class="checkbox-item">
                     <input type="checkbox" id="sqlPhysicalCoreLicensing" />
                     <label for="sqlPhysicalCoreLicensing">
-                      <strong
-                        >🗄️ Physical-Core Licensing (alternate floor)</strong
-                      >
+                      <strong>Physical-Core Licensing (alternate floor)</strong>
                       <small class="inl-16991972">
                         SQL Server's 4-core licence floor counts physical cores
                         instead of vCPUs — off by default, which counts vCPUs
@@ -1055,7 +1015,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                     />
                     <label for="restrictInstanceFamilyNames">
                       <strong
-                        >🏷️ Restrict to specific instance family names</strong
+                        >Restrict to specific instance family names</strong
                       >
                       <small class="inl-16991972">
                         Choose instance categories (General purpose, Compute
@@ -1084,7 +1044,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                       data-then-change="checkRuleConflicts"
                     />
                     <label for="restrictProcessorManufacturers">
-                      <strong>🔧 Restrict to specific processor types</strong>
+                      <strong>Restrict to specific processor types</strong>
                       <small class="inl-16991972">
                         Choose preferred processor architectures
                       </small>
@@ -1113,7 +1073,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                       data-then-change="checkRuleConflicts"
                     />
                     <label for="restrictMainFamilies">
-                      <strong>📋 Restrict to specific instance families</strong>
+                      <strong>Restrict to specific instance families</strong>
                       <small class="inl-16991972">
                         Choose main instance families (B, D, E, F, etc.)
                       </small>
@@ -1148,7 +1108,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                       data-on-change="toggleExcludeTypes"
                     />
                     <label for="excludeTypes">
-                      <strong>❌ Exclude specific instance types</strong>
+                      <strong>✗ Exclude specific instance types</strong>
                       <small class="inl-16991972">
                         Exclude certain categories of instances
                       </small>
@@ -1162,7 +1122,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
 
                 <!-- Rule Engine Controls -->
                 <div class="inl-59d18b96" id="ruleEnginePanel">
-                  <p class="inl-162cec91">🧠 Rule Engine Defaults</p>
+                  <p class="inl-162cec91">Rule Engine Defaults</p>
                   <p class="inl-43968393">
                     Set page-level defaults for all rows. Per-row CSV columns
                     override these. Rules merge with the filters above —
@@ -1532,7 +1492,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   class="btn btn-primary generate-btn"
                   data-on-click="generateRecommendations"
                 >
-                  🔄 Generate Recommendations
+                  Generate Recommendations
                 </button>
 
                 <div id="processingStatus" class="hidden">
@@ -1546,7 +1506,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
 
                 <div id="downloadSection" class="hidden download-section">
                   <div class="alert alert-success">
-                    <span class="success-icon">✅</span>
+                    <span class="success-icon">✓</span>
                     Recommendations generated successfully!
                   </div>
                   <div class="download-groups">
@@ -1558,7 +1518,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                           id="downloadResultsXlsxBtn"
                           data-on-click="downloadResultsXlsx"
                         >
-                          📊 Download Results (Excel)
+                          Download Results (Excel)
                         </button>
                         <div class="csv-dropdown">
                           <button
@@ -1568,7 +1528,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                             aria-expanded="false"
                             data-on-click="toggleCsvMenu"
                           >
-                            ⬇️ CSV ▾
+                            CSV ▾
                           </button>
                           <div
                             id="csvMenu"
@@ -1582,7 +1542,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                           data-on-click="printExecutiveReport"
                           title="Open a print-ready one-page executive summary (match rate, families, right-sizing) — print or save as PDF"
                         >
-                          🖨️ Print Report
+                          Print Report
                         </button>
                       </div>
                     </div>
@@ -1603,7 +1563,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                           class="btn btn-primary hidden"
                           data-on-click="openAppPortfolio"
                         >
-                          📊 Open App Portfolio
+                          Open App Portfolio
                         </button>
                       </div>
                     </div>
@@ -1615,7 +1575,6 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                   <!-- Pricing Calculator Steps -->
                   <div class="inl-137f0166">
                     <div class="inl-fac4845e">
-                      🔵
                       <a
                         class="inl-83d1f535"
                         data-calculator="azure"
@@ -1715,7 +1674,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                     <div class="counter-number">
                       <span id="toolUsageCount">0</span>
                     </div>
-                    <div class="counter-title">🔧 Tool Uses</div>
+                    <div class="counter-title">Tool Uses</div>
                     <div class="counter-subtitle">
                       Total recommendations generated
                     </div>
@@ -1725,7 +1684,7 @@ app-server-03,Billing,2,8,35,45,North Europe,Dev,Linux,General,,,,,Standard_D2s_
                     <div class="counter-number">
                       <span id="totalVMsProcessed">0</span>
                     </div>
-                    <div class="counter-title">🖥️ VMs Processed</div>
+                    <div class="counter-title">VMs Processed</div>
                     <div class="counter-subtitle">
                       Total VM instances analyzed
                     </div>

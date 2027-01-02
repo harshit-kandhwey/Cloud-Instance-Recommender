@@ -38,14 +38,17 @@ console.log("[the match rate is drawn, and stated]");
   check("the panel is shown", !panel(elements).classes.has("hidden"));
   check("the rate is stated as a number", html.includes("75%"), html);
   check(
-    "the meter fill is drawn to that proportion",
-    /&quot;width&quot;:&quot;75%&quot;/.test(html),
-    html.match(/width:\d+%/)?.[0],
+    "it is drawn as a donut of two arcs, coloured by token",
+    (html.match(/<circle [^>]*var\(--(?:good|red)-strong\)/g) || []).length ===
+      2,
+    html.match(/<circle [^>]*>/g)?.join(" ") || "(no arcs)",
   );
   check(
-    "the counts are spelled out beside it",
-    html.includes("3 matched") && html.includes("1 no match"),
-    html.match(/✓[^<]*|✗[^<]*/g)?.join(" ") || "(counts absent)",
+    "the legend gives label, count and share, and the hole the total",
+    /Matched <b>3<\/b>[^>]*>75%/.test(html) &&
+      /No match <b>1<\/b>[^>]*>25%/.test(html) &&
+      />4<\/text>/.test(html),
+    html.match(/<figcaption class="pf-legend[\s\S]*?<\/figcaption>/)?.[0],
   );
   check(
     "and it carries a text alternative, not colour alone",
@@ -64,8 +67,7 @@ console.log("[a rounded rate never contradicts the counts]");
   const { ctx, elements } = buildContext();
   ctx.renderResultsCharts(many);
   const html = panel(elements).innerHTML;
-  // The DISPLAYED figure, not any "100%" in the markup — the meter's own fill
-  // carries height:100%, so a bare substring search reads the CSS, not the label.
+  // The first DISPLAYED share is the Matched slice's.
   const shownPct = (h) => h.match(/>(\d+)%</)?.[1];
   check(
     "99.5% is not rounded up to a perfect 100 while a row is unmatched",
@@ -105,12 +107,9 @@ console.log("[a clean sweep says 100%, with no phantom no-match]");
   const { ctx, elements } = buildContext();
   ctx.renderResultsCharts([matched("a"), matched("b")]);
   const html = panel(elements).innerHTML;
-  // The DISPLAYED figure, not any "100%" in the markup — the meter fill itself
-  // is 100% wide/high on a clean sweep, so a bare includes("100%") would pass
-  // even if the stated rate were wrong.
   const shownPct = (h) => h.match(/>(\d+)%</)?.[1];
   check("100% when every row matched", shownPct(html) === "100", html);
-  check("and no 'no match' clause at all", !html.includes("no match"), html);
+  check("and no 'No match' slice at all", !html.includes("No match <b>"), html);
 }
 
 // A row landing on a given family, per provider. Optimized and Like-to-Like are
@@ -163,13 +162,13 @@ console.log("[family distribution counts the families it landed on]");
   );
   // Two on General purpose, one on Compute optimized, counted honestly.
   check(
-    "General purpose carries its count of 2",
-    /General purpose<\/span>[\s\S]*?>2<\/span>/.test(html),
-    html.match(/General purpose[\s\S]{0,220}?<\/span>/)?.[0],
+    "General purpose carries its count of 2 and its share",
+    /General purpose <b>2<\/b>[^>]*>67%/.test(html),
+    html.match(/General purpose <b>[\s\S]{0,60}/)?.[0],
   );
   check(
     "a no-match row does not invent an N/A family",
-    !html.includes(">N/A<") && !/title="N\/A"/.test(html),
+    !/N\/A <b>/.test(html),
     html,
   );
   check(
@@ -240,6 +239,26 @@ console.log("[each provider gets its own block, labels never merged]");
   const html = panel(elements).innerHTML;
   check("AWS is named as its own block", html.includes("AWS"), html);
   check("AZURE is named as its own block", html.includes("AZURE"), html);
+}
+
+console.log("[more families than colours fold into one counted slice]");
+{
+  const { ctx, elements } = buildContext();
+  const names = ["__proto__", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+  ctx.renderResultsCharts(names.map((n) => famRow(n, { awsOpt: n })));
+  const html = panel(elements).innerHTML;
+  check("the tail is one slice", /3 other families <b>3<\/b>/.test(html), html);
+  check("an inherited name keeps its slice", /__proto__ <b>1<\/b>/.test(html));
+  const strokes = [
+    ...html.matchAll(/<circle [^>]*?stroke&quot;:&quot;(.*?)&quot;\}/g),
+  ]
+    .slice(1) // the match-rate arc
+    .map((m) => m[1]);
+  check(
+    "eight slices, no colour used twice",
+    strokes.length === 8 && new Set(strokes).size === 8,
+    strokes.join(" | "),
+  );
 }
 
 console.log("[family names are escaped, never injected]");
@@ -503,8 +522,8 @@ console.log("[no library, no literal colours]");
     /var\(--chart-bar\)/.test(src + chartCss) &&
       /var\(--chart-context\)/.test(src + chartCss) &&
       /var\(--good-strong\)/.test(src + chartCss) &&
-      /var\(--success-bg\)/.test(src + chartCss),
-    "expected --chart-bar, --chart-context, --good-strong and --success-bg",
+      /var\(--red-strong\)/.test(src),
+    "expected --chart-bar, --chart-context, --good-strong and --red-strong",
   );
 }
 

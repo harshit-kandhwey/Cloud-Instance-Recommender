@@ -146,7 +146,7 @@
   }
 }
 
-/* Estate distribution charts (Overview): doughnuts + right-sizing bar */
+/* Estate distribution charts (Overview) */
 .pf-charts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
@@ -163,20 +163,6 @@
   font-size: 0.95rem;
   color: var(--text);
 }
-.pf-doughnut-fig {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-.pf-doughnut {
-  display: block;
-}
-.pf-doughnut-legend {
-  justify-content: center;
-}
-
 /* Section blocks */
 .pf-section {
   margin: 18px 0;
@@ -198,6 +184,13 @@
 }
 .pf-mix h4 {
   margin-bottom: 6px;
+}
+.pf-verdict + .pf-verdict {
+  margin-top: 14px;
+}
+.pf-verdict .pf-fam-prov {
+  display: block;
+  margin-bottom: 4px;
 }
 .pf-section-head h3 {
   font-size: 1.3rem;
@@ -243,9 +236,6 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
-.pf-muted {
-  color: var(--text-muted);
-}
 .pf-note {
   display: block;
   margin-top: 4px;
@@ -265,26 +255,6 @@
 .pf-bar-seg {
   height: 100%;
 }
-.pf-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 5px;
-  font-size: 0.74rem;
-  color: var(--text-body);
-}
-.pf-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.pf-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  display: inline-block;
-}
-
 /* Chips */
 .pf-chip {
   display: inline-block;

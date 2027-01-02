@@ -8,16 +8,8 @@ function setupStickyGenerate() {
 
   const bar = document.createElement("div");
   bar.id = "_stickyGenerateBar";
-  bar.innerHTML = `<button class="btn btn-primary inl-c18bacbd"${actionAttrs("click", "generateRecommendations")}>🔄 Generate Recommendations</button>`;
-  Object.assign(bar.style, {
-    position: "fixed",
-    bottom: "20px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    zIndex: "999",
-    display: "none",
-    pointerEvents: "auto",
-  });
+  bar.innerHTML = `<button class="btn btn-primary inl-c18bacbd"${actionAttrs("click", "generateRecommendations")}>Generate Recommendations</button>`;
+  bar.style.display = "none";
   document.body.appendChild(bar);
 
   const observer = new IntersectionObserver(
@@ -27,6 +19,134 @@ function setupStickyGenerate() {
     { threshold: 0.1 },
   );
   observer.observe(originalBtn);
+}
+
+// ─── Current section in the side menu ─────────────────────────────────────────
+// The lowest section past the top quarter of the window; cards side by side keep the first.
+function setupRailSpy() {
+  const links = [...document.querySelectorAll('.rail a[href^="#"]')];
+  if (!links.length) return;
+
+  const sync = () => {
+    let current = null;
+    let lowest = -Infinity;
+    for (const link of links) {
+      const target = document.getElementById(
+        String(link.getAttribute("href")).slice(1),
+      );
+      if (!target || target.closest("[hidden]")) continue;
+      current = current || link;
+      const { top } = target.getBoundingClientRect();
+      if (top <= window.innerHeight / 4 && top > lowest) {
+        current = link;
+        lowest = top;
+      }
+    }
+    for (const link of links) {
+      if (link === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
+}
+
+// ─── Steps: one stage of the page at a time ───────────────────────────────────
+// A page opts in with body.stepped. Panes are only hidden, so every control keeps
+// its state and its listeners.
+function setupSteps() {
+  const main = document.getElementById("main");
+  if (!main || !document.body.classList.contains("stepped")) return;
+  const steps = [
+    ["Upload", ".upload-stage"],
+    ["Options", ".stage-course"],
+    ["Results", ".stage-arrive"],
+    ["History and storage", ".band"],
+  ].map(([label, selector]) => ({
+    label,
+    pane: /** @type {HTMLElement} */ (main.querySelector(selector)),
+  }));
+
+  const bar = document.createElement("nav");
+  bar.className = "steps";
+  bar.setAttribute("aria-label", "Steps");
+  const button = (text, className, onClick) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = className;
+    b.textContent = text;
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const show = (index) => {
+    steps.forEach((step, i) => {
+      step.pane.hidden = i !== index;
+      if (i === index) bar.children[i].setAttribute("aria-current", "step");
+      else bar.children[i].removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event("scroll"));
+  };
+
+  steps.forEach(({ label, pane }, i) => {
+    bar.appendChild(button(`${i + 1}  ${label}`, "step", () => show(i)));
+    // The last pane is a side view, not part of the sequence.
+    if (i > 2) return;
+    const foot = document.createElement("div");
+    foot.className = "step-foot";
+    if (i > 0)
+      foot.appendChild(button("Back", "btn btn-secondary", () => show(i - 1)));
+    if (i < 2)
+      foot.appendChild(
+        button(`Next: ${steps[i + 1].label}`, "btn btn-primary", () =>
+          show(i + 1),
+        ),
+      );
+    pane.appendChild(foot);
+  });
+  const title = main.querySelector(".hero");
+  if (title) title.after(bar);
+  else main.prepend(bar);
+
+  // A menu link or a generate click may point at a pane that is not showing.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const el = /** @type {Element} */ (event.target);
+      // With nothing loaded the run only warns, so the user stays where they are.
+      if (el.closest('[data-on-click="generateRecommendations"]')) {
+        if (csvData.length) show(2);
+        return;
+      }
+      const href = el.closest('a[href^="#"]')?.getAttribute("href");
+      const target = href && document.getElementById(href.slice(1));
+      const index = steps.findIndex((s) => target && s.pane.contains(target));
+      if (index >= 0) show(index);
+    },
+    true,
+  );
+  show(0);
+}
+
+// ─── Folding the side menu ────────────────────────────────────────────────────
+function setupRailToggle() {
+  const rail = document.querySelector(".framed .rail");
+  if (!rail) return;
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "rail-toggle";
+  const sync = (closed) => {
+    document.body.classList.toggle("rail-closed", closed);
+    toggle.textContent = closed ? "»" : "« Hide menu";
+    toggle.setAttribute("aria-expanded", String(!closed));
+    toggle.setAttribute("aria-label", closed ? "Show menu" : "Hide menu");
+  };
+  toggle.addEventListener("click", () =>
+    sync(!document.body.classList.contains("rail-closed")),
+  );
+  sync(false);
+  rail.prepend(toggle);
 }
 
 // ─── Back to top ──────────────────────────────────────────────────────────────
@@ -94,7 +214,7 @@ function renderDataFreshness() {
       ? dates[0]
       : loaded.map(([name, date]) => `${name} ${date}`).join(" · ");
   const prices = priceDateLabel();
-  el.textContent = `📅 Instance data updated ${label}${prices ? ` · prices ${prices}` : ""}`;
+  el.textContent = `Instance data updated ${label}${prices ? ` · prices ${prices}` : ""}`;
   el.title =
     "Snapshot date of the instance specs this tool ranks on, refreshed by the data pipeline. A price date appears when the prices are older.";
   el.hidden = false;
@@ -117,6 +237,12 @@ document.addEventListener("DOMContentLoaded", function () {
   // Back-to-top affordance for the long results view
   setupBackToTop();
 
+  setupRailSpy();
+
+  setupSteps();
+
+  setupRailToggle();
+
   // Start watching for data readiness; auto-fires any queued generate request
   watchForDataThenRun();
 
@@ -126,7 +252,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Check if modular selector system is available
   if (typeof InstanceSelectorFactory === "undefined") {
     console.warn(
-      "⚠️ Modular Instance Selector System not found. Please include the selector files.",
+      "⚠ Modular Instance Selector System not found. Please include the selector files.",
     );
   }
 
@@ -172,7 +298,7 @@ function initializeAllProviderFilters() {
     try {
       profile.initFilters();
     } catch (error) {
-      console.error(`❌ Error initializing ${profile.label} filters:`, error);
+      console.error(`✗ Error initializing ${profile.label} filters:`, error);
     }
   }
 }

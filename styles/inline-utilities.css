@@ -288,14 +288,6 @@
   font-size: 0.82em !important;
   text-align: left !important;
 }
-.inl-020325ee {
-  flex: 0 0 120px !important;
-  color: var(--text-body) !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
 .inl-02efed96 {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -473,11 +465,6 @@
   font-size: 13px !important;
   color: var(--text-muted) !important;
 }
-.inl-4de65731 {
-  margin: 4px 0 0 0 !important;
-  font-size: 11px !important;
-  color: var(--text-soft) !important;
-}
 .inl-4e824bb5 {
   margin: 6px 0 10px 18px !important;
 }
@@ -565,9 +552,6 @@
   flex-wrap: wrap !important;
   margin-bottom: 6px !important;
 }
-.inl-60a0e059 {
-  margin: 0 0 14px 0 !important;
-}
 .inl-6170d94c {
   margin-left: 8px !important;
 }
@@ -580,12 +564,6 @@
   margin: 0 0 4px 0 !important;
   font-size: 11px !important;
   color: var(--text-soft) !important;
-}
-.inl-621e9189 {
-  flex: 0 0 auto !important;
-  font-weight: 700 !important;
-  color: var(--text) !important;
-  min-width: 20px !important;
 }
 .inl-6640434a {
   margin: 2px 0 0 0 !important;
@@ -673,11 +651,6 @@
   background: var(--surface-alt) !important;
   color: var(--red-strong) !important;
   cursor: pointer !important;
-}
-.inl-7e30d285 {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
 }
 .inl-7e3a4144 {
   width: 100% !important;
@@ -787,13 +760,6 @@
   font-size: 11px !important;
   min-width: 700px !important;
 }
-.inl-98ea3165 {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  margin: 3px 0 !important;
-  font-size: 12px !important;
-}
 .inl-99a9770f {
   margin-top: 4px !important;
   padding: 2px 10px !important;
@@ -868,14 +834,6 @@
 }
 .inl-b785aed8 {
   padding: 2px 4px !important;
-}
-.inl-bcfb6f24 {
-  flex: 1 !important;
-  min-width: 120px !important;
-  height: 10px !important;
-  border-radius: 5px !important;
-  background: var(--success-bg) !important;
-  overflow: hidden !important;
 }
 .inl-bd856761 {
   font-size: 11px !important;
@@ -962,12 +920,6 @@
   font-size: 14px !important;
   padding: 10px 20px !important;
   color: var(--red-strong) !important;
-}
-.inl-d38962e9 {
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: var(--text) !important;
-  white-space: nowrap !important;
 }
 .inl-d7d7043c {
   margin: 0 !important;
@@ -1070,9 +1022,6 @@
 }
 .inl-f5628769 {
   font-weight: 400 !important;
-}
-.inl-f584079b {
-  color: var(--red-strong) !important;
 }
 .inl-f8e319cf {
   color: var(--amber-strong) !important;

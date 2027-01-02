@@ -21,7 +21,8 @@
 // proving Test 2 is the thing that guards it).
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "portfolio-sample.csv");
 const STORAGE_KEY = "cloudInstanceRecommenderPortfolioData";
@@ -131,4 +132,39 @@ test("app portfolio: postMessage handoff renders when localStorage is unavailabl
     STORAGE_KEY,
   );
   expect(stored).toBeNull();
+});
+
+// A data-style stroke exists only once page-actions.js applies it under the real CSP.
+const unpainted = (circles) =>
+  circles.evaluateAll(
+    (els) => els.filter((c) => getComputedStyle(c).stroke === "none").length,
+  );
+
+test("donuts: results, print report and portfolio arcs are all painted", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.print = () => {};
+  });
+  const popup = await openPortfolioPopup(page);
+
+  const results = page.locator("#resultsChartsSection");
+  await expect(results.locator("svg.pf-doughnut")).toHaveCount(2);
+  await expect(results.locator(".pf-legend-item").first()).toBeVisible();
+  await expect.poll(() => unpainted(results.locator("circle"))).toBe(0);
+
+  await page.evaluate(() => /** @type {any} */ (window).printExecutiveReport());
+  await page.emulateMedia({ media: "print" });
+  const report = page.locator("#executiveReportSection");
+  await expect(report.locator("svg.pf-doughnut")).toHaveCount(2);
+  await expect(report.locator("svg.pf-doughnut").first()).toBeVisible();
+  await expect.poll(() => unpainted(report.locator("circle"))).toBe(0);
+
+  const verdict = popup.locator(".pf-verdict circle");
+  await expect(verdict.first()).toBeAttached();
+  await expect.poll(() => unpainted(verdict)).toBe(0);
+  await popup.click('.pf-tab[data-tab="app-0"]');
+  const mixes = popup.locator("#pf-panel-app-0 .pf-mixes");
+  await expect(mixes.locator("svg.pf-doughnut")).toHaveCount(3);
+  await expect.poll(() => unpainted(mixes.locator("circle"))).toBe(0);
 });

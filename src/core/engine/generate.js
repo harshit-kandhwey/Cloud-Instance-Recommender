@@ -8,7 +8,7 @@ function generateRecommendations() {
   if (!allDataReady(selectedProviders)) {
     _generateQueued = true;
     showDataToast(
-      "⏳ Instance data still loading — will start automatically when ready…",
+      "Instance data still loading — will start automatically when ready…",
     );
     watchForDataThenRun(selectedProviders);
     return;
@@ -42,7 +42,7 @@ function generateRecommendations() {
     }
     if (unknowns > 0) {
       showDataToast(
-        `⚠️ ${unknowns} unrecognized region name(s) — those rows will use sample data`,
+        `⚠ ${unknowns} unrecognized region name(s) — those rows will use sample data`,
       );
       setTimeout(hideDataToast, 6000);
     }

@@ -8,7 +8,8 @@
 // getSelectedInstanceFamilyNames return []) and the matching case must go RED.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { exportResultsCsv } = require("./helpers");
 
 const CASES = [

@@ -447,7 +447,7 @@ check(
 );
 check(
   "Overview + per-app + Unassigned tabs rendered",
-  /📊 Overview/.test(cHtml) &&
+  />Overview</.test(cHtml) &&
     /data-tab="app-0"/.test(cHtml) &&
     />Billing</.test(cHtml) &&
     />Analytics</.test(cHtml) &&
@@ -467,7 +467,19 @@ check(
 );
 check("right-sizing block present (Optimized run)", /Right-sizing/.test(cHtml));
 check(
-  "overview renders the estate distribution charts (doughnuts + verdict bar)",
+  "the verdict is a donut per provider, and the app panel's mixes are donuts",
+  /class="pf-verdict"><span class="pf-fam-prov">[^<]+<\/span><figure class="pf-doughnut-fig" role="img" aria-label="[^"]*right-sizing — Downsized \d+, Same \d+, Upsized \d+"/.test(
+    cHtml,
+  ) &&
+    ["ENV", "OS", "Workload"].every((h) =>
+      new RegExp(`<h4>${h}</h4><(figure class="pf-doughnut-fig"|span)`).test(
+        cHtml,
+      ),
+    ) &&
+    /<h4>ENV<\/h4><figure/.test(cHtml),
+);
+check(
+  "overview renders the estate distribution charts (doughnuts)",
   /Estate distribution/.test(cHtml) &&
     /Environment mix/.test(cHtml) &&
     /<svg/.test(cHtml) &&

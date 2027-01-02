@@ -52,8 +52,8 @@ function renderUserRulesPanel() {
       <button type="button" class="btn btn-secondary"${actionAttrs("click", "addUserRuleFromForm")}>Add rule</button>
     </div>
     <div class="inl-02efed96">
-      <button type="button" class="btn btn-secondary"${actionAttrs("click", "exportUserRules")} title="Download this page's custom rules as a JSON file">📤 Export rules</button>
-      <button type="button" class="btn btn-secondary"${actionAttrs("click", "importUserRules")} title="Import custom rules from a JSON export file">📥 Import rules</button>
+      <button type="button" class="btn btn-secondary"${actionAttrs("click", "exportUserRules")} title="Download this page's custom rules as a JSON file">Export rules</button>
+      <button type="button" class="btn btn-secondary"${actionAttrs("click", "importUserRules")} title="Import custom rules from a JSON export file">Import rules</button>
       <input class="inl-c8be1ccb" type="file" id="userRulesImportInput" accept=".json,application/json"${actionAttrs("change", "handleUserRulesImportFile", [{ $: "event" }])} />
     </div>
     <span class="inl-59fa21c5" id="userRulesStatus" role="status" aria-live="polite"></span>`;

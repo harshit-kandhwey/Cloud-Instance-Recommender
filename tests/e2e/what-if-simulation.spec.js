@@ -2,7 +2,8 @@
 // the recommendation worker sizes the simulated rows, the CSP holds, and the
 // actual results and their download are the same before and after.
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const fixture = (name) => path.join(__dirname, "fixtures", name);
 

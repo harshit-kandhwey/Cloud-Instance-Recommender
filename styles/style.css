@@ -62,7 +62,7 @@ body {
 }
 
 .data-freshness[hidden]::before {
-  content: "📅 Instance data updated 0000-00-00";
+  content: "Instance data updated 0000-00-00";
 }
 
 .main-content {
@@ -1046,6 +1046,7 @@ nav a.active {
     --text: #111433;
     --text-body: #3a4060;
     --text-soft: #5b6385;
+    --text-muted: var(--text-soft);
     --text-faint: #9aa0ba;
     --success-bg: #d4edda;
     --success-border: #c3e6cb;
@@ -1131,33 +1132,6 @@ nav a.active {
   color: var(--text-muted);
 }
 
-/* Mismatched machines on the left, the same fleet tidied on the right. */
-.fleet {
-  flex: none;
-  width: 170px;
-  height: 190px;
-}
-
-.fleet text {
-  fill: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 2px;
-}
-
-.fleet-old rect {
-  fill: var(--text-muted);
-  opacity: 0.28;
-}
-
-.fleet-new rect {
-  fill: var(--primary);
-}
-
-.fleet-new rect.alt {
-  fill: var(--accent);
-}
-
 .upload-stage {
   max-width: 720px;
   margin: 0 auto 40px;
@@ -1228,12 +1202,6 @@ nav a.active {
 .band-sub {
   margin-bottom: 20px;
   opacity: 0.85;
-}
-
-@media (max-width: 1000px) {
-  .fleet {
-    display: none;
-  }
 }
 
 @media (max-width: 600px) {
@@ -1391,8 +1359,9 @@ body.framed {
   display: block;
   padding: 0;
   border: 0;
-  background: var(--grad-header);
-  color: white;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .framed .banner-in {
@@ -1402,64 +1371,35 @@ body.framed {
   gap: 4px 24px;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 14px 24px 8px;
+  padding: 8px 24px;
+}
+
+.framed .header h1 {
+  font-size: 1.05rem;
+  color: var(--text);
 }
 
 .framed .header nav a,
-.framed .header p,
-.framed .header p.data-freshness,
 .framed .header .theme-toggle,
-.framed .hero-title,
-.framed .hero-lead,
-.framed .fleet text {
-  color: white;
-  fill: white;
+.framed .header p.data-freshness {
+  color: var(--text-muted);
 }
 
-/* The banner's text is white, so the light hover fill used elsewhere would hide it. */
 .framed .header nav a:hover,
 .framed .header .theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: white;
+  background: var(--surface-tint-strong);
+  color: var(--text);
 }
 
 .framed .header nav a.active {
-  color: var(--nav-active-text);
-  background: var(--nav-active-bg);
+  background: var(--surface-tint-strong);
+  color: var(--primary);
 }
 
 .framed .header .theme-toggle,
 .framed .header p.data-freshness {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-}
-
-.framed .hero {
-  order: 3;
-  flex-basis: 100%;
-  padding: 12px 0;
-}
-
-/* Outranks `.header p`, which would push the line to the left. */
-.framed .header p.hero-lead {
-  margin: 12px auto 0;
-}
-
-.framed .hero-title em {
-  color: #a9a1ff;
-}
-
-.framed .fleet-old rect {
-  fill: white;
-  opacity: 0.22;
-}
-
-.framed .fleet-new rect {
-  fill: #a9a1ff;
-}
-
-.framed .fleet-new rect.alt {
-  fill: #4ed8c8;
+  border: 1px solid var(--border-mid);
 }
 
 .framed .container {
@@ -1653,4 +1593,447 @@ body.framed {
   .help-btn {
     display: none;
   }
+}
+
+/* ── Page title: one line with its sentence beside it ──────────────────────── */
+.hero-compact {
+  justify-content: flex-start;
+  padding: 0 0 14px;
+}
+
+.hero-compact .hero-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  text-align: left;
+}
+
+.hero-compact .hero-title {
+  font-size: 1.35rem;
+}
+
+.hero-compact .hero-title em {
+  display: inline;
+}
+
+.hero-compact .hero-lead {
+  max-width: none;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ── Floating Generate button ──────────────────────────────────────────────── */
+#_stickyGenerateBar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 999;
+  transform: translateX(-50%);
+}
+
+/* Under the side menu it covers no content; 74px clears the back-to-top button. */
+@media (min-width: 861px) and (min-height: 640px) {
+  .framed #_stickyGenerateBar {
+    bottom: 74px;
+    left: max(24px, calc((100% - 1240px) / 2 + 24px));
+    width: 210px;
+    transform: none;
+  }
+
+  .framed #_stickyGenerateBar button {
+    width: 100%;
+    padding: 10px 8px !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+/* ── Result headline cards ─────────────────────────────────────────────────── */
+.kpi-head {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--good-strong);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.kpi {
+  position: relative;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.kpi strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.6rem;
+  line-height: 1.3;
+}
+
+/* The sizing cards carry their direction colour on the figure itself. */
+.kpi[style] strong,
+.kpi[data-style] strong {
+  color: inherit;
+  font-size: 1.15rem;
+}
+
+.kpi-good {
+  border-top-color: var(--good-strong);
+}
+
+.kpi-bad {
+  border-top-color: var(--red-strong);
+}
+
+.kpi-ring {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 4;
+}
+
+.kpi-arc {
+  stroke: var(--good-strong);
+}
+
+.kpi-note {
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.kpi-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 16px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* ── Manual entry and paste share a row; an opened panel takes a full one ──── */
+.entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.entry-row > .inl-09601dc1 {
+  display: contents;
+}
+
+.entry-row #manualEntrySection,
+.entry-row #pastePanel {
+  flex-basis: 100%;
+  order: 1;
+}
+
+/* ── App layout: docked menu, full-width work area, cards side by side ─────── */
+@media screen and (min-width: 861px) {
+  .framed .banner-in {
+    max-width: none;
+  }
+
+  /* Beside the title, so the links keep the right-hand edge. */
+  .framed .header p.data-freshness {
+    order: 0;
+    margin: 0;
+  }
+
+  .framed .header nav {
+    margin-left: auto;
+  }
+
+  .framed .container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .framed .frame {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .framed .rail {
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    gap: 14px;
+    padding: 16px 12px 140px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .framed .rail-part {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .framed .rail-head {
+    padding: 0 10px 4px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .framed .rail-num {
+    display: none;
+  }
+
+  .framed .rail a {
+    padding: 8px 10px;
+    color: var(--text);
+  }
+
+  .framed .rail a[aria-current="true"] {
+    background: var(--surface-tint-strong);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .framed .main-content {
+    padding: 20px 28px 40px;
+  }
+
+  .framed #_stickyGenerateBar {
+    left: 12px;
+    width: 206px;
+  }
+}
+
+/* Headings read as view labels, not as chapters of a document. */
+@media screen {
+  .framed .stage-title,
+  .framed .band-title {
+    margin-bottom: 10px;
+    padding-bottom: 0;
+    border: 0;
+    background: none;
+    font-size: 1.05rem;
+  }
+
+  .framed .stage-num,
+  .framed .stage-sub,
+  .framed .band-sub {
+    display: none;
+  }
+
+  .framed .main-content .section {
+    margin-bottom: 0;
+  }
+
+  .framed .upload-stage,
+  .framed .stage,
+  .framed .band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin: 0 0 28px;
+    padding: 0;
+  }
+
+  .framed .stage-title,
+  .framed .band-title {
+    margin-bottom: -6px;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .framed .upload-stage,
+  .framed .stage-course,
+  .framed .band {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .framed .upload-stage > *,
+  .framed .stage-course > *,
+  .framed .band > * {
+    grid-column: 1 / -1;
+  }
+
+  .framed #sec-upload,
+  .framed #sec-type,
+  .framed #sec-stats {
+    grid-column: 1;
+  }
+
+  .framed #sec-template.collapsed,
+  .framed #sec-source,
+  .framed #storageSection {
+    grid-column: 2;
+  }
+}
+
+/* ── Steps: a form-like path through the page ──────────────────────────────── */
+.stepped .main-content > [hidden] {
+  display: none !important;
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+
+.step {
+  flex: 1;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 3px solid var(--border);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.step[aria-current="step"] {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.step-foot {
+  display: flex;
+  grid-column: 1 / -1 !important;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* The stepper already names the stage. */
+.stepped .main-content .stage-title,
+.stepped .main-content .band-title {
+  display: none;
+}
+
+/* ── Folding the side menu ─────────────────────────────────────────────────── */
+.rail-toggle {
+  display: none;
+}
+
+@media screen and (min-width: 861px) {
+  .rail-toggle {
+    display: block;
+    flex: none;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .rail-toggle:hover,
+  .rail-toggle:focus-visible {
+    background: var(--surface-tint-strong);
+  }
+
+  body.framed.rail-closed .frame {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  body.framed.rail-closed .rail {
+    padding: 16px 6px;
+  }
+
+  body.framed.rail-closed .rail > :not(.rail-toggle) {
+    display: none;
+  }
+
+  body.framed.rail-closed #_stickyGenerateBar {
+    bottom: 20px;
+    left: 50%;
+    width: auto;
+    transform: translateX(-50%);
+  }
+}
+
+/* The check's heading, list and questions stack instead of sharing one row. */
+#inputHygieneSection.alert {
+  display: block;
+}
+
+/* ── Donut charts: results charts, print report and App Portfolio ──────────── */
+.pf-doughnut-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.pf-doughnut {
+  display: block;
+}
+.pf-doughnut-legend {
+  justify-content: center;
+}
+.pf-muted {
+  color: var(--text-muted);
+}
+.pf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 5px;
+  font-size: 0.74rem;
+  color: var(--text-body);
+}
+.pf-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pf-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.chart-donuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 16px 40px;
+  margin-top: 12px;
+}
+.chart-donuts .chart-donuts {
+  margin-top: 0;
+}
+.chart-donut {
+  margin: 0 0 14px;
+  min-width: 180px;
+  break-inside: avoid;
+}
+.chart-donut-families {
+  flex: 1;
+}
+.chart-donut .pf-doughnut-legend {
+  max-width: 320px;
 }

@@ -21,15 +21,15 @@ function showFileStatistics() {
 
   statsSection.innerHTML = `
     <div class="stats-info">
-      <p><strong>📊 Data Summary:</strong></p>
+      <p><strong>Data Summary:</strong></p>
       <ul>
         <li>Total Rows: ${stats.totalRows}</li>
         <li>Total Columns: ${stats.totalColumns}</li>
         <li>Required Columns: ${
-          stats.hasRequiredColumns ? "✅ Present" : "❌ Missing"
+          stats.hasRequiredColumns ? "✓ Present" : "✗ Missing"
         }</li>
         <li>Utilization Data: ${
-          stats.hasUtilizationData ? "✅ Available" : "⚠️ Not Available"
+          stats.hasUtilizationData ? "✓ Available" : "⚠ Not Available"
         }</li>
       </ul>
     </div>
@@ -49,7 +49,7 @@ function showDataPreview() {
   const headers = columnHeaders;
 
   let tableHTML = `
-    <p><strong>👁️ Data Preview (first 5 rows):</strong></p>
+    <p><strong>Data Preview (first 5 rows):</strong></p>
     <div class="inl-42d4450c">
       <table class="inl-f4a5d74f">
         <thead>

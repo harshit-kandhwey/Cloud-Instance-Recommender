@@ -5,7 +5,8 @@
 
 const fs = require("fs");
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const TEMPLATE = "cloud_instance_recommender_template.xlsx";
 const committed = fs.readFileSync(

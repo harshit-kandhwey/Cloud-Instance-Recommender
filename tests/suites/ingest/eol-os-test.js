@@ -124,7 +124,7 @@ modern-c,4,16,us-east-1,Windows Server 2022`,
   );
   check(
     "the panel renders it with the advisory icon, not the error icon",
-    panel(elements).innerHTML.includes("🗓️") &&
+    panel(elements).innerHTML.includes("ℹ") &&
       /past standard end-of-life/.test(panel(elements).innerHTML),
     panel(elements).innerHTML,
   );

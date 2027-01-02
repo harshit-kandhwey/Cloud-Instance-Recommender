@@ -6,7 +6,8 @@
 // DOMContentLoaded handler and both cases must go RED.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { exportResultsCsv } = require("./helpers");
 
 // multicloud.html installs its own getters for the processor and category

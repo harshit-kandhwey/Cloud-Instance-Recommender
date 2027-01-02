@@ -21,7 +21,8 @@
 
 const { injectCss } = require("../e2e/helpers");
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("../e2e/helpers");
 
 const AWS_FIXTURE = path.join(
   __dirname,

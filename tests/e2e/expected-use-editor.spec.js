@@ -1,6 +1,7 @@
 // End-to-end: the expected-use override editor in a real browser, under the shipped CSP.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const KEY = "cloudInstanceRecommenderExpectedUse";
 const header = '#sizingPolicySection [data-section-id="sizing-policy"]';

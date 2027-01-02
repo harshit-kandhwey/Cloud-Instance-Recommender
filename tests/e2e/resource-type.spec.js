@@ -2,7 +2,8 @@
 // that cannot load the module would fall back to the main thread with only a warning,
 // so warnings count as failures here.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const CSV = [
   "VM Name,Resource Type,Node Count,CPU Count,Memory (GB),AWS Region",

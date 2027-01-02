@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.15 | _this commit_ | 2026-12-30 | **Keep App Portfolio's cards in rows, and document the frame.** The headline figures and cards no longer drop onto a second row inside the frame. The screenshots are retaken, and the docs describe the section menu and help buttons. |
+| 4.1.16 | _this commit_ | 2027-01-02 | **Tool pages work as steps, in an app layout.** Upload, Options, Results, and History and storage show one at a time, with Next and Back. The menu sits against the left edge and can be hidden, cards share a row on wide screens, and a white top bar replaces the dark banner. Results open with number cards. Decorative emoji are gone, and the input check no longer squeezes its text into columns. Charts that show parts of a whole are now donuts, and the user guide reads as a documentation page with its contents on the left. |
+| 4.1.15 | `81edadc` | 2026-12-30 | **Keep App Portfolio's cards in rows, and document the frame.** The headline figures and cards no longer drop onto a second row inside the frame. The screenshots are retaken, and the docs describe the section menu and help buttons. |
 | 4.1.14 | `57d19e6` | 2026-12-30 | **A new page frame with help on every section.** A banner carries the main pages, a menu on the left jumps to each section, and a bulb opens short help. The user guide and landing page use the same frame. |
 | 4.1.13 | `c7b9ccd` | 2026-12-30 | **Keep wide content inside its card.** The sample CSV, the optional-columns table and the statistics cards no longer spill out, and four filter dropdowns are named for screen readers. |
 | 4.1.12 | `b9fb91c` | 2026-12-30 | **Retake the screenshots and correct the docs.** The four screenshots could not be opened since 4.0.91, their line endings having been rewritten; a test now checks every image. |

@@ -6,17 +6,17 @@ function renderAWSImportButtons(row, bothTypes) {
   if (bothTypes) {
     row.innerHTML = `
       <button class="btn btn-secondary"${actionAttrs("click", "downloadAWSBulkTemplate", ["l2l"])} title="AWS Pricing Calculator Bulk Import — Like-to-Like instances only">
-        🧾 Bulk Import (Like-to-Like)
+        Bulk Import (Like-to-Like)
       </button>
       <button class="btn btn-secondary"${actionAttrs("click", "downloadAWSBulkTemplate", ["optimized"])} title="AWS Pricing Calculator Bulk Import — Optimized instances only">
-        🧾 Bulk Import (Optimized)
+        Bulk Import (Optimized)
       </button>
     `;
   } else {
     // Single type: one bulk template button (auto-resolves to the present type)
     row.innerHTML = `
       <button class="btn btn-secondary"${actionAttrs("click", "downloadAWSBulkTemplate")} title="AWS Pricing Calculator Bulk Import (EC2 Instances template)">
-        🧾 Bulk Import Template
+        Bulk Import Template
       </button>
     `;
   }

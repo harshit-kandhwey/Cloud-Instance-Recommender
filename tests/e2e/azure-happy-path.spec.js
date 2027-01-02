@@ -3,7 +3,8 @@
 // must go RED if the app is broken (see the aws spec's plant notes).
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { exportResultsCsv, expectSized } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "azure-sample.csv");
