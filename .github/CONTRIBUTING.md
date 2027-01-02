@@ -51,7 +51,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 │
 ├── public/
 │   ├── manifest.json       # PWA manifest (installable app)
-│   └── icon.svg            # App icon
+│   └── icon-*.png          # App icons
 │
 ├── assets/
 │   ├── fonts/              # Inter and Poppins WOFF2; checksums in SECURITY.md

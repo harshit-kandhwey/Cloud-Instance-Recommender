@@ -113,7 +113,9 @@ const PRECACHE = [
   "docs/images/what-if.png",
   "js/pwa-register.js",
   "public/manifest.json",
-  "public/icon.svg",
+  "public/icon-32.png",
+  "public/icon-180.png",
+  "public/icon-192.png",
   "assets/templates/cloud_instance_recommender_template.xlsx",
   ...PRECACHE_SCRIPTS,
 ];

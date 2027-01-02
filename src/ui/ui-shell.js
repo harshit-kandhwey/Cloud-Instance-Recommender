@@ -125,7 +125,21 @@ function setupSteps() {
     },
     true,
   );
-  show(0);
+
+  const linked = () => document.getElementById(location.hash.slice(1));
+  const stepOf = (target) =>
+    steps.findIndex((s) => target && s.pane.contains(target));
+  const follow = () => {
+    const target = linked();
+    const index = location.hash ? stepOf(target) : 0;
+    // A menu click has already shown the pane, and showing it again would undo its scroll.
+    if (index < 0 || !steps[index].pane.hidden) return;
+    show(index);
+    target?.scrollIntoView();
+  };
+  window.addEventListener("hashchange", follow);
+  show(Math.max(stepOf(linked()), 0));
+  if (location.hash) linked()?.scrollIntoView();
 }
 
 // ─── Folding the side menu ────────────────────────────────────────────────────

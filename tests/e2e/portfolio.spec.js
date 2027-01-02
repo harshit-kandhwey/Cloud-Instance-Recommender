@@ -136,8 +136,11 @@ test("app portfolio: postMessage handoff renders when localStorage is unavailabl
 
 // A data-style stroke exists only once page-actions.js applies it under the real CSP.
 const unpainted = (circles) =>
-  circles.evaluateAll(
-    (els) => els.filter((c) => getComputedStyle(c).stroke === "none").length,
+  circles.evaluateAll((els) =>
+    // No arcs at all is a failure too, not nothing left unpainted.
+    els.length
+      ? els.filter((c) => getComputedStyle(c).stroke === "none").length
+      : -1,
   );
 
 test("donuts: results, print report and portfolio arcs are all painted", async ({

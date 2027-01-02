@@ -1593,6 +1593,10 @@ body.framed {
   .help-btn {
     display: none;
   }
+
+  .framed .frame {
+    display: block;
+  }
 }
 
 /* ── Page title: one line with its sentence beside it ──────────────────────── */
@@ -1817,6 +1821,7 @@ body.framed {
   .framed #_stickyGenerateBar {
     left: 12px;
     width: 206px;
+    transform: none;
   }
 }
 
@@ -2098,4 +2103,23 @@ body.framed {
 .pf-mini .pf-legend {
   justify-content: flex-start;
   margin: 0;
+}
+
+/* Without popover support the panels would sit open over the page. An old browser
+   cannot read :popover-open, so both stay hidden there. */
+.help-btn,
+.help-pop {
+  display: none;
+}
+
+.help-pop:popover-open {
+  display: block;
+}
+
+@supports selector(:popover-open) {
+  @media screen {
+    .help-btn {
+      display: inline-flex;
+    }
+  }
 }

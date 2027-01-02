@@ -60,3 +60,42 @@ test("each step has no axe violations", async ({ page, browserName }) => {
     expect(violations.map((v) => `${i + 1}: ${v.id}`)).toEqual([]);
   }
 });
+
+test("a link to a section opens the step that holds it", async ({ page }) => {
+  await page.goto("/gcp.html#storageSection");
+  await expect(page.locator("#storageSection")).toBeVisible();
+  await expect(current(page)).toContainText("History and storage");
+
+  await page.evaluate(() => (location.hash = "#sec-type"));
+  await expect(page.locator("#sec-type")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#storageSection")).toBeVisible();
+});
+
+test("the floating button stays on screen in a short window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto("/aws.html");
+  const box = await page.locator("#_stickyGenerateBar button").boundingBox();
+  expect(box?.x).toBeGreaterThanOrEqual(0);
+});
+
+test("a wide printout uses the whole page", async ({ page }) => {
+  await page.setViewportSize({ width: 1047, height: 740 });
+  await page.goto("/aws.html");
+  await page.emulateMedia({ media: "print" });
+  const box = await page.locator("#main").boundingBox();
+  expect(box?.width).toBeGreaterThan(600);
+});
+
+test("the home page does not scroll sideways on a small phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/index.html");
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(over).toBe(0);
+});

@@ -227,7 +227,7 @@ Cloud-Instance-Recommender/
 │
 ├── public/
 │   ├── manifest.json        # PWA manifest (installable app)
-│   └── icon.svg             # App icon
+│   └── icon-*.png           # App icons
 │
 ├── assets/
 │   ├── fonts/               # Inter and Poppins (WOFF2 subsets) with their OFL licences
