@@ -1152,7 +1152,7 @@ function renderAppPanel(a, m, idx) {
   const mixes = `<div class="pf-mixes">
     <div class="pf-mix"><h4>ENV</h4>${donut(a.envMix, pfEnvColor, unit)}</div>
     <div class="pf-mix"><h4>OS</h4>${donut(a.osMix, pfOsColor, unit)}</div>
-    <div class="pf-mix"><h4>Workload</h4>${donut(a.workloadMix, pfKeyColor, "tagged")}
+    <div class="pf-mix"><h4>Workload</h4>${donut(a.workloadMix, pfKeyColor, unit)}
       <small class="pf-note">Reflects the Workload column in the results; app-inherited workloads aren't shown.</small>
     </div>
   </div>`;

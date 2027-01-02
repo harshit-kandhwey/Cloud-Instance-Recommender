@@ -14,25 +14,26 @@ const { check, state } = makeChecker();
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), "utf8");
 const WORKER = "src/core/engine/recommendation-worker.js";
 
-// Either quote style and a leading "./" load the same file.
-const srcScriptsIn = (html) => {
-  // Removing one comment can join the halves of another, so strip until it settles.
-  let text = html;
-  let before;
-  do {
-    before = text;
-    text = text.replace(/<!--[\s\S]*?-->/g, "");
-  } while (text !== before);
-  return [
-    ...text.matchAll(/<script\b[^>]*?\ssrc=(["'])(?:\.\/)?(src\/[^"']+)\1/g),
-  ].map((m) => m[2]);
-};
+// Either quote style and a leading "./" load the same file. Comments, including the
+// malformed "<!" kind, are consumed in the same pass as tags, as a browser reads them.
+const srcScriptsIn = (html) =>
+  [
+    ...html.matchAll(
+      /<!--[\s\S]*?-->|<![^>]*>|<script\b[^>]*?\ssrc=(["'])(?:\.\/)?(src\/[^"']+)\1/g,
+    ),
+  ]
+    .map((m) => m[2])
+    .filter(Boolean);
 const srcScripts = (page) => srcScriptsIn(read(page));
 
 check(
-  "a comment assembled by removing another is removed too",
-  srcScriptsIn(`<!<!-- x -->-- <script src="src/a.js"></script> -->`).length ===
-    0,
+  "a malformed comment ends at its first >, so the tag after it still loads",
+  srcScriptsIn(`<!<!-- ><script src="src/a.js"></script> -->`).join() ===
+    "src/a.js",
+);
+check(
+  "a tag inside a comment does not count",
+  srcScriptsIn(`<!-- <script src="src/a.js"></script> -->`).length === 0,
 );
 
 console.log("[a tag is seen however its path is written]");

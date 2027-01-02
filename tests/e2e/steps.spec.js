@@ -79,6 +79,9 @@ test("the floating button stays on screen in a short window", async ({
   await page.goto("/aws.html");
   const box = await page.locator("#_stickyGenerateBar button").boundingBox();
   expect(box?.x).toBeGreaterThanOrEqual(0);
+  expect(box?.y).toBeGreaterThanOrEqual(0);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(1024);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(600);
 });
 
 test("a wide printout uses the whole page", async ({ page }) => {
