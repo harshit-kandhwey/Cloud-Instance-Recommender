@@ -2171,3 +2171,26 @@ body.framed {
 #resultsChartsSection .chart-donuts {
   display: contents;
 }
+
+/* ── First paint: a tool page draws as its script will leave it ────────────── */
+@media screen {
+  .js
+    body.stepped:not(.steps-ready)
+    .main-content
+    > :is(.stage-course, .stage-arrive, .band) {
+    display: none !important;
+  }
+
+  /* Holds the step bar's place, and the menu button's, until they exist. */
+  .js body.stepped:not(.steps-ready) .main-content > .upload-stage {
+    margin-top: 58px;
+  }
+}
+
+@media screen and (min-width: 861px) {
+  .js body.stepped:not(.steps-ready) .rail::before {
+    content: "";
+    flex: none;
+    height: 27px;
+  }
+}

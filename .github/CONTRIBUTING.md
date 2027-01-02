@@ -149,6 +149,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   ├── form-controls.js     # Filters + option readers
     │   ├── multicloud-page.js  # Multicloud filter logic (multicloud.html only)
     │   ├── ui-shell.js          # Page init + accessibility
+    │   ├── guide-pages.js       # User guide as one chapter per page
     │   ├── storage-manager-ui.js # Browser storage panel (measure, clear)
     │   ├── user-rules-ui.js     # User-defined rules panel (add/list/delete)
     │   ├── sizing-policy-packs.js # Policy packs and advanced-controls registry

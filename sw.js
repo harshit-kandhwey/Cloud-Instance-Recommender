@@ -104,6 +104,7 @@ const PRECACHE = [
   "styles/portfolio.css",
   "styles/inline-utilities.css",
   "styles/user-guide.css",
+  "src/ui/guide-pages.js",
   "assets/fonts/inter-latin.woff2",
   "assets/fonts/poppins-600-latin.woff2",
   "assets/fonts/poppins-700-latin.woff2",

@@ -261,6 +261,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   setupRailToggle();
 
+  document.body.classList.add("steps-ready");
+
   // Start watching for data readiness; auto-fires any queued generate request
   watchForDataThenRun();
 

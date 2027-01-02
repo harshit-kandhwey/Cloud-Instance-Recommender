@@ -159,3 +159,25 @@ test("opening the sample template moves nothing above or beside it", async ({
   await expect(page.locator("#sampleGallery")).toBeVisible();
   expect(await boxes()).toEqual(closed);
 });
+
+test("the first paint is already laid out as the finished page", async ({
+  page,
+}) => {
+  const where = async () => {
+    const upload = await page.locator("#sec-upload").boundingBox();
+    await expect(page.locator("#sec-type")).toBeHidden();
+    return [upload?.x, upload?.y];
+  };
+  // Only the head's blocking scripts run, as when the page is first drawn.
+  await page.route("**/*.js", (route) =>
+    /theme-init|storage-keys/.test(route.request().url())
+      ? route.continue()
+      : route.abort(),
+  );
+  await page.goto("/aws.html");
+  const early = await where();
+  await page.unroute("**/*.js");
+  await page.reload();
+  await expect(page.locator(".steps")).toBeVisible();
+  expect(await where()).toEqual(early);
+});

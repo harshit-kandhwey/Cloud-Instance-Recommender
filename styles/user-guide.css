@@ -570,3 +570,103 @@ p {
     flex: none;
   }
 }
+
+/* ── One chapter per page (screen only; print keeps the whole guide) ─────────── */
+.guide-whole,
+.guide-turn,
+.guide-onthispage {
+  display: none;
+}
+
+@media screen {
+  .guide-paged:not(.guide-all) .guide-page:not(.guide-current) {
+    display: none;
+  }
+
+  /* Out of sight on a chapter page, but still the page's top heading. */
+  .guide-paged:not(.guide-all).guide-inner .doc-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .guide-paged .guide-whole {
+    display: block;
+    margin-left: auto;
+    padding: 5px 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    background: none;
+    color: var(--gray-600);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .guide-paged:not(.guide-all) .guide-page > :first-child,
+  .guide-paged:not(.guide-all) .guide-page > :first-child > :first-child {
+    margin-top: 8px;
+  }
+
+  .guide-paged:not(.guide-all) .guide-turn {
+    display: flex;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-200);
+  }
+
+  .guide-next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .guide-paged:not(.guide-all) .guide-onthispage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--brand);
+    color: var(--gray-600);
+    font-size: 0.88rem;
+  }
+
+  .side a[aria-current="page"] {
+    color: var(--brand);
+    font-weight: 700;
+  }
+}
+
+.guide-faq {
+  margin-bottom: 6px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+}
+
+.guide-faq summary {
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.guide-faq p {
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
+/* Phones: the chapter's subsections read as a list under their label. */
+@media screen and (max-width: 600px) {
+  .guide-paged:not(.guide-all) .guide-onthispage {
+    flex-direction: column;
+  }
+}
+
+/* The whole guide would flash up before it is split into chapters. */
+@media screen {
+  .js body:not(.guide-paged) .content {
+    visibility: hidden;
+  }
+}

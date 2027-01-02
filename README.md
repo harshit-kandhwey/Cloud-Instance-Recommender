@@ -352,6 +352,7 @@ Cloud-Instance-Recommender/
     │   ├── form-controls.js                # Filters, rule engine UI, option readers
     │   ├── multicloud-page.js              # Multicloud filter logic (multicloud.html only)
     │   ├── ui-shell.js                     # Page init, sticky button, accessibility
+    │   ├── guide-pages.js                  # User guide as one chapter per page (user-guide.html only)
     │   ├── storage-manager-ui.js           # Browser storage panel (measure, clear)
     │   ├── user-rules-ui.js                # User-defined rules panel (add/list/delete)
     │   ├── sizing-policy-packs.js          # Bundled policy packs and the advanced-controls registry

@@ -2,6 +2,8 @@
 // head: a deferred script would flash the wrong theme. A saved choice wins; otherwise
 // the page follows the OS setting until the user picks one.
 (function () {
+  // Lets a stylesheet draw a page as its scripts will leave it, from the first paint.
+  document.documentElement.classList?.add("js");
   var stored = null;
   try {
     stored = localStorage.getItem(STORAGE_KEYS.theme);
