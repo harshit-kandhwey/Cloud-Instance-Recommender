@@ -422,7 +422,7 @@ function updateSimulation() {
     `<label>${label} growth % <input id="${id}" class="scenario-name-input" type="number" min="0" max="${SIMULATION_MAX_GROWTH}" step="any" placeholder="0" value="${sEsc(text)}" /></label>`;
   section.innerHTML = `
     <div class="scenario-bar">
-      <span class="scenario-title">🧪 What-if simulation</span>
+      <span class="scenario-title">What-if simulation</span>
       ${growth("simCpuGrowth", "vCPU", form.cpuText)}
       ${growth("simMemoryGrowth", "Memory", form.memoryText)}
       <label>Architecture

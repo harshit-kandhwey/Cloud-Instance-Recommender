@@ -29,9 +29,9 @@ const noRecCols = (name) => ({
 });
 
 const statNoMatch = (html) =>
-  Number(html.match(/✗ <strong>(\d+)<\/strong> no match/)?.[1] ?? 0);
+  Number(html.match(/<strong>(\d+)<\/strong> no match/)?.[1] ?? 0);
 const statMatched = (html) =>
-  Number(html.match(/✓ <strong>(\d+)<\/strong> matched/)?.[1] ?? -1);
+  Number(html.match(/<strong>(\d+)<\/strong> matched/)?.[1] ?? -1);
 // How many rows the no-match-only view would keep, via the shared predicate.
 const noMatchViewCount = (ctx, rows) => {
   const cols = ctx.getInstanceColumns(rows);
@@ -76,7 +76,7 @@ console.log("[with NO recommendation columns, neither counts a no-match]");
     "and it does not falsely report them all as matched either",
     // Reject ANY positive matched count, not just the exact "3": a neutral state
     // that leaked "1"/"2 matched" would slip past a hardcoded-3 check.
-    !/✓ <strong>[1-9]\d*<\/strong> matched/.test(html),
+    !/<strong>[1-9]\d*<\/strong> matched/.test(html),
     html,
   );
   check(

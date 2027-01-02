@@ -1,7 +1,8 @@
 // End-to-end: the IndexedDB snapshot adapter (src/features/snapshot-db.js). The Node
 // harness has no IndexedDB, so it is driven here in a real browser.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 async function loadAdapter(page) {
   await page.goto("/aws.html");

@@ -4,7 +4,8 @@
 // visible message. The save-after-a-run path needs generated results and is left
 // to a later spec.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const MANUAL_KEY = "cloudInstanceRecommenderManualVMs";
 const FOREIGN_KEY = "someOtherAppsKey";

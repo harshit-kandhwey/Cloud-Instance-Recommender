@@ -36,6 +36,8 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 
 **Adding a module:** add its path to `scripts/pages/page-modules.js` and run `node scripts/pages/sync-page-modules.js`. The script tags, the service worker precache and the recommendation worker's imports are generated from that list.
 
+**Adding a section to a tool page:** give it an `id`, a link in the page's `nav.rail` menu, and a bulb help button with its popover (`id="help-<section id>"`), on each of the four pages. `tests/suites/infra/page-parity-test.js` checks that the menu, buttons and popovers match.
+
 ```
 ├── index.html              # Landing page
 ├── aws.html                # AWS recommender
@@ -49,9 +51,10 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
 │
 ├── public/
 │   ├── manifest.json       # PWA manifest (installable app)
-│   └── icon.svg            # App icon
+│   └── icon-*.png          # App icons
 │
 ├── assets/
+│   ├── fonts/              # Inter and Poppins WOFF2; checksums in SECURITY.md
 │   └── templates/          # aws/ (AWS Pricing Calculator bulk templates) and
 │                           #   cloud_instance_recommender_template.xlsx (validated input workbook)
 │
@@ -146,6 +149,7 @@ The module map, load order, worker protocol and stored-data schema are in [docs/
     │   ├── form-controls.js     # Filters + option readers
     │   ├── multicloud-page.js  # Multicloud filter logic (multicloud.html only)
     │   ├── ui-shell.js          # Page init + accessibility
+    │   ├── guide-pages.js       # User guide as one chapter per page
     │   ├── storage-manager-ui.js # Browser storage panel (measure, clear)
     │   ├── user-rules-ui.js     # User-defined rules panel (add/list/delete)
     │   ├── sizing-policy-packs.js # Policy packs and advanced-controls registry
@@ -179,7 +183,7 @@ If the refresh **adds** a region, also add it to the hardcoded list the provider
 
 ## Service Worker (offline support)
 
-`sw.js` precaches the app shell (pages, stylesheets, scripts, manifest, icon and the Excel template) and runtime-caches everything else same-origin with stale-while-revalidate, so code and data changes reach users automatically on their next online visit — ordinary changes need no service-worker action.
+`sw.js` precaches the app shell (pages, stylesheets, scripts, manifest, icon, fonts and the Excel template) and runtime-caches everything else same-origin with stale-while-revalidate, so code and data changes reach users automatically on their next online visit — ordinary changes need no service-worker action.
 
 Four cases do need one:
 

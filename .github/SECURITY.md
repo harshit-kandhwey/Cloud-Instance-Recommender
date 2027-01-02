@@ -71,21 +71,39 @@ Nothing is fetched from a CDN at runtime — the app's only third-party code is 
 
 ### Artifact integrity
 
-These files are **executable code shipped to every visitor**, so a tampered download would become client-side code under our own origin — which is also where the CSP trusts it from. The checksums of what is committed:
+These files are shipped to every visitor, and the libraries are **executable code**, so a tampered download would become client-side code under our own origin — which is also where the CSP trusts it from. The checksums of what is committed:
 
 | File | SHA-256 |
 | --- | --- |
 | `js/vendor/xlsx.full.min.js` | `cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41` |
 | `js/vendor/write-excel-file.min.js` | `c0f57c8f46bb975609d8747823f92e0d2d1422ffdc5f516e7c5f06b14980171a` |
+| `assets/fonts/inter-latin.woff2` | `21f072e383302d97aa8eb001cf04b795b299cc99671e71256a018e44ced041ec` |
+| `assets/fonts/poppins-600-latin.woff2` | `b350d277aec759401edd2025efe3839641e3a967e016cfb078bf76c0e193c500` |
+| `assets/fonts/poppins-700-latin.woff2` | `6ae6771a5b2e85028e0a4074ed3e41a6f31f0bb8ac9cc3bfbbc3cadb7b0e3730` |
+
+The fonts are Latin subsets, in WOFF2, of the TTF files in the Google Fonts downloads of [Inter](https://fonts.google.com/specimen/Inter) and [Poppins](https://fonts.google.com/specimen/Poppins) (both SIL OFL 1.1, licences beside the files), taken on 2026-12-30:
+
+| Source TTF | SHA-256 |
+| --- | --- |
+| `Inter-VariableFont_opsz,wght.ttf` | `acd23339f6825db28a4498840ba49c932fcd4b0f64ec950a1457ade0b1e2a511` |
+| `Poppins-SemiBold.ttf` | `248c0244b350ec68880996aa6be6d7796274b49992d5fcbbefe251906aa4ea36` |
+| `Poppins-Bold.ttf` | `7219547ee25334cbac0fe4b3acf0bf631e48ebb622c71af038edaaa652c60875` |
+
+Each was built with fontTools 4.69.1 and brotli 1.2.1, which reproduces the files byte for byte:
+
+```bash
+pyftsubset <source>.ttf --flavor=woff2 --layout-features="*" --output-file=<name>.woff2 \
+  --unicodes="U+0000-024F,U+0259,U+02BB-02DC,U+1E00-1EFF,U+2000-206F,U+20A0-20C0,U+2100-214F,U+2190-21FF,U+2200-22FF,U+25A0-25FF,U+FEFF,U+FFFD"
+```
 
 `write-excel-file.min.js` is `package/bundle/write-excel-file.min.js` from <https://registry.npmjs.org/write-excel-file/-/write-excel-file-4.1.23.tgz> (the publisher's npm release; tarball SHA-512, base64, `VYEiR67txclobqW09uqQq7vL2JQfxgjCXnStnSWcTBHeslYjEoRpATpDCXQEoOy7Vd8e2aAr4ssMtfvCnaWawg==`). Its source map is not vendored.
 
-These are the checksums of the bytes **as committed**. `.gitattributes` marks `js/vendor/**` as `-text`, so git performs no line-ending translation on these files. Without that, a checkout on Windows rewrites their newlines, and a checksum recorded from such a working copy matches on no other machine.
+These are the checksums of the bytes **as committed**. `.gitattributes` marks `js/vendor/**` and `assets/fonts/**` as `-text`, so git performs no line-ending translation on these files. Without that, a checkout on Windows rewrites their newlines, and a checksum recorded from such a working copy matches on no other machine.
 
 Verify at any time:
 
 ```bash
-sha256sum js/vendor/*.js              # macOS: shasum -a 256 js/vendor/*.js
+sha256sum js/vendor/*.js assets/fonts/*.woff2   # macOS: shasum -a 256 …
 ```
 
 (Every `.js` under `js/vendor/`, not just `*.min.js` — the integrity test checks them all, and a future unminified bundle must not slip past the manual check.)

@@ -18,6 +18,32 @@
   font-size: 0.9rem;
 }
 
+#portfolioContent,
+.pf-list {
+  overflow-wrap: anywhere;
+}
+
+/* Frame: `.rail` sets display after `.hidden`, so hiding it is restated; without a
+   menu the page takes both grid columns. */
+.rail.hidden {
+  display: none;
+}
+.rail.hidden + .main-content {
+  grid-column: 1 / -1;
+}
+.pf-anchor {
+  scroll-margin-top: 12px;
+}
+.pf-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* The shared bulb is pinned to a tool-page section header; here it follows the heading. */
+.pf-title .help-btn {
+  position: static;
+}
+
 /* Toolbar (source meta + export) */
 .pf-toolbar {
   display: flex;
@@ -25,49 +51,48 @@
   align-items: center;
   gap: 12px;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   padding: 12px 16px;
-  background: var(--surface-tint);
-  border: 1px solid var(--border-slate);
-  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 .pf-toolbar .pf-meta {
   font-size: 0.85rem;
   color: var(--text-body);
 }
 
-/* Tab strip */
+/* Tab strip: scrolls sideways inside itself, so many apps never widen the page. */
 .pf-tabs {
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 6px;
-  border-bottom: 2px solid var(--border-mid);
+  padding: 3px 3px 10px;
+  border-bottom: 1px solid var(--border);
   margin-bottom: 16px;
 }
 .pf-tab {
   flex: 0 0 auto;
   padding: 8px 14px;
   border: 1px solid var(--border-mid);
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  background: var(--surface-alt);
+  border-radius: 10px;
+  background: var(--surface);
   color: var(--text-body);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition:
-    background-color 0.2s,
-    color 0.2s;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .pf-tab:hover {
   background: var(--surface-tint-strong);
 }
 .pf-tab.active {
   background: var(--grad-primary);
-  color: #fff;
+  color: white;
   border-color: transparent;
 }
 
@@ -79,64 +104,65 @@
   display: block;
 }
 
-/* KPI tiles reuse .counter-card / .stats-grid from style.css */
+/* KPI tiles reuse .counter-card from style.css */
 .pf-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 18px;
 }
-/* D1: a gradient accent bar down the left edge of each KPI tile (overview and
-   per-app panels alike, since both wrap their tiles in .pf-kpis). */
-/* .counter-card's white text assumes a gradient fill, which these tiles do not have. */
+/* .counter-card's white text assumes a filled background, which these tiles do not have. */
 .pf-kpis .counter-card {
-  position: relative;
-  overflow: hidden;
+  flex: 1 1 96px;
+  padding: 14px 6px;
   color: var(--text);
-  background: var(--surface-tint);
-  border: 1px solid var(--border-slate);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
-.pf-kpis .counter-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 4px;
-  background: var(--grad-primary);
+.pf-kpis .counter-number {
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+.pf-kpis .counter-title {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+/* A price tile carries a sentence, not a figure: at figure size it stretches the whole row. */
+/* Bases add up to under the framed width with all three providers, so the row holds. */
+.pf-kpis .pf-kpi-price {
+  flex: 1.5 1 130px;
+}
+.pf-kpis .pf-kpi-price .counter-number {
+  font-size: 1.05rem;
+}
+@media (max-width: 600px) {
+  .pf-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pf-kpis .pf-kpi-price {
+    grid-column: 1 / -1;
+  }
 }
 
-/* Estate distribution charts (Overview): doughnuts + right-sizing bar */
+/* Estate distribution charts (Overview) */
 .pf-charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 14px;
 }
 .pf-chart-card {
-  padding: 12px 14px;
-  background: var(--surface-tint);
-  border: 1px solid var(--border-slate);
-  border-radius: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 .pf-chart-card h4 {
   margin: 0 0 10px;
-  font-size: 0.92rem;
-  color: var(--heading-indigo);
+  font-size: 0.95rem;
+  color: var(--text);
 }
-.pf-doughnut-fig {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-.pf-doughnut {
-  display: block;
-}
-.pf-doughnut-legend {
-  justify-content: center;
-}
-
 /* Section blocks */
 .pf-section {
   margin: 18px 0;
@@ -154,19 +180,24 @@
 .pf-mix h4,
 .pf-card h4 {
   margin: 0;
-  color: var(--heading-indigo);
+  color: var(--text);
 }
-/* D4: banded gradient headers for the portfolio's major blocks — the same
-   brand gradient the active tab wears, so the section titles read as bands
-   rather than plain text. Later than the rule above, so it wins the colour. */
+.pf-mix h4 {
+  margin-bottom: 6px;
+}
+.pf-verdict + .pf-verdict {
+  margin-top: 14px;
+}
+.pf-verdict .pf-fam-prov {
+  display: block;
+  margin-bottom: 4px;
+}
 .pf-section-head h3 {
-  padding: 6px 12px;
-  border-radius: 8px;
-  color: #fff;
-  background: var(--grad-primary);
+  font-size: 1.3rem;
 }
 .pf-search {
-  max-width: 260px;
+  width: 260px;
+  max-width: 100%;
 }
 /* Name search + the two structured toggles, right-aligned in the section head. */
 .pf-filters {
@@ -196,12 +227,13 @@
   justify-content: space-between;
   margin: 0 0 12px;
 }
+.pf-app-head h3 {
+  margin: 0;
+  color: var(--text);
+}
 .pf-count {
   margin-top: 6px;
   font-size: 0.8rem;
-  color: var(--text-muted);
-}
-.pf-muted {
   color: var(--text-muted);
 }
 .pf-note {
@@ -223,26 +255,6 @@
 .pf-bar-seg {
   height: 100%;
 }
-.pf-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 5px;
-  font-size: 0.74rem;
-  color: var(--text-body);
-}
-.pf-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.pf-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  display: inline-block;
-}
-
 /* Chips */
 .pf-chip {
   display: inline-block;
@@ -279,27 +291,30 @@
 /* Per-app blocks */
 .pf-mixes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 6px;
 }
 .pf-blocks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 14px;
   margin: 16px 0;
 }
 .pf-block,
 .pf-card {
-  padding: 12px 14px;
-  background: var(--surface-tint);
-  border: 1px solid var(--border-slate);
-  border-radius: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.pf-card a {
+  color: var(--primary);
 }
 .pf-block h4,
 .pf-card h4 {
   margin-bottom: 8px;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
 }
 .pf-fam {
   margin: 4px 0;
@@ -323,9 +338,8 @@
 /* Callouts grid */
 .pf-callouts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
   gap: 14px;
-  margin-top: 18px;
 }
 
 /* Tables */
@@ -338,17 +352,25 @@
   width: 100%;
   font-size: 0.85rem;
 }
+.pf-scroll {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
 .pf-table th,
 .pf-table td {
-  padding: 7px 10px;
-  border: 1px solid var(--border-mid);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
   white-space: nowrap;
 }
+.pf-table tbody tr:last-child > td {
+  border-bottom: 0;
+}
 .pf-table thead th {
-  background: var(--surface-alt);
-  color: var(--text);
+  background: var(--table-head-bg);
+  color: var(--table-head-text);
   position: sticky;
   top: 0;
 }

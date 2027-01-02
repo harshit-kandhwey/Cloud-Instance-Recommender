@@ -5,7 +5,8 @@
 const path = require("path");
 const os = require("os");
 const fs = require("fs");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "aws-sample.csv");
 

@@ -235,7 +235,7 @@ function renderManualEntry() {
                 )
                 .join(
                   "",
-                )}<td class="inl-97161940"><button class="inl-da56a434"${actionAttrs("click", "manualEditVM", [i])} aria-label="Edit VM ${i + 1}" title="Edit this row in the form above">✏️</button> <button class="inl-7cdc38ea"${actionAttrs("click", "manualRemoveVM", [i])} aria-label="Remove VM ${i + 1}" title="Remove">✕</button></td></tr>`;
+                )}<td class="inl-97161940"><button class="inl-da56a434"${actionAttrs("click", "manualEditVM", [i])} aria-label="Edit VM ${i + 1}" title="Edit this row in the form above">✎</button> <button class="inl-7cdc38ea"${actionAttrs("click", "manualRemoveVM", [i])} aria-label="Remove VM ${i + 1}" title="Remove">✕</button></td></tr>`;
             })
             .join("")}</tbody>
         </table>
@@ -254,26 +254,26 @@ function renderManualEntry() {
       </div>`;
 
   const formButtons = editing
-    ? `<button class="btn btn-primary inl-b38eac4a"${actionAttrs("click", "manualSaveEdit")}>💾 Save changes</button>
+    ? `<button class="btn btn-primary inl-b38eac4a"${actionAttrs("click", "manualSaveEdit")}>Save changes</button>
        <button class="btn btn-secondary inl-b38eac4a"${actionAttrs("click", "manualCancelEdit")}>Cancel</button>`
-    : `<button class="btn btn-secondary inl-b38eac4a"${actionAttrs("click", "manualAddVM")}>➕ Add VM</button>`;
+    : `<button class="btn btn-secondary inl-b38eac4a"${actionAttrs("click", "manualAddVM")}>Add VM</button>`;
 
   const clearButton = window._manualConfirmClear
-    ? `<button class="btn btn-secondary inl-cf141049"${actionAttrs("click", "manualClearVMs")}>🗑️ Really remove all ${manualVMs.length}?</button>
+    ? `<button class="btn btn-secondary inl-cf141049"${actionAttrs("click", "manualClearVMs")}>Really remove all ${manualVMs.length}?</button>
        <button class="btn btn-secondary inl-398932ea"${actionAttrs("click", "manualCancelClear")}>Keep them</button>`
-    : `<button class="btn btn-secondary inl-398932ea"${actionAttrs("click", "manualConfirmClear")}>🗑️ Clear all</button>`;
+    : `<button class="btn btn-secondary inl-398932ea"${actionAttrs("click", "manualConfirmClear")}>Clear all</button>`;
 
   // Apply is withheld mid-edit: it reads the saved list, so an unsaved edit would
   // ingest the row's OLD values. Save or Cancel first.
   const applyButtons =
     manualVMs.length && !editing
-      ? `<button class="btn btn-primary inl-398932ea"${actionAttrs("click", "manualApplyVMs")}>✅ Use these ${manualVMs.length} VM(s)</button>
+      ? `<button class="btn btn-primary inl-398932ea"${actionAttrs("click", "manualApplyVMs")}>✓ Use these ${manualVMs.length} VM(s)</button>
        ${clearButton}`
       : "";
 
   section.innerHTML = `
     <div class="stats-info">
-      <p><strong>✍️ Manual VM Entry</strong></p>
+      <p><strong>Manual VM Entry</strong></p>
       <p class="inl-1a752b01">${
         editing
           ? "Editing the highlighted row — change the fields and save."

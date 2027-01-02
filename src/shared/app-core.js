@@ -496,10 +496,10 @@ function hideDataToast() {
 // announces each message.
 
 const TOAST_TONES = {
-  info: { icon: "ℹ️", color: "var(--primary)" },
-  success: { icon: "✅", color: "var(--good-strong)" },
-  warning: { icon: "⚠️", color: "var(--amber-strong)" },
-  error: { icon: "❌", color: "var(--red-strong)" },
+  info: { icon: "ℹ", color: "var(--primary)" },
+  success: { icon: "✓", color: "var(--good-strong)" },
+  warning: { icon: "⚠", color: "var(--amber-strong)" },
+  error: { icon: "✗", color: "var(--red-strong)" },
 };
 
 const _toasts = [];
@@ -727,12 +727,12 @@ function renderRegionValidation(validation, section) {
     .join("");
 
   const warning = unknownCount
-    ? `<p class="inl-cd48d0ef">❗ ${unknownCount} region name(s) not recognized — rows using them will get built-in sample data, not real instance data.</p>`
+    ? `<p class="inl-cd48d0ef">${unknownCount} region name(s) not recognized — rows using them will get built-in sample data, not real instance data.</p>`
     : "";
 
   section.innerHTML = `
     <div class="stats-info">
-      <p><strong>🌍 Region Check:</strong></p>
+      <p><strong>Region Check:</strong></p>
       ${rows}
       ${warning}
     </div>
@@ -806,6 +806,79 @@ function escapeHtml(value) {
 // page-actions.js, because a style attribute in inserted markup is blocked by the CSP.
 function dataStyleAttr(decls) {
   return ' data-style="' + escapeHtml(JSON.stringify(decls)) + '"';
+}
+
+// Clamped so a printed share never contradicts its counts: no 100% with a remainder, no 0% with a member.
+function _matchRatePct(matched, total) {
+  if (!total) return 0;
+  let pct = Math.round((matched / total) * 100);
+  if (pct === 100 && matched < total) pct = 99;
+  if (pct === 0 && matched > 0) pct = 1;
+  return pct;
+}
+
+// Part-to-whole donut for a {key: count} map, shared by the results charts and App Portfolio; keys may be file text, so every one is escaped.
+function pfDoughnut(counts, colorFn, opts) {
+  opts = opts || {};
+  const entries = Object.entries(counts).filter(([, n]) => n > 0);
+  if (!opts.keepOrder) entries.sort((a, b) => b[1] - a[1]);
+  const total = entries.reduce((s, [, n]) => s + n, 0);
+  if (!total) return '<span class="pf-muted">—</span>';
+
+  const size = 132;
+  const sw = 18;
+  const r = (size - sw) / 2;
+  const c = size / 2;
+  const circ = 2 * Math.PI * r;
+  // A 2px arc gap reads as a surface-coloured separator; a lone segment is a
+  // full unbroken ring (there is nothing to separate it from).
+  const gap = entries.length > 1 ? 2 : 0;
+
+  // A floor keeps a one-in-hundreds slice visible; when floors add up to more than
+  // the ring holds, every arc gives way so none wraps onto another.
+  const floored = entries.map(([, n]) =>
+    Math.max((n / total) * circ - gap, 1.5),
+  );
+  const fit = Math.min(
+    1,
+    (circ - gap * entries.length) / floored.reduce((s, l) => s + l, 0),
+  );
+  let offset = 0;
+  const arcs = entries
+    .map(([k], i) => {
+      const len = floored[i] * fit;
+      // Per-circle rotate(-90) starts each arc at 12 o'clock and keeps the
+      // centre text upright (no counter-rotation needed).
+      const arc = `<circle cx="${c}" cy="${c}" r="${r}" fill="none"${dataStyleAttr({ stroke: colorFn(k) })} stroke-width="${sw}" stroke-linecap="butt" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${c} ${c})"></circle>`;
+      offset += len + gap;
+      return arc;
+    })
+    .join("");
+
+  const legend = entries
+    .map(
+      ([k, n]) =>
+        `<span class="pf-legend-item"><span class="pf-swatch" ${dataStyleAttr({ background: colorFn(k) })}></span>${escapeHtml(k)} <b>${n}</b> <span class="pf-muted">${_matchRatePct(n, total)}%</span></span>`,
+    )
+    .join("");
+
+  const aria =
+    opts.ariaLabel ||
+    `${opts.centerLabel || "Total"} ${total}: ` +
+      entries
+        .map(([k, n]) => `${k} ${n} (${_matchRatePct(n, total)}%)`)
+        .join(", ");
+
+  // A table cell takes the ring small, without the total in its hole.
+  const mini = opts.mini ? " pf-mini" : "";
+  return `<figure class="pf-doughnut-fig${mini}" role="img" aria-label="${escapeHtml(aria)}">
+    <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="pf-doughnut" aria-hidden="true" focusable="false">
+      ${arcs}
+      <text class="inl-56fcee84" x="${c}" y="${c - 3}" text-anchor="middle">${total}</text>
+      <text class="inl-088f15fb" x="${c}" y="${c + 16}" text-anchor="middle">${escapeHtml(opts.centerLabel || "")}</text>
+    </svg>
+    <figcaption class="pf-legend pf-doughnut-legend">${legend}</figcaption>
+  </figure>`;
 }
 
 function actionAttrs(type, fn, args, opts) {

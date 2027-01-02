@@ -41,7 +41,7 @@ check("SECURITY.md has an Artifact integrity section", integrity.length > 0);
 const recorded = new Map();
 for (const m of integrity.matchAll(
   // Allow a path separator: a nested bundle records as js/vendor/<dir>/<file>.js
-  /`(js\/vendor\/[\w./-]+\.js)`\s*\|\s*`([a-f0-9]{64})`/g,
+  /`((?:js\/vendor\/[\w./-]+\.js|assets\/fonts\/[\w.-]+\.woff2))`\s*\|\s*`([a-f0-9]{64})`/g,
 )) {
   recorded.set(m[1], m[2]);
 }
@@ -55,7 +55,14 @@ const bundles = fs
   .map((f) => String(f).replace(/\\/g, "/"))
   .filter((f) => f.endsWith(".js"))
   .map((f) => `js/vendor/${f}`);
-const present = new Set(bundles);
+// Shipped fonts are binary artifacts built outside this repo, held to the same rule.
+const FONT_DIR = path.join(REPO, "assets", "fonts");
+const fonts = fs
+  .readdirSync(FONT_DIR)
+  .filter((f) => f.endsWith(".woff2"))
+  .map((f) => `assets/fonts/${f}`);
+const artifacts = [...bundles, ...fonts];
+const present = new Set(artifacts);
 
 console.log("[the vendor directory still holds bundles]");
 check(
@@ -64,11 +71,17 @@ check(
   `no .js files under ${VENDOR_DIR} — this suite would otherwise pass vacuously`,
 );
 
+check(
+  "assets/fonts contains at least one font to verify",
+  fonts.length > 0,
+  `no .woff2 files under ${FONT_DIR}`,
+);
+
 console.log("[the table and the directory agree, both ways]");
 check(
-  "every vendored bundle has a recorded checksum",
-  bundles.every((b) => recorded.has(b)),
-  `unrecorded: ${bundles.filter((b) => !recorded.has(b)).join(", ")}`,
+  "every vendored bundle and font has a recorded checksum",
+  artifacts.every((b) => recorded.has(b)),
+  `unrecorded: ${artifacts.filter((b) => !recorded.has(b)).join(", ")}`,
 );
 // The reverse: a row for a file that was renamed or deleted is stale, and a
 // one-way check would happily leave it there forever
@@ -92,9 +105,9 @@ check(
 // matters, per file: will git rewrite this file's bytes on checkout?
 console.log("[git will not rewrite the bytes these checksums describe]");
 let attrOut = null;
-if (bundles.length) {
+if (artifacts.length) {
   try {
-    attrOut = execFileSync("git", ["check-attr", "text", "--", ...bundles], {
+    attrOut = execFileSync("git", ["check-attr", "text", "--", ...artifacts], {
       cwd: REPO,
       encoding: "utf8",
     });
@@ -123,14 +136,14 @@ if (attrOut === null) {
     .filter((line) => line.trim() && !/:\s*text:\s*unset\s*$/.test(line))
     .map((line) => line.split(":")[0]);
   check(
-    "git performs no line-ending translation on any vendored bundle",
+    "git performs no line-ending translation on any vendored bundle or font",
     translated.length === 0,
-    `still translated: ${translated.join(", ")} — mark js/vendor/** as -text in .gitattributes, or these checksums only hold on the machine that recorded them`,
+    `still translated: ${translated.join(", ")} — mark js/vendor/** and assets/fonts/** as -text in .gitattributes, or these checksums only hold on the machine that recorded them`,
   );
 }
 
 console.log("[checksums match the committed files]");
-for (const bundle of bundles) {
+for (const bundle of artifacts) {
   const expected = recorded.get(bundle);
   if (!expected) continue;
   const actual = crypto

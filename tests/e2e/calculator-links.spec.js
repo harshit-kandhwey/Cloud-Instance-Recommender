@@ -2,7 +2,8 @@
 // the site, so only a real browser shows that the wiring runs and the CSP lets
 // the navigation through.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const URLS = {
   aws: "https://calculator.aws/#/",

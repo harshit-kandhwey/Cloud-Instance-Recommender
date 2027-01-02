@@ -1,7 +1,8 @@
 // Two tabs on the same stores, and what only a real browser can show: IndexedDB
 // sizing, BroadcastChannel, the storage event, and a snapshot file over the old 4 MB.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const PANEL = "#fleetSnapshotsPanel";
 const DB_ROW = "cloudInstanceRecommenderFleetSnapshots";

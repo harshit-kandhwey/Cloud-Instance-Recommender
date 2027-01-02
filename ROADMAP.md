@@ -17,7 +17,7 @@ Effort is a rough t-shirt size: **S** (hours), **M** (a few days), **L** (a week
 A priority view over the sections below. The order is deliberate: the test and accessibility scaffolding comes **before** the feature-heavy minors, because this project's dominant, documented failure mode is a silent defect that only a test catches — so the safety net is built first and every later release lands on top of it.
 
 - **Shipped** — _3.10 Test foundation & CI gates_ · _3.11 Accessibility, hardening & docs_ · _3.12 Input authoring & rules_ · _3.13 Cross-provider sizing_ · _3.14 Data & pricing freshness_ · _3.15 Data model & catalogue fidelity_ · _3.16 Attribute filters & rule fidelity_ · _3.17 Positioning, trust & pricing transparency_ · _3.18 Filter reachability cleanup_ · _3.19 Function hardening_ · _3.20 Rule engine as the product surface_ · _3.21 Fleet history & drift, client-side only_ · _3.22 Closing out 3.x_ · _3.23 Post-3.x follow-ups_ · _3.24 Hands-off data refresh_ · _3.25 Azure tier prices_ · _3.26 Remaining known issues_ · _3.27 Closing 3.x_ · _4.0 Sizing policy, fleet history and new dimensions_. The safety net first — real-browser end-to-end coverage, an accessibility regression gate, property-based engine invariants and a mutation-testing gate that proves the guards actually catch defects — then the capability jumps that did not need the 4.0 engine: better inputs and rule expression, cloud-to-cloud sizing and GCP custom shapes, data the pipeline keeps current on its own, the specs/prices split that makes every field added since cheap rather than per-region, turning the engine's remaining proxies into real published measurements, and a deliberate edge/corner/malformed-input sweep over every shipped function before the major.
-- **Now** — no release open. _[4.0](#40--sizing-policy-fleet-history-and-new-dimensions)_ closed on 2026-12-28, and [Known issues](#known-issues-patch-level) has no open entry; two [Known limitations](#known-limitations) are accepted.
+- **Now** — _[4.1](#41--visual-refresh)_, a visual refresh of every page. [Known issues](#known-issues-patch-level) has no open entry; two [Known limitations](#known-limitations) are accepted.
 - **Next** — nothing is scheduled.
 - **Later** — Further out, and deliberately unscheduled: the parts of [beyond compute](#later--beyond-compute) and the advisories that wait for [external input](#blocked--awaiting-external-input), and the engine-licensing candidate track under [Candidate — Rule engine as licensed infrastructure](#candidate--rule-engine-as-licensed-infrastructure).
 
@@ -322,19 +322,20 @@ The Portfolio page once reported only in tables and text; a reference migration 
 
 _Explicitly out, by our own rules:_ everything the reference report builds on **pricing** — on-demand / reserved cost cards, savings bands, annual run-rate, the live AWS pricing-calculator estimate — was excluded by the no-dollars-in-outputs rule (D8), along with its AWS-only, migration-wave, and connectivity-navigator views. The delivered charts each gained a visual-regression baseline, since new charts want new snapshots. _(D8 was reversed in [3.17](#317--positioning-trust--pricing-transparency), narrowly: a single relative-only per-provider percentage now appears in this page's Overview KPI row — no dollar figure, no cost card, none of the excluded views above.)_
 
-## Candidate — Visual & UI modernization
+## 4.1 — Visual refresh
 
-**Not scheduled — a parallel, unscheduled track (decided 2026-09-04); see Sequencing below.** The engine-quality work in 3.x and the sizing-policy work in 4.0 are both invisible if the app still reads as a 2023 Bootstrap-era form; this is the counterpart track that makes the tool _look_ as considered as the rules it runs.
+_Scheduled 2026-12-30; it had been an unscheduled candidate since 2026-09-04._ A new page layout and look for every page, with self-hosted Poppins and Inter. Light and dark themes both stay.
 
-**Where the app stands today:** a few thousand lines of hand-written CSS under `styles/`, no utility framework or component library. `theme.css` already carries the light/dark token split the rest of the app's CSS reads from — the one piece of groundwork a redesign would build on rather than replace.
+| Area | Shipped |
+| --- | --- |
+| Tool pages | Upload, Options, Results, and History and storage as steps · a left menu that can be hidden · a slim top bar · a help button on each section |
+| Results | Number cards above the charts · donuts for parts of a whole · each row read from now to next |
+| Other pages | A more visual home page · the user guide as a documentation page · the App Portfolio in the same layout |
+| Finish | A new app icon · drawn icons in place of emoji · new screenshots and visual baselines |
 
-Specific design references discussed for this stay in local maintainer notes, not in this committed file, the same way this roadmap keeps other local-only material out of what ships in the repo. The gist, kept here because it's the part that shapes scope rather than taste: the candidates span two different registers — clean, data-dense B2B/SaaS products on one side, and immersive marketing/agency-showcase sites on the other — and this app's own job (upload tables, filter panels, exports) means the former is the layout reference and the latter contributes at most a motion/interaction accent, not a literal structure to copy.
+Sizing is unchanged: the same input gives the same recommendations, the hand-written CSS stays, there is no build step, the CSP stays strict, and no price field was added anywhere.
 
-**Open questions to resolve when this is actually scheduled:**
-
-- **Build system.** Keep the hand-written CSS (lowest risk, highest ongoing cost) or adopt a utility framework / component system — a bigger upfront rewrite but faster iteration afterward. Affects every other decision here.
-- **Scope.** A visual refresh (tokens, spacing, motion, type) on the existing markup/structure, versus a structural rebuild of the page shell itself.
-- **Sequencing — decided 2026-09-04: parallel track, unscheduled for now.** Recorded here as a candidate with no committed slot; revisit after the 3.x line, when there's a clearer view of capacity. Not folded into 3.22 (scoped differently — "empty the known-issues list") and not bundled into 4.0 (keeps that major's single sizing-engine theme intact, matching this roadmap's existing discipline against bundling unrelated big changes into one major).
+**Considered for a later minor:** choosing which resource types to size, a multi-sheet Excel upload, asking on upload whether a server is a database, and logging the feed entries behind a price collision in the data refresh.
 
 ## Blocked — awaiting external input
 

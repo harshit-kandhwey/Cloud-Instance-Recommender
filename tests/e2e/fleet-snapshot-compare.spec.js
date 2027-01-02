@@ -4,7 +4,8 @@
 // and the identity and diff wiring on a live page, which the Node suites cannot.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "aws-sample.csv");
 

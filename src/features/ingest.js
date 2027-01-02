@@ -124,7 +124,7 @@ function showUploadError(message) {
   const fileStatus = document.getElementById("fileStatus");
   if (!fileStatus) return;
   fileStatus.className = "alert alert-warning";
-  fileStatus.innerHTML = `⚠️ ${escapeHtml(message)}`;
+  fileStatus.innerHTML = `⚠ ${escapeHtml(message)}`;
   fileStatus.classList.remove("hidden");
 }
 
@@ -416,7 +416,7 @@ async function ingestFile(file) {
       const fileStatus = document.getElementById("fileStatus");
       if (fileStatus) {
         fileStatus.className = "alert alert-warning";
-        fileStatus.innerHTML = `⚠️ Could not read the file "${escapeHtml(file.name)}". Please try again.`;
+        fileStatus.innerHTML = `⚠ Could not read the file "${escapeHtml(file.name)}". Please try again.`;
         fileStatus.classList.remove("hidden");
       }
     };
@@ -478,7 +478,7 @@ async function ingestFile(file) {
     const fileStatus = document.getElementById("fileStatus");
     if (fileStatus) {
       fileStatus.className = "alert alert-warning";
-      fileStatus.innerHTML = `⚠️ Could not read the Excel file: ${escapeHtml(error.message)}`;
+      fileStatus.innerHTML = `⚠ Could not read the Excel file: ${escapeHtml(error.message)}`;
       fileStatus.classList.remove("hidden");
     }
   }
@@ -578,7 +578,7 @@ function renderSheetPicker(sheets, activeName) {
 
   el.innerHTML = `
     <div class="alert alert-info">
-      <label for="sheetPicker"><strong>📑 Sheet to read:</strong></label>
+      <label for="sheetPicker"><strong>Sheet to read:</strong></label>
       <select class="inl-aed02bd7" id="sheetPicker"${actionAttrs("change", "selectSheet", [{ $: "value" }])} aria-label="Which sheet of the workbook to read">${options}</select>
       <br>This workbook has ${sheets.length} sheets. “${escapeHtml(activeName)}” best matches the expected columns — switch if that is the wrong one.
     </div>`;
@@ -1027,16 +1027,16 @@ function renderSampleGallery() {
   const cards = SAMPLE_DATASETS.map(
     (dataset, index) => `
       <li class="inl-7f3cbaf6">
-        <button${actionAttrs("click", "loadSampleDataset", [index])} class="btn btn-secondary inl-34f06abd">▶️ Load ${escapeHtml(dataset.label)}</button>
+        <button${actionAttrs("click", "loadSampleDataset", [index])} class="btn btn-secondary inl-34f06abd">Load ${escapeHtml(dataset.label)}</button>
         <span class="inl-7336e6fb">${escapeHtml(dataset.blurb)}</span>
       </li>`,
   ).join("");
 
   el.innerHTML = `
-    <div class="inl-b26aeceb">
-      <strong class="inl-df67104f">Or try one of these</strong>
+    <details class="inl-b26aeceb sample-list">
+      <summary class="inl-df67104f">Or try one of these (${SAMPLE_DATASETS.length} sample files)</summary>
       <ul class="inl-40a750d8">${cards}</ul>
-    </div>`;
+    </details>`;
 }
 
 // Loaded through parseCSV, exactly as an upload — so the messy sample really trips
@@ -1065,7 +1065,7 @@ function renderPasteControl() {
   const el = document.getElementById("pasteDataSection");
   if (!el) return;
   el.innerHTML = `
-    <button type="button" class="btn btn-secondary inl-7bd0fed1"${actionAttrs("click", "togglePastePanel")}>📋 Or paste rows from a spreadsheet</button>
+    <button type="button" class="btn btn-secondary inl-7bd0fed1"${actionAttrs("click", "togglePastePanel")}>Or paste rows from a spreadsheet</button>
     <div id="pastePanel" class="hidden inl-54d32d80">
       <label class="inl-ac8066ef" for="pasteInput">
         Copy the rows from Excel, Google Sheets, or a CSV — <strong>including the header row</strong> — and paste them here.
@@ -1564,14 +1564,14 @@ function renderSavedMappings() {
           </div>
           <button class="inl-99a9770f"${actionAttrs("click", "forgetColumnMapping", [index])}
             title="Forget this mapping — the next file with these headers will ask again"
-           >🗑️ Forget</button>
+           >Forget</button>
         </li>`;
     })
     .join("");
 
   el.className = "alert alert-info";
   el.innerHTML = `
-    <strong>💾 Remembered column mappings (${signatures.length})</strong><br>
+    <strong>Remembered column mappings (${signatures.length})</strong><br>
     <span class="inl-4cd01e56">A file whose headers match one of these is mapped this way without asking.</span>
     <ul class="inl-eac39f5b">${entries}</ul>
     <button class="inl-99a9770f"${actionAttrs("click", "forgetAllColumnMappings")}>Forget all</button>`;
@@ -1779,15 +1779,15 @@ function applyIngest(headers, rows, mapping, units = {}) {
 
   const fileStatus = document.getElementById("fileStatus");
   const renameNote = renames.length
-    ? `<br>📎 Mapped columns: ${renames.map(escapeHtml).join(", ")}`
+    ? `<br>Mapped columns: ${renames.map(escapeHtml).join(", ")}`
     : "";
   const uploadNote = window._uploadNote
-    ? `<br>📄 ${escapeHtml(window._uploadNote)}`
+    ? `<br>${escapeHtml(window._uploadNote)}`
     : "";
   const sizeNote = convertedCols.length
-    ? `<br>📐 ${convertedCols.join(" and ")} values converted from MB to GB`
+    ? `<br>${convertedCols.join(" and ")} values converted from MB to GB`
     : "";
-  const editBtn = ` <button class="inl-c85beeb7"${actionAttrs("click", "editColumnMapping")} title="Change which of your columns map to the CPU, memory, name, and region fields">✏️ Edit mapping</button>`;
+  const editBtn = ` <button class="inl-c85beeb7"${actionAttrs("click", "editColumnMapping")} title="Change which of your columns map to the CPU, memory, name, and region fields">Edit mapping</button>`;
   const okLabel = escapeHtml(window._ingestLabel || "File loaded successfully");
   // Guarded like every other status write in this file (showUploadError, the
   // reader error handler, showColumnMappingPanel) — a page missing #fileStatus
@@ -1798,7 +1798,7 @@ function applyIngest(headers, rows, mapping, units = {}) {
     }
   } else if (missingColumns.length > 0) {
     fileStatus.className = "alert alert-warning";
-    fileStatus.innerHTML = `⚠️ Missing required columns: ${missingColumns
+    fileStatus.innerHTML = `⚠ Missing required columns: ${missingColumns
       .map(escapeHtml)
       .join(
         ", ",
@@ -1806,7 +1806,7 @@ function applyIngest(headers, rows, mapping, units = {}) {
     console.warn("Missing required columns:", missingColumns);
   } else {
     fileStatus.className = "alert alert-success";
-    fileStatus.innerHTML = `✅ ${okLabel}: ${csvData.length} rows, ${finalHeaders.length} columns${renameNote}${uploadNote}${sizeNote}${editBtn}`;
+    fileStatus.innerHTML = `✓ ${okLabel}: ${csvData.length} rows, ${finalHeaders.length} columns${renameNote}${uploadNote}${sizeNote}${editBtn}`;
   }
   if (fileStatus) fileStatus.classList.remove("hidden");
 
@@ -2471,7 +2471,7 @@ function reportInputHygiene() {
 
   const errors = report.issues.filter((i) => i.severity === "error");
   const severityIcon = (s) =>
-    s === "error" ? "❌" : s === "advisory" ? "🗓️" : "⚠️";
+    s === "error" ? "✗" : s === "advisory" ? "ℹ" : "⚠";
   const lines = report.issues
     .map(
       (i) =>
@@ -2501,26 +2501,26 @@ function reportInputHygiene() {
         ? `<li>…and ${report.duplicates.length - 5} more repeated names</li>`
         : "";
     dupBlock = `
-      <p class="inl-54d32d80"><strong>🔁 ${report.duplicates.length} VM name${
+      <p class="inl-54d32d80"><strong>${report.duplicates.length} VM name${
         report.duplicates.length === 1 ? " is" : "s are"
       } used more than once</strong> (${total} extra row${total === 1 ? "" : "s"}).
       Are these the same VM listed twice, or different VMs that share a name?</p>
       <ul class="inl-4e824bb5">${examples}${more}</ul>
-      <button${actionAttrs("click", "mergeDuplicateVmNames")} title="Keep the first row for each repeated name and drop the rest">🔗 Same VM — keep the first of each</button>
-      <button class="inl-c937f3b8"${actionAttrs("click", "keepDuplicateVmNames")} title="Leave every row in place">↔️ Different VMs — keep them all</button>`;
+      <button${actionAttrs("click", "mergeDuplicateVmNames")} title="Keep the first row for each repeated name and drop the rest">Same VM — keep the first of each</button>
+      <button class="inl-c937f3b8"${actionAttrs("click", "keepDuplicateVmNames")} title="Leave every row in place">Different VMs — keep them all</button>`;
   }
 
   let unitBlock = "";
   if (report.memoryUnit) {
     const median = report.memoryUnit.median;
     unitBlock = `
-      <p class="inl-54d32d80"><strong>📐 Is the memory column in MB?</strong>
+      <p class="inl-54d32d80"><strong>Is the memory column in MB?</strong>
       The typical VM here reports ${escapeHtml(String(median))}, which is a lot of gigabytes
       but an ordinary number of mebibytes. Some inventory tools report memory in MiB without
       saying so in the header. If yours does, convert; if these really are ${escapeHtml(String(median))} GB
       machines, leave them.</p>
-      <button${actionAttrs("click", "convertMemoryToGb")} title="Divide the memory column by 1024">📐 They are MB — convert to GB</button>
-      <button class="inl-c937f3b8"${actionAttrs("click", "keepMemoryAsGb")} title="Leave the memory values exactly as they are">✔️ They are GB — leave them</button>`;
+      <button${actionAttrs("click", "convertMemoryToGb")} title="Divide the memory column by 1024">They are MB — convert to GB</button>
+      <button class="inl-c937f3b8"${actionAttrs("click", "keepMemoryAsGb")} title="Leave the memory values exactly as they are">✓ They are GB — leave them</button>`;
   }
 
   // A question with no button: only the file or the column mapping can answer it.
@@ -2536,7 +2536,7 @@ function reportInputHygiene() {
       )
       .join("");
     orderBlock = `
-      <p class="inl-54d32d80"><strong>📈 Are these utilization readings right?</strong>
+      <p class="inl-54d32d80"><strong>Are these utilization readings right?</strong>
       A higher percentile cannot read lower than a lower one, and no percentile can exceed the Peak.
       Are the columns mapped to the right statistics, or are the figures wrong in the file?
       Nothing has been changed: check with “Edit mapping”, or correct the file and load it again.</p>
@@ -2556,7 +2556,7 @@ function reportInputHygiene() {
       )
       .join("");
     useBlock = `
-      <p class="inl-54d32d80"><strong>🎯 Does this use fit the Criticality?</strong>
+      <p class="inl-54d32d80"><strong>Does this use fit the Criticality?</strong>
       These machines read outside what is expected of them. Is the Criticality right, and is the reading?
       Nothing has been changed, and recommendations are not affected. A machine that is meant to run like this can
       say so in the ${COLUMN_MAPPINGS.expectedUseMin} and ${COLUMN_MAPPINGS.expectedUseMax} columns.</p>
@@ -2571,7 +2571,7 @@ function reportInputHygiene() {
 
   if (report.unusedUseLimits.length) {
     useBlock += `
-      <p class="inl-54d32d80"><strong>⚠️ Saved expected-use limits were not used in full</strong>
+      <p class="inl-54d32d80"><strong>⚠ Saved expected-use limits were not used in full</strong>
       — ${escapeHtml(report.unusedUseLimits.join("; "))}. The shipped limits were checked in their place.
       Open the Sizing Policy section to save them again.</p>`;
   }
@@ -2600,7 +2600,7 @@ function reportInputHygiene() {
       high: `${CONFIDENCE_FLEET_HIGH_MIN} or more VMs`,
     }[c.fleet];
     confidenceBlock = `
-      <p class="inl-54d32d80"><strong>📊 How well the data supports sizing</strong>
+      <p class="inl-54d32d80"><strong>How well the data supports sizing</strong>
       — per VM, and for the file as a whole. The two are separate: more VMs do not make a thin row richer.</p>
       <ul class="inl-4e824bb5">${items.join("")}</ul>
       <p class="inl-54d32d80">Whole file: <strong>${c.fleet.charAt(0).toUpperCase() + c.fleet.slice(1)}</strong> — ${fleetReason}.</p>`;
@@ -2613,7 +2613,7 @@ function reportInputHygiene() {
       .map((c) => `<code>${escapeHtml(c)}</code>`)
       .join(", ");
     reservedBlock = `
-      <p class="inl-54d32d80"><strong>🏷️ ${one ? "A column is" : "Columns are"} named like this tool's own output</strong>
+      <p class="inl-54d32d80"><strong>${one ? "A column is" : "Columns are"} named like this tool's own output</strong>
       — ${names}. A run ignores ${one ? "it" : "them"} and writes its own column${one ? "" : "s"} of ${one ? "that name" : "those names"},
       so the ${one ? "value" : "values"} here ${one ? "is" : "are"} not carried into the results. This usually means an earlier export was
       uploaded again. Rename ${one ? "it" : "them"} in the file to keep ${one ? "its values" : "their values"} next to the results.</p>`;
@@ -2633,7 +2633,7 @@ function reportInputHygiene() {
       )
       .join("");
     typeBlock = `
-      <p class="inl-54d32d80"><strong>🧩 What are these resources?</strong>
+      <p class="inl-54d32d80"><strong>What are these resources?</strong>
       These ${COLUMN_MAPPINGS.resourceType} values are not recognised. The known ones are
       compute (or vm), database, kubernetes, storage and serverless. Rows left as they are will not be sized.</p>
       <ul class="inl-4e824bb5">${items}</ul>
@@ -2644,7 +2644,7 @@ function reportInputHygiene() {
   if (report.blankAvailability.length) {
     const count = report.blankAvailability.length;
     availabilityBlock = `
-      <p class="inl-54d32d80"><strong>🗄️ Are these databases highly available?</strong>
+      <p class="inl-54d32d80"><strong>Are these databases highly available?</strong>
       ${count} database row${count === 1 ? " has" : "s have"} no ${DB_HA_COLUMN} value
       (${escapeHtml(formatRowNumbers(report.blankAvailability))}). Unanswered rows are not sized.</p>
       <button${actionAttrs("click", "answerAvailability", ["Yes"])} title="Size these rows with a standby">Yes, highly available</button>
@@ -2666,8 +2666,8 @@ function reportInputHygiene() {
         : "the file loaded. Some rows carry less utilization data than others.";
   el.className = `alert alert-${errors.length ? "warning" : "info"}`;
   el.innerHTML = `
-    <strong>🩺 Input check</strong> — ${headline}
-    ${errors.length ? "Rows with a ❌ will not size sensibly." : ""}
+    <strong>Input check</strong> — ${headline}
+    ${errors.length ? "Rows with a ✗ will not size sensibly." : ""}
     ${lines ? `<ul class="inl-8c01764b">${lines}</ul>` : ""}
     ${typeBlock}
     ${availabilityBlock}
@@ -2924,11 +2924,11 @@ function showColumnMappingPanel(headers, match, opts = {}) {
 
   panel.innerHTML = `
     <div class="stats-info">
-      <p><strong>🔗 Map Your Columns</strong></p>
+      <p><strong>Map Your Columns</strong></p>
       <p class="inl-eefff2f8">${intro}</p>
       ${selectRows}
       <p class="inl-16c5fe6f">Compliance, Exclude, and Include Only accept comma-separated values (e.g. "m5,m6"). Min Gen is native per provider: AWS Min Gen, Azure Min Gen, GCP Min Gen.</p>
-      <button class="btn btn-primary inl-36ca0aff"${actionAttrs("click", "applyColumnMapping")}>✔️ Confirm Mapping</button>${cancelBtn}
+      <button class="btn btn-primary inl-36ca0aff"${actionAttrs("click", "applyColumnMapping")}>✓ Confirm Mapping</button>${cancelBtn}
     </div>
   `;
   panel.classList.remove("hidden");
@@ -2937,7 +2937,7 @@ function showColumnMappingPanel(headers, match, opts = {}) {
     const fileStatus = document.getElementById("fileStatus");
     if (fileStatus) {
       fileStatus.className = "alert alert-warning";
-      fileStatus.innerHTML = `⚠️ Please review the column mapping below, then confirm to continue.`;
+      fileStatus.innerHTML = `⚠ Please review the column mapping below, then confirm to continue.`;
       fileStatus.classList.remove("hidden");
     }
   }
@@ -3112,10 +3112,10 @@ function maybeShowAppMappingPanel() {
 
   panel.innerHTML = `
     <div class="stats-info">
-      <p><strong>🧩 Map Applications to Workloads</strong> <span class="inl-1a752b01">(optional)</span></p>
+      <p><strong>Map Applications to Workloads</strong> <span class="inl-1a752b01">(optional)</span></p>
       <p class="inl-eefff2f8">Your file has an <strong>App Name</strong> column but no <strong>Workload</strong> column. Assign a workload per application and every VM in it inherits that workload when you generate. Precedence: a row's own Workload cell → this map → page default → General.</p>
       ${rows}
-      <button class="btn btn-primary inl-36ca0aff"${actionAttrs("click", "applyAppMapping")}>💾 Save App Workloads</button>
+      <button class="btn btn-primary inl-36ca0aff"${actionAttrs("click", "applyAppMapping")}>Save App Workloads</button>
       <span class="inl-619fe476" id="appMappingStatus" role="status"></span>
     </div>`;
   panel.classList.remove("hidden");
@@ -3140,7 +3140,7 @@ function applyAppMapping() {
   if (status) {
     status.textContent = ok
       ? "✓ Saved — applied on the next Generate"
-      : "⚠️ Could not save — browser storage is unavailable";
+      : "⚠ Could not save — browser storage is unavailable";
     // Base color is success green; recolor on failure so the warning doesn't read
     // as success.
     status.style.color = ok ? "var(--good-strong)" : "var(--red-strong)";

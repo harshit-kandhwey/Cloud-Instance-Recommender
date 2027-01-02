@@ -82,7 +82,11 @@ console.log("[the report embeds all three charts, unchanged]");
   ctx.renderExecutiveReport([rich("a"), rich("b"), nm("c")]);
   const html = report(elements);
 
-  check("the match-rate meter is embedded", /Match rate/.test(html), html);
+  check(
+    "the match-rate donut is embedded",
+    /Match rate<\/figcaption>\s*<figure class="pf-doughnut-fig"/.test(html),
+    html,
+  );
   check(
     "the family distribution is embedded",
     /Recommended families/.test(html),

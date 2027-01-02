@@ -8,8 +8,15 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
     <link rel="manifest" href="public/manifest.json" />
-    <meta name="theme-color" content="#4c63d2" />
-    <link rel="icon" href="public/icon.svg" />
+    <meta name="theme-color" content="#4b3fd1" />
+    <link rel="icon" type="image/png" sizes="32x32" href="public/icon-32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="public/icon-192.png"
+    />
+    <link rel="apple-touch-icon" href="public/icon-180.png" />
     <script defer src="js/pwa-register.js"></script>
     <title>Cloud Instance Recommender - App Portfolio</title>
     <meta
@@ -53,7 +60,7 @@
     <script defer src="src/features/portfolio.js"></script>
   </head>
 
-  <body>
+  <body class="framed">
     <a class="skip-link" href="#main">Skip to main content</a>
 
     <!-- Toast notifications (see showToast in src/shared/app-core.js) -->
@@ -63,16 +70,23 @@
       role="status"
       aria-live="polite"
     ></div>
-    <div class="container">
-      <header class="header">
+    <header class="header">
+      <div class="banner-in">
         <h1>
-          <span aria-hidden="true">📊</span> Cloud Instance Recommender - App
-          Portfolio
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 20v-7M12 20V5M19 20v-10" />
+          </svg>
+          Cloud Instance Recommender - App Portfolio
         </h1>
-        <p>
-          An application-centric view of your generated recommendations —
-          per-app dashboards and an executive Excel export.
-        </p>
 
         <nav>
           <a href="index.html">Home</a>
@@ -91,44 +105,113 @@
             aria-label="Toggle dark mode"
             aria-pressed="false"
           >
-            🌓
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+            </svg>
           </button>
         </nav>
-      </header>
-
-      <main class="main-content" id="main">
-        <!-- Empty state: shown until a generated result set is handed off from
-             a tool page. Links back to where the data comes from. -->
-        <section id="portfolioEmpty" class="section">
-          <div class="section-header">
-            <span class="section-icon">📊</span>
-            <h2 class="section-title">No portfolio data yet</h2>
+      </div>
+    </header>
+    <div class="container">
+      <div class="frame">
+        <!-- Shown by portfolio.js with the dashboard it points into. A link also
+             returns to the Overview tab, so it lands from an application tab too. -->
+        <nav id="pfRail" class="rail hidden" aria-label="Sections on this page">
+          <div class="rail-part">
+            <p class="rail-head">Overview</p>
+            <a
+              href="#pf-sec-figures"
+              data-on-click="switchPortfolioTab"
+              data-args-click='["overview"]'
+              >Headline figures</a
+            >
+            <a
+              href="#pf-sec-estate"
+              data-on-click="switchPortfolioTab"
+              data-args-click='["overview"]'
+              >Estate distribution</a
+            >
+            <a
+              href="#pf-sec-apps"
+              data-on-click="switchPortfolioTab"
+              data-args-click='["overview"]'
+              >Applications</a
+            >
+            <a
+              href="#pf-sec-callouts"
+              data-on-click="switchPortfolioTab"
+              data-args-click='["overview"]'
+              >Callouts</a
+            >
           </div>
-          <div class="section-content">
-            <p class="pf-empty-lead">
-              This page visualises your recommendations
-              <strong>grouped by application</strong>. To fill it, generate
-              recommendations on a tool page from a file that includes an
-              <strong>App Name</strong> column, then click
-              <strong>📊 Open App Portfolio</strong> in the download section.
-            </p>
-            <div class="pf-empty-actions">
-              <a class="btn btn-primary" href="multicloud.html">Multi Cloud</a>
-              <a class="btn btn-secondary" href="aws.html">AWS</a>
-              <a class="btn btn-secondary" href="azure.html">Azure</a>
-              <a class="btn btn-secondary" href="gcp.html">GCP</a>
+        </nav>
+
+        <main class="main-content" id="main">
+          <div class="hero hero-compact">
+            <div class="hero-copy">
+              <h2 class="hero-title">Your fleet, <em>by application.</em></h2>
+              <p class="hero-lead">
+                KPIs, match health and family mix for each app in your results.
+              </p>
             </div>
-            <p class="pf-empty-note">
-              Nothing is uploaded anywhere — the data is passed to this page
-              in-browser and stays on your machine.
-            </p>
           </div>
-        </section>
+          <!-- Empty state: shown until a generated result set is handed off from
+             a tool page. Links back to where the data comes from. -->
+          <section id="portfolioEmpty" class="section">
+            <div class="section-header">
+              <span class="section-icon"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 20v-7M12 20V5M19 20v-10" /></svg
+              ></span>
+              <h2 class="section-title">No portfolio data yet</h2>
+            </div>
+            <div class="section-content">
+              <p class="pf-empty-lead">
+                This page visualises your recommendations
+                <strong>grouped by application</strong>. To fill it, generate
+                recommendations on a tool page from a file that includes an
+                <strong>App Name</strong> column, then click
+                <strong>Open App Portfolio</strong> in the download section.
+              </p>
+              <div class="pf-empty-actions">
+                <a class="btn btn-primary" href="multicloud.html"
+                  >Multi Cloud</a
+                >
+                <a class="btn btn-secondary" href="aws.html">AWS</a>
+                <a class="btn btn-secondary" href="azure.html">Azure</a>
+                <a class="btn btn-secondary" href="gcp.html">GCP</a>
+              </div>
+              <p class="pf-empty-note">
+                Nothing is uploaded anywhere — the data is passed to this page
+                in-browser and stays on your machine.
+              </p>
+            </div>
+          </section>
 
-        <!-- Portfolio content: populated once a result set arrives. The tabbed
+          <!-- Portfolio content: populated once a result set arrives. The tabbed
              dashboard and the Excel export button are added in later commits. -->
-        <div id="portfolioContent" class="hidden"></div>
-      </main>
+          <div id="portfolioContent" class="hidden"></div>
+        </main>
+      </div>
     </div>
   </body>
 </html>

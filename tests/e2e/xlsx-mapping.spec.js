@@ -6,7 +6,8 @@
 // generate → export.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { exportResultsCsv, expectSized } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "aws-mapping.xlsx");

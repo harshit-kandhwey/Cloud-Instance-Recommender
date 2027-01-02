@@ -600,8 +600,8 @@ function fmtNum(n) {
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
 }
 
-function kpiTile(icon, value, label) {
-  return `<div class="counter-card"><div class="counter-number">${esc(value)}</div><div class="counter-title">${icon} ${esc(label)}</div></div>`;
+function kpiTile(value, label) {
+  return `<div class="counter-card"><div class="counter-number">${esc(value)}</div><div class="counter-title">${esc(label)}</div></div>`;
 }
 
 // A proportional stacked bar + legend from a {key: count} map.
@@ -646,84 +646,20 @@ function vmMatchCell(row) {
 }
 
 // ─── Estate distribution charts (Overview) ───────────────────────────────────
-// Inline-SVG doughnuts + a diverging right-sizing bar over the estate-level
-// aggregates buildPortfolioModel precomputes. No charting library — the same
-// rationale as charts.js: a tight CSP allows same-origin scripts and none of
-// this needs one. Segment fills are the shared categorical hues (pfEnvColor /
-// pfOsColor — literal and theme-stable, matching the per-app bars); every text
-// mark wears a theme text token, never a segment colour, and identity is carried
-// by an always-present legend so it is never colour-alone.
+// Inline-SVG doughnuts (pfDoughnut, app-core.js) over the estate-level
+// aggregates buildPortfolioModel precomputes. Segment fills are the shared
+// categorical hues (pfEnvColor / pfOsColor, matching the table's bars).
 
-// A part-to-whole doughnut for a {key: count} map. A 2px surface gap separates
-// adjacent arcs; the total sits in the hole as the hero figure; a legend below
-// keys every colour. Returns a muted dash when there is nothing to plot.
-function pfDoughnut(counts, colorFn, opts) {
-  opts = opts || {};
-  const entries = Object.entries(counts)
-    .filter(([, n]) => n > 0)
-    .sort((a, b) => b[1] - a[1]);
-  const total = entries.reduce((s, [, n]) => s + n, 0);
-  if (!total) return '<span class="pf-muted">—</span>';
-
-  const size = 132;
-  const sw = 18;
-  const r = (size - sw) / 2;
-  const c = size / 2;
-  const circ = 2 * Math.PI * r;
-  // A 2px arc gap reads as a surface-coloured separator; a lone segment is a
-  // full unbroken ring (there is nothing to separate it from).
-  const gap = entries.length > 1 ? 2 : 0;
-
-  let offset = 0;
-  const arcs = entries
-    .map(([k, n]) => {
-      const frac = n / total;
-      const len = Math.max(frac * circ - gap, 0.01);
-      // Per-circle rotate(-90) starts each arc at 12 o'clock and keeps the
-      // centre text upright (no counter-rotation needed).
-      const arc = `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colorFn(k)}" stroke-width="${sw}" stroke-linecap="butt" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${c} ${c})"></circle>`;
-      offset += frac * circ;
-      return arc;
-    })
-    .join("");
-
-  const legend = entries
-    .map(
-      ([k, n]) =>
-        `<span class="pf-legend-item"><span class="pf-swatch" ${dataStyleAttr({ background: colorFn(k) })}></span>${esc(k)} <b>${n}</b> <span class="pf-muted">${Math.round((n / total) * 100)}%</span></span>`,
-    )
-    .join("");
-
-  const aria =
-    opts.ariaLabel ||
-    `${opts.centerLabel || "Total"} ${total}: ` +
-      entries
-        .map(([k, n]) => `${k} ${n} (${Math.round((n / total) * 100)}%)`)
-        .join(", ");
-
-  return `<figure class="pf-doughnut-fig" role="img" aria-label="${esc(aria)}">
-    <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="pf-doughnut" aria-hidden="true" focusable="false">
-      ${arcs}
-      <text class="inl-56fcee84" x="${c}" y="${c - 3}" text-anchor="middle">${total}</text>
-      <text class="inl-088f15fb" x="${c}" y="${c + 16}" text-anchor="middle">${esc(opts.centerLabel || "")}</text>
-    </svg>
-    <figcaption class="pf-legend pf-doughnut-legend">${legend}</figcaption>
-  </figure>`;
-}
-
-// The estate right-sizing verdict distribution: a diverging stacked bar per
-// provider — Downsized (good) · Same (neutral) · Upsized (caution) — read from
-// the aggregated Optimized-vs-current counts. Empty when the run had no
-// Optimized picks (there is no verdict to show).
+// Right-sizing verdict as one donut per provider, Optimized vs. current. Empty
+// when the run had no Optimized picks (there is no verdict to show).
 const PF_RIGHTSIZE_SEGS = [
   {
     key: "downsize",
-    label: "Downsized",
+    label: "▼ Downsized",
     color: "var(--good-strong)",
-    sym: "▼",
   },
-  { key: "same", label: "Same", color: "var(--chart-context)", sym: "=" },
-  { key: "upsize", label: "Upsized", color: "var(--amber-strong)", sym: "▲" },
+  { key: "same", label: "= Same", color: "var(--chart-context)" },
+  { key: "upsize", label: "▲ Upsized", color: "var(--amber-strong)" },
 ];
 function pfEstateRightSizing(m) {
   const rs = m.estate.rightSizing;
@@ -734,30 +670,31 @@ function pfEstateRightSizing(m) {
   });
   if (!provs.length) return "";
 
-  const rows = provs
+  const colors = new Map(PF_RIGHTSIZE_SEGS.map((s) => [s.label, s.color]));
+  const donuts = provs
     .map((p) => {
-      const v = rs[p];
-      const total = v.downsize + v.same + v.upsize;
-      const segs = PF_RIGHTSIZE_SEGS.map((s) =>
-        v[s.key] > 0
-          ? `<span class="pf-bar-seg" ${dataStyleAttr({ width: `${((v[s.key] / total) * 100).toFixed(2)}%`, background: s.color })} title="${s.label}: ${v[s.key]}"></span>`
-          : "",
-      ).join("");
-      const aria = PF_RIGHTSIZE_SEGS.map((s) => `${s.label} ${v[s.key]}`).join(
-        ", ",
+      const counts = Object.fromEntries(
+        PF_RIGHTSIZE_SEGS.map((s) => [s.label, rs[p][s.key]]),
       );
       // p comes from the handoff payload's providers list, sanitized only to a
       // string type by receivePortfolio — not restricted to a known provider name.
-      return `<div class="pf-fam"><span class="pf-fam-prov">${esc(Providers.prefix(p))}</span><div class="pf-bar" role="img" aria-label="${esc(Providers.prefix(p) + " right-sizing — " + aria)}">${segs}</div></div>`;
+      const name = Providers.prefix(p);
+      const aria = PF_RIGHTSIZE_SEGS.map(
+        (s) => `${s.label.slice(2)} ${rs[p][s.key]}`,
+      ).join(", ");
+      return `<div class="pf-verdict"><span class="pf-fam-prov">${esc(name)}</span>${pfDoughnut(
+        counts,
+        (k) => colors.get(k),
+        {
+          centerLabel: "compared",
+          keepOrder: true,
+          ariaLabel: `${name} right-sizing — ${aria}`,
+        },
+      )}</div>`;
     })
     .join("");
 
-  const legend = PF_RIGHTSIZE_SEGS.map(
-    (s) =>
-      `<span class="pf-legend-item"><span class="pf-swatch" ${dataStyleAttr({ background: s.color })}></span>${s.sym} ${s.label}</span>`,
-  ).join("");
-
-  return `<div class="pf-chart-card"><h4>📐 Right-sizing verdict</h4>${rows}<div class="pf-legend">${legend}</div><small class="pf-note">Optimized vs. current vCPUs, across every application.</small></div>`;
+  return `<div class="pf-chart-card"><h4>Right-sizing verdict</h4>${donuts}<small class="pf-note">Optimized vs. current vCPUs, across every application.</small></div>`;
 }
 
 // Workload-shape rollup (Phase D3): the estate's VMs classified by CPU/RAM ratio
@@ -781,27 +718,59 @@ function renderEstateShape(m) {
     colorByLabel[PF_SHAPE_META[k].label] = PF_SHAPE_META[k].color;
   });
   const ratio = m.estate.vcpus ? m.estate.memory / m.estate.vcpus : 0;
-  return `<div class="pf-chart-card"><h4>🧮 Workload shape</h4>${pfDoughnut(
+  return `<div class="pf-chart-card"><h4>Workload shape</h4>${pfDoughnut(
     labeled,
     (l) => colorByLabel[l] || "#94a3b8",
     { centerLabel: "VMs" },
   )}<small class="pf-note">≈ ${fmtNum(Math.round(ratio * 100) / 100)} GB per vCPU across the estate — compute ≤ 2.5, memory ≥ 6.</small></div>`;
 }
 
+// Bulb help for one Overview block. The ids match the static section menu in
+// app-portfolio.html; the text is fixed markup, never data from the file.
+const PF_HELP = {
+  figures: [
+    "Headline figures",
+    "Totals across every row of the results, including rows with no App Name; CPU and memory count compute rows and node pools, a pool once per node. Match rate is the share of rows with a recommendation from at least one provider.",
+  ],
+  estate: [
+    "Estate distribution",
+    "Environment and operating system mix count every row, and workload shape groups compute rows and node pools by GB of memory per vCPU (compute 2.5 or less, memory 6 or more). The right-sizing verdict, shown for Optimized runs, compares recommended vCPUs with current ones.",
+  ],
+  apps: [
+    "Applications",
+    "One row per App Name; rows without one are left out of this table and listed under the Unassigned tab. Match % is the share of an application's rows with a recommendation, and selecting a row shows up to its first 50 VMs.",
+  ],
+  callouts: [
+    "Callouts",
+    "Biggest applications are ranked by vCPUs then memory, worst match rate lists those with an unmatched row, lowest first (top five each), and compliance-sensitive lists every application with a Compliance tag. A scale-out candidate has a median utilization of 20% or less and a peak of 80% or more on CPU or memory; that card appears only when the file has both readings.",
+  ],
+};
+function pfHelp(key) {
+  const [title, text] = PF_HELP[key];
+  return `<button type="button" class="help-btn" popovertarget="help-pf-sec-${key}" aria-label="Help: ${title}">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
+    </button>
+    <div popover id="help-pf-sec-${key}" class="help-pop">
+      <p class="help-title">${title}</p>
+      <p>${text}</p>
+      <a href="user-guide.html#app-portfolio-export">Read more in the guide</a>
+    </div>`;
+}
+
 // The Overview distribution block: ENV + OS composition doughnuts, the
-// workload-shape rollup, and the right-sizing verdict bar. Returns "" when none
+// workload-shape rollup, and the right-sizing verdict. Returns "" when none
 // of them has anything to draw, so the section vanishes rather than showing
 // empty frames.
 function renderEstateCharts(m) {
   const cards = [];
   if (Object.values(m.estate.envMix).some((n) => n > 0)) {
     cards.push(
-      `<div class="pf-chart-card"><h4>🌐 Environment mix</h4>${pfDoughnut(m.estate.envMix, pfEnvColor, { centerLabel: "VMs" })}</div>`,
+      `<div class="pf-chart-card"><h4>Environment mix</h4>${pfDoughnut(m.estate.envMix, pfEnvColor, { centerLabel: "VMs" })}</div>`,
     );
   }
   if (Object.values(m.estate.osMix).some((n) => n > 0)) {
     cards.push(
-      `<div class="pf-chart-card"><h4>💽 Operating system mix</h4>${pfDoughnut(m.estate.osMix, pfOsColor, { centerLabel: "VMs" })}</div>`,
+      `<div class="pf-chart-card"><h4>Operating system mix</h4>${pfDoughnut(m.estate.osMix, pfOsColor, { centerLabel: "VMs" })}</div>`,
     );
   }
   const shape = renderEstateShape(m);
@@ -809,7 +778,7 @@ function renderEstateCharts(m) {
   const rs = pfEstateRightSizing(m);
   if (rs) cards.push(rs);
   if (!cards.length) return "";
-  return `<div class="pf-section"><div class="pf-section-head"><h3>Estate distribution</h3></div><div class="pf-charts">${cards.join("")}</div></div>`;
+  return `<div class="pf-section pf-anchor" id="pf-sec-estate"><div class="pf-section-head"><div class="pf-title"><h3>Estate distribution</h3>${pfHelp("estate")}</div></div><div class="pf-charts">${cards.join("")}</div></div>`;
 }
 
 function renderPortfolio() {
@@ -817,13 +786,18 @@ function renderPortfolio() {
   const content = document.getElementById("portfolioContent");
   if (!content) return;
 
+  // The section menu points into the dashboard, so it shows only with one.
+  const rail = document.getElementById("pfRail");
+
   if (!portfolioModel) {
     if (empty) empty.classList.remove("hidden");
     content.classList.add("hidden");
+    if (rail) rail.classList.add("hidden");
     return;
   }
   if (empty) empty.classList.add("hidden");
   content.classList.remove("hidden");
+  if (rail) rail.classList.remove("hidden");
 
   const m = portfolioModel;
   const providers = (m.meta.providers || []).map((p) => p.toUpperCase());
@@ -832,7 +806,7 @@ function renderPortfolio() {
     : "";
 
   const tabs = [
-    `<button class="pf-tab active" role="tab" aria-selected="true" aria-controls="pf-panel-overview" id="pf-tab-overview" data-tab="overview"${actionAttrs("click", "switchPortfolioTab", ["overview"])}>📊 Overview</button>`,
+    `<button class="pf-tab active" role="tab" aria-selected="true" aria-controls="pf-panel-overview" id="pf-tab-overview" data-tab="overview"${actionAttrs("click", "switchPortfolioTab", ["overview"])}>Overview</button>`,
     ...m.apps.map(
       (a, i) =>
         `<button class="pf-tab" role="tab" aria-selected="false" aria-controls="pf-panel-app-${i}" id="pf-tab-app-${i}" data-tab="app-${i}"${actionAttrs("click", "switchPortfolioTab", ["app-" + i])}>${esc(a.app)}</button>`,
@@ -840,7 +814,7 @@ function renderPortfolio() {
   ];
   if (m.unassigned) {
     tabs.push(
-      `<button class="pf-tab" role="tab" aria-selected="false" aria-controls="pf-panel-unassigned" id="pf-tab-unassigned" data-tab="unassigned"${actionAttrs("click", "switchPortfolioTab", ["unassigned"])}>❓ Unassigned</button>`,
+      `<button class="pf-tab" role="tab" aria-selected="false" aria-controls="pf-panel-unassigned" id="pf-tab-unassigned" data-tab="unassigned"${actionAttrs("click", "switchPortfolioTab", ["unassigned"])}>Unassigned</button>`,
     );
   }
 
@@ -867,7 +841,7 @@ function renderPortfolio() {
         }${generatedAt ? ` · ${esc(generatedAt)}` : ""}
       </div>
       <button class="btn btn-primary" id="pfExportBtn"${actionAttrs("click", "exportPortfolioWorkbook")}>
-        ⬇️ Download Executive Excel
+        Download Executive Excel
       </button>
     </div>
     <div class="pf-tabs" role="tablist">${tabs.join("")}</div>
@@ -918,9 +892,9 @@ function priceSavingsKpiTiles(priceSavings, services = "") {
           : s.pct > 0
             ? `~${s.pct}% lower ranked cost`
             : `~${Math.abs(s.pct)}% higher ranked cost`;
-      return `<div class="counter-card" title="Relative ranking only, not a quote — use ${esc(provider)}'s own pricing calculator for actual cost">
+      return `<div class="counter-card pf-kpi-price" title="Relative ranking only, not a quote — use ${esc(provider)}'s own pricing calculator for actual cost">
         <div class="counter-number">${esc(label)}</div>
-        <div class="counter-title">💲 ${esc(provider)} Optimized vs Like-to-Like (${esc(String(s.rows))} row${s.rows === 1 ? "" : "s"}${scope})</div>
+        <div class="counter-title">${esc(provider)} Optimized vs Like-to-Like (${esc(String(s.rows))} row${s.rows === 1 ? "" : "s"}${scope})</div>
       </div>`;
     })
     .join("");
@@ -928,18 +902,19 @@ function priceSavingsKpiTiles(priceSavings, services = "") {
 
 function renderOverview(m) {
   const est = m.estate;
-  const kpis = `<div class="pf-kpis">
-    ${kpiTile("🧩", est.apps, "Applications")}
-    ${kpiTile("🖥️", est.vms, describeServiceCounts(est.services) ? "Resources" : "VMs")}
-    ${kpiTile("⚙️", est.vcpus, "vCPUs")}
-    ${kpiTile("💾", fmtNum(est.memory), "Memory (GB)")}
-    ${kpiTile("✅", est.matchRate + "%", "Match rate")}
+  const kpis = `<div class="pf-section pf-anchor" id="pf-sec-figures"><div class="pf-section-head"><div class="pf-title"><h3>Headline figures</h3>${pfHelp("figures")}</div></div>
+  <div class="pf-kpis">
+    ${kpiTile(est.apps, "Applications")}
+    ${kpiTile(est.vms, describeServiceCounts(est.services) ? "Resources" : "VMs")}
+    ${kpiTile(est.vcpus, "vCPUs")}
+    ${kpiTile(fmtNum(est.memory), "Memory (GB)")}
+    ${kpiTile(est.matchRate + "%", "Match rate")}
     ${priceSavingsKpiTiles(est.priceSavings, describeServiceCounts(est.services))}
-  </div>${serviceNote(est)}${est.policyNotUsed ? `<p class="pf-note">${esc(POLICY_NOT_USED_TEXT)}</p>` : ""}`;
+  </div>${serviceNote(est)}${est.policyNotUsed ? `<p class="pf-note">${esc(POLICY_NOT_USED_TEXT)}</p>` : ""}</div>`;
 
-  const table = `<div class="pf-section">
+  const table = `<div class="pf-section pf-anchor" id="pf-sec-apps">
     <div class="pf-section-head">
-      <h3>Applications</h3>
+      <div class="pf-title"><h3>Applications</h3>${pfHelp("apps")}</div>
       <div class="pf-filters">
         <input class="pf-search form-control" type="search" placeholder="Filter applications…"
           value="${esc(overviewState.filter)}"${actionAttrs("input", "filterPortfolioApps", [{ $: "value" }])}
@@ -997,7 +972,7 @@ function renderAppTableBody() {
         const open = overviewState.expanded.has(i);
         const regionCell = a.regions.length
           ? a.multiRegion
-            ? `${a.regions.length} ✳`
+            ? `${a.regions.length} `
             : String(a.regions.length)
           : "—";
         const compCell = a.hasCompliance
@@ -1008,7 +983,7 @@ function renderAppTableBody() {
           <td>${a.vms}</td>
           <td>${a.vcpus}</td>
           <td>${fmtNum(a.memory)}</td>
-          <td>${pfBar(a.envMix, pfEnvColor)}</td>
+          <td>${pfDoughnut(a.envMix, pfEnvColor, { mini: true })}</td>
           <td>${matchBadge(a.matchRate)}</td>
           <td title="${esc(a.regions.join(", "))}">${regionCell}</td>
           <td>${compCell}</td>
@@ -1078,7 +1053,7 @@ function renderScaleOutCallout(m) {
         .join("")}</ul>`
     : '<div class="pf-muted">None</div>';
   return `<div class="pf-card">
-      <h4>↔️ Scale-out candidates</h4>
+      <h4>Scale-out candidates</h4>
       ${body}
     </div>`;
 }
@@ -1088,29 +1063,30 @@ function renderCallouts(m) {
     arr.length
       ? `<ul class="pf-list">${arr.map(fmt).join("")}</ul>`
       : '<div class="pf-muted">None</div>';
-  return `<div class="pf-callouts">
+  return `<div class="pf-section pf-anchor" id="pf-sec-callouts"><div class="pf-section-head"><div class="pf-title"><h3>Callouts</h3>${pfHelp("callouts")}</div></div>
+  <div class="pf-callouts">
     <div class="pf-card">
-      <h4>🏔️ Biggest applications</h4>
+      <h4>Biggest applications</h4>
       ${list(m.rankings.bySize.slice(0, 5), (a) => `<li>${esc(a.app)} — <b>${a.vcpus}</b> vCPUs · ${fmtNum(a.memory)} GB</li>`)}
     </div>
     <div class="pf-card">
-      <h4>⚠️ Worst match rate</h4>
+      <h4>⚠ Worst match rate</h4>
       ${list(m.rankings.worstMatchRate.slice(0, 5), (a) => `<li>${esc(a.app)} — <b>${a.matchRate}%</b> (${a.noMatch} no-match)</li>`)}
     </div>
     <div class="pf-card">
-      <h4>🔒 Compliance-sensitive</h4>
+      <h4>Compliance-sensitive</h4>
       ${list(m.rankings.complianceSensitive, (a) => `<li>${esc(a.app)} — ${pfChips(Object.keys(a.compliance), "pf-chip-danger")}</li>`)}
     </div>
     ${renderScaleOutCallout(m)}
     <div class="pf-card">
-      <h4>❓ Unassigned VMs</h4>
+      <h4>Unassigned VMs</h4>
       ${
         m.unassigned
           ? `<div><b>${m.unassigned.vms}</b> VM(s) with no App Name — <a href="#"${actionAttrs("click", "switchPortfolioTab", ["unassigned"], { prevent: true })}>review</a>.</div>`
-          : '<div class="pf-muted">None — every VM has an App Name 🎉</div>'
+          : '<div class="pf-muted">None — every VM has an App Name </div>'
       }
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 // Interaction handlers (called from inline attributes).
@@ -1164,27 +1140,30 @@ function updateSortIndicators() {
 function renderAppPanel(a, m, idx) {
   const title = a.app || "Unassigned (no App Name)";
   const kpis = `<div class="pf-kpis">
-    ${kpiTile("🖥️", a.vms, describeServiceCounts(a.services) ? "Resources" : "VMs")}
-    ${kpiTile("⚙️", a.vcpus, `vCPUs (avg ${fmtNum(a.avgVcpus)})`)}
-    ${kpiTile("💾", fmtNum(a.memory), `Memory GB (avg ${fmtNum(a.avgMemory)})`)}
-    ${kpiTile("✅", a.matchRate + "%", `Matched ${a.matched}/${a.vms}`)}
+    ${kpiTile(a.vms, describeServiceCounts(a.services) ? "Resources" : "VMs")}
+    ${kpiTile(a.vcpus, `vCPUs (avg ${fmtNum(a.avgVcpus)})`)}
+    ${kpiTile(fmtNum(a.memory), `Memory GB (avg ${fmtNum(a.avgMemory)})`)}
+    ${kpiTile(a.matchRate + "%", `Matched ${a.matched}/${a.vms}`)}
   </div>${serviceNote(a)}`;
 
+  const donut = (counts, colorFn, centerLabel) =>
+    pfDoughnut(counts, colorFn, { centerLabel });
+  const unit = describeServiceCounts(a.services) ? "resources" : "VMs";
   const mixes = `<div class="pf-mixes">
-    <div class="pf-mix"><h4>ENV</h4>${pfBar(a.envMix, pfEnvColor)}</div>
-    <div class="pf-mix"><h4>OS</h4>${pfBar(a.osMix, pfOsColor)}</div>
-    <div class="pf-mix"><h4>Workload</h4>${pfBar(a.workloadMix, pfKeyColor)}
+    <div class="pf-mix"><h4>ENV</h4>${donut(a.envMix, pfEnvColor, unit)}</div>
+    <div class="pf-mix"><h4>OS</h4>${donut(a.osMix, pfOsColor, unit)}</div>
+    <div class="pf-mix"><h4>Workload</h4>${donut(a.workloadMix, pfKeyColor, unit)}
       <small class="pf-note">Reflects the Workload column in the results; app-inherited workloads aren't shown.</small>
     </div>
   </div>`;
 
   const compliance = a.hasCompliance
-    ? `<div class="pf-block"><h4>🔒 Compliance</h4>${pfChips(
+    ? `<div class="pf-block"><h4>Compliance</h4>${pfChips(
         Object.entries(a.compliance).map(([k, n]) => `${k} ×${n}`),
         "pf-chip-danger",
       )}</div>`
     : "";
-  const regions = `<div class="pf-block"><h4>🌍 Regions ${
+  const regions = `<div class="pf-block"><h4>Regions ${
     a.multiRegion
       ? '<span class="pf-chip pf-chip-warn">multi-region</span>'
       : ""
@@ -1199,8 +1178,8 @@ function renderAppPanel(a, m, idx) {
     renderScaleOut(a);
 
   return `<div class="pf-app-head">
-      <h3 class="inl-d7d7043c">${esc(title)}</h3>
-      <button class="btn btn-secondary pf-mini-btn"${actionAttrs("click", "downloadAppCsv", [idx])} title="Download this application's VM rows as CSV">⬇️ App CSV</button>
+      <h3>${esc(title)}</h3>
+      <button class="btn btn-secondary pf-mini-btn"${actionAttrs("click", "downloadAppCsv", [idx])} title="Download this application's VM rows as CSV">App CSV</button>
     </div>
     ${kpis}${mixes}<div class="pf-blocks">${blocks}</div>${renderVmTable(a, m)}`;
 }
@@ -1221,7 +1200,7 @@ function renderFamilies(a, m) {
       return `<div class="pf-fam"><span class="pf-fam-prov">${esc(Providers.prefix(p))}</span> ${chips}</div>`;
     })
     .join("");
-  return `<div class="pf-block"><h4>🧬 Recommended families</h4>${blocks}</div>`;
+  return `<div class="pf-block"><h4>Recommended families</h4>${blocks}</div>`;
 }
 
 // Guidance with its reasoning, not an action. Shown only when at least one VM could be
@@ -1241,15 +1220,15 @@ function renderScaleOut(a) {
           : ""
       }`
     : '<div class="pf-muted">None of the VMs with a median and a peak look like candidates.</div>';
-  return `<div class="pf-block"><h4>↔️ Scale-out candidates — ${a.scaleOut.length}/${a.scaleOutEvaluated} judged</h4>${list}<small class="pf-note">Guidance, not an action: a low median with a high peak can suit a smaller base instance behind a load balancer. This tool sizes instances; it does not configure autoscaling.</small></div>`;
+  return `<div class="pf-block"><h4>Scale-out candidates — ${a.scaleOut.length}/${a.scaleOutEvaluated} judged</h4>${list}<small class="pf-note">Guidance, not an action: a low median with a high peak can suit a smaller base instance behind a load balancer. This tool sizes instances; it does not configure autoscaling.</small></div>`;
 }
 
 function renderHealth(a) {
   const reasons = a.noMatchReasons.slice(0, 5);
   const rlist = reasons.length
     ? `<ul class="pf-list">${reasons.map((r) => `<li>${esc(r.reason)} <b>×${r.count}</b></li>`).join("")}</ul>`
-    : '<div class="pf-muted">All VMs matched 🎉</div>';
-  return `<div class="pf-block"><h4>🩺 Match health — ${a.matched}/${a.vms} (${a.matchRate}%)</h4>${rlist}</div>`;
+    : '<div class="pf-muted">All VMs matched </div>';
+  return `<div class="pf-block"><h4>Match health — ${a.matched}/${a.vms} (${a.matchRate}%)</h4>${rlist}</div>`;
 }
 
 function renderRightSizing(a, m) {
@@ -1264,7 +1243,7 @@ function renderRightSizing(a, m) {
       return `<div class="pf-fam"><span class="pf-fam-prov">${esc(Providers.prefix(p))}</span> <span class="pf-chip pf-chip-ok">▼ ${rs.downsize}</span> <span class="pf-chip">= ${rs.same}</span> <span class="pf-chip pf-chip-warn">▲ ${rs.upsize}</span></div>`;
     })
     .join("");
-  return `<div class="pf-block"><h4>📐 Right-sizing (Optimized, by vCPU)</h4>${blocks}<small class="pf-note">▼ downsize · = same · ▲ upsize vs. current vCPUs</small></div>`;
+  return `<div class="pf-block"><h4>Right-sizing (Optimized, by vCPU)</h4>${blocks}<small class="pf-note">▼ downsize · = same · ▲ upsize vs. current vCPUs</small></div>`;
 }
 
 // All result columns (input order first, then the provider outputs), scrollable.
@@ -1297,7 +1276,7 @@ function renderVmTable(a, m) {
         `<tr>${cols.map((c) => `<td>${esc(r[c] ?? "")}</td>`).join("")}${withAdvisory ? advisoryCell(r) : ""}</tr>`,
     )
     .join("");
-  return `<div class="pf-block"><h4>📋 VM detail (${a.vms})</h4><div class="pf-scroll"><table class="pf-table pf-table-sm"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+  return `<div class="pf-block"><h4>VM detail (${a.vms})</h4><div class="pf-scroll"><table class="pf-table pf-table-sm"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 
 // ─── Per-app CSV export ───────────────────────────────────────────────────────
@@ -1685,7 +1664,7 @@ function exportPortfolioWorkbook() {
   const restore = btn ? btn.textContent : "";
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "⏳ Building…";
+    btn.textContent = "Building…";
   }
   Promise.resolve()
     .then(() =>

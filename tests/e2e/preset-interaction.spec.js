@@ -11,7 +11,8 @@
 // handlePresetImportFile a no-op) and the matching case must go RED.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const IMPORT_FIXTURE = path.join(__dirname, "fixtures", "presets-import.json");
 
@@ -77,7 +78,7 @@ test.describe("aws.html: filter-preset interaction", () => {
     // come first in DOM order, and 3.20.2 put Custom Rules ABOVE the presets
     // bar, so this test started clicking the wrong button's file input.
     const chooserPromise = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "📥 Import", exact: true }).click();
+    await page.getByRole("button", { name: "Import", exact: true }).click();
     const chooser = await chooserPromise;
 
     // Setting files fires the input's change → handlePresetImportFile →

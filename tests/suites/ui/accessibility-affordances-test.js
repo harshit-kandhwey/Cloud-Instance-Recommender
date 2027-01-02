@@ -211,8 +211,8 @@ for (const f of [
     c.includes('class="skip-link" href="#main"') && c.includes('id="main"'),
   );
   check(
-    `${f}: header emoji aria-hidden`,
-    c.includes('<span aria-hidden="true">🌐</span>'),
+    `${f}: header icon hidden from screen readers`,
+    /<h1>\s*<svg\b[^>]*\baria-hidden="true"/.test(c),
   );
 }
 check(
@@ -450,7 +450,7 @@ console.log("[section collapse state]");
     run("DEFAULT_COLLAPSED_SECTIONS.includes('sizing-policy')"),
   );
 
-  console.log("[the Rules link opens its section]");
+  console.log("[a link to Custom Rules opens its section]");
   const rules = makeSection("custom-rules", "Custom Rules");
   rules.section.classes.add("collapsed");
   rules.section.querySelector = (sel) =>
@@ -468,6 +468,20 @@ console.log("[section collapse state]");
     "following the link saves nothing",
     ctx.localStorage.getItem("cloudInstanceRecommenderSections") === stored,
   );
+
+  console.log("[a section-menu link opens the section it points to]");
+  const filters = makeSection("advanced-filters", "Advanced");
+  filters.section.classes.add("collapsed");
+  filters.section.querySelector = (sel) =>
+    sel === ".section-header" ? filters.header : null;
+  const menuLink = makeAttrElement();
+  menuLink.setAttribute("href", "#sec-filters");
+  elements["sec-filters"] = filters.section;
+  ctx.document.querySelectorAll = (sel) =>
+    sel === ".rail a" ? [menuLink] : baseQSA(sel);
+  ctx.enhanceAccessibility();
+  menuLink.click();
+  check("the menu link opens it", !filters.section.classes.has("collapsed"));
 }
 
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout

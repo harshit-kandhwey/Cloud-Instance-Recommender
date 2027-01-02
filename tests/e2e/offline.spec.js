@@ -16,7 +16,8 @@
 // Runs on both engines in the matrix (uses no CDP — only context.setOffline and
 // the standard serviceWorker API).
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 test("service worker registers and controls the page; offline indicator shows", async ({
   page,

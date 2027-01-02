@@ -173,7 +173,7 @@ function downloadResultsXlsx() {
   const restore = btn ? btn.textContent : "";
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "⏳ Building…";
+    btn.textContent = "Building…";
   }
   Promise.resolve()
     .then(() => {

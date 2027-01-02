@@ -43,10 +43,9 @@ function _fitBadgeHtml(row, col) {
 // vCPU is the headline axis and decides whenever it differs; memory breaks the tie
 // with a 10% tolerance, which also absorbs the ~7% GiB-vs-GB rounding.
 const RIGHTSIZE_MEM_TOLERANCE = 0.1;
-function _rightsizeVerdictHtml(row, col) {
-  const m = /^(.*) Optimized Instance$/.exec(col);
-  if (!m) return "";
-  const provider = m[1];
+// What an Optimized pick does to the size the machine runs on today. Null when either
+// size is unknown; `down` is null for the same size.
+function _sizeVerdict(row, provider) {
   // Strict conversion + finite-and-positive on ALL four capacities, not just the
   // source: a bare isNaN would wave through 0/negative/Infinity, so a recommended
   // 0 vCPU would render as "Downsized". A verdict only makes sense between two real
@@ -58,14 +57,23 @@ function _rightsizeVerdictHtml(row, col) {
   if (
     ![srcCpu, srcMem, recCpu, recMem].every((n) => Number.isFinite(n) && n > 0)
   )
-    return "";
+    return null;
 
   // vCPU first; memory only breaks a vCPU tie, and only past the tolerance.
   let down;
   if (recCpu !== srcCpu) down = recCpu < srcCpu;
   else if (recMem < srcMem * (1 - RIGHTSIZE_MEM_TOLERANCE)) down = true;
   else if (recMem > srcMem * (1 + RIGHTSIZE_MEM_TOLERANCE)) down = false;
-  else return ""; // same size — no badge
+  else down = null; // same size
+  return { down, srcCpu, srcMem, recCpu, recMem };
+}
+
+function _rightsizeVerdictHtml(row, col) {
+  const m = /^(.*) Optimized Instance$/.exec(col);
+  if (!m) return "";
+  const v = _sizeVerdict(row, m[1]);
+  if (!v || v.down === null) return "";
+  const { down, srcCpu, srcMem, recCpu, recMem } = v;
 
   const color = down ? "var(--good-strong)" : "var(--amber-strong)";
   const arrow = down ? "▼" : "▲";
@@ -156,7 +164,7 @@ function _buildStatsHtml(results) {
         parts.push(`${s.memory > 0 ? "−" : "+"}${Math.abs(s.memory)} GB`);
       const saving = s.vcpus >= 0 && s.memory >= 0;
       const color = saving ? "var(--good-strong)" : "var(--amber-strong)";
-      return `<span${dataStyleAttr({ color: color })} title="Optimized sizing across ${s.rows} matched row(s), compared with the ${s.baseline} recommendation">⚡ ${escapeHtml(s.provider)} <strong>${parts.join(" · ")}</strong></span>`;
+      return `<div class="kpi"${dataStyleAttr({ color: color })} title="Optimized sizing across ${s.rows} matched row(s), compared with the ${s.baseline} recommendation"><strong>${parts.join(" · ")}</strong> ${escapeHtml(s.provider)} sizing change</div>`;
     })
     .join("");
 
@@ -175,16 +183,16 @@ function _buildStatsHtml(results) {
   const serviceCounts = countServiceRows(results);
   const services = describeServiceCounts(serviceCounts);
   const serviceChip = services
-    ? `<span class="inl-6efaeb5e">🧱 Not compute: <strong>${escapeHtml(services)}</strong></span>`
+    ? `<span>Not compute: <strong>${escapeHtml(services)}</strong></span>`
     : "";
   const priceScope = services ? ", compute rows only" : "";
   const priceSummary = priceEntries.length
-    ? `<span class="inl-6efaeb5e" title="Relative ranking only, not a quote — use your provider's pricing calculator for actual cost">💲 ${priceEntries
+    ? `<p class="kpi-note" title="Relative ranking only, not a quote — use your provider's pricing calculator for actual cost">${priceEntries
         .map(
           ([provider, s]) =>
             `${escapeHtml(provider)} Optimized ranks <strong>${s.pct === 0 ? "the same as" : s.pct > 0 ? "~" + s.pct + "% lower than" : "~" + Math.abs(s.pct) + "% higher than"}</strong> Like-to-Like (${s.rows} row${s.rows === 1 ? "" : "s"}${priceScope})`,
         )
-        .join(" · ")}</span>`
+        .join(" · ")}</p>`
     : "";
 
   // Data freshness
@@ -197,23 +205,29 @@ function _buildStatsHtml(results) {
     ? `<span class="inl-0fe8a2e1">· Data as of ${escapeHtml(dates.join(" / "))}${priceDateLabel() ? ` · prices as of ${escapeHtml(priceDateLabel())}` : ""}</span>`
     : "";
 
+  // The ring's arc length is the match rate; pathLength makes the dash a percentage.
+  const ring = `<svg class="kpi-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" /><circle class="kpi-arc" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 18 18)" /></svg>`;
+  const detail = [
+    serviceChip,
+    rulesSummary ? `<span>Rules fired: ${rulesSummary}</span>` : "",
+    freshnessNote,
+  ].join("");
+
   const html = `
-    <div class="inl-14aa00f3">
-      <span class="inl-561361a9">✅ Generation complete</span>
-      <span class="inl-6efaeb5e">📊 <strong>${results.length}</strong> rows</span>
+    <div class="kpi-head">Generation complete</div>
+    <div class="kpis">
+      <div class="kpi"><strong>${results.length}</strong> rows</div>
       ${
         hasRecommendations
-          ? `<span class="inl-16bd8c6c">✓ <strong>${matchedRows}</strong> matched (${pct}%)</span>
-      ${noMatchRows > 0 ? `<span class="inl-f584079b">✗ <strong>${noMatchRows}</strong> no match</span>` : ""}`
-          : `<span class="inl-a2aae0fb" title="These results carry no Like-to-Like or Optimized Instance column, so there is no match rate to report">No recommendation columns</span>`
+          ? `<div class="kpi kpi-good">${ring}<strong>${matchedRows}</strong> matched (${pct}%)</div>
+      <div class="kpi${noMatchRows > 0 ? " kpi-bad" : ""}"><strong>${noMatchRows}</strong> no match</div>`
+          : `<div class="kpi" title="These results carry no Like-to-Like or Optimized Instance column, so there is no match rate to report">No recommendation columns</div>`
       }
-      ${appCount > 0 ? `<span class="inl-6efaeb5e">🧩 <strong>${appCount}</strong> apps</span>` : ""}
-      ${serviceChip}
+      ${appCount > 0 ? `<div class="kpi"><strong>${appCount}</strong> apps</div>` : ""}
       ${savingsChips}
-      ${priceSummary}
-      ${rulesSummary ? `<span class="inl-a2aae0fb">Rules fired: ${rulesSummary}</span>` : ""}
-      ${freshnessNote}
-    </div>`;
+    </div>
+    ${priceSummary}
+    <div class="kpi-detail">${detail}</div>`;
 
   _statsCache = { results, html };
   return html;
@@ -226,6 +240,65 @@ function _buildStatsHtml(results) {
 const PAGE_SIZE_OPTIONS = [25, 50, 100, Infinity];
 const DEFAULT_PAGE_SIZE = 25;
 const pageSizeLabel = (size) => (size === Infinity ? "All" : String(size));
+
+// The first rows read left to right, today's machine to the recommended one. A summary of
+// the table below, so it takes the same rows: a filter or sort applies to both.
+const MOVES_SHOWN = 8;
+function _buildMovesHtml(rows) {
+  const keys = Object.keys(rows[0] || {});
+  const providers = [];
+  keys.forEach((k) => {
+    const m = /^(.*) (?:Like-to-Like|Optimized) Instance$/.exec(k);
+    if (m && !providers.includes(m[1])) providers.push(m[1]);
+  });
+  if (!providers.length) return "";
+
+  const items = rows.slice(0, MOVES_SHOWN).map((row, i) => {
+    const size = [
+      row[COLUMN_MAPPINGS.cpu] && `${row[COLUMN_MAPPINGS.cpu]} vCPU`,
+      row[COLUMN_MAPPINGS.memory] && `${row[COLUMN_MAPPINGS.memory]} GB`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const now = row["Current Instance Type"] || size || "—";
+    const next = providers.map((p) => {
+      const optimized = row[`${p} Optimized Instance`];
+      const instance = optimized || row[`${p} Like-to-Like Instance`] || "—";
+      const v = optimized ? _sizeVerdict(row, p) : null;
+      const word = !v
+        ? ""
+        : v.down === null
+          ? "Same size"
+          : v.down
+            ? "Downsized"
+            : "Upsized";
+      const kind = v && v.down !== null ? (v.down ? " down" : " up") : "";
+      return (
+        `<span class="move-next">` +
+        (providers.length > 1
+          ? `<span class="move-provider">${escapeHtml(p)}</span> `
+          : "") +
+        `<strong>${escapeHtml(instance)}</strong>` +
+        (word ? ` <span class="move-tag${kind}">${word}</span>` : "") +
+        `</span>`
+      );
+    });
+    return (
+      `<li class="move">` +
+      `<span class="move-name">${escapeHtml(row[COLUMN_MAPPINGS.vmName] || `Row ${i + 1}`)}</span>` +
+      `<span class="move-now">${escapeHtml(now)}</span>` +
+      `<span class="move-arrow" aria-hidden="true">→</span>` +
+      `<span class="move-targets">${next.join("")}</span>` +
+      `</li>`
+    );
+  });
+
+  const scope =
+    rows.length > MOVES_SHOWN
+      ? `The first ${MOVES_SHOWN} rows of this page. The table below has them all.`
+      : "Each row reads from now to next.";
+  return `<div class="moves"><p class="moves-title">Now to next</p><p class="moves-note">${scope}</p><ul>${items.join("")}</ul></div>`;
+}
 
 function showResultsPreview(results) {
   const container = document.getElementById("resultsPreviewSection");
@@ -542,7 +615,7 @@ function _renderPreviewTable(
   const hiddenCount = displayCols.length - visibleCols.length;
   const columnsMenu = `
     <details class="inl-87db2275" id="previewColsMenu"${colsMenuOpen ? " open" : ""}>
-      <summary class="inl-8182ead2">🧬 Columns${hiddenCount ? ` (${hiddenCount} hidden)` : ""}</summary>
+      <summary class="inl-8182ead2">Columns${hiddenCount ? ` (${hiddenCount} hidden)` : ""}</summary>
       <div class="inl-03e7ae88">
         ${displayCols
           .map(
@@ -571,10 +644,17 @@ function _renderPreviewTable(
         </div>`
       : "";
 
-  let html = _buildStatsHtml(results);
+  // The summary has its own place above the charts where the page offers one.
+  const summary = document.getElementById("resultsStatsSection");
+  let html = "";
+  if (summary) {
+    summary.innerHTML = _buildStatsHtml(results);
+    summary.classList.remove("hidden");
+  } else html = _buildStatsHtml(results);
+  html += _buildMovesHtml(previewRows);
   html += `
     <div class="inl-5fd9db3d">
-      <p class="inl-7beecbb1">📋 Results Preview (${countLabel})</p>
+      <p class="inl-7beecbb1">Results Preview (${countLabel})</p>
       <span class="inl-6b6f9f12">
         ${pageSizeSelect}
         ${columnsMenu}
@@ -582,12 +662,12 @@ function _renderPreviewTable(
           <input type="checkbox" id="previewNoMatchOnly"${noMatchOnly ? " checked" : ""}${actionAttrs("change", "_previewToggleNoMatch", [{ $: "checked" }])} aria-label="Show only rows with no matching instance" />
           No-match only
         </label>
-        <input class="inl-da860153" id="previewSearch" type="text" placeholder="🔍 Filter rows…" aria-label="Filter preview rows"
+        <input class="inl-da860153" id="previewSearch" type="text" placeholder="Filter rows…" aria-label="Filter preview rows"
          ${actionAttrs("input", "_previewFilterChanged", [{ $: "value" }])}
           />
         <button class="inl-87a378ac" type="button"${actionAttrs("click", "copyPreviewToClipboard")}
           title="Copy every matching row (all ${rows.length}, not just this page) as tab-separated text, ready to paste into a spreadsheet"
-         >📋 Copy</button>
+         >Copy</button>
       </span>
     </div>
     ${paginationNav}
@@ -836,7 +916,7 @@ function updateStaleResultsNotice() {
       )}</strong>, which is no longer what you have selected`;
 
   notice.className = "alert alert-warning";
-  notice.innerHTML = `⚠️ These results ${reason}. Click Generate to update them — the table and every download still describe the old run.`;
+  notice.innerHTML = `⚠ These results ${reason}. Click Generate to update them — the table and every download still describe the old run.`;
   notice.classList.remove("hidden");
 }
 
@@ -945,8 +1025,8 @@ function updateRelaxSuggestion(results) {
   const { label, rescues, unmatched } = suggestion;
   panel.className = "alert alert-info";
   panel.innerHTML = `
-    💡 <strong>${rescues}</strong> of the ${unmatched} unmatched row(s) would match if you relaxed one filter: <strong>${escapeHtml(label)}</strong>.
-    <button type="button" class="btn btn-secondary inl-f4db7799"${actionAttrs("click", "applyRelaxSuggestion")}>🔓 Relax it and regenerate</button>`;
+    <strong>${rescues}</strong> of the ${unmatched} unmatched row(s) would match if you relaxed one filter: <strong>${escapeHtml(label)}</strong>.
+    <button type="button" class="btn btn-secondary inl-f4db7799"${actionAttrs("click", "applyRelaxSuggestion")}>Relax it and regenerate</button>`;
   panel.classList.remove("hidden");
 }
 

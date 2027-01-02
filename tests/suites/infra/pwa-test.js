@@ -46,16 +46,15 @@ check(
   /^#[0-9a-f]{6}$/i.test(manifest.theme_color),
 );
 check(
-  "manifest ships a maskable SVG icon that exists",
+  "manifest ships a maskable icon, and every icon it names exists",
   (() => {
-    const icon =
-      Array.isArray(manifest.icons) &&
-      manifest.icons.find(
-        (i) => i.type === "image/svg+xml" && /maskable/.test(i.purpose || ""),
-      );
+    const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
     // icon.src resolves relative to the manifest's own directory (public/),
     // same reasoning as start_url/scope above.
-    return !!icon && fs.existsSync(path.join(REPO, "public", icon.src));
+    return (
+      icons.some((i) => /maskable/.test(i.purpose || "")) &&
+      icons.every((i) => fs.existsSync(path.join(REPO, "public", i.src)))
+    );
   })(),
 );
 
@@ -85,7 +84,7 @@ const serverFiles = new Set(
     "styles/portfolio.css",
     "js/pwa-register.js",
     "public/manifest.json",
-    "public/icon.svg",
+    "public/icon-192.png",
     "src/providers/aws/regions/us_east_1.js", // a lazily-loaded region file
     // The application-shell scripts PRECACHE_SCRIPTS also lists (a subset is
     // enough to prove the install handler actually reaches PRECACHE_SCRIPTS
@@ -216,7 +215,7 @@ settles(async () => {
     v1 &&
       v1.has(absKey("aws.html")) &&
       v1.has(absKey("styles/style.css")) &&
-      v1.has(absKey("public/icon.svg")),
+      v1.has(absKey("public/icon-192.png")),
     v1 ? [...v1.keys()].join(",") : "no cache",
   );
   // A genuinely first-ever offline navigation (before any online visit
@@ -416,6 +415,20 @@ settles(async () => {
         fs.existsSync(path.join(REPO, targets[0])) &&
         precacheList.includes(targets[0]),
       String(targets[0]),
+    );
+  }
+
+  // A font missing from the precache renders offline in the fallback face.
+  {
+    const precacheList = vm.runInContext("PRECACHE", sandbox);
+    const fonts = fs
+      .readdirSync(path.join(REPO, "assets", "fonts"))
+      .filter((f) => f.endsWith(".woff2"))
+      .map((f) => `assets/fonts/${f}`);
+    check(
+      "every shipped font is precached",
+      fonts.length > 0 && fonts.every((f) => precacheList.includes(f)),
+      `missing: ${fonts.filter((f) => !precacheList.includes(f)).join(", ")}`,
     );
   }
 

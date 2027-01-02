@@ -25,7 +25,7 @@ settles(async () => {
     const el = ctx.document.getElementById("dataFreshness");
     check(
       "[single] badge shows the provider's data date",
-      el.textContent === `📅 Instance data updated ${awsDate}`,
+      el.textContent === `Instance data updated ${awsDate}`,
       el.textContent,
     );
     check("[single] badge is unhidden", el.hidden === false);
@@ -49,7 +49,7 @@ settles(async () => {
     const el = ctx.document.getElementById("dataFreshness");
     check(
       "[multi-same] one date, no per-provider breakdown",
-      el.textContent === `📅 Instance data updated ${awsDate}` &&
+      el.textContent === `Instance data updated ${awsDate}` &&
         !el.textContent.includes("AWS"),
       el.textContent,
     );
@@ -77,7 +77,7 @@ settles(async () => {
     check(
       "[multi-diff] each provider's date is named",
       el.textContent ===
-        `📅 Instance data updated AWS ${awsDate} · Azure ${azureDate} · GCP ${gcpDate}`,
+        `Instance data updated AWS ${awsDate} · Azure ${azureDate} · GCP ${gcpDate}`,
       el.textContent,
     );
   }
@@ -98,15 +98,14 @@ settles(async () => {
     ctx.renderDataFreshness();
     check(
       "[price-same] no price date while it matches",
-      el.textContent === "📅 Instance data updated 2026-09-01",
+      el.textContent === "Instance data updated 2026-09-01",
       el.textContent,
     );
     run(`window.AWS_PRICE_DATE = window.GCP_PRICE_DATE = "2026-06-01"`);
     ctx.renderDataFreshness();
     check(
       "[price-older] the price date is named",
-      el.textContent ===
-        "📅 Instance data updated 2026-09-01 · prices 2026-06-01",
+      el.textContent === "Instance data updated 2026-09-01 · prices 2026-06-01",
       el.textContent,
     );
     run(`delete window.GCP_PRICE_DATE`);
@@ -114,7 +113,7 @@ settles(async () => {
     check(
       "[price-mixed] a provider with no price date is priced on its data date",
       el.textContent ===
-        "📅 Instance data updated 2026-09-01 · prices AWS 2026-06-01 · GCP 2026-09-01",
+        "Instance data updated 2026-09-01 · prices AWS 2026-06-01 · GCP 2026-09-01",
       el.textContent,
     );
   }

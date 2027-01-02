@@ -18,11 +18,50 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 ## Version map
 
+### 4.1 — Visual refresh (2026-12-30 → in progress)
+
+| Version | Commit | Date | Change |
+| --- | --- | --- | --- |
+| 4.1.33 | _this commit_ | 2027-01-02 | **New visual baselines.** The tool pages no longer show the Rules link, and the Multi Cloud top bar fits on one line. |
+| 4.1.32 | `c85cd30` | 2027-01-02 | **Regenerating the visual baselines rewrites every image.** A change smaller than the compare tolerance, such as one removed link, left the old picture in place. |
+| 4.1.31 | `4033439` | 2027-01-02 | **A refused run stays where you are.** Generate moves to Results only once a run starts, keyboard focus stays on screen when the floating button hides, and the page layout check now notices a section that falls outside its region. |
+| 4.1.30 | `e53a157` | 2027-01-02 | **The user guide as numbered pages, and no flash on the tool pages.** The guide shows one chapter at a time with numbered subsections, a complete contents menu, folded FAQ questions, Previous and Next links and a whole-guide view. Switching between tool pages no longer shows the unstepped layout first. |
+| 4.1.29 | `5542849` | 2027-01-02 | **Drop the Rules link, and even out the user guide.** The link sat among the page links but only jumped to Custom Rules, which the side menu already lists. The guide's headings, text and boxes now use the full width beside the contents, and its title sits on one line. |
+| 4.1.28 | `63b40ae` | 2027-01-02 | **4.1 release notes, new screenshots, and the charts in one row.** The release notes, the guide's What's New and the roadmap describe 4.1, the four screenshots show the new design, and the results charts no longer wrap beside a blank area. |
+| 4.1.27 | `de6b98c` | 2027-01-02 | **Regenerate the visual baselines for 4.1.** No change to the tool. |
+| 4.1.26 | `564ed2f` | 2027-01-02 | **Tidier sample template.** The sample files are folded under their heading, the two download buttons line up, and the last few emoji are gone. Upload and the template each take the full width, so opening the template moves nothing. Section titles sit on one line again, with the fold arrow back at the far right. |
+| 4.1.25 | `9b0aacc` | 2027-01-02 | **Layout fixes on the tool pages.** The Sample CSV Template title no longer runs under its button on narrower desktop windows. Usage statistics and Browser Storage stack at full width. |
+| 4.1.24 | `e164d98` | 2027-01-02 | **Fix the App Portfolio visual test for the step layout.** It turns the steps off, as the other control tests do. No change to the tool. |
+| 4.1.23 | `0afdde0` | 2027-01-02 | **Third round of review fixes.** The App Portfolio's Workload chart counts VMs or resources, not "tagged" rows. Two tests are corrected: one now reads a malformed HTML comment as a browser does, and one checks every edge of the floating button. |
+| 4.1.22 | `7b32544` | 2027-01-02 | **Second round of review fixes.** The guide now says what each cloud's Confidential Computing filter really checks, corrects what covers node pools, a sizing example, a generation example and the FIPS advice, and its two rule links land on their rules. Pressing Next keeps keyboard focus, very small donut slices no longer overlap, and the image check covers the icons. |
+| 4.1.21 | `09a2e6d` | 2027-01-02 | **Close the open GitHub alerts.** A test now strips nested HTML comments completely, and the development-only `minimatch` moves to 11.0.25. No change to the tool. |
+| 4.1.20 | `5998476` | 2027-01-02 | **Review fixes and a new tab icon.** The floating button stays on screen in short windows, a wide printout uses the whole page, a link to a section opens its step, help buttons are hidden where popovers are not supported (the guide's browser versions are raised to match), and the home page no longer scrolls sideways on small phones. A new app icon shows a cloud, servers and a check. |
+| 4.1.19 | `8396a1f` | 2027-01-02 | **Regenerate the coverage inventory.** No change to the tool. |
+| 4.1.18 | `7564e78` | 2027-01-02 | **Tidier results, sizing policy and template.** The summary cards sit above the charts, which share a compact grid; export boxes and the comparison bar line up; App Portfolio's table shows its environment mix as small donuts. The sizing policy shows only the workloads that raise something and folds the rest, with initialisms written properly. An open sample template no longer leaves a gap beside Upload, and a stray cross is gone from one filter. |
+| 4.1.17 | `7a32f1b` | 2027-01-02 | **A home page that shows more and says less.** It opens on a before-and-after picture of a fleet and three steps, provider cards carry short tags, features are icons with one line each, and the privacy, audience and licence text folds under its headings. It uses the same top bar and left menu as the tool pages. |
+| 4.1.16 | `f3f43b8` | 2027-01-02 | **Tool pages work as steps, in an app layout.** Upload, Options, Results, and History and storage show one at a time, with Next and Back. The menu sits against the left edge and can be hidden, cards share a row on wide screens, and a white top bar replaces the dark banner. Results open with number cards. Decorative emoji are gone, and the input check no longer squeezes its text into columns. Charts that show parts of a whole are now donuts, and the user guide reads as a documentation page with its contents on the left. |
+| 4.1.15 | `81edadc` | 2026-12-30 | **Keep App Portfolio's cards in rows, and document the frame.** The headline figures and cards no longer drop onto a second row inside the frame. The screenshots are retaken, and the docs describe the section menu and help buttons. |
+| 4.1.14 | `57d19e6` | 2026-12-30 | **A new page frame with help on every section.** A banner carries the main pages, a menu on the left jumps to each section, and a bulb opens short help. The user guide and landing page use the same frame. |
+| 4.1.13 | `c7b9ccd` | 2026-12-30 | **Keep wide content inside its card.** The sample CSV, the optional-columns table and the statistics cards no longer spill out, and four filter dropdowns are named for screen readers. |
+| 4.1.12 | `b9fb91c` | 2026-12-30 | **Retake the screenshots and correct the docs.** The four screenshots could not be opened since 4.0.91, their line endings having been rewritten; a test now checks every image. |
+| 4.1.11 | `b387d99` | 2026-12-30 | **Drawn icons.** Line icons that follow the text colour replace the emoji in page headers and section headings. |
+| 4.1.10 | `0ea27f5` | 2026-12-30 | **Phone header and guide accessibility.** The page links scroll on one row on phones, the guide gets a main landmark, scrolling tables there and in Browser Storage are keyboard-reachable, and a test guards the print report. |
+| 4.1.9 | `c7ec9dc` | 2026-12-30 | **Restyle the landing page and user guide.** The landing page opens with a headline and the fleet graphic, and the guide takes the new fonts and colours with its contrast faults fixed. |
+| 4.1.8 | `51737f7` | 2026-12-30 | **Restyle the App Portfolio.** A headline, flat cards, and price tiles that no longer stretch the whole row. |
+| 4.1.7 | `d5da6a1` | 2026-12-30 | **Read results from now to next.** A summary above the table shows each machine's current size, the recommended instance and whether it shrinks or grows. |
+| 4.1.6 | `4f5d944` | 2026-12-30 | **The same layout on Azure, GCP and Multi Cloud.** A test keeps the four pages' regions and sections identical. |
+| 4.1.5 | `a5bcaea` | 2026-12-30 | **A new layout for the AWS page.** A first screen with the upload on it, two stages from sizing to results, and storage and statistics in a closing band. |
+| 4.1.4 | `afa0159` | 2026-12-30 | **A slim header on every app page.** The colour block and the card around the page are gone. |
+| 4.1.3 | `7e530b3` | 2026-12-30 | **Restyle cards, buttons, inputs and tables.** Thinner borders, no glows, and the chosen option is highlighted. |
+| 4.1.2 | `5ed8a89` | 2026-12-30 | **New colours and type.** Flat colours replace the gradients, in light and dark, and pages use Inter with Poppins headings. |
+| 4.1.1 | `78a4d9e` | 2026-12-30 | **Ship Inter and Poppins with the site.** Latin subsets with their licences, checksummed and cached for offline use. No page uses them yet. |
+| 4.1.0 | `cc3a7b1` | 2026-12-30 | **Open the 4.1 line.** The roadmap schedules the visual refresh. |
+
 ### 4.0 — Sizing policy, fleet history and new dimensions (2026-12-28 → 2026-12-28)
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.0.92 | _this commit_ | 2026-12-28 | **Regenerate the portfolio visual baseline.** The summary tiles show their figures since 4.0.90. |
+| 4.0.92 | `e497846` | 2026-12-28 | **Regenerate the portfolio visual baseline.** The summary tiles show their figures since 4.0.90. |
 | 4.0.91 | `2111a8b` | 2026-12-28 | **Close 4.0.** The roadmap, README, user guide and release notes describe what shipped: managed serverless and storage advice moved out, and fleet snapshots move to the browser's database one way. The README and user guide gain screenshots. |
 | 4.0.90 | `8145c99` | 2026-12-28 | **Show the App Portfolio headline numbers and lay out the what-if warning.** The summary tiles drew white text on no background, and the warning bullets overlapped its text. |
 | 4.0.89 | `d2ebaf9` | 2026-12-28 | **Regenerate the coverage inventory.** Brought up to date with the functions and suites added in 4.0. |
@@ -890,6 +929,24 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 ## Release notes
 
 Newest first. Readable summaries of each feature release; per-commit detail is in the version map above.
+
+### 4.1 — 2026-12-30 → 2027-01-02
+
+A new look and layout for every page. Sizing works the same way and gives the same results; what changed is how you get to them and how they read. There is still no backend, no build step and no way for your inventory to leave the browser.
+
+- **One step at a time.** A tool page now shows Upload, Options, Results, and History and storage one at a time, with Next and Back. Your file and settings stay as you move between them, and a link to a section opens its step.
+- **A menu and a top bar.** The section menu sits against the left edge and can be hidden, the dark banner is now a slim white bar, and each section has a help button.
+- **Results you can read at a glance.** Number cards sit above the charts, parts of a whole are donuts, and each row reads from what you run now to what is recommended.
+- **A home page that shows more and says less**, and a user guide laid out as a documentation page with its contents on the left.
+- **A new app icon**, self-hosted Poppins and Inter, and drawn icons in place of emoji.
+- **Wrong or unclear text fixed in the guide.** What each cloud's Confidential Computing filter checks (on AWS it is Nitro Enclaves support, not memory encryption), what covers node pools, two examples and the FIPS advice.
+
+**Worth knowing:**
+
+- The browser's own print shows only the step on screen; **Print Report** prints the executive summary.
+- The help buttons appear only in browsers with popover support (Chrome and Edge 114, Firefox 125, Safari 17).
+
+**Re-baseline:** the visual baselines are new. The golden outputs changed only with the instance data refresh of 2027-01-02, which is included.
 
 ### 4.0 — 2026-12-28 → 2026-12-28
 

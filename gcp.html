@@ -8,8 +8,15 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';"
     />
     <link rel="manifest" href="public/manifest.json" />
-    <meta name="theme-color" content="#4c63d2" />
-    <link rel="icon" href="public/icon.svg" />
+    <meta name="theme-color" content="#4b3fd1" />
+    <link rel="icon" type="image/png" sizes="32x32" href="public/icon-32.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="public/icon-192.png"
+    />
+    <link rel="apple-touch-icon" href="public/icon-180.png" />
     <script defer src="js/pwa-register.js"></script>
     <title>Cloud Instance Recommender - GCP</title>
     <meta
@@ -76,7 +83,7 @@
     <!-- page-modules:end -->
   </head>
 
-  <body data-provider="gcp">
+  <body data-provider="gcp" class="framed stepped">
     <a class="skip-link" href="#main">Skip to main content</a>
 
     <!-- Toast notifications (see showToast in src/shared/app-core.js) -->
@@ -86,15 +93,24 @@
       role="status"
       aria-live="polite"
     ></div>
-    <div class="container">
-      <header class="header">
+    <header class="header">
+      <div class="banner-in">
         <h1>
-          <span aria-hidden="true">🌐</span> Cloud Instance Recommender - GCP
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 17l6-6 4 3 8-9" />
+            <path d="M15 5h6v6" />
+          </svg>
+          Cloud Instance Recommender - GCP
         </h1>
-        <p>
-          Generate optimal instance recommendations for GCP based on your
-          current usage data
-        </p>
         <p id="dataFreshness" class="data-freshness" hidden></p>
 
         <nav>
@@ -104,7 +120,6 @@
           <a href="gcp.html" class="active">GCP</a>
           <a href="multicloud.html">Multi Cloud</a>
           <a href="app-portfolio.html">App Portfolio</a>
-          <a href="#customRulesSection">🧩 Rules</a>
           <button
             id="themeToggle"
             class="theme-toggle"
@@ -113,1024 +128,1614 @@
             aria-label="Toggle dark mode"
             aria-pressed="false"
           >
-            🌓
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+            </svg>
           </button>
         </nav>
-      </header>
-
-      <main class="main-content" id="main">
-        <!-- Custom Rules Section -->
-        <section class="section collapsed" id="customRulesSection">
-          <div
-            class="section-header"
-            data-section-id="custom-rules"
-            data-on-click="toggleSection"
-            data-this
-          >
-            <span class="section-icon">🧩</span>
-            <h2 class="section-title">Custom Rules</h2>
-            <span class="toggle-icon">▲</span>
-          </div>
-          <div class="section-content">
-            <div id="userRulesPanel"></div>
-          </div>
-        </section>
-
-        <!-- Sizing Policy Section -->
-        <section class="section collapsed" id="sizingPolicySection">
-          <div
-            class="section-header"
-            data-section-id="sizing-policy"
-            data-on-click="toggleSection"
-            data-this
-          >
-            <span class="section-icon">⚖️</span>
-            <h2 class="section-title">Sizing Policy</h2>
-            <span class="toggle-icon">▲</span>
-          </div>
-          <div class="section-content">
-            <div id="sizingPolicyPanel"></div>
-            <div id="expectedUsePanel"></div>
-          </div>
-        </section>
-
-        <!-- Sample CSV Template Section -->
-        <section class="section collapsed">
-          <div
-            class="section-header"
-            data-section-id="sample-template"
-            data-on-click="toggleSection"
-            data-this
-          >
-            <span class="section-icon">📄</span>
-            <h2 class="section-title">Sample CSV Template</h2>
-            <span class="toggle-icon">▲</span>
-          </div>
-          <div class="section-content">
-            <p class="template-description">
-              View and download the standard CSV format for optimal
-              auto-mapping:
+      </div>
+    </header>
+    <div class="container">
+      <div class="frame">
+        <nav class="rail" aria-label="Sections on this page">
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">01</span> What you run today
             </p>
+            <a href="#sec-upload">Upload</a>
+            <a href="#sec-template">Template</a>
+          </div>
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">02</span> Set the course
+            </p>
+            <a href="#sec-type">Recommendation type</a>
+            <a href="#sec-source">Sizing source</a>
+            <a href="#sec-filters">Instance filters</a>
+            <a href="#customRulesSection">Custom rules</a>
+            <a href="#sizingPolicySection">Sizing policy</a>
+          </div>
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">03</span> Your next fleet
+            </p>
+            <a href="#sec-generate">Generate and results</a>
+          </div>
+          <div class="rail-part">
+            <p class="rail-head">
+              <span class="rail-num">04</span> Keep in view
+            </p>
+            <a href="#sec-stats">Usage statistics</a>
+            <a href="#storageSection">Storage and snapshots</a>
+          </div>
+        </nav>
 
-            <div class="sample-csv">
-              <pre>
+        <main class="main-content" id="main">
+          <div class="hero hero-compact">
+            <div class="hero-copy">
+              <h2 class="hero-title">Move your fleet <em>forward.</em></h2>
+              <p class="hero-lead">
+                See what each machine should become on Google Cloud, and why.
+                Your data stays in this browser.
+              </p>
+            </div>
+          </div>
+          <div class="upload-stage">
+            <h2 class="stage-title">
+              <span class="stage-num">01</span> What you run today
+            </h2>
+            <!-- File Upload Section -->
+            <section id="sec-upload" class="section">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h6l2 2h10v11H3z" /></svg
+                ></span>
+                <h2 class="section-title">Upload CSV File</h2>
+              </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sec-upload"
+                aria-label="Help: Upload"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sec-upload" class="help-pop">
+                <p class="help-title">Upload</p>
+                <p>
+                  Upload a CSV or Excel file, one row per machine, with its CPU
+                  count, memory and region. Utilization columns let the
+                  Optimized type size on real use. Column names are matched for
+                  you, and you can correct the mapping.
+                </p>
+                <a href="user-guide.html#required-cols"
+                  >Read more in the guide</a
+                >
+              </div>
+              <div class="section-content">
+                <div class="form-group">
+                  <div class="file-upload">
+                    <input type="file" id="csvFile" accept=".csv,.xlsx" />
+                    <label for="csvFile" class="file-upload-label">
+                      <div class="upload-icon">
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5" />
+                        </svg>
+                      </div>
+                      <div>
+                        <strong
+                          >Click to upload CSV or Excel (.xlsx) file</strong
+                        >
+                      </div>
+                      <div class="inl-7e613283">
+                        or drag and drop your file here
+                      </div>
+                    </label>
+                  </div>
+                </div>
+                <div class="entry-row">
+                  <div class="inl-09601dc1">
+                    <button
+                      type="button"
+                      class="btn btn-secondary inl-bfe4fc0b"
+                      data-on-click="toggleManualEntry"
+                    >
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+                      </svg>
+                      Or enter VMs manually
+                    </button>
+                  </div>
+                  <div id="manualEntrySection" class="hidden"></div>
+                  <div class="inl-09601dc1" id="pasteDataSection"></div>
+                </div>
+                <div id="savedMappingsSection" class="hidden"></div>
+                <div id="fileStatus" class="hidden"></div>
+                <div id="sheetPickerSection" class="hidden"></div>
+                <div id="columnMappingSection" class="hidden"></div>
+                <!-- Placeholders for stats and preview -->
+                <div id="fileStatsSection" class="hidden"></div>
+                <div id="inputHygieneSection" class="hidden"></div>
+                <div id="regionValidationSection" class="hidden"></div>
+                <div id="appMappingSection" class="hidden"></div>
+                <div id="dataPreviewSection" class="hidden"></div>
+              </div>
+            </section>
+            <!-- Sample CSV Template Section -->
+            <section id="sec-template" class="section collapsed">
+              <div
+                class="section-header"
+                data-section-id="sample-template"
+                data-on-click="toggleSection"
+                data-this
+              >
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 3h7l4 4v14H7z" />
+                    <path d="M14 3v4h4M10 12h5M10 16h5" /></svg
+                ></span>
+                <h2 class="section-title">Sample CSV Template</h2>
+                <span class="toggle-icon">▲</span>
+              </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sec-template"
+                aria-label="Help: Template"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sec-template" class="help-pop">
+                <p class="help-title">Template</p>
+                <p>
+                  The columns the tool recognises, with sample rows. Download
+                  the CSV or the Excel template, or load one of the sample files
+                  to try a run.
+                </p>
+                <a href="user-guide.html#sample-csv">Read more in the guide</a>
+              </div>
+              <div class="section-content">
+                <p class="template-description">
+                  View and download the standard CSV format for optimal
+                  auto-mapping:
+                </p>
+
+                <div
+                  class="sample-csv"
+                  tabindex="0"
+                  role="region"
+                  aria-label="Sample CSV"
+                >
+                  <pre>
 VM Name,App Name,CPU Count,Memory (GB),CPU Utilization,Memory Utilization,GCP Region,ENV,OS,Workload,Compliance,Min Gen,Exclude,Include Only,Current Instance Type
 web-server-01,Storefront,4,16,45,60,us-central1,Production,Linux,Web Server,,,,,n2-standard-4
 db-server-02,Billing,8,32,70,80,us-west1,Production,Windows,Database,PCI,,"Burstable,GPU",,n2-standard-8
 app-server-03,Billing,2,8,35,45,europe-west1,Dev,Linux,General,,,,,e2-standard-2</pre>
-            </div>
+                </div>
 
-            <details class="inl-e5a6d3c3">
-              <summary class="inl-7591a271">
-                Optional columns — click to see rule descriptions
-              </summary>
-              <div class="inl-d7d17b16">
-                <table class="inl-cc7cae85">
-                  <thead>
-                    <tr class="inl-a9e07907">
-                      <th class="inl-37356861">Column</th>
-                      <th class="inl-37356861">Values</th>
-                      <th class="inl-37356861">Rules triggered</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="inl-69005aa1">
-                        <strong>ENV</strong>
-                      </td>
-                      <td class="inl-69005aa1">
-                        Production / Staging / Dev / Test
-                      </td>
-                      <td class="inl-69005aa1">
-                        <strong>1a</strong> f1/g1/e2-shared burstable excluded
-                        (Prod/Staging) · <strong>1b</strong> Current-gen only
-                        (Prod) · <strong>1c</strong> ≥2 vCPUs (Prod) ·
-                        <strong>1d</strong> ≥4 vCPU for DB/Web workloads (Prod)
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-69005aa1">
-                        <strong>OS</strong>
-                      </td>
-                      <td class="inl-69005aa1">Linux (default) / Windows</td>
-                      <td class="inl-69005aa1">
-                        Windows → ARM (T2A series) excluded
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-69005aa1">
-                        <strong>Workload</strong>
-                      </td>
-                      <td class="inl-69005aa1">
-                        General · Database · SQL Server · Web Server · Cache ·
-                        ML/AI · Batch · HPC · SAP
-                      </td>
-                      <td class="inl-69005aa1">
-                        Preferred series sorted first: Database→M1/M2/M3/M4 ·
-                        SQL Server→M1/M2/M3/M4 · Web→N2/E2/N4 · Cache→M1/M2/M3 ·
-                        ML/AI→A2/A3/G2 · Batch→C2/C3 · HPC→H3/C2 ·
-                        SAP→M1/M2/M3/M4
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-69005aa1">
-                        <strong>Compliance</strong>
-                      </td>
-                      <td class="inl-69005aa1">PCI / HIPAA / SOC2 / FIPS</td>
-                      <td class="inl-69005aa1">
-                        <strong>1b</strong> Current-gen only · No burstable
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-69005aa1">
-                        <strong>Min Gen</strong>
-                      </td>
-                      <td class="inl-69005aa1">n2 / n4 (family name)</td>
-                      <td class="inl-69005aa1">
-                        Excludes machine families older than the specified
-                        generation (e.g. n4 → only N4/C4 and newer)
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-69005aa1">
-                        <strong>Exclude</strong>
-                      </td>
-                      <td class="inl-69005aa1">
-                        Comma-separated type names (e.g. Burstable,GPU)
-                      </td>
-                      <td class="inl-69005aa1">
-                        Excludes those instance types for this row only — quote
-                        the cell when it names more than one
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p class="inl-c7cfa86c">
-                  All columns are optional — blank cells use safe defaults.
-                </p>
-                <p class="inl-c7cfa86c">
-                  <strong>Current Instance Type</strong> fires no rule and does
-                  not affect sizing by default — only in cloud-to-cloud mode
-                  does a row without CPU Count / Memory (GB) get sized from it.
-                  It records what the VM runs on today (e.g.
-                  <code>n2-standard-4</code>) and is carried through to the
-                  preview and every export, beside the recommendation that would
-                  replace it.
-                </p>
-              </div>
-            </details>
-
-            <button
-              class="btn btn-secondary"
-              data-on-click="downloadGCPSampleCSV"
-            >
-              📥 Download Sample CSV
-            </button>
-
-            <a
-              class="btn btn-secondary"
-              href="assets/templates/cloud_instance_recommender_template.xlsx"
-              download
-              id="downloadInputTemplateBtn"
-            >
-              📊 Download Excel Template
-            </a>
-
-            <div id="sampleGallery"></div>
-          </div>
-        </section>
-
-        <!-- File Upload Section -->
-        <section class="section">
-          <div class="section-header">
-            <span class="section-icon">📁</span>
-            <h2 class="section-title">Upload CSV File</h2>
-          </div>
-          <div class="section-content">
-            <div class="form-group">
-              <div class="file-upload">
-                <input type="file" id="csvFile" accept=".csv,.xlsx" />
-                <label for="csvFile" class="file-upload-label">
-                  <div class="upload-icon">📤</div>
-                  <div>
-                    <strong>Click to upload CSV or Excel (.xlsx) file</strong>
+                <details class="inl-e5a6d3c3">
+                  <summary class="inl-7591a271">
+                    Optional columns — click to see rule descriptions
+                  </summary>
+                  <div class="inl-d7d17b16">
+                    <table class="inl-cc7cae85">
+                      <thead>
+                        <tr class="inl-a9e07907">
+                          <th class="inl-37356861">Column</th>
+                          <th class="inl-37356861">Values</th>
+                          <th class="inl-37356861">Rules triggered</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="inl-69005aa1">
+                            <strong>ENV</strong>
+                          </td>
+                          <td class="inl-69005aa1">
+                            Production / Staging / Dev / Test
+                          </td>
+                          <td class="inl-69005aa1">
+                            <strong>1a</strong> f1/g1/e2-shared burstable
+                            excluded (Prod/Staging) ·
+                            <strong>1b</strong> Current-gen only (Prod) ·
+                            <strong>1c</strong> ≥2 vCPUs (Prod) ·
+                            <strong>1d</strong> ≥4 vCPU for DB/Web workloads
+                            (Prod)
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-69005aa1">
+                            <strong>OS</strong>
+                          </td>
+                          <td class="inl-69005aa1">
+                            Linux (default) / Windows
+                          </td>
+                          <td class="inl-69005aa1">
+                            Windows → ARM (T2A series) excluded
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-69005aa1">
+                            <strong>Workload</strong>
+                          </td>
+                          <td class="inl-69005aa1">
+                            General · Database · SQL Server · Web Server · Cache
+                            · ML/AI · Batch · HPC · SAP
+                          </td>
+                          <td class="inl-69005aa1">
+                            Preferred series sorted first: Database→M1/M2/M3/M4
+                            · SQL Server→M1/M2/M3/M4 · Web→N2/E2/N4 ·
+                            Cache→M1/M2/M3 · ML/AI→A2/A3/G2 · Batch→C2/C3 ·
+                            HPC→H3/C2 · SAP→M1/M2/M3/M4
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-69005aa1">
+                            <strong>Compliance</strong>
+                          </td>
+                          <td class="inl-69005aa1">
+                            PCI / HIPAA / SOC2 / FIPS
+                          </td>
+                          <td class="inl-69005aa1">
+                            <strong>1b</strong> Current-gen only · No burstable
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-69005aa1">
+                            <strong>Min Gen</strong>
+                          </td>
+                          <td class="inl-69005aa1">n2 / n4 (family name)</td>
+                          <td class="inl-69005aa1">
+                            Excludes machine families older than the specified
+                            generation (e.g. n4 → only N4/C4 and newer)
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-69005aa1">
+                            <strong>Exclude</strong>
+                          </td>
+                          <td class="inl-69005aa1">
+                            Comma-separated type names (e.g. Burstable,GPU)
+                          </td>
+                          <td class="inl-69005aa1">
+                            Excludes those instance types for this row only —
+                            quote the cell when it names more than one
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <p class="inl-c7cfa86c">
+                      All columns are optional — blank cells use safe defaults.
+                    </p>
+                    <p class="inl-c7cfa86c">
+                      <strong>Current Instance Type</strong> fires no rule and
+                      does not affect sizing by default — only in cloud-to-cloud
+                      mode does a row without CPU Count / Memory (GB) get sized
+                      from it. It records what the VM runs on today (e.g.
+                      <code>n2-standard-4</code>) and is carried through to the
+                      preview and every export, beside the recommendation that
+                      would replace it.
+                    </p>
                   </div>
-                  <div class="inl-7e613283">
-                    or drag and drop your file here
-                  </div>
-                </label>
+                </details>
+
+                <div class="sample-downloads">
+                  <button
+                    class="btn btn-secondary"
+                    data-on-click="downloadGCPSampleCSV"
+                  >
+                    Download Sample CSV
+                  </button>
+                  <a
+                    class="btn btn-secondary"
+                    href="assets/templates/cloud_instance_recommender_template.xlsx"
+                    download
+                    id="downloadInputTemplateBtn"
+                  >
+                    Download Excel Template
+                  </a>
+                </div>
+
+                <div id="sampleGallery"></div>
               </div>
-            </div>
-            <div class="inl-09601dc1">
+            </section>
+          </div>
+          <div class="stage stage-course">
+            <h2 class="stage-title">
+              <span class="stage-num">02</span> Set the course
+            </h2>
+            <p class="stage-sub">How far should each machine move?</p>
+            <!-- Cloud Provider Selection -->
+            <section class="section inl-5790ffba">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"
+                    /></svg
+                ></span>
+                <h2 class="section-title">Cloud Provider Selection</h2>
+              </div>
+              <div class="section-content">
+                <div class="form-group">
+                  <label class="form-label">Select Cloud Providers:</label>
+                  <div class="checkbox-group">
+                    <div class="checkbox-item">
+                      <input type="checkbox" id="gcp" value="gcp" checked />
+                      <label for="gcp">GCP</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <!-- Trigger GCP by default -->
+            <!-- Recommendation Type -->
+            <section id="sec-type" class="section">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+                    <circle cx="15" cy="7" r="2" />
+                    <circle cx="9" cy="17" r="2" /></svg
+                ></span>
+                <h2 class="section-title">Recommendation Type</h2>
+              </div>
               <button
                 type="button"
-                class="btn btn-secondary inl-bfe4fc0b"
-                data-on-click="toggleManualEntry"
+                class="help-btn"
+                popovertarget="help-sec-type"
+                aria-label="Help: Recommendation type"
               >
-                ✍️ Or enter VMs manually
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
               </button>
-            </div>
-            <div id="manualEntrySection" class="hidden"></div>
-            <div class="inl-09601dc1" id="pasteDataSection"></div>
-            <div id="savedMappingsSection" class="hidden"></div>
-            <div id="fileStatus" class="hidden"></div>
-            <div id="sheetPickerSection" class="hidden"></div>
-            <div id="columnMappingSection" class="hidden"></div>
-            <!-- Placeholders for stats and preview -->
-            <div id="fileStatsSection" class="hidden"></div>
-            <div id="inputHygieneSection" class="hidden"></div>
-            <div id="regionValidationSection" class="hidden"></div>
-            <div id="appMappingSection" class="hidden"></div>
-            <div id="dataPreviewSection" class="hidden"></div>
-          </div>
-        </section>
+              <div popover id="help-sec-type" class="help-pop">
+                <p class="help-title">Recommendation type</p>
+                <p>
+                  Like-to-like picks an instance with equal or higher CPU and
+                  memory. Optimized moves a size down or up according to the
+                  utilization ranges. Both gives you the two side by side.
+                </p>
+                <a href="user-guide.html#reco">Read more in the guide</a>
+              </div>
+              <div class="section-content">
+                <div class="radio-group">
+                  <div class="radio-item">
+                    <input
+                      type="radio"
+                      id="likeToLike"
+                      name="recommendationType"
+                      value="like-to-like"
+                      data-on-change="handleRecommendationTypeChange"
+                    />
+                    <label for="likeToLike">
+                      <strong>Like-to-Like Recommendation</strong><br />
+                      <small
+                        >Recommends instances with equal or higher CPU and
+                        memory (cheapest option)</small
+                      >
+                    </label>
+                  </div>
+                  <div class="radio-item">
+                    <input
+                      type="radio"
+                      id="optimized"
+                      name="recommendationType"
+                      value="optimized"
+                      data-on-change="handleRecommendationTypeChange"
+                    />
+                    <label for="optimized">
+                      <strong>Optimized Recommendation</strong><br />
+                      <small
+                        >Recommends instances based on actual utilization
+                        data</small
+                      >
+                    </label>
+                  </div>
+                  <div class="radio-item">
+                    <input
+                      type="radio"
+                      id="both"
+                      name="recommendationType"
+                      value="both"
+                      data-on-change="handleRecommendationTypeChange"
+                      checked
+                    />
+                    <label for="both">
+                      <strong>Both</strong><br />
+                      <small
+                        >Generates both like-to-like and optimized
+                        recommendations</small
+                      >
+                    </label>
+                  </div>
+                </div>
 
-        <!-- Cloud Provider Selection -->
-        <section class="section inl-5790ffba">
-          <div class="section-header">
-            <span class="section-icon">☁️</span>
-            <h2 class="section-title">Cloud Provider Selection</h2>
-          </div>
-          <div class="section-content">
-            <div class="form-group">
-              <label class="form-label">Select Cloud Providers:</label>
-              <div class="checkbox-group">
-                <div class="checkbox-item">
-                  <input type="checkbox" id="gcp" value="gcp" checked />
-                  <label for="gcp">🔴 GCP</label>
+                <!-- Optimization Controls -->
+                <div id="optimizationControls" class="optimization-controls">
+                  <h3 class="optimization-title">Optimization Settings</h3>
+                  <div class="form-group">
+                    <label class="form-label" for="utilizationStatistic"
+                      >Size against:</label
+                    >
+                    <select
+                      id="utilizationStatistic"
+                      class="form-control"
+                      aria-describedby="utilizationStatisticHint"
+                      data-on-change="onUtilizationStatisticChange"
+                    >
+                      <option value="avg" selected>
+                        Average utilization (default)
+                      </option>
+                      <option value="p90">p90 utilization</option>
+                      <option value="p95">p95 utilization</option>
+                      <option value="p99">p99 utilization</option>
+                      <option value="peak">Peak utilization</option>
+                      <option value="policy">
+                        Per-row policy (ENV, Criticality, Workload)
+                      </option>
+                    </select>
+                    <small class="form-hint" id="utilizationStatisticHint">
+                      Averages hide bursts: a VM averaging 20% with a p95 of 85%
+                      is not a downsize candidate. p90, p95, p99 and Peak use
+                      the matching CSV columns; a row without them falls back to
+                      what it has, and the basis used is reported per row in the
+                      <strong>Sized On</strong>
+                      column.
+                    </small>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Optimization Mode:</label>
+                    <div class="checkbox-group">
+                      <div class="checkbox-item">
+                        <input
+                          type="checkbox"
+                          id="cpuBased"
+                          value="cpu"
+                          data-on-change="toggleOptimizationMode"
+                          checked
+                        />
+                        <label for="cpuBased">CPU-Based</label>
+                      </div>
+                      <div class="checkbox-item">
+                        <input
+                          type="checkbox"
+                          id="memoryBased"
+                          value="memory"
+                          data-on-change="toggleOptimizationMode"
+                          checked
+                        />
+                        <label for="memoryBased">Memory-Based</label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- CPU Utilization Ranges -->
+                  <div class="form-group" id="cpuUtilizationRanges">
+                    <label class="form-label cpu-utilization-label"
+                      >CPU Utilization Ranges:</label
+                    >
+                    <div class="range-input">
+                      <span>CPU Downsizing (N-1):</span>
+                      <input
+                        type="number"
+                        id="cpuDownsizeMin"
+                        aria-label="CPU downsizing range, lower bound (%)"
+                        value="0"
+                        min="0"
+                        max="100"
+                        readonly
+                        class="readonly-input"
+                      />
+                      <span>% to</span>
+                      <input
+                        type="number"
+                        id="cpuDownsizeMax"
+                        aria-label="CPU downsizing range, upper bound (%)"
+                        value="40"
+                        min="0"
+                        max="100"
+                        data-on-change="updateCpuRanges"
+                      />
+                      <span>%</span>
+                    </div>
+                    <div class="range-input">
+                      <span>CPU Keep Same (N):</span>
+                      <input
+                        type="number"
+                        id="cpuKeepMin"
+                        aria-label="CPU keep-same range, lower bound (%)"
+                        value="40"
+                        min="0"
+                        max="100"
+                        readonly
+                        class="readonly-input"
+                      />
+                      <span>% to</span>
+                      <input
+                        type="number"
+                        id="cpuKeepMax"
+                        aria-label="CPU keep-same range, upper bound (%)"
+                        value="80"
+                        min="0"
+                        max="100"
+                        data-on-change="updateCpuRanges"
+                      />
+                      <span>%</span>
+                    </div>
+                    <div class="range-input">
+                      <span>CPU Upsizing (N+1):</span>
+                      <input
+                        type="number"
+                        id="cpuUpsizeMin"
+                        aria-label="CPU upsizing range, lower bound (%)"
+                        value="80"
+                        min="0"
+                        max="100"
+                        readonly
+                        class="readonly-input"
+                      />
+                      <span>% to 100%</span>
+                    </div>
+                  </div>
+
+                  <!-- Memory Utilization Ranges -->
+                  <div class="form-group" id="memoryUtilizationRanges">
+                    <label class="form-label memory-utilization-label"
+                      >Memory Utilization Ranges:</label
+                    >
+                    <div class="range-input">
+                      <span>Memory Downsizing (N-1):</span>
+                      <input
+                        type="number"
+                        id="memoryDownsizeMin"
+                        aria-label="Memory downsizing range, lower bound (%)"
+                        value="0"
+                        min="0"
+                        max="100"
+                        readonly
+                        class="readonly-input"
+                      />
+                      <span>% to</span>
+                      <input
+                        type="number"
+                        id="memoryDownsizeMax"
+                        aria-label="Memory downsizing range, upper bound (%)"
+                        value="40"
+                        min="0"
+                        max="100"
+                        data-on-change="updateMemoryRanges"
+                      />
+                      <span>%</span>
+                    </div>
+                    <div class="range-input">
+                      <span>Memory Keep Same (N):</span>
+                      <input
+                        type="number"
+                        id="memoryKeepMin"
+                        aria-label="Memory keep-same range, lower bound (%)"
+                        value="40"
+                        min="0"
+                        max="100"
+                        readonly
+                        class="readonly-input"
+                      />
+                      <span>% to</span>
+                      <input
+                        type="number"
+                        id="memoryKeepMax"
+                        aria-label="Memory keep-same range, upper bound (%)"
+                        value="80"
+                        min="0"
+                        max="100"
+                        data-on-change="updateMemoryRanges"
+                      />
+                      <span>%</span>
+                    </div>
+                    <div class="range-input">
+                      <span>Memory Upsizing (N+1):</span>
+                      <input
+                        type="number"
+                        id="memoryUpsizeMin"
+                        aria-label="Memory upsizing range, lower bound (%)"
+                        value="80"
+                        min="0"
+                        max="100"
+                        readonly
+                        class="readonly-input"
+                      />
+                      <span>% to 100%</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-        <!-- Trigger GCP by default -->
-        <!-- Recommendation Type -->
-        <section class="section">
-          <div class="section-header">
-            <span class="section-icon">⚙️</span>
-            <h2 class="section-title">Recommendation Type</h2>
-          </div>
-          <div class="section-content">
-            <div class="radio-group">
-              <div class="radio-item">
-                <input
-                  type="radio"
-                  id="likeToLike"
-                  name="recommendationType"
-                  value="like-to-like"
-                  data-on-change="handleRecommendationTypeChange"
-                />
-                <label for="likeToLike">
-                  <strong>Like-to-Like Recommendation</strong><br />
-                  <small
-                    >Recommends instances with equal or higher CPU and memory
-                    (cheapest option)</small
+            </section>
+            <!-- Sizing Source -->
+            <section id="sec-source" class="section">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
                   >
-                </label>
+                    <path d="M4 20V5l15 15z" />
+                    <path d="M8 16v-2.5l2.5 2.5z" /></svg
+                ></span>
+                <h2 class="section-title">Sizing Source</h2>
               </div>
-              <div class="radio-item">
-                <input
-                  type="radio"
-                  id="optimized"
-                  name="recommendationType"
-                  value="optimized"
-                  data-on-change="handleRecommendationTypeChange"
-                />
-                <label for="optimized">
-                  <strong>Optimized Recommendation</strong><br />
-                  <small
-                    >Recommends instances based on actual utilization
-                    data</small
-                  >
-                </label>
-              </div>
-              <div class="radio-item">
-                <input
-                  type="radio"
-                  id="both"
-                  name="recommendationType"
-                  value="both"
-                  data-on-change="handleRecommendationTypeChange"
-                  checked
-                />
-                <label for="both">
-                  <strong>Both</strong><br />
-                  <small
-                    >Generates both like-to-like and optimized
-                    recommendations</small
-                  >
-                </label>
-              </div>
-            </div>
-
-            <!-- Optimization Controls -->
-            <div id="optimizationControls" class="optimization-controls">
-              <h3 class="optimization-title">🧠 Optimization Settings</h3>
-              <div class="form-group">
-                <label class="form-label" for="utilizationStatistic"
-                  >Size against:</label
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sec-source"
+                aria-label="Help: Sizing source"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                <select
-                  id="utilizationStatistic"
-                  class="form-control"
-                  aria-describedby="utilizationStatisticHint"
-                  data-on-change="onUtilizationStatisticChange"
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sec-source" class="help-pop">
+                <p class="help-title">Sizing source</p>
+                <p>
+                  Cloud-to-cloud sizing works out a row's size from its Current
+                  Instance Type when the row has no CPU or memory. Figures you
+                  give always win.
+                </p>
+                <a href="user-guide.html#current-instance-col"
+                  >Read more in the guide</a
                 >
-                  <option value="avg" selected>
-                    Average utilization (default)
-                  </option>
-                  <option value="p90">p90 utilization</option>
-                  <option value="p95">p95 utilization</option>
-                  <option value="p99">p99 utilization</option>
-                  <option value="peak">Peak utilization</option>
-                  <option value="policy">
-                    Per-row policy (ENV, Criticality, Workload)
-                  </option>
-                </select>
-                <small class="form-hint" id="utilizationStatisticHint">
-                  Averages hide bursts: a VM averaging 20% with a p95 of 85% is
-                  not a downsize candidate. p90, p95, p99 and Peak use the
-                  matching CSV columns; a row without them falls back to what it
-                  has, and the basis used is reported per row in the
-                  <strong>Sized On</strong>
-                  column.
-                </small>
               </div>
-
-              <div class="form-group">
-                <label class="form-label">Optimization Mode:</label>
-                <div class="checkbox-group">
+              <div class="section-content">
+                <div class="form-group">
+                  <div class="checkbox-item">
+                    <input type="checkbox" id="cloudToCloudMode" />
+                    <label for="cloudToCloudMode">
+                      <strong>Cloud-to-cloud sizing</strong>
+                      <small class="inl-16991972">
+                        Size a row from its Current Instance Type when it has no
+                        CPU Count / Memory (GB). Explicit CPU and memory always
+                        take precedence.
+                      </small>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <!-- Advanced Filtering -->
+            <section id="sec-filters" class="section collapsed">
+              <div
+                class="section-header"
+                data-section-id="advanced-filters"
+                data-on-click="toggleSection"
+                data-this
+              >
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 5h16l-6 7v6l-4 2v-8z" /></svg
+                ></span>
+                <h2 class="section-title">
+                  Advanced Instance Filtering (Optional)
+                </h2>
+                <span class="toggle-icon">▼</span>
+              </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sec-filters"
+                aria-label="Help: Instance filters"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sec-filters" class="help-pop">
+                <p class="help-title">Instance filters</p>
+                <p>
+                  Limit what may be recommended: processor, generation, families
+                  and excluded types. The defaults suit most runs.
+                </p>
+                <a href="user-guide.html#advanced">Read more in the guide</a>
+              </div>
+              <div class="section-content">
+                <!-- Current Generation Filter -->
+                <div class="form-group">
                   <div class="checkbox-item">
                     <input
                       type="checkbox"
-                      id="cpuBased"
-                      value="cpu"
-                      data-on-change="toggleOptimizationMode"
+                      id="currentGenerationOnly"
+                      data-on-change="toggleCurrentGenerationFilter"
                       checked
                     />
-                    <label for="cpuBased">CPU-Based</label>
+                    <label for="currentGenerationOnly">
+                      <strong>Current Generation Only</strong>
+                      <small class="inl-16991972">
+                        Include only latest generation instances (recommended
+                        for better performance)
+                      </small>
+                    </label>
                   </div>
+                </div>
+
+                <!-- Instance Family Name Filter -->
+                <div class="form-group">
                   <div class="checkbox-item">
                     <input
                       type="checkbox"
-                      id="memoryBased"
-                      value="memory"
-                      data-on-change="toggleOptimizationMode"
-                      checked
+                      id="restrictInstanceFamilyNames"
+                      data-on-change="toggleInstanceFamilyNameFilter"
+                      data-then-change="checkRuleConflicts"
                     />
-                    <label for="memoryBased">Memory-Based</label>
-                  </div>
-                </div>
-              </div>
-
-              <!-- CPU Utilization Ranges -->
-              <div class="form-group" id="cpuUtilizationRanges">
-                <label class="form-label cpu-utilization-label"
-                  >💻 CPU Utilization Ranges:</label
-                >
-                <div class="range-input">
-                  <span>CPU Downsizing (N-1):</span>
-                  <input
-                    type="number"
-                    id="cpuDownsizeMin"
-                    aria-label="CPU downsizing range, lower bound (%)"
-                    value="0"
-                    min="0"
-                    max="100"
-                    readonly
-                    class="readonly-input"
-                  />
-                  <span>% to</span>
-                  <input
-                    type="number"
-                    id="cpuDownsizeMax"
-                    aria-label="CPU downsizing range, upper bound (%)"
-                    value="40"
-                    min="0"
-                    max="100"
-                    data-on-change="updateCpuRanges"
-                  />
-                  <span>%</span>
-                </div>
-                <div class="range-input">
-                  <span>CPU Keep Same (N):</span>
-                  <input
-                    type="number"
-                    id="cpuKeepMin"
-                    aria-label="CPU keep-same range, lower bound (%)"
-                    value="40"
-                    min="0"
-                    max="100"
-                    readonly
-                    class="readonly-input"
-                  />
-                  <span>% to</span>
-                  <input
-                    type="number"
-                    id="cpuKeepMax"
-                    aria-label="CPU keep-same range, upper bound (%)"
-                    value="80"
-                    min="0"
-                    max="100"
-                    data-on-change="updateCpuRanges"
-                  />
-                  <span>%</span>
-                </div>
-                <div class="range-input">
-                  <span>CPU Upsizing (N+1):</span>
-                  <input
-                    type="number"
-                    id="cpuUpsizeMin"
-                    aria-label="CPU upsizing range, lower bound (%)"
-                    value="80"
-                    min="0"
-                    max="100"
-                    readonly
-                    class="readonly-input"
-                  />
-                  <span>% to 100%</span>
-                </div>
-              </div>
-
-              <!-- Memory Utilization Ranges -->
-              <div class="form-group" id="memoryUtilizationRanges">
-                <label class="form-label memory-utilization-label"
-                  >🧠 Memory Utilization Ranges:</label
-                >
-                <div class="range-input">
-                  <span>Memory Downsizing (N-1):</span>
-                  <input
-                    type="number"
-                    id="memoryDownsizeMin"
-                    aria-label="Memory downsizing range, lower bound (%)"
-                    value="0"
-                    min="0"
-                    max="100"
-                    readonly
-                    class="readonly-input"
-                  />
-                  <span>% to</span>
-                  <input
-                    type="number"
-                    id="memoryDownsizeMax"
-                    aria-label="Memory downsizing range, upper bound (%)"
-                    value="40"
-                    min="0"
-                    max="100"
-                    data-on-change="updateMemoryRanges"
-                  />
-                  <span>%</span>
-                </div>
-                <div class="range-input">
-                  <span>Memory Keep Same (N):</span>
-                  <input
-                    type="number"
-                    id="memoryKeepMin"
-                    aria-label="Memory keep-same range, lower bound (%)"
-                    value="40"
-                    min="0"
-                    max="100"
-                    readonly
-                    class="readonly-input"
-                  />
-                  <span>% to</span>
-                  <input
-                    type="number"
-                    id="memoryKeepMax"
-                    aria-label="Memory keep-same range, upper bound (%)"
-                    value="80"
-                    min="0"
-                    max="100"
-                    data-on-change="updateMemoryRanges"
-                  />
-                  <span>%</span>
-                </div>
-                <div class="range-input">
-                  <span>Memory Upsizing (N+1):</span>
-                  <input
-                    type="number"
-                    id="memoryUpsizeMin"
-                    aria-label="Memory upsizing range, lower bound (%)"
-                    value="80"
-                    min="0"
-                    max="100"
-                    readonly
-                    class="readonly-input"
-                  />
-                  <span>% to 100%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Sizing Source -->
-        <section class="section">
-          <div class="section-header">
-            <span class="section-icon">📐</span>
-            <h2 class="section-title">Sizing Source</h2>
-          </div>
-          <div class="section-content">
-            <div class="form-group">
-              <div class="checkbox-item">
-                <input type="checkbox" id="cloudToCloudMode" />
-                <label for="cloudToCloudMode">
-                  <strong>🔀 Cloud-to-cloud sizing</strong>
-                  <small class="inl-16991972">
-                    Size a row from its Current Instance Type when it has no CPU
-                    Count / Memory (GB). Explicit CPU and memory always take
-                    precedence.
-                  </small>
-                </label>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Advanced Filtering -->
-        <section class="section collapsed">
-          <div
-            class="section-header"
-            data-section-id="advanced-filters"
-            data-on-click="toggleSection"
-            data-this
-          >
-            <span class="section-icon">🔧</span>
-            <h2 class="section-title">
-              Advanced Instance Filtering (Optional)
-            </h2>
-            <span class="toggle-icon">▼</span>
-          </div>
-          <div class="section-content">
-            <!-- Current Generation Filter -->
-            <div class="form-group">
-              <div class="checkbox-item">
-                <input
-                  type="checkbox"
-                  id="currentGenerationOnly"
-                  data-on-change="toggleCurrentGenerationFilter"
-                  checked
-                />
-                <label for="currentGenerationOnly">
-                  <strong>✨ Current Generation Only</strong>
-                  <small class="inl-16991972">
-                    Include only latest generation instances (recommended for
-                    better performance)
-                  </small>
-                </label>
-              </div>
-            </div>
-
-            <!-- Instance Family Name Filter -->
-            <div class="form-group">
-              <div class="checkbox-item">
-                <input
-                  type="checkbox"
-                  id="restrictInstanceFamilyNames"
-                  data-on-change="toggleInstanceFamilyNameFilter"
-                  data-then-change="checkRuleConflicts"
-                />
-                <label for="restrictInstanceFamilyNames">
-                  <strong>🏷️ Restrict to specific instance family names</strong>
-                  <small class="inl-16991972">
-                    Choose instance categories (General purpose, Compute
-                    optimized, and so on)
-                  </small>
-                </label>
-              </div>
-            </div>
-
-            <div id="instanceFamilyNameControls" class="hidden">
-              <div class="form-group">
-                <label class="form-label">Instance Family Names:</label>
-                <div class="filter-checkbox-grid" id="familyNameCheckboxes">
-                  <!-- Will be populated by JavaScript -->
-                </div>
-              </div>
-            </div>
-
-            <!-- Processor Manufacturer Filter -->
-            <div class="form-group">
-              <div class="checkbox-item">
-                <input
-                  type="checkbox"
-                  id="restrictProcessorManufacturers"
-                  data-on-change="toggleProcessorManufacturerFilter"
-                  data-then-change="checkRuleConflicts"
-                />
-                <label for="restrictProcessorManufacturers">
-                  <strong>🔧 Restrict to specific processor types</strong>
-                  <small class="inl-16991972">
-                    Choose preferred processor architectures
-                  </small>
-                </label>
-              </div>
-            </div>
-
-            <div id="processorManufacturerControls" class="hidden">
-              <div class="form-group">
-                <label class="form-label">GCP Processor Platforms:</label>
-                <div class="filter-checkbox-grid" id="processorCheckboxes">
-                  <!-- Will be populated by JavaScript -->
-                </div>
-              </div>
-            </div>
-
-            <!-- Main Instance Families -->
-            <div class="form-group advanced-family-group">
-              <div class="checkbox-item">
-                <input
-                  type="checkbox"
-                  id="restrictMainFamilies"
-                  data-on-change="toggleMainFamiliesFilter"
-                  data-then-change="checkRuleConflicts"
-                />
-                <label for="restrictMainFamilies">
-                  <strong>📋 Restrict to specific instance families</strong>
-                  <small class="inl-16991972">
-                    Choose main instance families (E2, N1, N2, C2, etc.)
-                  </small>
-                </label>
-              </div>
-            </div>
-
-            <div id="mainFamiliesControls" class="hidden">
-              <div class="form-group">
-                <label class="form-label">GCP Machine Types:</label>
-                <div class="filter-checkbox-grid" id="mainFamiliesCheckboxes">
-                  <!-- Will be populated by JavaScript -->
-                </div>
-              </div>
-              <div class="form-group">
-                <label class="form-label">GCP Machine Families:</label>
-                <div class="filter-checkbox-grid" id="seriesCheckboxes">
-                  <!-- Will be populated by JavaScript -->
-                </div>
-              </div>
-            </div>
-
-            <!-- Exclude Specific Types -->
-            <div class="form-group">
-              <div class="checkbox-item">
-                <input
-                  type="checkbox"
-                  id="excludeTypes"
-                  data-on-change="toggleExcludeTypes"
-                />
-                <label for="excludeTypes">
-                  <strong>❌ Exclude specific instance types</strong>
-                  <small class="inl-16991972">
-                    Exclude certain categories of instances
-                  </small>
-                </label>
-              </div>
-            </div>
-
-            <div id="excludeControls" class="hidden">
-              <div class="grid-3" id="excludeTypeControls"></div>
-            </div>
-
-            <!-- Rule Engine Controls -->
-            <div class="inl-59d18b96" id="ruleEnginePanel">
-              <p class="inl-162cec91">🧠 Rule Engine Defaults</p>
-              <p class="inl-43968393">
-                Set page-level defaults for all rows. Per-row CSV columns
-                override these. Rules merge with the filters above — conflicts
-                are flagged in red.
-              </p>
-              <div class="inl-ca45ceac">
-                <div class="inl-32a8a59d" id="ruleGroupEnv">
-                  <label class="inl-c3cb6025">ENV</label>
-                  <select
-                    class="inl-7d7cbfc6"
-                    id="ruleDefaultEnv"
-                    data-on-change="onRuleChange"
-                  >
-                    <option value="">— none —</option>
-                    <option value="Production">Production</option>
-                    <option value="Staging">Staging</option>
-                    <option value="Dev">Dev</option>
-                  </select>
-                  <div class="inl-c0385465" id="conflictEnv"></div>
-                </div>
-                <div class="inl-32a8a59d" id="ruleGroupOS">
-                  <label class="inl-c3cb6025">OS</label>
-                  <select
-                    class="inl-7d7cbfc6"
-                    id="ruleDefaultOS"
-                    data-on-change="onRuleChange"
-                  >
-                    <option value="">— none —</option>
-                    <option value="Linux">Linux</option>
-                    <option value="Windows">Windows</option>
-                  </select>
-                  <div class="inl-c0385465" id="conflictOS"></div>
-                </div>
-                <div class="inl-32a8a59d" id="ruleGroupWorkload">
-                  <label class="inl-c3cb6025">Workload</label>
-                  <select
-                    class="inl-7d7cbfc6"
-                    id="ruleDefaultWorkload"
-                    data-on-change="onRuleChange"
-                  >
-                    <option value="">— none —</option>
-                    <option value="Web Server">Web Server</option>
-                    <option value="Database">Database</option>
-                    <option value="SQL Server">SQL Server</option>
-                    <option value="Cache">Cache</option>
-                    <option value="General">General</option>
-                    <option value="ML/AI">ML/AI (GPU)</option>
-                    <option value="HPC">HPC</option>
-                    <option value="SAP">SAP</option>
-                    <option value="Analytics">Analytics (Spark)</option>
-                    <option value="File Server">File / Backup Server</option>
-                    <option value="NoSQL">NoSQL / Search</option>
-                    <option value="Application Server">
-                      Application / Middleware Server
-                    </option>
-                    <option value="Container Host">Container Host</option>
-                    <option value="Build Farm">Build Farm (CI/CD)</option>
-                    <option value="Domain Controller">
-                      Domain Controller / Jump Box
-                    </option>
-                  </select>
-                  <div class="inl-c0385465" id="conflictWorkload"></div>
-                </div>
-                <div class="inl-32a8a59d" id="ruleGroupCompliance">
-                  <label class="inl-c3cb6025">Compliance</label>
-                  <div class="inl-0f7d2c04">
-                    <label class="inl-7c8ebd94">
-                      <input
-                        type="checkbox"
-                        id="ruleDefaultComplianceCurrentGen"
-                        value="Current-Generation Hardware"
-                        data-on-change="onRuleChange"
-                      />
-                      Current-Generation Hardware
-                    </label>
-                    <label class="inl-7c8ebd94">
-                      <input
-                        type="checkbox"
-                        id="ruleDefaultComplianceConfidential"
-                        value="Confidential Computing"
-                        data-on-change="onRuleChange"
-                      />
-                      Confidential Computing
+                    <label for="restrictInstanceFamilyNames">
+                      <strong
+                        >Restrict to specific instance family names</strong
+                      >
+                      <small class="inl-16991972">
+                        Choose instance categories (General purpose, Compute
+                        optimized, and so on)
+                      </small>
                     </label>
                   </div>
-                  <!-- AWS Nitro Enclaves and Azure Trusted Launch are omitted
+                </div>
+
+                <div id="instanceFamilyNameControls" class="hidden">
+                  <div class="form-group">
+                    <label class="form-label">Instance Family Names:</label>
+                    <div class="filter-checkbox-grid" id="familyNameCheckboxes">
+                      <!-- Will be populated by JavaScript -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Processor Manufacturer Filter -->
+                <div class="form-group">
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="restrictProcessorManufacturers"
+                      data-on-change="toggleProcessorManufacturerFilter"
+                      data-then-change="checkRuleConflicts"
+                    />
+                    <label for="restrictProcessorManufacturers">
+                      <strong>Restrict to specific processor types</strong>
+                      <small class="inl-16991972">
+                        Choose preferred processor architectures
+                      </small>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="processorManufacturerControls" class="hidden">
+                  <div class="form-group">
+                    <label class="form-label">GCP Processor Platforms:</label>
+                    <div class="filter-checkbox-grid" id="processorCheckboxes">
+                      <!-- Will be populated by JavaScript -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Main Instance Families -->
+                <div class="form-group advanced-family-group">
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="restrictMainFamilies"
+                      data-on-change="toggleMainFamiliesFilter"
+                      data-then-change="checkRuleConflicts"
+                    />
+                    <label for="restrictMainFamilies">
+                      <strong>Restrict to specific instance families</strong>
+                      <small class="inl-16991972">
+                        Choose main instance families (E2, N1, N2, C2, etc.)
+                      </small>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="mainFamiliesControls" class="hidden">
+                  <div class="form-group">
+                    <label class="form-label">GCP Machine Types:</label>
+                    <div
+                      class="filter-checkbox-grid"
+                      id="mainFamiliesCheckboxes"
+                    >
+                      <!-- Will be populated by JavaScript -->
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">GCP Machine Families:</label>
+                    <div class="filter-checkbox-grid" id="seriesCheckboxes">
+                      <!-- Will be populated by JavaScript -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Exclude Specific Types -->
+                <div class="form-group">
+                  <div class="checkbox-item">
+                    <input
+                      type="checkbox"
+                      id="excludeTypes"
+                      data-on-change="toggleExcludeTypes"
+                    />
+                    <label for="excludeTypes">
+                      <strong>Exclude specific instance types</strong>
+                      <small class="inl-16991972">
+                        Exclude certain categories of instances
+                      </small>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="excludeControls" class="hidden">
+                  <div class="grid-3" id="excludeTypeControls"></div>
+                </div>
+
+                <!-- Rule Engine Controls -->
+                <div class="inl-59d18b96" id="ruleEnginePanel">
+                  <p class="inl-162cec91">Rule Engine Defaults</p>
+                  <p class="inl-43968393">
+                    Set page-level defaults for all rows. Per-row CSV columns
+                    override these. Rules merge with the filters above —
+                    conflicts are flagged in red.
+                  </p>
+                  <div class="inl-ca45ceac">
+                    <div class="inl-32a8a59d" id="ruleGroupEnv">
+                      <label class="inl-c3cb6025" for="ruleDefaultEnv"
+                        >ENV</label
+                      >
+                      <select
+                        class="inl-7d7cbfc6"
+                        id="ruleDefaultEnv"
+                        data-on-change="onRuleChange"
+                      >
+                        <option value="">— none —</option>
+                        <option value="Production">Production</option>
+                        <option value="Staging">Staging</option>
+                        <option value="Dev">Dev</option>
+                      </select>
+                      <div class="inl-c0385465" id="conflictEnv"></div>
+                    </div>
+                    <div class="inl-32a8a59d" id="ruleGroupOS">
+                      <label class="inl-c3cb6025" for="ruleDefaultOS">OS</label>
+                      <select
+                        class="inl-7d7cbfc6"
+                        id="ruleDefaultOS"
+                        data-on-change="onRuleChange"
+                      >
+                        <option value="">— none —</option>
+                        <option value="Linux">Linux</option>
+                        <option value="Windows">Windows</option>
+                      </select>
+                      <div class="inl-c0385465" id="conflictOS"></div>
+                    </div>
+                    <div class="inl-32a8a59d" id="ruleGroupWorkload">
+                      <label class="inl-c3cb6025" for="ruleDefaultWorkload"
+                        >Workload</label
+                      >
+                      <select
+                        class="inl-7d7cbfc6"
+                        id="ruleDefaultWorkload"
+                        data-on-change="onRuleChange"
+                      >
+                        <option value="">— none —</option>
+                        <option value="Web Server">Web Server</option>
+                        <option value="Database">Database</option>
+                        <option value="SQL Server">SQL Server</option>
+                        <option value="Cache">Cache</option>
+                        <option value="General">General</option>
+                        <option value="ML/AI">ML/AI (GPU)</option>
+                        <option value="HPC">HPC</option>
+                        <option value="SAP">SAP</option>
+                        <option value="Analytics">Analytics (Spark)</option>
+                        <option value="File Server">
+                          File / Backup Server
+                        </option>
+                        <option value="NoSQL">NoSQL / Search</option>
+                        <option value="Application Server">
+                          Application / Middleware Server
+                        </option>
+                        <option value="Container Host">Container Host</option>
+                        <option value="Build Farm">Build Farm (CI/CD)</option>
+                        <option value="Domain Controller">
+                          Domain Controller / Jump Box
+                        </option>
+                      </select>
+                      <div class="inl-c0385465" id="conflictWorkload"></div>
+                    </div>
+                    <div class="inl-32a8a59d" id="ruleGroupCompliance">
+                      <label class="inl-c3cb6025">Compliance</label>
+                      <div class="inl-0f7d2c04">
+                        <label class="inl-7c8ebd94">
+                          <input
+                            type="checkbox"
+                            id="ruleDefaultComplianceCurrentGen"
+                            value="Current-Generation Hardware"
+                            data-on-change="onRuleChange"
+                          />
+                          Current-Generation Hardware
+                        </label>
+                        <label class="inl-7c8ebd94">
+                          <input
+                            type="checkbox"
+                            id="ruleDefaultComplianceConfidential"
+                            value="Confidential Computing"
+                            data-on-change="onRuleChange"
+                          />
+                          Confidential Computing
+                        </label>
+                      </div>
+                      <!-- AWS Nitro Enclaves and Azure Trusted Launch are omitted
                        here: neither publishes a type-level signal on GCP
                        (checked live 2026-09-05; see rule-engine.js), so the
                        controls would do nothing on this page — guarded by
                        page-parity-test.js's deliberate-divergence registry.
                        Confidential Computing DOES apply here since v3.16.15
                        (a real per-series signal, checked live 2026-09-06). -->
-                  <div class="inl-c0385465" id="conflictCompliance"></div>
-                </div>
-                <div class="inl-32a8a59d" id="ruleGroupMinGen">
-                  <label class="inl-c3cb6025">Min Instance Gen</label>
-                  <select
-                    class="inl-7d7cbfc6"
-                    id="ruleDefaultMinGen"
-                    data-on-change="onRuleChange"
-                  >
-                    <option value="">— any —</option>
-                    <option value="n2">N2 / C2 (2nd gen+)</option>
-                    <option value="n2d">N2D / C2D+ (AMD)</option>
-                    <option value="n4">N4 / C4 (4th gen+)</option>
-                  </select>
-                  <div class="inl-c0385465" id="conflictMinGen"></div>
-                </div>
-              </div>
-              <details class="inl-037a9c71">
-                <summary class="inl-436fdc37">Rule descriptions ▸</summary>
-                <table class="inl-a5ce6e24">
-                  <thead>
-                    <tr class="inl-01ab9a1f">
-                      <th class="inl-7c5a8b88">Rule</th>
-                      <th class="inl-4afb4abe">Effect</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="inl-7883f74a">ENV=Production</td>
-                      <td class="inl-2520cbd2">
-                        Excludes shared-core (e2-micro/small), enforces
-                        current-gen, min 4 vCPU for web/DB
-                      </td>
-                    </tr>
-                    <tr class="inl-8afd308e">
-                      <td class="inl-7883f74a">OS=Windows</td>
-                      <td class="inl-2520cbd2">
-                        De-prioritises T2A (ARM) families; prefers Intel or AMD
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-7883f74a">Workload=Web Server</td>
-                      <td class="inl-2520cbd2">
-                        n2/c2 first; Database → n2-highmem/m1 first; ML/AI →
-                        a2/g2 first
-                      </td>
-                    </tr>
-                    <tr class="inl-8afd308e">
-                      <td class="inl-7883f74a">Compliance=HIPAA/PCI</td>
-                      <td class="inl-2520cbd2">
-                        Excludes shared-core; enforces current-gen
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-7883f74a">Min Gen=N2+</td>
-                      <td class="inl-2520cbd2">
-                        Excludes N1 (1st gen); keeps N2, C2, N2D and newer only
-                      </td>
-                    </tr>
-                    <tr class="inl-8afd308e">
-                      <td class="inl-7883f74a">Workload=SQL Server</td>
-                      <td class="inl-2520cbd2">
-                        Enforces a 4-vCPU licence floor when it can — SQL Server
-                        is licensed per core (minimum four), so a smaller box
-                        saves no licence cost. If no eligible candidate is that
-                        large, the fallback pick is kept and the rule is
-                        reported as not applied.
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="inl-7883f74a">Workload=ML/AI (GPU)</td>
-                      <td class="inl-2520cbd2">
-                        Requires a GPU/accelerator instance; every other
-                        workload excludes accelerators, so a GPU box is not
-                        recommended by accident. If the pool has no accelerator
-                        to offer, the fallback pick is kept and the rule is
-                        reported as not applied.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </details>
-            </div>
-          </div>
-        </section>
-
-        <!-- Generate Recommendations -->
-        <section class="section">
-          <div class="section-header">
-            <span class="section-icon">🚀</span>
-            <h2 class="section-title">Generate Recommendations</h2>
-          </div>
-          <div class="section-content">
-            <div id="filterPresetsBar"></div>
-            <button
-              class="btn btn-primary generate-btn"
-              data-on-click="generateRecommendations"
-            >
-              🔄 Generate Recommendations
-            </button>
-
-            <div id="processingStatus" class="hidden">
-              <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-              </div>
-              <div class="progress-text" id="progressText">Processing...</div>
-            </div>
-
-            <div id="downloadSection" class="hidden download-section">
-              <div class="alert alert-success">
-                <span class="success-icon">✅</span>
-                Recommendations generated successfully!
-              </div>
-              <div class="download-groups">
-                <div class="download-group">
-                  <div class="download-group-label">Results</div>
-                  <div class="download-group-btns">
-                    <button
-                      class="btn btn-primary"
-                      id="downloadResultsXlsxBtn"
-                      data-on-click="downloadResultsXlsx"
-                    >
-                      📊 Download Results (Excel)
-                    </button>
-                    <div class="csv-dropdown">
-                      <button
-                        type="button"
-                        class="btn btn-secondary"
-                        id="csvMenuBtn"
-                        aria-expanded="false"
-                        data-on-click="toggleCsvMenu"
+                      <div class="inl-c0385465" id="conflictCompliance"></div>
+                    </div>
+                    <div class="inl-32a8a59d" id="ruleGroupMinGen">
+                      <label class="inl-c3cb6025" for="ruleDefaultMinGen"
+                        >Min Instance Gen</label
                       >
-                        ⬇️ CSV ▾
-                      </button>
+                      <select
+                        class="inl-7d7cbfc6"
+                        id="ruleDefaultMinGen"
+                        data-on-change="onRuleChange"
+                      >
+                        <option value="">— any —</option>
+                        <option value="n2">N2 / C2 (2nd gen+)</option>
+                        <option value="n2d">N2D / C2D+ (AMD)</option>
+                        <option value="n4">N4 / C4 (4th gen+)</option>
+                      </select>
+                      <div class="inl-c0385465" id="conflictMinGen"></div>
+                    </div>
+                  </div>
+                  <details class="inl-037a9c71">
+                    <summary class="inl-436fdc37">Rule descriptions ▸</summary>
+                    <table class="inl-a5ce6e24">
+                      <thead>
+                        <tr class="inl-01ab9a1f">
+                          <th class="inl-7c5a8b88">Rule</th>
+                          <th class="inl-4afb4abe">Effect</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="inl-7883f74a">ENV=Production</td>
+                          <td class="inl-2520cbd2">
+                            Excludes shared-core (e2-micro/small), enforces
+                            current-gen, min 4 vCPU for web/DB
+                          </td>
+                        </tr>
+                        <tr class="inl-8afd308e">
+                          <td class="inl-7883f74a">OS=Windows</td>
+                          <td class="inl-2520cbd2">
+                            De-prioritises T2A (ARM) families; prefers Intel or
+                            AMD
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-7883f74a">Workload=Web Server</td>
+                          <td class="inl-2520cbd2">
+                            n2/c2 first; Database → n2-highmem/m1 first; ML/AI →
+                            a2/g2 first
+                          </td>
+                        </tr>
+                        <tr class="inl-8afd308e">
+                          <td class="inl-7883f74a">Compliance=HIPAA/PCI</td>
+                          <td class="inl-2520cbd2">
+                            Excludes shared-core; enforces current-gen
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-7883f74a">Min Gen=N2+</td>
+                          <td class="inl-2520cbd2">
+                            Excludes N1 (1st gen); keeps N2, C2, N2D and newer
+                            only
+                          </td>
+                        </tr>
+                        <tr class="inl-8afd308e">
+                          <td class="inl-7883f74a">Workload=SQL Server</td>
+                          <td class="inl-2520cbd2">
+                            Enforces a 4-vCPU licence floor when it can — SQL
+                            Server is licensed per core (minimum four), so a
+                            smaller box saves no licence cost. If no eligible
+                            candidate is that large, the fallback pick is kept
+                            and the rule is reported as not applied.
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="inl-7883f74a">Workload=ML/AI (GPU)</td>
+                          <td class="inl-2520cbd2">
+                            Requires a GPU/accelerator instance; every other
+                            workload excludes accelerators, so a GPU box is not
+                            recommended by accident. If the pool has no
+                            accelerator to offer, the fallback pick is kept and
+                            the rule is reported as not applied.
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </details>
+                </div>
+              </div>
+            </section>
+            <!-- Custom Rules Section -->
+            <section class="section collapsed" id="customRulesSection">
+              <div
+                class="section-header"
+                data-section-id="custom-rules"
+                data-on-click="toggleSection"
+                data-this
+              >
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="4" y="4" width="7" height="7" rx="1.5" />
+                    <rect x="13" y="4" width="7" height="7" rx="1.5" />
+                    <rect x="4" y="13" width="7" height="7" rx="1.5" />
+                    <path d="M16.5 13v7M13 16.5h7" /></svg
+                ></span>
+                <h2 class="section-title">Custom Rules</h2>
+                <span class="toggle-icon">▲</span>
+              </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-customRulesSection"
+                aria-label="Help: Custom rules"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-customRulesSection" class="help-pop">
+                <p class="help-title">Custom rules</p>
+                <p>
+                  Your own rules that match rows and change what is allowed or
+                  preferred for them.
+                </p>
+                <a href="user-guide.html#user-rules">Read more in the guide</a>
+              </div>
+              <div class="section-content">
+                <div id="userRulesPanel"></div>
+              </div>
+            </section>
+            <!-- Sizing Policy Section -->
+            <section class="section collapsed" id="sizingPolicySection">
+              <div
+                class="section-header"
+                data-section-id="sizing-policy"
+                data-on-click="toggleSection"
+                data-this
+              >
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 4v16M7 20h10M5 7h14" />
+                    <path d="M5 7l-2.5 6h5zM19 7l-2.5 6h5z" /></svg
+                ></span>
+                <h2 class="section-title">Sizing Policy</h2>
+                <span class="toggle-icon">▲</span>
+              </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sizingPolicySection"
+                aria-label="Help: Sizing policy"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sizingPolicySection" class="help-pop">
+                <p class="help-title">Sizing policy</p>
+                <p>
+                  Chooses which utilization figure sizes each row. Start from a
+                  bundled policy pack and check the preview before you generate.
+                </p>
+                <a href="user-guide.html#opt">Read more in the guide</a>
+              </div>
+              <div class="section-content">
+                <div id="sizingPolicyPanel"></div>
+                <div id="expectedUsePanel"></div>
+              </div>
+            </section>
+          </div>
+          <div class="stage stage-arrive">
+            <h2 class="stage-title">
+              <span class="stage-num">03</span> Arrive at your next fleet
+            </h2>
+            <p class="stage-sub">
+              Generate, then read each row from now to next.
+            </p>
+            <!-- Generate Recommendations -->
+            <section id="sec-generate" class="section">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 19L19 5M9 5h10v10" /></svg
+                ></span>
+                <h2 class="section-title">Generate Recommendations</h2>
+              </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sec-generate"
+                aria-label="Help: Generate and results"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sec-generate" class="help-pop">
+                <p class="help-title">Generate and results</p>
+                <p>
+                  Generate, then filter and sort the results, compare scenarios
+                  and download them. Filter presets save your settings.
+                </p>
+                <a href="user-guide.html#export">Read more in the guide</a>
+              </div>
+              <div class="section-content">
+                <div id="filterPresetsBar"></div>
+                <button
+                  class="btn btn-primary generate-btn"
+                  data-on-click="generateRecommendations"
+                >
+                  Generate Recommendations
+                </button>
+
+                <div id="processingStatus" class="hidden">
+                  <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                  </div>
+                  <div class="progress-text" id="progressText">
+                    Processing...
+                  </div>
+                </div>
+
+                <div id="downloadSection" class="hidden download-section">
+                  <div class="alert alert-success">
+                    <span class="success-icon">✓</span>
+                    Recommendations generated successfully!
+                  </div>
+                  <div class="download-groups">
+                    <div class="download-group">
+                      <div class="download-group-label">Results</div>
+                      <div class="download-group-btns">
+                        <button
+                          class="btn btn-primary"
+                          id="downloadResultsXlsxBtn"
+                          data-on-click="downloadResultsXlsx"
+                        >
+                          Download Results (Excel)
+                        </button>
+                        <div class="csv-dropdown">
+                          <button
+                            type="button"
+                            class="btn btn-secondary"
+                            id="csvMenuBtn"
+                            aria-expanded="false"
+                            data-on-click="toggleCsvMenu"
+                          >
+                            CSV ▾
+                          </button>
+                          <div
+                            id="csvMenu"
+                            class="csv-menu hidden"
+                            role="group"
+                            aria-label="Choose CSV exports to download"
+                          ></div>
+                        </div>
+                        <button
+                          class="btn btn-secondary"
+                          data-on-click="printExecutiveReport"
+                          title="Open a print-ready one-page executive summary (match rate, families, right-sizing) — print or save as PDF"
+                        >
+                          Print Report
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="download-group">
+                      <div class="download-group-label">Pricing Calculator</div>
                       <div
-                        id="csvMenu"
-                        class="csv-menu hidden"
-                        role="group"
-                        aria-label="Choose CSV exports to download"
+                        class="download-group-btns"
+                        id="calculatorLinks"
                       ></div>
                     </div>
-                    <button
-                      class="btn btn-secondary"
-                      data-on-click="printExecutiveReport"
-                      title="Open a print-ready one-page executive summary (match rate, families, right-sizing) — print or save as PDF"
-                    >
-                      🖨️ Print Report
-                    </button>
+
+                    <div class="download-group hidden" id="analysisGroup">
+                      <div class="download-group-label">Analysis</div>
+                      <div class="download-group-btns">
+                        <button
+                          id="openAppPortfolioBtn"
+                          class="btn btn-primary hidden"
+                          data-on-click="openAppPortfolio"
+                        >
+                          Open App Portfolio
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="scenarioCompareSection" class="hidden"></div>
+                  <div id="simulationSection" class="hidden"></div>
+
+                  <!-- Pricing Calculator Steps -->
+                  <div class="inl-364fdc57">
+                    <div class="inl-d99516e0">
+                      <a
+                        class="inl-ded2115d"
+                        data-calculator="gcp"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >GCP Pricing Calculator</a
+                      >
+                      — steps
+                    </div>
+                    <ol class="inl-a63a34f9">
+                      <li>Open the GCP Pricing Calculator</li>
+                      <li>Click <strong>Add to estimate</strong></li>
+                      <li>Select <strong>Compute Engine</strong></li>
+                      <li>
+                        Configure machine type, region &amp; quantity to match
+                        the recommended instances → save
+                      </li>
+                    </ol>
                   </div>
                 </div>
 
-                <div class="download-group">
-                  <div class="download-group-label">Pricing Calculator</div>
-                  <div class="download-group-btns" id="calculatorLinks"></div>
-                </div>
+                <div id="resultsStaleNotice" class="hidden" role="status"></div>
 
-                <div class="download-group hidden" id="analysisGroup">
-                  <div class="download-group-label">Analysis</div>
-                  <div class="download-group-btns">
-                    <button
-                      id="openAppPortfolioBtn"
-                      class="btn btn-primary hidden"
-                      data-on-click="openAppPortfolio"
-                    >
-                      📊 Open App Portfolio
-                    </button>
-                  </div>
-                </div>
+                <div id="relaxSuggestion" class="hidden" role="status"></div>
+                <div id="resultsStatsSection" class="hidden inl-4c0544d5"></div>
+
+                <div
+                  id="resultsChartsSection"
+                  class="hidden inl-4c0544d5"
+                ></div>
+
+                <div
+                  id="resultsPreviewSection"
+                  class="hidden inl-4c0544d5"
+                ></div>
               </div>
-
-              <div id="scenarioCompareSection" class="hidden"></div>
-              <div id="simulationSection" class="hidden"></div>
-
-              <!-- Pricing Calculator Steps -->
-              <div class="inl-364fdc57">
-                <div class="inl-d99516e0">
-                  🟢
-                  <a
-                    class="inl-ded2115d"
-                    data-calculator="gcp"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >GCP Pricing Calculator</a
+            </section>
+          </div>
+          <div class="band">
+            <h2 class="band-title">
+              <span class="stage-num">04</span> Keep the course in view
+            </h2>
+            <p class="band-sub">Everything here stays on your device.</p>
+            <!-- Usage Statistics Counters -->
+            <section id="sec-stats" class="section">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
                   >
-                  — steps
-                </div>
-                <ol class="inl-a63a34f9">
-                  <li>Open the GCP Pricing Calculator</li>
-                  <li>Click <strong>Add to estimate</strong></li>
-                  <li>Select <strong>Compute Engine</strong></li>
-                  <li>
-                    Configure machine type, region &amp; quantity to match the
-                    recommended instances → save
-                  </li>
-                </ol>
+                    <path d="M5 20v-7M12 20V5M19 20v-10" /></svg
+                ></span>
+                <h2 class="section-title">Usage Statistics</h2>
               </div>
-            </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-sec-stats"
+                aria-label="Help: Usage statistics"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-sec-stats" class="help-pop">
+                <p class="help-title">Usage statistics</p>
+                <p>How many runs and machines this browser has processed.</p>
+                <a href="user-guide.html#browser-storage"
+                  >Read more in the guide</a
+                >
+              </div>
+              <div class="section-content">
+                <div class="stats-grid">
+                  <div class="counter-card tool-usage-card">
+                    <div class="counter-number">
+                      <span id="toolUsageCount">0</span>
+                    </div>
+                    <div class="counter-title">Tool Uses</div>
+                    <div class="counter-subtitle">
+                      Total recommendations generated
+                    </div>
+                  </div>
 
-            <div id="resultsStaleNotice" class="hidden" role="status"></div>
-
-            <div id="relaxSuggestion" class="hidden" role="status"></div>
-            <div id="resultsChartsSection" class="hidden inl-4c0544d5"></div>
-
-            <div id="resultsPreviewSection" class="hidden inl-4c0544d5"></div>
-          </div>
-        </section>
-
-        <!-- Usage Statistics Counters -->
-        <section class="section">
-          <div class="section-header">
-            <span class="section-icon">📊</span>
-            <h2 class="section-title">Usage Statistics</h2>
-          </div>
-          <div class="section-content">
-            <div class="stats-grid">
-              <div class="counter-card tool-usage-card">
-                <div class="counter-number">
-                  <span id="toolUsageCount">0</span>
-                </div>
-                <div class="counter-title">🔧 Tool Uses</div>
-                <div class="counter-subtitle">
-                  Total recommendations generated
+                  <div class="counter-card vms-processed-card">
+                    <div class="counter-number">
+                      <span id="totalVMsProcessed">0</span>
+                    </div>
+                    <div class="counter-title">VMs Processed</div>
+                    <div class="counter-subtitle">
+                      Total VM instances analyzed
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div class="counter-card vms-processed-card">
-                <div class="counter-number">
-                  <span id="totalVMsProcessed">0</span>
-                </div>
-                <div class="counter-title">🖥️ VMs Processed</div>
-                <div class="counter-subtitle">Total VM instances analyzed</div>
+            </section>
+            <section class="section" id="storageSection">
+              <div class="section-header">
+                <span class="section-icon"
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <ellipse cx="12" cy="6" rx="7" ry="3" />
+                    <path
+                      d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"
+                    /></svg
+                ></span>
+                <h2 class="section-title">Browser Storage</h2>
               </div>
-            </div>
+              <button
+                type="button"
+                class="help-btn"
+                popovertarget="help-storageSection"
+                aria-label="Help: Storage and snapshots"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+                  />
+                </svg>
+              </button>
+              <div popover id="help-storageSection" class="help-pop">
+                <p class="help-title">Storage and snapshots</p>
+                <p>
+                  Everything the tool keeps in this browser, with sizes and
+                  Clear buttons. A snapshot saves a run so you can compare a
+                  later one against it.
+                </p>
+                <a href="user-guide.html#browser-storage"
+                  >Read more in the guide</a
+                >
+              </div>
+              <div class="section-content">
+                <div id="storageManagerPanel"></div>
+                <div id="fleetSnapshotsPanel"></div>
+              </div>
+            </section>
           </div>
-        </section>
-        <section class="section" id="storageSection">
-          <div class="section-header">
-            <span class="section-icon">💾</span>
-            <h2 class="section-title">Browser Storage</h2>
-          </div>
-          <div class="section-content">
-            <div id="storageManagerPanel"></div>
-            <div id="fleetSnapshotsPanel"></div>
-          </div>
-        </section>
-      </main>
+        </main>
+      </div>
     </div>
     <!-- Executive print report: a direct child of <body> so the print
          stylesheet can hide every sibling and reveal only this. Filled in by

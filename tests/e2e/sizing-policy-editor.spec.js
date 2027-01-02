@@ -1,6 +1,7 @@
 // End-to-end: the Sizing Policy editor in a real browser, under the shipped CSP.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const KEY = "cloudInstanceRecommenderSizingPolicies";
 const stored = (page) =>

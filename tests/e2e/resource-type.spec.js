@@ -2,7 +2,8 @@
 // that cannot load the module would fall back to the main thread with only a warning,
 // so warnings count as failures here.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const CSV = [
   "VM Name,Resource Type,Node Count,CPU Count,Memory (GB),AWS Region",
@@ -38,7 +39,9 @@ test("a node pool is sized and other services are listed as not sized", async ({
     .click();
 
   const preview = page.locator("#resultsPreviewSection");
-  await expect(preview).toContainText("Not compute");
+  await expect(page.locator("#resultsStatsSection")).toContainText(
+    "Not compute",
+  );
   const row = (name) => preview.locator("tbody tr", { hasText: name });
   await expect(row("workers")).toContainText("per-node pod limits");
   await expect(row("orders")).toContainText("Not sized: DB Engine is blank");

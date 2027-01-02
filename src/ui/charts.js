@@ -5,21 +5,7 @@
 // mark colours never double as label colours.
 
 // ─── Match rate ───────────────────────────────────────────────────────────────
-// Shared by the meter and the headline so the printed % never disagrees between
-// the two (CodeRabbit: 1/1000 matched showed 0% in one place, 1% in the other).
-// Clamped so the % never contradicts the counts: no 100% with an unmatched row,
-// no 0% with a matched one.
-function _matchRatePct(matched, total) {
-  if (!total) return 0;
-  let pct = Math.round((matched / total) * 100);
-  if (pct === 100 && matched < total) pct = 99;
-  if (pct === 0 && matched > 0) pct = 1;
-  return pct;
-}
-
-// One ratio of a whole → a meter, not a two-slice donut (a length reads a ratio
-// exactly; two pie angles do not). Number stated in text beside the bar.
-function _matchRateMeter(results) {
+function _matchRateDonut(results) {
   const instanceCols = getInstanceColumns(results);
   if (!instanceCols.length) return "";
 
@@ -28,36 +14,40 @@ function _matchRateMeter(results) {
     rowIsAllNoMatch(row, instanceCols),
   ).length;
   const matched = total - unmatched;
-  const pct = _matchRatePct(matched, total);
+
+  const donut = pfDoughnut(
+    { Matched: matched, "No match": unmatched },
+    (k) => (k === "Matched" ? "var(--good-strong)" : "var(--red-strong)"),
+    {
+      centerLabel: "rows",
+      keepOrder: true,
+      ariaLabel: `${matched} of ${total} rows matched an instance, ${_matchRatePct(matched, total)} percent`,
+    },
+  );
 
   return `
-    <figure class="inl-60a0e059">
+    <figure class="chart-donut">
       <figcaption class="inl-1701c555">Match rate</figcaption>
-      <div class="inl-7e30d285">
-        <div class="inl-bcfb6f24" role="img" aria-label="${matched} of ${total} rows matched an instance, ${pct} percent"
-            >
-          <div${dataStyleAttr({ width: `${pct}%`, height: "100%", background: "var(--good-strong)", "border-radius": "5px" })}></div>
-        </div>
-        <span class="inl-d38962e9">${pct}%</span>
-      </div>
-      <p class="inl-4de65731">
-        <span class="inl-16bd8c6c">✓</span> ${matched} matched${
-          unmatched > 0
-            ? ` · <span class="inl-f584079b">✗</span> ${unmatched} no match`
-            : ""
-        } · ${total} rows
-      </p>
+      ${donut}
     </figure>`;
 }
 
 // ─── Family distribution ────────────────────────────────────────────────────
 // Count of recommendations per family category ("General purpose", …), read from
 // the provider-assigned family field carried on the row since 3.8.5 (Azure's
-// family is not derivable from the instance name). Horizontal bar per category,
-// one hue — identity is the axis label, no legend. Per provider: category labels
-// differ across clouds (AWS "GPU instance" vs Azure "GPU" vs GCP "Accelerator
-// optimized") and must not be merged. Category count is small (~6–9) by design,
-// so nothing folds into an "Other".
+// family is not derivable from the instance name). One donut per provider: category
+// labels differ across clouds (AWS "GPU instance" vs Azure "GPU") and must not merge.
+const FAMILY_COLORS = [
+  "var(--chart-bar)",
+  "var(--amber-strong)",
+  "var(--good-strong)",
+  "var(--red-strong)",
+  "var(--chart-context)",
+  // Mixes of theme tokens, so both themes and print follow without new values.
+  "color-mix(in srgb, var(--chart-bar) 50%, var(--red-strong))",
+  "color-mix(in srgb, var(--chart-bar) 35%, var(--good-strong))",
+  "color-mix(in srgb, var(--amber-strong) 50%, var(--text))",
+];
 function _familyDistribution(results) {
   // Providers that carry a family column, in first-seen order.
   const keys = Object.keys(results[0]);
@@ -92,29 +82,30 @@ function _familyDistribution(results) {
       }
       if (!matched) return "";
 
+      // One colour per slice; any tail past the palette folds into one.
       const ordered = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-      const max = ordered[0][1];
-      const rows = ordered
-        .map(([family, n]) => {
-          const pct = Math.round((n / max) * 100);
-          const label = escapeHtml(family);
-          return `
-        <div class="inl-98ea3165" role="listitem">
-          <span class="inl-020325ee" title="${label}">${label}</span>
-          <span class="inl-f9523076">
-            <span${dataStyleAttr({ display: "block", width: `${pct}%`, height: "100%", background: "var(--chart-bar)", "border-radius": "4px" })}></span>
-          </span>
-          <span class="inl-621e9189">${n}</span>
-        </div>`;
-        })
-        .join("");
+      if (ordered.length > FAMILY_COLORS.length) {
+        const tail = ordered.splice(FAMILY_COLORS.length - 1);
+        ordered.push([
+          `${tail.length} other families`,
+          tail.reduce((sum, [, n]) => sum + n, 0),
+        ]);
+      }
+      const colors = new Map(
+        ordered.map(([family], i) => [family, FAMILY_COLORS[i]]),
+      );
 
       const heading =
         providers.length > 1
           ? `<div class="inl-0aac8bf0">${escapeHtml(provider)}<span class="inl-f5628769"> · ${kind.toLowerCase()}</span></div>`
           : `<p class="inl-61a663d1">${matched} matched, by ${kind.toLowerCase()} recommendation</p>`;
 
-      return `${heading}<div role="list">${rows}</div>`;
+      // fromEntries defines own properties, so a family named "__proto__" survives.
+      return `<div>${heading}${pfDoughnut(
+        Object.fromEntries(ordered),
+        (family) => colors.get(family),
+        { centerLabel: "matched", keepOrder: true },
+      )}</div>`;
     })
     .filter(Boolean)
     .join("");
@@ -122,9 +113,9 @@ function _familyDistribution(results) {
   if (!blocks) return "";
 
   return `
-    <figure class="inl-161b6503">
+    <figure class="chart-donut chart-donut-families">
       <figcaption class="inl-1701c555">Recommended families</figcaption>
-      ${blocks}
+      <div class="chart-donuts">${blocks}</div>
     </figure>`;
 }
 
@@ -211,6 +202,14 @@ function _beforeAfter(results) {
   return charts;
 }
 
+function _chartsMarkup(results) {
+  const donuts = _matchRateDonut(results) + _familyDistribution(results);
+  return (
+    (donuts ? `<div class="chart-donuts">${donuts}</div>` : "") +
+    _beforeAfter(results)
+  );
+}
+
 // ─── Entry point ──────────────────────────────────────────────────────────────
 // Returns false when the page has no placeholder — distinguishes "nothing to
 // draw" from "nowhere to draw it".
@@ -224,13 +223,7 @@ function renderResultsCharts(results) {
     return true;
   }
 
-  const charts = [
-    _matchRateMeter(results),
-    _familyDistribution(results),
-    _beforeAfter(results),
-  ]
-    .filter(Boolean)
-    .join("");
+  const charts = _chartsMarkup(results);
   if (!charts) {
     el.classList.add("hidden");
     el.innerHTML = "";
@@ -392,13 +385,7 @@ function buildExecutiveReport(results) {
     day: "numeric",
   });
 
-  const charts = [
-    _matchRateMeter(results),
-    _familyDistribution(results),
-    _beforeAfter(results),
-  ]
-    .filter(Boolean)
-    .join("");
+  const charts = _chartsMarkup(results);
 
   return `
     <section class="inl-b6dc36cb">

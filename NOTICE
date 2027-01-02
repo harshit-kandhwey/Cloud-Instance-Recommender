@@ -7,7 +7,7 @@ file or https://polyformproject.org/licenses/noncommercial/1.0.0
 Required Notice: Copyright Harshit Kandhwey
 (https://github.com/harshit-kandhwey/Cloud-Instance-Recommender)
 
-Bundled third-party software:
+Bundled third-party software and fonts:
 
 - SheetJS Community Edition (js/vendor/xlsx.full.min.js), Apache-2.0,
   (C) 2013-present SheetJS LLC — see js/vendor/XLSX-LICENSE.txt
@@ -15,3 +15,7 @@ Bundled third-party software:
   (C) 2018 gitlab.com/catamphetamine — see js/vendor/WRITE-EXCEL-FILE-LICENSE.txt
 - fflate (bundled inside write-excel-file.min.js), MIT,
   (C) 2026 Arjun Barrett — see js/vendor/FFLATE-LICENSE.txt
+- Inter (assets/fonts/inter-latin.woff2), SIL OFL 1.1,
+  (C) 2020 The Inter Project Authors — see assets/fonts/INTER-LICENSE.txt
+- Poppins (assets/fonts/poppins-*-latin.woff2), SIL OFL 1.1,
+  (C) 2020 The Poppins Project Authors — see assets/fonts/POPPINS-LICENSE.txt

@@ -8,16 +8,8 @@ function setupStickyGenerate() {
 
   const bar = document.createElement("div");
   bar.id = "_stickyGenerateBar";
-  bar.innerHTML = `<button class="btn btn-primary inl-c18bacbd"${actionAttrs("click", "generateRecommendations")}>🔄 Generate Recommendations</button>`;
-  Object.assign(bar.style, {
-    position: "fixed",
-    bottom: "20px",
-    left: "50%",
-    transform: "translateX(-50%)",
-    zIndex: "999",
-    display: "none",
-    pointerEvents: "auto",
-  });
+  bar.innerHTML = `<button class="btn btn-primary inl-c18bacbd"${actionAttrs("click", "generateRecommendations")}>Generate Recommendations</button>`;
+  bar.style.display = "none";
   document.body.appendChild(bar);
 
   const observer = new IntersectionObserver(
@@ -27,6 +19,156 @@ function setupStickyGenerate() {
     { threshold: 0.1 },
   );
   observer.observe(originalBtn);
+}
+
+// ─── Current section in the side menu ─────────────────────────────────────────
+// The lowest section past the top quarter of the window; cards side by side keep the first.
+function setupRailSpy() {
+  const links = [...document.querySelectorAll('.rail a[href^="#"]')];
+  if (!links.length) return;
+
+  const sync = () => {
+    let current = null;
+    let lowest = -Infinity;
+    for (const link of links) {
+      const target = document.getElementById(
+        String(link.getAttribute("href")).slice(1),
+      );
+      if (!target || target.closest("[hidden]")) continue;
+      current = current || link;
+      const { top } = target.getBoundingClientRect();
+      if (top <= window.innerHeight / 4 && top > lowest) {
+        current = link;
+        lowest = top;
+      }
+    }
+    for (const link of links) {
+      if (link === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
+}
+
+// ─── Steps: one stage of the page at a time ───────────────────────────────────
+// A page opts in with body.stepped. Panes are only hidden, so every control keeps
+// its state and its listeners.
+function setupSteps() {
+  const main = document.getElementById("main");
+  if (!main || !document.body.classList.contains("stepped")) return;
+  const steps = [
+    ["Upload", ".upload-stage"],
+    ["Options", ".stage-course"],
+    ["Results", ".stage-arrive"],
+    ["History and storage", ".band"],
+  ].map(([label, selector]) => ({
+    label,
+    pane: /** @type {HTMLElement} */ (main.querySelector(selector)),
+  }));
+
+  const bar = document.createElement("nav");
+  bar.className = "steps";
+  bar.setAttribute("aria-label", "Steps");
+  const button = (text, className, onClick) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = className;
+    b.textContent = text;
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const show = (index) => {
+    // The floating button counts too: it hides once the pane's own button shows.
+    const held = [
+      ...steps.map((s) => s.pane),
+      document.getElementById("_stickyGenerateBar"),
+    ].some((el) => el?.contains(document.activeElement));
+    steps.forEach((step, i) => {
+      step.pane.hidden = i !== index;
+      if (i === index) bar.children[i].setAttribute("aria-current", "step");
+      else bar.children[i].removeAttribute("aria-current");
+    });
+    // A control that just hid with its step would leave the keyboard nowhere.
+    if (held && !steps[index].pane.contains(document.activeElement))
+      /** @type {HTMLElement} */ (bar.children[index]).focus();
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event("scroll"));
+  };
+
+  steps.forEach(({ label, pane }, i) => {
+    bar.appendChild(button(`${i + 1}  ${label}`, "step", () => show(i)));
+    // The last pane is a side view, not part of the sequence.
+    if (i > 2) return;
+    const foot = document.createElement("div");
+    foot.className = "step-foot";
+    if (i > 0)
+      foot.appendChild(button("Back", "btn btn-secondary", () => show(i - 1)));
+    if (i < 2)
+      foot.appendChild(
+        button(`Next: ${steps[i + 1].label}`, "btn btn-primary", () =>
+          show(i + 1),
+        ),
+      );
+    pane.appendChild(foot);
+  });
+  const title = main.querySelector(".hero");
+  if (title) title.after(bar);
+  else main.prepend(bar);
+
+  // Only a run that passed its checks moves on; a refused one leaves the controls in view.
+  document.addEventListener("cir:run-start", () => {
+    if (steps[2].pane.hidden) show(2);
+  });
+
+  // A menu link may point at a pane that is not showing.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const el = /** @type {Element} */ (event.target);
+      const href = el.closest('a[href^="#"]')?.getAttribute("href");
+      const target = href && document.getElementById(href.slice(1));
+      const index = steps.findIndex((s) => target && s.pane.contains(target));
+      if (index >= 0) show(index);
+    },
+    true,
+  );
+
+  const linked = () => document.getElementById(location.hash.slice(1));
+  const stepOf = (target) =>
+    steps.findIndex((s) => target && s.pane.contains(target));
+  const follow = () => {
+    const target = linked();
+    const index = location.hash ? stepOf(target) : 0;
+    // A menu click has already shown the pane, and showing it again would undo its scroll.
+    if (index < 0 || !steps[index].pane.hidden) return;
+    show(index);
+    target?.scrollIntoView();
+  };
+  window.addEventListener("hashchange", follow);
+  show(Math.max(stepOf(linked()), 0));
+  if (location.hash) linked()?.scrollIntoView();
+}
+
+// ─── Folding the side menu ────────────────────────────────────────────────────
+function setupRailToggle() {
+  const rail = document.querySelector(".framed .rail");
+  if (!rail) return;
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "rail-toggle";
+  const sync = (closed) => {
+    document.body.classList.toggle("rail-closed", closed);
+    toggle.textContent = closed ? "»" : "« Hide menu";
+    toggle.setAttribute("aria-expanded", String(!closed));
+    toggle.setAttribute("aria-label", closed ? "Show menu" : "Hide menu");
+  };
+  toggle.addEventListener("click", () =>
+    sync(!document.body.classList.contains("rail-closed")),
+  );
+  sync(false);
+  rail.prepend(toggle);
 }
 
 // ─── Back to top ──────────────────────────────────────────────────────────────
@@ -94,7 +236,7 @@ function renderDataFreshness() {
       ? dates[0]
       : loaded.map(([name, date]) => `${name} ${date}`).join(" · ");
   const prices = priceDateLabel();
-  el.textContent = `📅 Instance data updated ${label}${prices ? ` · prices ${prices}` : ""}`;
+  el.textContent = `Instance data updated ${label}${prices ? ` · prices ${prices}` : ""}`;
   el.title =
     "Snapshot date of the instance specs this tool ranks on, refreshed by the data pipeline. A price date appears when the prices are older.";
   el.hidden = false;
@@ -117,6 +259,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // Back-to-top affordance for the long results view
   setupBackToTop();
 
+  setupRailSpy();
+
+  setupSteps();
+
+  setupRailToggle();
+
+  document.body.classList.add("steps-ready");
+
   // Start watching for data readiness; auto-fires any queued generate request
   watchForDataThenRun();
 
@@ -126,7 +276,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Check if modular selector system is available
   if (typeof InstanceSelectorFactory === "undefined") {
     console.warn(
-      "⚠️ Modular Instance Selector System not found. Please include the selector files.",
+      "⚠ Modular Instance Selector System not found. Please include the selector files.",
     );
   }
 
@@ -172,7 +322,7 @@ function initializeAllProviderFilters() {
     try {
       profile.initFilters();
     } catch (error) {
-      console.error(`❌ Error initializing ${profile.label} filters:`, error);
+      console.error(`✗ Error initializing ${profile.label} filters:`, error);
     }
   }
 }
@@ -301,17 +451,23 @@ function enhanceAccessibility() {
     );
   });
 
-  // The header's Rules link must land on an open panel. Not saved: a stored "open"
-  // would bring the layout shift back on every later visit.
+  // A jump link (the header's Rules, the section menu) must land on an open panel. Not
+  // saved: a stored "open" would bring the layout shift back on every later visit.
+  const openSection = (id) => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    section.classList.remove("collapsed");
+    section
+      .querySelector(".section-header")
+      ?.setAttribute("aria-expanded", "true");
+  };
   document.querySelectorAll('a[href="#customRulesSection"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      const section = document.getElementById("customRulesSection");
-      if (!section) return;
-      section.classList.remove("collapsed");
-      section
-        .querySelector(".section-header")
-        ?.setAttribute("aria-expanded", "true");
-    });
+    link.addEventListener("click", () => openSection("customRulesSection"));
+  });
+  document.querySelectorAll(".rail a").forEach((link) => {
+    link.addEventListener("click", () =>
+      openSection((link.getAttribute("href") || "").slice(1)),
+    );
   });
 
   const fileStatus = document.getElementById("fileStatus");

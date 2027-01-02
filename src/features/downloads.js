@@ -415,7 +415,7 @@ function updateAppPortfolioButton(results) {
   if (!btn) return;
   const named = getAppSummary(results).length;
   if (named > 0) {
-    btn.textContent = `📊 Open App Portfolio (${named})`;
+    btn.textContent = `Open App Portfolio (${named})`;
     btn.title = `Open an interactive, per-application dashboard for ${named} app(s) — with an executive Excel export`;
     btn.classList.remove("hidden");
   } else {

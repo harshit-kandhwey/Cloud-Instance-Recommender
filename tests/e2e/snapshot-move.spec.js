@@ -2,7 +2,8 @@
 // adapter and a real browser's structured clone, reload, tabs and failing opens.
 // The failure paths one by one are in tests/suites/export/snapshot-move-test.js.
 
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 
 const KEY = "cloudInstanceRecommenderFleetSnapshots";
 const PANEL = "#fleetSnapshotsPanel";

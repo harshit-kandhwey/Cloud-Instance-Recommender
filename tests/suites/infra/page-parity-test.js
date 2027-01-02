@@ -103,6 +103,7 @@ const INTENTIONAL = {
 // presence scan below skips an id found on ZERO pages, which is exactly how a
 // filter whose checkbox no page rendered went unnoticed.
 const ABSENT_FROM_ALL_TOOL_PAGES = {
+  pfRail: "lives on app-portfolio.html, not a tool page",
   exclude_aws_Graviton: "rendered by the exclude-types builder",
   exclude_azure_ARM: "rendered by the exclude-types builder",
   exclude_gcp_ARM: "rendered by the exclude-types builder",
@@ -354,6 +355,95 @@ console.log("[Compliance offers only the options with a real per-page signal]");
     );
   });
 }
+
+// ─── Layout: the same regions, holding the same sections ─────────────────────
+// The four pages carry this markup by hand, so one moved section would go unseen.
+{
+  const REGIONS = ["upload-stage", "stage-course", "stage-arrive", "band"];
+  // Divs are followed as they open and close, so each title carries the region it is in.
+  const layoutOf = (markup) => {
+    const tokens = markup.matchAll(
+      /<div\b([^>]*)>|<\/div\s*>|class="section-title">\s*([\s\S]*?)\s*<\/h2>/g,
+    );
+    const open = [];
+    const out = [];
+    for (const [tag, attributes, title] of tokens) {
+      if (title !== undefined) {
+        out.push(`${title} @ ${[...open].reverse().find(Boolean) || "none"}`);
+      } else if (attributes !== undefined) {
+        const region =
+          /class="(?:stage )?(upload-stage|stage-course|stage-arrive|band)"/.exec(
+            attributes,
+          )?.[1];
+        open.push(region);
+        if (region) out.push(`[${region}]`);
+      } else if (tag) open.pop();
+    }
+    return out;
+  };
+  const h2 = (text) => `<h2 class="section-title">${text}</h2>`;
+  const inside = `<div class="band"><div>${h2("a")}</div>${h2("b")}</div>`;
+  const outside = `<div class="band"><div>${h2("a")}</div></div>${h2("b")}`;
+  check(
+    "a region closed before its last section reads differently",
+    layoutOf(inside).join() === "[band],a @ band,b @ band" &&
+      layoutOf(outside).join() === "[band],a @ band,b @ none",
+    `${layoutOf(inside)} | ${layoutOf(outside)}`,
+  );
+  const reference = layoutOf(html[PAGES[0]]);
+  check(
+    "the reference page has every layout region, in order",
+    JSON.stringify(reference.filter((t) => t.startsWith("["))) ===
+      JSON.stringify(REGIONS.map((r) => `[${r}]`)),
+    reference.join(" | "),
+  );
+  PAGES.forEach((p) => {
+    check(
+      `${short(p)} has a hero and the same sections in the same regions`,
+      html[p].includes('class="hero-title"') &&
+        JSON.stringify(layoutOf(html[p])) === JSON.stringify(reference),
+      layoutOf(html[p]).join(" | "),
+    );
+  });
+}
+
+// ─── Print report: a direct child of <body> ──────────────────────────────────
+// The print stylesheet hides every other child of <body>, so a wrapper around the
+// report prints a blank page. Prettier indents a direct child by four spaces.
+PAGES.forEach((p) => {
+  check(
+    `${short(p)} keeps the executive report directly under <body>`,
+    /^ {4}<div id="executiveReportSection"><\/div>\r?$/m.test(html[p]),
+    (html[p].match(/.*id="executiveReportSection".*/) || ["not found"])[0],
+  );
+});
+
+// ─── Frame: the section menu and the bulb help ───────────────────────────────
+// Both are hand-written per page, so a renamed id leaves a dead link or a dead button.
+PAGES.forEach((p) => {
+  const page = html[p];
+  const rail = (page.match(/<nav class="rail"[\s\S]*?<\/nav>/) || [""])[0];
+  const targets = [...rail.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  const dead = targets.filter((id) => !new RegExp(`\\sid="${id}"`).test(page));
+  check(
+    `${short(p)}: every section-menu link has a target`,
+    targets.length >= 10 && dead.length === 0,
+    targets.length ? `dead: ${dead.join(", ")}` : "no menu found",
+  );
+  const buttons = [...page.matchAll(/popovertarget="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  const popovers = [...page.matchAll(/<div popover id="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  check(
+    `${short(p)}: each menu section has a help button opening its own popover`,
+    buttons.length === targets.length &&
+      JSON.stringify(buttons) === JSON.stringify(popovers) &&
+      targets.every((id) => buttons.includes(`help-${id}`)),
+    `${targets.length} links, ${buttons.length} buttons, ${popovers.length} popovers`,
+  );
+});
 
 // process.exitCode, not process.exit(): exit() can truncate buffered stdout
 // when it is a pipe (the CI case), dropping the FAIL: lines the run just wrote.

@@ -670,11 +670,11 @@ function renderScenarioBar() {
   const compareLabel = scenarios.length >= 3 ? "Compare all" : "Compare A ↔ B";
   section.innerHTML = `
     <div class="scenario-bar">
-      <span class="scenario-title">🔀 Scenario comparison</span>
+      <span class="scenario-title">Scenario comparison</span>
       <input id="scenarioNameInput" class="scenario-name-input scenario-name-new" type="text"
              placeholder="Name this run (optional)" aria-label="Name this run"
              ${atCap ? "disabled" : ""} />
-      <button type="button" class="btn btn-secondary"${actionAttrs("click", "pinScenarioFromInput")} ${atCap ? "disabled" : ""}>📌 Pin this run</button>
+      <button type="button" class="btn btn-secondary"${actionAttrs("click", "pinScenarioFromInput")} ${atCap ? "disabled" : ""}>Pin this run</button>
       <span class="scenario-slots">${chips}</span>
       <button type="button" class="btn btn-secondary"${actionAttrs("click", "compareScenarios")} ${canCompare ? "" : "disabled"}>${compareLabel}</button>
       <button type="button" class="btn btn-secondary"${actionAttrs("click", "clearScenarios")} ${scenarios.length ? "" : "disabled"}>Clear</button>
@@ -781,7 +781,7 @@ function renderPairwiseComparison(result, A, B) {
       .join("");
     configBlock += `
       <div class="scenario-config">
-        <div class="scenario-config-title">⚙️ Configuration changes (A → B)</div>
+        <div class="scenario-config-title">Configuration changes (A → B)</div>
         <div class="scenario-scroll"><table class="scenario-table scenario-config-table">
           <thead><tr><th>Setting</th><th>A</th><th>B</th></tr></thead>
           <tbody>${cfgRows}</tbody></table></div>
@@ -814,7 +814,7 @@ function renderPairwiseComparison(result, A, B) {
   result.innerHTML = `
     <div class="scenario-result">
       <div class="scenario-legend">Comparing <b>A: ${sEsc(A.label)}</b> ↔ <b>B: ${sEsc(B.label)}</b> — showing only changed rows.
-        <button type="button" class="btn btn-secondary inl-6170d94c"${actionAttrs("click", "downloadScenarioComparison")}>⬇ Export comparison CSV</button>
+        <button type="button" class="btn btn-secondary inl-6170d94c"${actionAttrs("click", "downloadScenarioComparison")}>Export comparison CSV</button>
       </div>
       ${configBlock}${scenarioPolicyHtml(policyNotes)}${summary}${note}${body}
     </div>`;
@@ -912,7 +912,7 @@ function renderNWayComparison(result, list) {
   result.innerHTML = `
     <div class="scenario-result">
       <div class="scenario-legend">Comparing <b>${list.length} runs</b> (${runList}) — showing only rows that differ across them.
-        <button type="button" class="btn btn-secondary inl-6170d94c"${actionAttrs("click", "downloadScenarioComparison")}>⬇ Export comparison CSV</button>
+        <button type="button" class="btn btn-secondary inl-6170d94c"${actionAttrs("click", "downloadScenarioComparison")}>Export comparison CSV</button>
       </div>
       ${scenarioPolicyHtml(policyNotes)}${summary}${note}${body}
     </div>`;

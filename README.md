@@ -126,7 +126,7 @@ Add an optional **`App Name`** column and the tool groups your estate by applica
 
 - **App → Workload mapping** — when a file has `App Name` but no `Workload` column, a panel lets you assign a workload per application; every VM in that app inherits it at generation (a row's own `Workload` cell still takes precedence).
 - **App Summary CSV** — a per-application rollup (VM count, total vCPUs/memory, matched vs no-match, and a **Scale-Out Candidates** count that is blank rather than 0 when no VM in the app carried both a median and a peak) exported alongside the results.
-- **📊 App Portfolio page** — after generating, **Open App Portfolio** hands the results to a dedicated `app-portfolio.html` (entirely in-browser — nothing is uploaded) with an **Overview** tab (sortable app table with a name search plus **No-match only** and **Compliance only** filters, rankings, and data-hygiene callouts) and **one tab per app** (KPIs, ENV/OS/workload mini-bars, compliance and region chips, recommended-family distribution, match health with top no-match reasons, right-sizing counts on Optimized runs, and a **scale-out advisory** for VMs with a low median and a high peak, shown as guidance with its reasoning and only for VMs carrying both readings). Each app tab has an **⬇️ App CSV** button that exports just that application's VM rows, and the whole portfolio downloads as an executive Excel workbook.
+- **📊 App Portfolio page** — after generating, **Open App Portfolio** hands the results to a dedicated `app-portfolio.html` (entirely in-browser — nothing is uploaded) with an **Overview** tab (sortable app table with a name search plus **No-match only** and **Compliance only** filters, rankings, and data-hygiene callouts) and **one tab per app** (KPIs, ENV/OS/workload donut charts, compliance and region chips, recommended-family distribution, match health with top no-match reasons, right-sizing counts on Optimized runs, and a **scale-out advisory** for VMs with a low median and a high peak, shown as guidance with its reasoning and only for VMs carrying both readings). Each app tab has an **⬇️ App CSV** button that exports just that application's VM rows, and the whole portfolio downloads as an executive Excel workbook.
 - **Executive Excel** — a styled `.xlsx` download: a **Portfolio Summary** (one row per app + an estate TOTALS row), a **Contents** sheet with links, one **sheet per app** (plus **Unassigned**), and an **About** sheet. Both Excel downloads are written by the vendored `write-excel-file`, loaded on first use.
 
 Everything runs client-side. The Overview tab's KPI row includes a relative-only "Optimized ranks ~X% lower than Like-to-Like" figure per provider when both were generated — no absolute dollar amount, and the exported Executive Excel workbook carries none either.
@@ -147,7 +147,7 @@ Turn on **Cloud-to-cloud sizing** and a row with no `CPU Count` or `Memory (GB)`
 
 ### 🧩 User-Defined Rules
 
-Its own top-level Custom Rules section, first on every tool page and closed until you open it, lets you author your own conditional filters without touching the CSV: pick a dimension (**ENV / OS / Workload / Compliance**), a value to match (e.g. `database`), an action (**Exclude** or **Include Only**), and the families or types it applies (e.g. `r5, r6` or `burstable`). Every row whose value on that dimension matches gets the rule's tokens folded into its Exclude / Include Only — the same per-row mechanism the CSV's own `Exclude` column feeds, so a custom rule and a CSV cell can never disagree about how a token is interpreted. Rules are listed with a delete button, stored per page (like presets), and picked up automatically on the next Generate — no re-upload needed.
+Its own top-level Custom Rules section, under **Set the course** on every tool page and closed until you open it, lets you author your own conditional filters without touching the CSV: pick a dimension (**ENV / OS / Workload / Compliance**), a value to match (e.g. `database`), an action (**Exclude** or **Include Only**), and the families or types it applies (e.g. `r5, r6` or `burstable`). Every row whose value on that dimension matches gets the rule's tokens folded into its Exclude / Include Only — the same per-row mechanism the CSV's own `Exclude` column feeds, so a custom rule and a CSV cell can never disagree about how a token is interpreted. Rules are listed with a delete button, stored per page (like presets), and picked up automatically on the next Generate — no re-upload needed.
 
 Use this for a standing preference the built-in Rule Engine doesn't express — "always exclude burstable for Database regardless of ENV," or "for HIPAA rows, include only Nitro-supported families" — without hand-editing every row.
 
@@ -192,11 +192,15 @@ After a run, **Simulate** re-runs the same rows and settings under a growth perc
 
 ### 🖨️ Executive Print Report
 
-After a run, **🖨️ Print Report** opens a print-ready (or save-as-PDF) one-page summary: a titled header with the generation date and data vintage, headline stat tiles (VMs assessed, matched with rate, no-match, applications), a per-provider right-sizing line, and the three on-screen charts — the match-rate meter, recommended-family distribution, and vCPU/RAM before → after — reused unchanged. It is built from the same numbers the preview shows, so the printed figures always agree with the screen. Nothing leaves the page: the report lives hidden in the page and the button reveals only it while printing, forcing a light background so a dark-theme screen never prints an ink-heavy page. A plain Ctrl+P still prints the page as you see it.
+After a run, **🖨️ Print Report** opens a print-ready (or save-as-PDF) one-page summary: a titled header with the generation date and data vintage, headline stat tiles (VMs assessed, matched with rate, no-match, applications), a per-provider right-sizing line, and the three on-screen charts — the match-rate donut, recommended-family donuts, and vCPU/RAM before → after bars — reused unchanged. It is built from the same numbers the preview shows, so the printed figures always agree with the screen. Nothing leaves the page: the report lives hidden in the page and the button reveals only it while printing, forcing a light background so a dark-theme screen never prints an ink-heavy page. A plain Ctrl+P still prints the page as you see it.
 
 ### 📲 Install & Offline (PWA)
 
 The site is an installable Progressive Web App. A service worker precaches the app shell and keeps everything you've used — pages, scripts, region data — so after the first visit the tool works offline for the regions you've already loaded. A page you navigate to while online always loads the current version; scripts and region data refresh in the background and apply on your next visit.
+
+### 🧭 Section Menu & Help
+
+Each tool page has a section menu on the left (a scrollable strip above the page on narrow screens), and each section it lists has a 💡 button that opens a short help popup with a link into the user guide. The App Portfolio Overview tab has the same.
 
 ### 🌓 Dark Mode & Accessibility
 
@@ -223,9 +227,10 @@ Cloud-Instance-Recommender/
 │
 ├── public/
 │   ├── manifest.json        # PWA manifest (installable app)
-│   └── icon.svg             # App icon
+│   └── icon-*.png           # App icons
 │
 ├── assets/
+│   ├── fonts/               # Inter and Poppins (WOFF2 subsets) with their OFL licences
 │   └── templates/
 │       ├── aws/             # AWS Pricing Calculator bulk upload templates (.xlsx)
 │       └── cloud_instance_recommender_template.xlsx  # Validated input workbook (dropdowns); built by scripts/testing/make-template.js
@@ -347,6 +352,7 @@ Cloud-Instance-Recommender/
     │   ├── form-controls.js                # Filters, rule engine UI, option readers
     │   ├── multicloud-page.js              # Multicloud filter logic (multicloud.html only)
     │   ├── ui-shell.js                     # Page init, sticky button, accessibility
+    │   ├── guide-pages.js                  # User guide as one chapter per page (user-guide.html only)
     │   ├── storage-manager-ui.js           # Browser storage panel (measure, clear)
     │   ├── user-rules-ui.js                # User-defined rules panel (add/list/delete)
     │   ├── sizing-policy-packs.js          # Bundled policy packs and the advanced-controls registry
@@ -493,7 +499,7 @@ To see every filter and rule in the order it ran, add `?debug` to a tool page's 
 
 The Excel workbook's **Run Details** sheet and the print report record what the run used: providers, sizing basis, filters, page defaults, regions and data dates.
 
-The in-browser **results preview** table includes sortable columns, a live search filter, a per-row copy button, vCPU diff highlighting (green = smaller / amber = larger vs Like-to-Like), a **fit/headroom flag** (a ▲% beside a like-for-like match, showing how far the chosen instance over-provisions its worst axis versus the requested size — the discrete-sizing and ratio-mismatch waste), and a stats bar showing match rate, rules fired, a relative cost figure when both recommendation types were generated, and data freshness date. Rows that got no recommendation from any provider can be exported separately via the **CSV ▾** menu's **No-Match Rows** item for fix-and-re-upload remediation. The grid downloads primarily as a styled Excel workbook (**📊 Download Results (Excel)**, with a sheet per alternative strategy) — with the flat CSVs behind the **CSV ▾** checklist — and any two runs can be pinned and diffed with **Scenario comparison** to see exactly what a filter change did — including a one-click **Export comparison CSV** that writes the configuration changes and the changed recommendation rows to a single file. A **🖨️ Print Report** button opens a print-ready one-page executive summary (headline stats plus the match-rate, family, relative cost, and before → after charts) to print or save as PDF.
+The in-browser **results preview** table includes sortable columns, a live search filter, a per-row copy button, vCPU diff highlighting (green = smaller / amber = larger vs Like-to-Like), a **fit/headroom flag** (a ▲% beside a like-for-like match, showing how far the chosen instance over-provisions its worst axis versus the requested size — the discrete-sizing and ratio-mismatch waste), and a stats bar showing match rate, rules fired, a relative cost figure when both recommendation types were generated, and data freshness date. Above the table, a **Now to next** list reads up to 8 machines from current size to recommended instance, following the table's filter and sort, with no prices. Rows that got no recommendation from any provider can be exported separately via the **CSV ▾** menu's **No-Match Rows** item for fix-and-re-upload remediation. The grid downloads primarily as a styled Excel workbook (**📊 Download Results (Excel)**, with a sheet per alternative strategy) — with the flat CSVs behind the **CSV ▾** checklist — and any two runs can be pinned and diffed with **Scenario comparison** to see exactly what a filter change did — including a one-click **Export comparison CSV** that writes the configuration changes and the changed recommendation rows to a single file. A **🖨️ Print Report** button opens a print-ready one-page executive summary (headline stats plus the match-rate, family, relative cost, and before → after charts) to print or save as PDF.
 
 ![Results preview table after a run, with the recommended instances beside each VM](docs/images/results.png)
 

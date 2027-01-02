@@ -11,7 +11,8 @@
 // downloadScenarioComparison must fail the export case.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { parseCsv } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "aws-sample.csv");
@@ -41,9 +42,9 @@ test("aws.html: generate → pin twice → compare → export comparison CSV", a
   // The name field is read-and-cleared by scenarioNewName on each pin, so fill it
   // fresh before each click.
   await page.fill("#scenarioNameInput", "Run-A");
-  await page.click('button:has-text("📌 Pin this run")');
+  await page.click('button:has-text("Pin this run")');
   await page.fill("#scenarioNameInput", "Run-B");
-  await page.click('button:has-text("📌 Pin this run")');
+  await page.click('button:has-text("Pin this run")');
 
   // Both chips are present.
   await expect(section.locator(".scenario-slot")).toHaveCount(2);

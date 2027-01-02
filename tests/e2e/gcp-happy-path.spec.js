@@ -2,7 +2,8 @@
 // The GCP sibling of the aws happy path; same guard discipline.
 
 const path = require("path");
-const { test, expect } = require("@playwright/test");
+const { expect } = require("@playwright/test");
+const { test } = require("./helpers");
 const { exportResultsCsv, expectSized } = require("./helpers");
 
 const FIXTURE = path.join(__dirname, "fixtures", "gcp-sample.csv");
