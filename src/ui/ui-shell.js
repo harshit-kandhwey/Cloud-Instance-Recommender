@@ -79,7 +79,11 @@ function setupSteps() {
     return b;
   };
   const show = (index) => {
-    const held = steps.some((s) => s.pane.contains(document.activeElement));
+    // The floating button counts too: it hides once the pane's own button shows.
+    const held = [
+      ...steps.map((s) => s.pane),
+      document.getElementById("_stickyGenerateBar"),
+    ].some((el) => el?.contains(document.activeElement));
     steps.forEach((step, i) => {
       step.pane.hidden = i !== index;
       if (i === index) bar.children[i].setAttribute("aria-current", "step");
@@ -112,16 +116,16 @@ function setupSteps() {
   if (title) title.after(bar);
   else main.prepend(bar);
 
-  // A menu link or a generate click may point at a pane that is not showing.
+  // Only a run that passed its checks moves on; a refused one leaves the controls in view.
+  document.addEventListener("cir:run-start", () => {
+    if (steps[2].pane.hidden) show(2);
+  });
+
+  // A menu link may point at a pane that is not showing.
   document.addEventListener(
     "click",
     (event) => {
       const el = /** @type {Element} */ (event.target);
-      // With nothing loaded the run only warns, so the user stays where they are.
-      if (el.closest('[data-on-click="generateRecommendations"]')) {
-        if (csvData.length) show(2);
-        return;
-      }
       const href = el.closest('a[href^="#"]')?.getAttribute("href");
       const target = href && document.getElementById(href.slice(1));
       const index = steps.findIndex((s) => target && s.pane.contains(target));

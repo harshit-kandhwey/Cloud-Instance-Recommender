@@ -38,9 +38,29 @@ test("a run with a file loaded lands on the results step", async ({ page }) => {
     buffer: Buffer.from(CSV),
   });
   await expect(page.locator("#fileStatus")).toContainText("2 rows");
-  await page.locator("#_stickyGenerateBar button").click();
+  // By keyboard: the floating button hides on Results, so focus must move on.
+  await page.locator("#_stickyGenerateBar button").press("Enter");
   await expect(current(page)).toContainText("Results");
+  await expect(current(page)).toBeFocused();
   await expect(page.locator(".kpis")).toBeVisible();
+});
+
+test("a refused run leaves its controls in view", async ({ page }) => {
+  await page.goto("/aws.html");
+  await page.setInputFiles("#csvFile", {
+    name: "fleet.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(CSV),
+  });
+  await expect(page.locator("#fileStatus")).toContainText("2 rows");
+  await page.getByRole("button", { name: "Next: Options" }).click();
+  await page.evaluate(() => {
+    for (const r of document.querySelectorAll('[name="recommendationType"]'))
+      /** @type {HTMLInputElement} */ (r).checked = false;
+  });
+  await page.locator("#_stickyGenerateBar button").click();
+  await expect(page.getByText("select a recommendation type")).toBeVisible();
+  await expect(current(page)).toContainText("Options");
 });
 
 test("the side menu folds and comes back", async ({ page }) => {

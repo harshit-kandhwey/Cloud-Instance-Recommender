@@ -15,9 +15,9 @@ waiver still records the reason.
 | | Behavioral | Internal | Total |
 | --- | ---: | ---: | ---: |
 | Covered | 108 | 518 | 626 |
-| Waived | 23 | 0 | 23 |
-| Uncovered | 0 | 64 | 64 |
-| **Total** | 131 | 582 | 713 |
+| Waived | 24 | 0 | 24 |
+| Uncovered | 0 | 65 | 65 |
+| **Total** | 132 | 583 | 715 |
 
 **No behavioral gaps.** Every user-reachable name is covered or waived.
 
@@ -266,6 +266,7 @@ waiver still records the reason.
 | `fleetRowRef` | src/ui/storage-manager-ui.js | function | internal | covered | export/snapshot-move-test.js, ui/storage-handlers-test.js |
 | `fleetStoreNotes` | src/ui/storage-manager-ui.js | function | internal | covered | export/run-state-record-test.js, export/snapshot-move-test.js, ui/storage-handlers-test.js, ui/storage-manager-ui-test.js |
 | `fmtNum` | src/features/portfolio.js | function | internal | covered | export/portfolio-copy-expiry-test.js, export/portfolio-frame-test.js, export/portfolio-hostile-values-test.js, export/portfolio-test.js, export/scale-out-advisory-test.js |
+| `foldGuideQuestions` | src/ui/guide-pages.js | function | internal | uncovered | — |
 | `forgetAllColumnMappings` | src/features/ingest.js | function | behavioral | covered | ingest/saved-mappings-test.js |
 | `forgetColumnMapping` | src/features/ingest.js | function | behavioral | covered | ingest/saved-mappings-test.js |
 | `formatAlternative` | src/core/engine/instance-selector-factory.js | function | internal | covered | engine/alternatives-test.js, engine/architecture-check-test.js, engine/cloud-to-cloud-test.js, engine/current-instance-test.js, engine/database-test.js, engine/explanation-test.js, engine/family-column-test.js, engine/family-equivalence-test.js, engine/gcp-custom-test.js, engine/hostile-values-test.js, engine/impact-columns-test.js, engine/include-only-test.js, engine/node-pool-test.js, engine/nonpositive-size-test.js, engine/percentile-utilization-test.js, engine/price-savings-test.js, engine/reserved-columns-test.js, engine/resource-type-test.js, engine/rule-trace-test.js, engine/sizing-policy-engine-test.js, engine/user-rules-test.js, engine/watchdog-test.js, engine/worker-protocol-test.js, engine/workload-signature-test.js, export/simulation-test.js, export/sizing-policy-record-test.js, ingest/storage-passthrough-test.js, manual-entry/manual-entry-form-test.js, workload/gpu-workload-test.js, workload/sql-min-cores-test.js |
@@ -599,6 +600,7 @@ waiver still records the reason.
 | `setUserRulesStatus` | src/ui/user-rules-ui.js | function | internal | covered | ingest/inventory-limits-test.js, ui/user-rules-ui-test.js |
 | `setupBackToTop` | src/ui/ui-shell.js | function | internal | uncovered | — |
 | `setupFileDragAndDrop` | src/features/ingest.js | function | internal | uncovered | — |
+| `setupGuidePages` | src/ui/guide-pages.js | function | behavioral | waived | _waived: Splits the user guide's DOM into pages and follows the address. It has no computed output a node sandbox can reach; tests/e2e/guide-pages.spec.js covers every contents link and its highlight, subsection scrolling, each chapter's subsection list, no lost text, the Next link, the whole-guide view, the skip link, folded questions and printing._ |
 | `setupRailSpy` | src/ui/ui-shell.js | function | internal | uncovered | — |
 | `setupRailToggle` | src/ui/ui-shell.js | function | internal | uncovered | — |
 | `setupSteps` | src/ui/ui-shell.js | function | internal | uncovered | — |

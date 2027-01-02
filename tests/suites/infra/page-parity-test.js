@@ -360,15 +360,37 @@ console.log("[Compliance offers only the options with a real per-page signal]");
 // The four pages carry this markup by hand, so one moved section would go unseen.
 {
   const REGIONS = ["upload-stage", "stage-course", "stage-arrive", "band"];
-  const layoutOf = (p) => {
-    const tokens = html[p].matchAll(
-      /<div class="(?:stage )?(upload-stage|stage-course|stage-arrive|band)">|class="section-title">\s*([\s\S]*?)\s*<\/h2>/g,
+  // Divs are followed as they open and close, so each title carries the region it is in.
+  const layoutOf = (markup) => {
+    const tokens = markup.matchAll(
+      /<div\b([^>]*)>|<\/div\s*>|class="section-title">\s*([\s\S]*?)\s*<\/h2>/g,
     );
+    const open = [];
     const out = [];
-    for (const m of tokens) out.push(m[1] ? `[${m[1]}]` : m[2]);
+    for (const [tag, attributes, title] of tokens) {
+      if (title !== undefined) {
+        out.push(`${title} @ ${[...open].reverse().find(Boolean) || "none"}`);
+      } else if (attributes !== undefined) {
+        const region =
+          /class="(?:stage )?(upload-stage|stage-course|stage-arrive|band)"/.exec(
+            attributes,
+          )?.[1];
+        open.push(region);
+        if (region) out.push(`[${region}]`);
+      } else if (tag) open.pop();
+    }
     return out;
   };
-  const reference = layoutOf(PAGES[0]);
+  const h2 = (text) => `<h2 class="section-title">${text}</h2>`;
+  const inside = `<div class="band"><div>${h2("a")}</div>${h2("b")}</div>`;
+  const outside = `<div class="band"><div>${h2("a")}</div></div>${h2("b")}`;
+  check(
+    "a region closed before its last section reads differently",
+    layoutOf(inside).join() === "[band],a @ band,b @ band" &&
+      layoutOf(outside).join() === "[band],a @ band,b @ none",
+    `${layoutOf(inside)} | ${layoutOf(outside)}`,
+  );
+  const reference = layoutOf(html[PAGES[0]]);
   check(
     "the reference page has every layout region, in order",
     JSON.stringify(reference.filter((t) => t.startsWith("["))) ===
@@ -379,8 +401,8 @@ console.log("[Compliance offers only the options with a real per-page signal]");
     check(
       `${short(p)} has a hero and the same sections in the same regions`,
       html[p].includes('class="hero-title"') &&
-        JSON.stringify(layoutOf(p)) === JSON.stringify(reference),
-      layoutOf(p).join(" | "),
+        JSON.stringify(layoutOf(html[p])) === JSON.stringify(reference),
+      layoutOf(html[p]).join(" | "),
     );
   });
 }

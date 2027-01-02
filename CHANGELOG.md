@@ -22,7 +22,8 @@ The newest row uses `_this commit_` in place of a SHA because a commit cannot co
 
 | Version | Commit | Date | Change |
 | --- | --- | --- | --- |
-| 4.1.30 | _this commit_ | 2027-01-02 | **The user guide as numbered pages, and no flash on the tool pages.** The guide shows one chapter at a time with numbered subsections, a complete contents menu, folded FAQ questions, Previous and Next links and a whole-guide view. Switching between tool pages no longer shows the unstepped layout first. |
+| 4.1.31 | _this commit_ | 2027-01-02 | **A refused run stays where you are.** Generate moves to Results only once a run starts, keyboard focus stays on screen when the floating button hides, and the page layout check now notices a section that falls outside its region. |
+| 4.1.30 | `e53a157` | 2027-01-02 | **The user guide as numbered pages, and no flash on the tool pages.** The guide shows one chapter at a time with numbered subsections, a complete contents menu, folded FAQ questions, Previous and Next links and a whole-guide view. Switching between tool pages no longer shows the unstepped layout first. |
 | 4.1.29 | `5542849` | 2027-01-02 | **Drop the Rules link, and even out the user guide.** The link sat among the page links but only jumped to Custom Rules, which the side menu already lists. The guide's headings, text and boxes now use the full width beside the contents, and its title sits on one line. |
 | 4.1.28 | `63b40ae` | 2027-01-02 | **4.1 release notes, new screenshots, and the charts in one row.** The release notes, the guide's What's New and the roadmap describe 4.1, the four screenshots show the new design, and the results charts no longer wrap beside a blank area. |
 | 4.1.27 | `de6b98c` | 2027-01-02 | **Regenerate the visual baselines for 4.1.** No change to the tool. |

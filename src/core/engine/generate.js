@@ -101,6 +101,7 @@ function generateRecommendations() {
   const processingStatus = document.getElementById("processingStatus");
   processingStatus?.classList.remove("hidden");
   updateProgressBar(0, csvData.length);
+  document.dispatchEvent?.(new Event("cir:run-start"));
 
   processRecommendations();
 }
