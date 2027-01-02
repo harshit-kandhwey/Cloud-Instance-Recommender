@@ -14,9 +14,9 @@ waiver still records the reason.
 
 | | Behavioral | Internal | Total |
 | --- | ---: | ---: | ---: |
-| Covered | 108 | 519 | 627 |
+| Covered | 108 | 518 | 626 |
 | Waived | 23 | 0 | 23 |
-| Uncovered | 0 | 63 | 63 |
+| Uncovered | 0 | 64 | 64 |
 | **Total** | 131 | 582 | 713 |
 
 **No behavioral gaps.** Every user-reachable name is covered or waived.
@@ -430,7 +430,7 @@ waiver still records the reason.
 | `parseSimulationGrowth` | src/features/simulation.js | function | internal | covered | export/simulation-test.js |
 | `parseSizingPolicyFile` | src/core/rules/sizing-policy.js | function | internal | covered | ui/sizing-policy-ui-test.js |
 | `pct` | src/features/portfolio.js | function | internal | covered | export/portfolio-test.js, export/xlsx-structural-test.js |
-| `pfBar` | src/features/portfolio.js | function | internal | covered | export/portfolio-copy-expiry-test.js, export/portfolio-frame-test.js, export/portfolio-hostile-values-test.js, export/portfolio-test.js |
+| `pfBar` | src/features/portfolio.js | function | internal | uncovered | — |
 | `pfChips` | src/features/portfolio.js | function | internal | covered | export/portfolio-copy-expiry-test.js, export/portfolio-hostile-values-test.js, export/portfolio-test.js, export/scale-out-advisory-test.js |
 | `pfDoughnut` | src/shared/app-core.js | function | internal | covered | export/portfolio-copy-expiry-test.js, export/portfolio-frame-test.js, export/portfolio-hostile-values-test.js, export/portfolio-test.js, export/report-test.js, export/run-details-test.js, export/scale-out-advisory-test.js, export/simulation-test.js, export/sizing-policy-record-test.js, ui/charts-test.js |
 | `pfEscapeHtml` | src/features/portfolio.js | function | internal | uncovered | — |
