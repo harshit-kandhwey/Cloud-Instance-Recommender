@@ -86,72 +86,6 @@
             </svg>
           </button>
         </nav>
-        <div class="hero">
-          <svg class="fleet fleet-old" viewBox="0 0 170 190" aria-hidden="true">
-            <rect
-              x="8"
-              y="14"
-              width="66"
-              height="50"
-              rx="6"
-              transform="rotate(-7 41 39)"
-            />
-            <rect
-              x="92"
-              y="30"
-              width="40"
-              height="40"
-              rx="6"
-              transform="rotate(9 112 50)"
-            />
-            <rect
-              x="30"
-              y="86"
-              width="44"
-              height="30"
-              rx="6"
-              transform="rotate(6 52 101)"
-            />
-            <rect
-              x="96"
-              y="92"
-              width="60"
-              height="56"
-              rx="6"
-              transform="rotate(-10 126 120)"
-            />
-            <rect
-              x="12"
-              y="136"
-              width="54"
-              height="28"
-              rx="6"
-              transform="rotate(-4 39 150)"
-            />
-            <text x="85" y="185" text-anchor="middle">TODAY</text>
-          </svg>
-          <div class="hero-copy">
-            <h2 class="hero-title">See where your fleet <em>goes next.</em></h2>
-            <p>
-              A client-side, auditable rule-evaluation engine — sizing across
-              AWS, Azure, and GCP is its first policy set, applied to your
-              current usage data
-            </p>
-            <p class="header-differentiator">
-              Multi-cloud in one file — and nothing you upload ever leaves your
-              browser
-            </p>
-          </div>
-          <svg class="fleet fleet-new" viewBox="0 0 170 190" aria-hidden="true">
-            <rect x="20" y="30" width="40" height="40" rx="6" />
-            <rect x="68" y="30" width="40" height="40" rx="6" />
-            <rect x="116" y="30" width="40" height="40" rx="6" class="alt" />
-            <rect x="20" y="78" width="40" height="40" rx="6" />
-            <rect x="68" y="78" width="40" height="40" rx="6" class="alt" />
-            <rect x="116" y="78" width="40" height="40" rx="6" />
-            <text x="85" y="185" text-anchor="middle">NEXT</text>
-          </svg>
-        </div>
       </div>
     </header>
     <div class="container">
@@ -185,6 +119,141 @@
         </nav>
 
         <main class="main-content" id="main">
+          <div class="hero">
+            <div class="hero-copy">
+              <h2 class="hero-title">
+                See where your fleet <em>goes next.</em>
+              </h2>
+              <p>
+                Upload a list of machines. Get the right size on AWS, Azure and
+                GCP, and the rule behind each pick.
+              </p>
+              <p class="header-differentiator">
+                Nothing you upload ever leaves your browser
+              </p>
+              <div class="hero-actions">
+                <a class="hero-cta" href="multicloud.html"
+                  >Compare all three clouds</a
+                >
+                <a class="hero-link" href="#providersHeading"
+                  >or pick one cloud</a
+                >
+              </div>
+            </div>
+            <svg class="hero-art" viewBox="0 0 360 170" aria-hidden="true">
+              <g class="art-old">
+                <rect
+                  x="8"
+                  y="14"
+                  width="56"
+                  height="42"
+                  rx="6"
+                  transform="rotate(-7 36 35)"
+                />
+                <rect
+                  x="78"
+                  y="28"
+                  width="34"
+                  height="34"
+                  rx="6"
+                  transform="rotate(9 95 45)"
+                />
+                <rect
+                  x="26"
+                  y="76"
+                  width="38"
+                  height="26"
+                  rx="6"
+                  transform="rotate(6 45 89)"
+                />
+                <rect
+                  x="78"
+                  y="80"
+                  width="46"
+                  height="42"
+                  rx="6"
+                  transform="rotate(-10 101 101)"
+                />
+                <rect
+                  x="14"
+                  y="116"
+                  width="46"
+                  height="24"
+                  rx="6"
+                  transform="rotate(-4 37 128)"
+                />
+                <text x="66" y="164" text-anchor="middle">TODAY</text>
+              </g>
+              <path class="art-arrow" d="M146 74h52M186 60l14 14-14 14" />
+              <g class="art-new">
+                <rect x="228" y="34" width="34" height="34" rx="6" />
+                <rect x="270" y="34" width="34" height="34" rx="6" />
+                <rect
+                  x="312"
+                  y="34"
+                  width="34"
+                  height="34"
+                  rx="6"
+                  class="alt"
+                />
+                <rect x="228" y="76" width="34" height="34" rx="6" />
+                <rect
+                  x="270"
+                  y="76"
+                  width="34"
+                  height="34"
+                  rx="6"
+                  class="alt"
+                />
+                <rect x="312" y="76" width="34" height="34" rx="6" />
+                <text x="287" y="164" text-anchor="middle">NEXT</text>
+              </g>
+            </svg>
+          </div>
+          <ol class="how">
+            <li>
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5" /></svg
+              ><strong>Upload</strong><span>CSV, Excel or typed in</span>
+            </li>
+            <li>
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" /></svg
+              ><strong>Choose</strong><span>Match, optimize or both</span>
+            </li>
+            <li>
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 17l6-6 4 3 8-9M15 5h6v6" /></svg
+              ><strong>Move</strong><span>A next size for every machine</span>
+            </li>
+          </ol>
           <h2 class="section-title" id="providersHeading">
             <span class="stage-num">01</span> Choose Your Cloud Provider
           </h2>
@@ -197,15 +266,11 @@
             <a href="aws.html" class="cloud-card aws-card">
               <img src="logos/aws-logo.png" alt="AWS Logo" class="cloud-icon" />
               <h3 class="cloud-title">Amazon Web Services</h3>
-              <p class="cloud-description">
-                Optimize your EC2 instances with our comprehensive AWS
-                recommendation engine.
-              </p>
               <ul class="cloud-features">
-                <li>EC2 sizing from CPU, memory and utilization</li>
-                <li>Graviton (Arm) and Nitro Enclaves rules</li>
-                <li>Windows and macOS compatibility rules</li>
-                <li>AWS Pricing Calculator bulk template</li>
+                <li>Graviton</li>
+                <li>Nitro Enclaves</li>
+                <li>Windows and macOS</li>
+                <li>Bulk template</li>
               </ul>
               <div class="cloud-action">Get AWS Recommendations →</div>
             </a>
@@ -217,15 +282,11 @@
                 class="cloud-icon"
               />
               <h3 class="cloud-title">Microsoft Azure</h3>
-              <p class="cloud-description">
-                Enhance your Azure Virtual Machines with intelligent sizing
-                recommendations.
-              </p>
               <ul class="cloud-features">
-                <li>VM size sizing from CPU, memory and utilization</li>
-                <li>Arm (Ampere) and burstable B-series rules</li>
-                <li>Trusted Launch and confidential-VM filters</li>
-                <li>Windows compatibility rules</li>
+                <li>Arm and B-series</li>
+                <li>Trusted Launch</li>
+                <li>Confidential VMs</li>
+                <li>Windows</li>
               </ul>
               <div class="cloud-action">Get Azure Recommendations →</div>
             </a>
@@ -233,15 +294,11 @@
             <a href="gcp.html" class="cloud-card gcp-card">
               <img src="logos/gcp-logo.png" alt="GCP Logo" class="cloud-icon" />
               <h3 class="cloud-title">Google Cloud Platform</h3>
-              <p class="cloud-description">
-                Maximize your Compute Engine efficiency with smart instance
-                recommendations.
-              </p>
               <ul class="cloud-features">
-                <li>Compute Engine sizing from CPU, memory and utilization</li>
-                <li>Custom machine shape suggestions for wasteful sizes</li>
-                <li>Arm (T2A, C4A, N4A) and shared-core handling</li>
-                <li>Machine family and CPU platform filters</li>
+                <li>Custom shapes</li>
+                <li>Arm</li>
+                <li>Shared core</li>
+                <li>CPU platform</li>
               </ul>
               <div class="cloud-action">Get GCP Recommendations →</div>
             </a>
@@ -253,15 +310,11 @@
                 class="cloud-icon"
               />
               <h3 class="cloud-title">Multi-Cloud Strategy</h3>
-              <p class="cloud-description">
-                Compare and optimize across multiple cloud providers for maximum
-                efficiency.
-              </p>
               <ul class="cloud-features">
-                <li>AWS, Azure and GCP side by side in one run</li>
-                <li>A family-equivalence column across clouds</li>
-                <li>One minimum-generation setting per cloud</li>
-                <li>Instance categories that work across providers</li>
+                <li>Side by side</li>
+                <li>Family equivalence</li>
+                <li>Per-cloud generation</li>
+                <li>Shared categories</li>
               </ul>
               <div class="cloud-action">Compare All Clouds →</div>
             </a>
@@ -273,54 +326,116 @@
             </h2>
             <div class="features-grid">
               <div class="feature-card">
+                <div class="feature-icon">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 15V4M8 8l4-4 4 4M4 15v5h16v-5" />
+                  </svg>
+                </div>
                 <h3>Bring your inventory</h3>
                 <p>
-                  Upload a CSV or Excel export — or type a few VMs in by hand.
-                  Common header names (<code>vCPUs</code>, <code>RAM</code>,
-                  <code>Hostname</code>) are mapped for you, and memory in MB is
-                  converted automatically.
+                  Headers are matched for you, and memory in MB is converted.
                 </p>
               </div>
               <div class="feature-card">
+                <div class="feature-icon">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 17l6-6 4 3 8-9M15 5h6v6" />
+                  </svg>
+                </div>
                 <h3>Right-size, not just match</h3>
-                <p>
-                  Get a like-for-like instance, an optimized one, or both. The
-                  optimizer resizes on actual CPU and memory utilization instead
-                  of copying whatever the VM runs on today.
-                </p>
+                <p>Sizes on real CPU and memory use.</p>
               </div>
               <div class="feature-card">
+                <div class="feature-icon">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" />
+                  </svg>
+                </div>
                 <h3>Rules that reflect reality</h3>
-                <p>
-                  Environment, OS, workload, compliance, and minimum-generation
-                  columns drive the recommendation — no burstable instances in
-                  production, memory-optimized families preferred for SAP, and
-                  so on.
-                </p>
+                <p>No burstable in production, memory-optimized for SAP.</p>
               </div>
               <div class="feature-card">
+                <div class="feature-icon">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" />
+                  </svg>
+                </div>
                 <h3>Tells you why nothing matched</h3>
-                <p>
-                  When a filter excludes every candidate, the nearest miss names
-                  the filter responsible — and offers to relax it and regenerate
-                  in one click.
-                </p>
+                <p>Names the filter, and relaxes it in one click.</p>
               </div>
               <div class="feature-card">
+                <div class="feature-icon">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" />
+                  </svg>
+                </div>
                 <h3>Exports people can use</h3>
-                <p>
-                  Results as CSV or styled Excel, a per-application rollup, a
-                  no-match worksheet to fix and re-upload, and a bulk template
-                  for the AWS Pricing Calculator.
-                </p>
+                <p>CSV, Excel, per application, AWS bulk template.</p>
               </div>
               <div class="feature-card">
+                <div class="feature-icon">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"
+                    />
+                  </svg>
+                </div>
                 <h3>Works offline</h3>
-                <p>
-                  Installable as an app, and usable without a network once the
-                  regions you need are cached. Dark mode and keyboard navigation
-                  throughout.
-                </p>
+                <p>Installable, with dark mode and keyboard access.</p>
               </div>
             </div>
 
@@ -358,89 +473,98 @@
                 >
                   Open User Guide
                 </a>
-
-                <p class="user-guide-note">
-                  <em>Free comprehensive guide • Updated regularly • </em>
-                </p>
               </div>
             </div>
           </div>
 
           <section class="privacy-note" aria-labelledby="privacyHeading">
-            <h2 class="privacy-title" id="privacyHeading">
-              <span class="stage-num">04</span>
-              Nothing leaves your browser
-            </h2>
-            <p>
-              Your inventory is read and analyzed entirely on your own machine.
-              The file is never uploaded, there is no backend, and no server
-              ever sees your data — the only requests this site makes are for
-              its own static files, such as the instance data for the regions
-              you look at.
-            </p>
-            <p>
-              Only what you set or ask for is kept, in this browser's own
-              storage: theme, saved filter presets, confirmed column mappings,
-              app-to-workload choices, usage counts, your custom rules and
-              sizing policy, and any VMs you type in by hand. Two things also
-              hold data from your uploaded file: a fleet snapshot you save, kept
-              in the browser's database (IndexedDB), or in local storage where
-              the database cannot be used, and the copy of your last results
-              that the App Portfolio page reads when you open it, which is
-              removed the next time that page is opened after it is a day old.
-              Both include the columns you uploaded. The original file itself is
-              never stored. The Browser Storage section on each tool page lists
-              and clears what the app keeps, with a size for each item, and
-              clearing your browser data removes them.
-            </p>
+            <details>
+              <summary>
+                <h2 class="privacy-title" id="privacyHeading">
+                  <span class="stage-num">04</span>
+                  Nothing leaves your browser
+                </h2>
+              </summary>
+              <p>
+                Your inventory is read and analyzed entirely on your own
+                machine. The file is never uploaded, there is no backend, and no
+                server ever sees your data — the only requests this site makes
+                are for its own static files, such as the instance data for the
+                regions you look at.
+              </p>
+              <p>
+                Only what you set or ask for is kept, in this browser's own
+                storage: theme, saved filter presets, confirmed column mappings,
+                app-to-workload choices, usage counts, your custom rules and
+                sizing policy, and any VMs you type in by hand. Two things also
+                hold data from your uploaded file: a fleet snapshot you save,
+                kept in the browser's database (IndexedDB), or in local storage
+                where the database cannot be used, and the copy of your last
+                results that the App Portfolio page reads when you open it,
+                which is removed the next time that page is opened after it is a
+                day old. Both include the columns you uploaded. The original
+                file itself is never stored. The Browser Storage section on each
+                tool page lists and clears what the app keeps, with a size for
+                each item, and clearing your browser data removes them.
+              </p>
+            </details>
           </section>
 
           <section class="privacy-note" aria-labelledby="whoForHeading">
-            <h2 class="privacy-title" id="whoForHeading">
-              Built for teams that can't send inventory data to a vendor
-            </h2>
-            <p>
-              Regulated-industry infra teams, government contractors, air-gapped
-              or data-residency-constrained shops, and MSPs handling client data
-              often hit this wall with mainstream cloud-cost platforms like
-              CloudHealth, Densify, and Turbonomic: their default deployment is
-              a SaaS connection back to the vendor, even where a self-hosted
-              tier exists elsewhere in that platform's lineup. This tool has no
-              such connection to disable or negotiate around. Anyone can use it;
-              this is just who the pitch is written for.
-            </p>
+            <details>
+              <summary>
+                <h2 class="privacy-title" id="whoForHeading">
+                  Built for teams that can't send inventory data to a vendor
+                </h2>
+              </summary>
+              <p>
+                Regulated-industry infra teams, government contractors,
+                air-gapped or data-residency-constrained shops, and MSPs
+                handling client data often hit this wall with mainstream
+                cloud-cost platforms like CloudHealth, Densify, and Turbonomic:
+                their default deployment is a SaaS connection back to the
+                vendor, even where a self-hosted tier exists elsewhere in that
+                platform's lineup. This tool has no such connection to disable
+                or negotiate around. Anyone can use it; this is just who the
+                pitch is written for.
+              </p>
+            </details>
           </section>
 
           <section
             class="privacy-note"
             aria-labelledby="licenseContinuityHeading"
           >
-            <h2 class="privacy-title" id="licenseContinuityHeading">
-              What's free, and what happens if this goes quiet
-            </h2>
-            <p>
-              This hosted tool is free to use for everyone, including commercial
-              users — no account, no usage limit. The
-              <strong>source code</strong> is licensed under
-              <a
-                href="https://github.com/harshit-kandhwey/Cloud-Instance-Recommender/blob/main/LICENSE"
-                target="_blank"
-                rel="noopener noreferrer"
-                >PolyForm Noncommercial</a
-              >: free to self-host, modify, and share for noncommercial
-              purposes, as the license defines them — personal use plus a
-              specific set of organization types (educational, charitable,
-              public research, and similar), not every nonprofit by default;
-              anyone wanting to self-host or embed the code itself for a
-              commercial purpose (not just use this site) needs a separate
-              written license.
-            </p>
-            <p>
-              A one-person open project can go quiet. If it ever does, the
-              license already gives you a way forward: fork the repository and
-              self-host it yourself, under the same noncommercial terms —
-              nothing about that requires anyone's ongoing involvement.
-            </p>
+            <details>
+              <summary>
+                <h2 class="privacy-title" id="licenseContinuityHeading">
+                  What's free, and what happens if this goes quiet
+                </h2>
+              </summary>
+              <p>
+                This hosted tool is free to use for everyone, including
+                commercial users — no account, no usage limit. The
+                <strong>source code</strong> is licensed under
+                <a
+                  href="https://github.com/harshit-kandhwey/Cloud-Instance-Recommender/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >PolyForm Noncommercial</a
+                >: free to self-host, modify, and share for noncommercial
+                purposes, as the license defines them — personal use plus a
+                specific set of organization types (educational, charitable,
+                public research, and similar), not every nonprofit by default;
+                anyone wanting to self-host or embed the code itself for a
+                commercial purpose (not just use this site) needs a separate
+                written license.
+              </p>
+              <p>
+                A one-person open project can go quiet. If it ever does, the
+                license already gives you a way forward: fork the repository and
+                self-host it yourself, under the same noncommercial terms —
+                nothing about that requires anyone's ongoing involvement.
+              </p>
+            </details>
           </section>
         </main>
       </div>
