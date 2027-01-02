@@ -108,3 +108,24 @@ test("moving to the next step keeps keyboard focus", async ({ page }) => {
   await page.getByRole("button", { name: "Next: Options" }).press("Enter");
   await expect(page.locator('.step[aria-current="step"]')).toBeFocused();
 });
+
+test("no section title runs under its help button", async ({ page }) => {
+  for (const width of [1200, 1280, 1440, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/aws.html");
+    const clash = await page.evaluate(
+      () =>
+        [...document.querySelectorAll(".upload-stage .section")].filter((s) => {
+          const title = document.createRange();
+          title.selectNodeContents(
+            /** @type {Node} */ (s.querySelector(".section-title")),
+          );
+          const help = s.querySelector(".help-btn")?.getBoundingClientRect();
+          return [...title.getClientRects()].some(
+            (r) => help && r.right > help.left && r.top < help.bottom,
+          );
+        }).length,
+    );
+    expect(clash, `${width}px`).toBe(0);
+  }
+});

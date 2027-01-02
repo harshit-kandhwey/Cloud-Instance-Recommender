@@ -2123,3 +2123,35 @@ body.framed {
     }
   }
 }
+
+/* Keeps a title clear of the help button and the fold arrow. */
+.framed .section > .section-header {
+  padding-right: 90px;
+}
+
+/* ── History and storage: two full-width cards with compact rows ───────────── */
+@media screen {
+  .framed #sec-stats,
+  .framed #storageSection {
+    grid-column: 1 / -1;
+  }
+
+  .framed #sec-stats .counter-card {
+    padding: 12px;
+  }
+
+  .framed #sec-stats .counter-number {
+    margin-bottom: 2px;
+    font-size: 1.8rem;
+  }
+
+  .framed #storageSection td,
+  .framed #storageSection th {
+    padding: 5px 10px;
+  }
+
+  .framed #storageSection td .btn {
+    padding: 4px 12px;
+    font-size: 0.8rem;
+  }
+}
